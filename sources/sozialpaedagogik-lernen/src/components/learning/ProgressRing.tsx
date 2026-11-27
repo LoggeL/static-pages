@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface ProgressRingProps {
   percent: number;
@@ -13,6 +13,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   strokeWidth = 9,
   label = 'Fortschritt',
 }) => {
+  const gradId = useId();
   const clamped = Math.max(0, Math.min(100, percent));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -20,7 +21,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -35,7 +36,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#ring-grad)"
+          stroke={`url(#${gradId})`}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -43,7 +44,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           className="transition-all duration-500 ease-out"
         />
         <defs>
-          <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#0d9488" />
             <stop offset="100%" stopColor="#10b981" />
           </linearGradient>

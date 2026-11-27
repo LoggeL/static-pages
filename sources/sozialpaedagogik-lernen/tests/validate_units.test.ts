@@ -26,7 +26,7 @@ print(json.dumps(errs, ensure_ascii=False))
 `;
     const stdout = execFileSync(
       'python3',
-      ['-c', pyCode, VALIDATOR_PATH, JSON.stringify(specData), unitPath],
+      ['-B', '-c', pyCode, VALIDATOR_PATH, JSON.stringify(specData), unitPath],
       { encoding: 'utf-8' }
     );
     return JSON.parse(stdout) as string[];

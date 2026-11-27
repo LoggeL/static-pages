@@ -164,7 +164,7 @@ export const GlossarPage: React.FC = () => {
                       <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {card.moduleCode} · E{String(card.unitNumber).padStart(2, '0')}
                       </span>
-                      <h3 className="mt-1.5 font-serif text-lg font-bold text-slate-900 dark:text-white">
+                      <h3 className="mt-1.5 break-words font-serif text-lg font-bold text-slate-900 dark:text-white">
                         {card.term}
                       </h3>
                     </div>

@@ -15,25 +15,25 @@
     "Digitale Welt",
     "Prävention"
   ],
-  "summary": "Im sozialpädagogischen Alltag verbinden sich digitale Organisation, strenger Schutz sensibler Kinder- und Familiendaten sowie wirtschaftliche Projektplanung. Diese Einheit vermittelt den sicheren Einsatz von Standardsoftware und Datensicherung, erklärt die Rechtsgrundlagen aus DSGVO, Sozialdatenschutz (§§ 61–65 SGB VIII), § 3 Abs. 3 KiTaG RLP, Recht am eigenen Bild (§ 22 KUG) und Urheberrecht (UrhG) und übt die präzise, sozial gerechte Kostenkalkulation für Ausflüge und Feste.",
+  "summary": "Im sozialpädagogischen Alltag verbinden sich digitale Organisation, strenger Schutz sensibler Kinder- und Familiendaten sowie wirtschaftliche Projektplanung. Diese Einheit vermittelt den sicheren Einsatz von Standardsoftware, Dateiformaten, Barrierefreiheit und KI-Checks, erklärt die Rechtsgrundlagen aus DSGVO, Sozialdatenschutz (§§ 61–65 SGB VIII), § 3 Abs. 3 KiTaG RLP, Recht am eigenen Bild (§ 22 KUG), GEMA und Urheberrecht (UrhG) und übt Kostenkalkulation, Prozentrechnung und Dreisatz für Ausflüge und Feste.",
   "learningGoals": [
-    "Ich kann Standardsoftware (Textverarbeitung, Tabellenkalkulation, Präsentation) und grundlegende Sicherheitsmaßnahmen (Zugriffsschutz, Verschlüsselung, Backups) professionell im Einrichtungsalltag einsetzen.",
+    "Ich kann Standardsoftware (Textverarbeitung, Tabellenkalkulation, Präsentation), passende Dateiformate, Barrierefreiheit und Datensicherheit (Zugriffsschutz, Verschlüsselung, Backups) professionell einsetzen sowie KI-Tools datenschutzkonform und fehlerkritisch prüfen.",
     "Ich kann zentrale Grundsätze der DSGVO sowie des Sozialdatenschutzes (§§ 61–65 SGB VIII) und des KiTaG RLP (§ 3 Abs. 3) bei Dokumentation, Aufbewahrung, Kooperation und Datenweitergabe rechtssicher anwenden.",
-    "Ich kann das Recht am eigenen Bild (§ 22 KunstUrhG) und das Urheberrecht (§ 2 UrhG) bei Elternbriefen, Aushängen, Portfolios und digitalen Medienprojekten beachten.",
-    "Ich kann Haushalts-, Fest- und Ausflugskosten anhand von Fixkosten, variablen Kosten, Puffer und Teilhabeförderung rechnerisch korrekt kalkulieren und transparent abrechnen."
+    "Ich kann das Recht am eigenen Bild (§ 22 KunstUrhG), GEMA-Pflichten bei Festen und das Urheberrecht (§ 2 UrhG) bei Elternbriefen, Aushängen, Portfolios und digitalen Medienprojekten beachten.",
+    "Ich kann Haushalts-, Fest- und Ausflugskosten anhand von Fixkosten, variablen Kosten, Prozentrechnung, Dreisatz/Mengenskalierung, Puffer und Teilhabeförderung rechnerisch korrekt kalkulieren."
   ],
   "sections": [
     {
-      "heading": "Digitale Werkzeuge, Standardsoftware und Datensicherung im Berufsalltag",
-      "keyTakeaway": "Digitale Werkzeuge entlasten Dokumentation, Kommunikation und Budgetplanung – aber nur auf dienstlich freigegebenen, gesicherten Geräten mit verlässlichen Backups.",
-      "body": "Ob Elternbrief in der Textverarbeitung, Ausflugskalkulation in der Tabellenkalkulation, Elternabend-Präsentation oder digitale Portfoliodokumentation auf dem Einrichtungstablet: Standardsoftware gehört heute zum täglichen Handwerkszeug von Erzieherinnen und Erziehern. Professionelle IT-Nutzung umfasst dabei nicht nur die Bedienung von Formatvorlagen oder dynamischen Tabellenformeln (z. B. SUMME, Mittelwert, automatische Pro-Kopf-Berechnung), sondern ebenso grundlegende Informationssicherheit. Personenbezogene Daten von Kindern, Eltern oder Mitarbeitenden gehören ausschließlich auf dienstlich bereitgestellte, passwort- bzw. verschlüsselungsgeschützte Systeme des Trägers – niemals auf private Smartphones, unverschlüsselte USB-Sticks oder in kostenlose private Cloud-Speicher. Zur Datensicherheit nach Art. 32 DSGVO gehören technische und organisatorische Maßnahmen (TOM): persönliche Nutzerkonten statt geteilter Einheits-Passwörter, automatische Bildschirmsperre bei Abwesenheit, regelmäßige Software-Updates sowie ein konsequentes Backup-Konzept (regelmäßige, verschlüsselte Sicherheitskopien getrennt vom Hauptgerät), damit Dokumentationen bei Geräteverlust oder Schadsoftware nicht unwiederbringlich verloren gehen.",
+      "heading": "Digitale Werkzeuge, Dateiformate, Barrierefreiheit & Datensicherung",
+      "keyTakeaway": "Digitale Werkzeuge entlasten Dokumentation, Kommunikation und Budgetplanung – vorausgesetzt, Dateiformate, Barrierefreiheit, Datenschutz und KI-Qualitätssicherung stimmen.",
+      "body": "Ob Elternbrief in der Textverarbeitung, Ausflugskalkulation in der Tabellenkalkulation, Elternabend-Präsentation oder digitale Portfoliodokumentation auf dem Einrichtungstablet: Standardsoftware gehört heute zum täglichen Handwerkszeug von Erzieherinnen und Erziehern. Professionelle IT-Nutzung umfasst dabei nicht nur Formatvorlagen oder dynamische Tabellenformeln (z. B. SUMME, Mittelwert, Pro-Kopf-Berechnung), sondern auch bewusste Wahl von Dateiformaten und Barrierefreiheit: Interne Vorlagen werden im bearbeitbaren Format (.docx, .odt, .xlsx) gepflegt, während Elternbriefe und Aushänge als layoutstabiles, barrierearmes PDF weitergegeben werden (klare serifenlose Schrift, starker Kontrast, strukturierte Überschriften, Alternativtexte für Grafiken und verständliche Sprache bzw. Piktogramme). Wenn Teams beim Formulieren oder Übersetzen von Entwürfen KI-Werkzeuge nutzen, gilt ein strenger Datenschutz- und Fehlercheck: Niemals personenbezogene Kinder- oder Familiendaten in offene KI-Prompts eingeben und jede KI-Ausgabe fachlich, sprachlich und auf mögliche Halluzinationen gegenlesen! Personenbezogene Daten gehören ausschließlich auf dienstlich bereitgestellte, passwort- bzw. verschlüsselungsgeschützte Systeme des Trägers – niemals auf private Smartphones, unverschlüsselte USB-Sticks oder in kostenlose private Cloud-Speicher. Zur Datensicherheit nach Art. 32 DSGVO gehören technische und organisatorische Maßnahmen (TOM): persönliche Nutzerkonten statt geteilter Einheits-Passwörter, automatische Bildschirmsperre, regelmäßige Updates sowie ein konsequentes Backup-Konzept (verschlüsselte Sicherheitskopien getrennt vom Hauptgerät).",
       "bulletPoints": [
-        "Textverarbeitung & Präsentation: Einheitliche, übersichtliche Elternbriefe, Protokolle, Aushänge und visuelle Elternabend-Beiträge.",
-        "Tabellenkalkulation: Dynamische Budget-, Material- und Teilnahmelisten mit Formeln zur Vermeidung von Rechenfehlern.",
-        "IT-Sicherheit (TOM, Art. 32 DSGVO): Dienstgeräte nutzen, starke individuelle Passwörter, automatische Sperre, verschlüsselte Datenträger.",
-        "Datensicherung (Backup): Regelmäßige, geschützte Sicherheitskopien gegen Datenverlust, Defekte oder Cyberangriffe."
+        "Textverarbeitung, Präsentation & Tabellenkalkulation: Einheitliche Elternbriefe, visuelle Beiträge und dynamische Kalkulationsformeln ohne Rechenfehler.",
+        "Dateiformate & Barrierefreiheit: Bearbeitbare Dateien (.docx/.xlsx) intern, unveränderliches barrierearmes PDF (Kontrast, klare Schrift, Alternativtexte) nach außen.",
+        "IT-Sicherheit (TOM, Art. 32 DSGVO) & Backups: Dienstgeräte nutzen, individuelle Passwörter, automatische Sperre, verschlüsselte Datenträger und regelmäßige Sicherheitskopien.",
+        "KI-Check im Alltag: Keine personenbezogenen Daten in KI-Tools eingeben und generierte Texte stets fachlich, rechtlich und sprachlich prüfen."
       ],
-      "praxisTip": "Richten Sie sich in Tabellenkalkulationen für wiederkehrende Feste oder Ausflüge eine geprüfte Vorlage mit festen Formelzellen ein und prüfen Sie vor dem Speichern, ob alle privaten Geräte konsequent außen vor bleiben."
+      "praxisTip": "Richte dir in Tabellenkalkulationen für wiederkehrende Feste oder Ausflüge eine geprüfte Vorlage mit festen Formelzellen ein, speichere Elterninfos für den Versand als barrierearmes PDF und halte private Geräte konsequent außen vor."
     },
     {
       "heading": "DSGVO, Sozialdatenschutz (§§ 61–65 SGB VIII) und Aufbewahrung in der Praxis",
@@ -45,31 +45,31 @@
         "Aufbewahrung & Löschung: Richten sich nach trägerspezifischen Lösch- und Aufbewahrungsregeln (inkl. Aushändigung/Löschung nach Vertragsende gemäß Datenschutzkonzept).",
         "Messenger-Praxis (LfDI RLP): Keine dienstlichen Kinderfotos, Krankmeldungen oder Namen über private WhatsApp-Gruppen austauschen."
       ],
-      "praxisTip": "Prüfen Sie bei jeder Liste im Gruppenraum (z. B. Allergieliste, Geburtstagskalender, Abholliste): Wer kann diese Daten im Vorbeigehen sehen? Sensible Listen gehören nicht offen an die Flurtür, sondern geschützt in den Personalbereich."
+      "praxisTip": "Prüfe bei jeder Liste im Gruppenraum (z. B. Allergieliste, Geburtstagskalender, Abholliste): Wer kann diese Daten im Vorbeigehen sehen? Sensible Listen gehören nicht offen an die Flurtür, sondern geschützt in den Personalbereich."
     },
     {
-      "heading": "Recht am eigenen Bild (§ 22 KunstUrhG) und Urheberrecht (UrhG)",
-      "keyTakeaway": "Kinderfotos erfordern eine freiwillige, informierte und zweckgebundene Einwilligung der Sorgeberechtigten (plus Respekt vor dem Kind); fremde Texte, Bilder und Lieder sind auch ohne ©-Zeichen urheberrechtlich geschützt.",
-      "body": "Fotos und Videos sind in Kitas und Jugendeinrichtungen beliebt – für Portfolios, Aushänge, Projektberichte oder Websites. Rechtlich greifen dabei die DSGVO und § 22 des Kunsturhebergesetzes (KunstUrhG / KUG, Recht am eigenen Bild): Aufnahmen, auf denen Kinder oder Erwachsene erkennbar sind, dürfen grundsätzlich nur mit vorheriger, informierter und freiwilliger Einwilligung der Sorgeberechtigten veröffentlicht oder an Dritte weitergegeben werden. Eine wirksame Einwilligung benennt konkret den jeweiligen Zweck (z. B. getrennt für internes Portfolio, Aushang in der Einrichtung, Website oder Presse), ist jederzeit für die Zukunft widerrufbar und unterliegt dem Kopplungsverbot (die Aufnahme eines Kindes darf niemals von einer Foto-Einwilligung abhängen). Pädagogisch gehört zudem dazu, auch das Kind selbst zu fragen, ob es fotografiert werden möchte, und bloßstellende Situationen (z. B. Wickeln, Weinen) grundsätzlich auszuschließen. Ebenso wichtig im Alltag ist das Urheberrecht (UrhG): Persönliche geistige Schöpfungen wie Texte, Illustrationen, Fotos, Lieder, Noten und Videos (§ 2 UrhG) sind automatisch ab ihrer Entstehung geschützt – auch dann, wenn im Internet kein Copyright-Zeichen steht! Wer Bilder aus einer Suchmaschine für einen Elternbrief oder ein Liedblatt kopiert, riskiert eine Urheberrechtsverletzung und teure Abmahnungen. Sichere Wege sind eigene Fotos oder Kinderzeichnungen, ausdrückliche Lizenzen des Trägers oder frei lizenzierte Inhalte (z. B. Creative-Commons-Lizenzen unter exakter Einhaltung der jeweiligen Namensnennungspflicht).",
+      "heading": "Recht am eigenen Bild (§ 22 KunstUrhG), Urheberrecht (UrhG) & GEMA",
+      "keyTakeaway": "Kinderfotos erfordern eine freiwillige, informierte und zweckgebundene Einwilligung; fremde Texte, Bilder und Musik unterliegen Urheberrecht und bei öffentlichen Festen ggf. der GEMA-Anmeldung.",
+      "body": "Fotos und Videos sind in Kitas und Jugendeinrichtungen beliebt – für Portfolios, Aushänge, Projektberichte oder Websites. Rechtlich greifen dabei die DSGVO und § 22 des Kunsturhebergesetzes (KunstUrhG / KUG, Recht am eigenen Bild): Aufnahmen, auf denen Kinder oder Erwachsene erkennbar sind, dürfen grundsätzlich nur mit vorheriger, informierter und freiwilliger Einwilligung der Sorgeberechtigten veröffentlicht oder an Dritte weitergegeben werden. Eine wirksame Einwilligung benennt konkret den jeweiligen Zweck (z. B. getrennt für internes Portfolio, Aushang in der Einrichtung, Website oder Presse), ist jederzeit für die Zukunft widerrufbar und unterliegt dem Kopplungsverbot (die Aufnahme eines Kindes darf niemals von einer Foto-Einwilligung abhängen). Pädagogisch gehört zudem dazu, auch das Kind selbst zu fragen, ob es fotografiert werden möchte, und bloßstellende Situationen (z. B. Wickeln, Weinen) grundsätzlich auszuschließen. Ebenso wichtig im Alltag ist das Urheberrecht (UrhG): Persönliche geistige Schöpfungen wie Texte, Illustrationen, Fotos, Lieder, Noten und Videos (§ 2 UrhG) sind automatisch ab ihrer Entstehung geschützt – auch dann, wenn im Internet kein Copyright-Zeichen steht! Wer Bilder aus einer Suchmaschine für einen Elternbrief oder ein Liedblatt kopiert, riskiert eine Urheberrechtsverletzung und teure Abmahnungen. Sichere Wege sind eigene Fotos oder Kinderzeichnungen, ausdrückliche Lizenzen des Trägers oder frei lizenzierte Inhalte (z. B. Creative-Commons-Lizenzen unter exakter Namensnennungspflicht). Bei öffentlichen Sommerfesten oder Aufführungen mit geschützter Musik (Tonträger oder Live-Musik vor externem Publikum) greift zudem der GEMA-Grundsatz: Öffentliche Musikwiedergabe muss vorab angemeldet und ggf. vergütet werden.",
       "bulletPoints": [
         "§ 22 KunstUrhG & DSGVO: Getrennte, schriftliche, freiwillige und widerrufbare Einwilligungen je Verwendungszweck einholen.",
         "Respekt vor dem Kind: Auch bei elterlicher Einwilligung werden Kinder nicht gegen ihren Willen oder in verletzlichen Situationen fotografiert.",
-        "Urheberrecht (§ 2 UrhG): Automatischer Schutz von Texten, Bildern, Musik und Filmen ohne Registrierung oder ©-Vermerk.",
+        "Urheberrecht (§ 2 UrhG) & GEMA: Automatischer Schutz von Texten, Bildern, Musik und Filmen auch ohne ©-Vermerk; öffentliche Musikwiedergabe bei Festen rechtzeitig bei der GEMA anmelden.",
         "Rechtssichere Alternativen: Eigene Werke erstellen, gekaufte/lizenzierte Materialien nutzen oder freie Lizenzen (z. B. CC-BY) korrekt kennzeichnen."
       ],
-      "praxisTip": "Führen Sie in der Gruppe eine leicht zugängliche (aber für Externe nicht einsehbare) Übersicht, welche Kinder für interne Portfolios, Aushänge oder Öffentlichkeitsarbeit fotografiert werden dürfen – und prüfen Sie diese vor jedem Fest erneut."
+      "praxisTip": "Führe in der Gruppe eine leicht zugängliche (aber für Externe nicht einsehbare) Übersicht, welche Kinder für interne Portfolios, Aushänge oder Öffentlichkeitsarbeit fotografiert werden dürfen – und prüfe diese vor jedem Fest erneut."
     },
     {
-      "heading": "Haushalts-, Fest- und Ausflugskalkulation mit sozialer Verantwortung",
-      "keyTakeaway": "Eine tragfähige Kalkulation trennt sauber zwischen Fixkosten und variablen Kosten, plant einen realistischen Puffer ein und stellt sicher, dass kein Kind aus finanziellen Gründen ausgeschlossen wird.",
-      "body": "Ob Tierparkausflug, Sommerfest, Kochprojekt oder Jugendfreizeit: Erzieherinnen und Erzieher planen und verwalten regelmäßig zweckgebundene Budgets. Rechnerische Grundlage ist die Unterscheidung zweier Kostenarten: Fixkosten fallen einmalig bzw. unabhängig davon an, wie viele Personen teilnehmen (z. B. Busmiete für den gesamten Reisebus, Gruppenführungspauschale, Raummiete oder GEMA-Gebühr). Variable Kosten fallen hingegen pro teilnehmender Person an und steigen linear mit der Gruppengröße (z. B. Eintritt pro Kind, Bastelmaterial pro Person, Verpflegungspauschale). Die Gesamtkosten berechnen sich nach der Formel: Gesamtkosten = Fixkosten + (variable Kosten je Person × Personenzahl). Dividiert man die Gesamtkosten durch die Zahl der zahlenden Teilnehmenden, erhält man die Kosten pro Kopf. Achtung bei Ausfällen: Sagen kurzfristig zwei Kinder krankheitsbedingt ab, bleiben die Fixkosten unverändert – deshalb empfiehlt sich ein kleiner Sicherheits- oder Rücklagenpuffer (z. B. 5–10 %) bzw. eine klare Absprache mit Träger oder Förderverein. Zur sozialpädagogischen Professionalität gehört außerdem die soziale Dimension: Hohe Elternbeiträge dürfen niemals dazu führen, dass Kinder aus einkommensschwachen Familien zu Hause bleiben. Fachkräfte kennen daher Unterstützungswege wie Leistungen für Bildung und Teilhabe (BuT), Fördervereinszuschüsse oder gestaffelte Beiträge und weisen diskret und niedrigschwellig darauf hin. Am Ende jeder Maßnahme folgt eine lückenlose Belegsammlung und nachvollziehbare Abrechnung gegenüber dem Träger.",
+      "heading": "Haushalts-, Fest- und Ausflugskalkulation: Prozentrechnung, Dreisatz & Teilhabe",
+      "keyTakeaway": "Eine tragfähige Kalkulation trennt Fixkosten und variable Kosten, beherrscht Prozentrechnung sowie Dreisatz/Mengenskalierung und stellt sicher, dass kein Kind aus finanziellen Gründen ausgeschlossen wird.",
+      "body": "Ob Tierparkausflug, Sommerfest, Kochprojekt oder Jugendfreizeit: Erzieherinnen und Erzieher planen und verwalten regelmäßig zweckgebundene Budgets. Rechnerische Grundlage ist die Unterscheidung zweier Kostenarten: Fixkosten fallen einmalig bzw. unabhängig davon an, wie viele Personen teilnehmen (z. B. Busmiete für den gesamten Reisebus, Gruppenführungspauschale, Raummiete oder GEMA-Gebühr). Variable Kosten fallen hingegen pro teilnehmender Person an und steigen linear mit der Gruppengröße (z. B. Eintritt pro Kind, Bastelmaterial pro Person, Verpflegungspauschale). Die Gesamtkosten berechnen sich nach der Formel: Gesamtkosten = Fixkosten + (variable Kosten je Person × Personenzahl). Dividiert man die Gesamtkosten durch die Zahl der zahlenden Teilnehmenden, erhält man die Kosten pro Kopf. Im Alltag ebenso wichtig sind Prozentrechnung (z. B. 15 % Gruppenrabatt berechnen, einen Sicherheits- oder Rücklagenpuffer von 5–10 % aufschlagen oder prozentuale Kostenanteile auswerten) sowie Dreisatz und Mengenskalierung: Steigt bei einem Koch- oder Bastelprojekt die Gruppengröße von 12 auf 20 Kinder, werden Zutaten und Materialmengen proportional mit dem Faktor 20 ÷ 12 (≈ 1,67) hochskaliert (z. B. 600 g Mehl für 12 Kinder → 600 g ÷ 12 × 20 = 1.000 g für 20 Kinder); ebenso lassen sich Betreuungsanteile oder Zeitkontingente per Dreisatz exakt umrechnen. Achtung bei Ausfällen: Sagen kurzfristig Kinder krankheitsbedingt ab, bleiben Fixkosten unverändert – weshalb Puffer und Träger-/Fördervereinsabsprachen entscheidend sind. Hohe Elternbeiträge dürfen zudem niemals Kinder aus einkommensschwachen Familien ausschließen: Fachkräfte kennen Leistungen für Bildung und Teilhabe (BuT), Fördervereinszuschüsse oder gestaffelte Beiträge und rechnen alle Belege sauber ab.",
       "bulletPoints": [
-        "Fixkosten: Unabhängig von der Teilnehmendenzahl (z. B. Buspauschale, Raummiete, Festzelt, Pauschalhonorar).",
-        "Variable Kosten: Abhängig von der Teilnehmendenzahl (z. B. Eintrittskarte, Verpflegung, Bastelmaterial pro Kopf).",
-        "Grundformel: Gesamtkosten = Fixkosten + (variable Kosten × Anzahl); Pro-Kopf-Betrag = Gesamtkosten ÷ Anzahl.",
-        "Puffer, Teilhabe & Transparenz: Ausfallrisiken abfedern, Fördermöglichkeiten (BuT, Förderverein) diskret einplanen und alle Quittungen sauber abrechnen."
+        "Fixkosten vs. variable Kosten: Gesamtkosten = Fixkosten + (variable Kosten × Anzahl); Pro-Kopf-Betrag = Gesamtkosten ÷ Anzahl.",
+        "Prozentrechnung im Budget: Rabatte (z. B. 15 % Gruppenermäßigung), Ausfallpuffer (z. B. +10 %) und Kostenanteile sicher berechnen.",
+        "Dreisatz & Mengenskalierung: Rezepte, Bastelmaterialien oder Zeitanteile von einer Ausgangsgruppe (z. B. 12 Kinder) sauber auf die Zielgruppe (z. B. 20 Kinder) umrechnen.",
+        "Soziale Teilhabe & Transparenz: Fördermöglichkeiten (BuT, Förderverein) diskret einplanen und sämtliche Originalquittungen lückenlos abrechnen."
       ],
-      "praxisTip": "Rechnen Sie in Ihrer Excel- oder Calc-Tabelle immer eine kurze ‚Was-wäre-wenn‘-Spalte durch (z. B. ‚Wie hoch ist der Pro-Kopf-Betrag, wenn 3 Kinder krankheitsbedingt ausfallen?‘), bevor Sie den Elternbeitrag festlegen."
+      "praxisTip": "Rechne in deiner Excel- oder Calc-Tabelle immer eine kurze ‚Was-wäre-wenn‘-Spalte durch (z. B. ‚Wie hoch ist der Pro-Kopf-Betrag, wenn 3 Kinder krankheitsbedingt ausfallen?‘), bevor du den Elternbeitrag festlegst."
     }
   ],
   "visualBlocks": [
@@ -186,13 +186,13 @@
       "centerLabel": "",
       "leftPole": "",
       "rightPole": "",
-      "isCycle": true,
+      "isCycle": false,
       "items": [
         {
           "id": "pf-1",
           "label": "1. Bedarf & Teilhabe planen",
           "badge": "Konzeption",
-          "metric": "Phase 1",
+          "metric": "Bedarf & Teilhabe",
           "summary": "Ziel, Teilnehmendenzahl, Barrierefreiheit und Fördermöglichkeiten frühzeitig klären.",
           "detail": "Bereits vor den ersten Buchungen wird geprüft, wie alle Kinder unabhängig vom Familieneinkommen teilnehmen können.",
           "example": "Abstimmung mit Leitung und Förderverein über einen Zuschuss für die Buskosten."
@@ -201,25 +201,25 @@
           "id": "pf-2",
           "label": "2. Budget sauber kalkulieren",
           "badge": "Mathematik",
-          "metric": "Phase 2",
-          "summary": "Fixkosten, variable Kosten, Zuschüsse und Ausfallpuffer in einer Tabellenkalkulation erfassen.",
-          "detail": "Alle Angebote werden schriftlich eingeholt und mit dynamischen Formeln nachvollziehbar gegengerechnet.",
+          "metric": "Fix & Variabel",
+          "summary": "Fixkosten, variable Kosten, Zuschüsse, Prozentpuffer und Mengen in einer Tabellenkalkulation erfassen.",
+          "detail": "Alle Angebote werden schriftlich eingeholt und mit dynamischen Formeln (inkl. Dreisatz/Prozentrechnung) nachvollziehbar gegengerechnet.",
           "example": "Tabelle mit Spalten für Posten, Kostenart (fix/variabel), Einzelpreis, Menge und Gesamtsumme."
         },
         {
           "id": "pf-3",
           "label": "3. Recht & Datenschutz sichern",
           "badge": "Rechtssicherheit",
-          "metric": "Phase 3",
-          "summary": "Ausflugseinverständnis, Fotoeinwilligungen (§ 22 KUG) und Urheberrechte für Einladungen prüfen.",
-          "detail": "Alle Listen werden ausschließlich auf geschützten Dienstsystemen gepflegt; private Messenger bleiben tabu.",
+          "metric": "DSGVO & UrhG",
+          "summary": "Ausflugseinverständnis, Fotoeinwilligungen (§ 22 KUG), GEMA und Urheberrechte für Einladungen prüfen.",
+          "detail": "Alle Listen werden ausschließlich auf geschützten Dienstsystemen gepflegt; private Messenger bleiben tabu, Elterninfos werden barrierearm als PDF versandt.",
           "example": "Einladung mit selbst gemalter Kinderzeichnung und getrenntem Ankreuzfeld für Fotoaufnahmen."
         },
         {
           "id": "pf-4",
           "label": "4. Abrechnen & löschen",
           "badge": "Abschluss",
-          "metric": "Phase 4",
+          "metric": "Belege & Löschung",
           "summary": "Alle Originalbelege prüfen, Kasse transparent mit dem Träger abrechnen und temporäre Listen löschen.",
           "detail": "Überschüsse werden transparent rückerstattet oder abgesprochen verwendet; nicht mehr benötigte Ausflugslisten werden gemäß Löschkonzept vernichtet.",
           "example": "Abgabe des Kassenberichts mit Quittungen an die Leitung und Vernichten der ausgedruckten Notfallliste nach dem Ausflug."
@@ -231,26 +231,26 @@
     "title": "Sommerfest und Tierparkausflug: Foto-App, Flyer-Grafik und Kassenlücke",
     "setting": "Kommunale Kindertagesstätte mit 60 Kindern",
     "ageGroup": "Kita-Team und Elternschaft (Kinder 3–6 Jahre)",
-    "context": "Sie planen im Team das Sommerfest und einen anschließenden Vorschulausflug in den Tierpark (24 Kinder, Buspauschale 180 €, Eintritt 4,50 € pro Kind, Snack 1,50 € pro Kind). Eine engagierte Kollegin schlägt drei Dinge vor: Erstens will sie eine Figur aus einer bekannten Trickfilmserie aus der Online-Bildersuche auf den offiziellen Fest-Flyer drucken. Zweitens möchte sie alle Ausflugsfotos direkt über ihr privates Smartphone in einer Eltern-WhatsApp-Gruppe teilen. Drittens schätzt sie die Ausflugskosten grob aus dem Bauch heraus auf ‚10 Euro pro Kind, das wird schon reichen‘.",
+    "context": "Du planst im Team das Sommerfest und einen anschließenden Vorschulausflug in den Tierpark (24 Kinder, Buspauschale 180 €, Eintritt 4,50 € pro Kind, Snack 1,50 € pro Kind). Eine engagierte Kollegin schlägt drei Dinge vor: Erstens will sie eine Figur aus einer bekannten Trickfilmserie aus der Online-Bildersuche auf den offiziellen Fest-Flyer drucken. Zweitens möchte sie alle Ausflugsfotos direkt über ihr privates Smartphone in einer Eltern-WhatsApp-Gruppe teilen. Drittens schätzt sie die Ausflugskosten grob aus dem Bauch heraus auf ‚10 Euro pro Kind, das wird schon reichen‘.",
     "steps": [
       {
         "situation": "Rechtliche Prüfung von Flyer-Grafik und Foto-Austausch: Sowohl beim Flyer als auch beim geplanten WhatsApp-Versand bestehen erhebliche rechtliche Risiken.",
-        "prompt": "Wie bewerten Sie die Vorschläge zu Flyer und Foto-Weitergabe rechtlich und welchen professionellen Alternativweg schlagen Sie im Team vor?",
+        "prompt": "Wie bewertest du die Vorschläge zu Flyer und Foto-Weitergabe rechtlich und welchen professionellen Alternativweg schlägst du im Team vor?",
         "options": [
           {
-            "label": "Sie weisen kollegial darauf hin, dass die Trickfilmfigur urheber- bzw. markenrechtlich geschützt ist (§ 2 UrhG) und das Teilen von Kinderfotos über private Smartphones und WhatsApp gegen DSGVO (und § 22 KUG bei fehlender Einwilligung) verstößt; stattdessen gestalten Sie den Flyer mit eigenen Kinderzeichnungen oder frei lizenzierten Grafiken und nutzen für Fotos ausschließlich ein Dienstgerät sowie den datenschutzkonformen Elternweg nach Prüfung schriftlicher Einwilligungen.",
+            "label": "Du erklärst kollegial, dass die Figur urheberrechtlich geschützt ist (§ 2 UrhG) und WhatsApp-Fotos gegen DSGVO/§ 22 KUG verstoßen; stattdessen schlägst du Kinderzeichnungen für den Flyer und ein Dienstgerät samt Einwilligungsprüfung vor.",
             "quality": "optimal",
-            "feedback": "Fachlich und rechtlich einwandfrei! Sie schützen Träger, Team, Kinder und Eltern vor Abmahnungen und Datenschutzverstößen (vgl. LfDI RLP), ohne die Begeisterung der Kollegin abzuwerten, und bieten direkt praktikable Alternativen.",
+            "feedback": "Fachlich und rechtlich einwandfrei! Du schützt Träger, Team, Kinder und Eltern vor Abmahnungen und Datenschutzverstößen (vgl. LfDI RLP), ohne die Begeisterung der Kollegin abzuwerten, und bietest direkt praktikable Alternativen.",
             "theoryLink": "§ 2 UrhG, § 22 KunstUrhG, Art. 5 & 32 DSGVO, LfDI RLP (Datenschutz in Kitas)"
           },
           {
-            "label": "Sie erlauben die Trickfilmfigur auf dem Flyer, weil Kitas gemeinnützig sind und dort kein Urheberrecht gilt, bitten aber darum, die Fotos nicht bei WhatsApp, sondern auf einem unverschlüsselten privaten USB-Stick herumzureichen.",
+            "label": "Du stimmst der Trickfilmfigur auf dem Flyer zu, weil gemeinnützige Kitas aus deiner Sicht vom Urheberrecht befreit sind, bittest aber darum, die Ausflugsfotos stattdessen auf einem unverschlüsselten privaten USB-Stick herumzureichen.",
             "quality": "problematisch",
             "feedback": "Zwei folgenreiche Rechtsirrtümer: Gemeinnützigkeit hebt das Urheberrecht nicht auf (auch Kitas können abgemahnt werden), und ein unverschlüsselter privater USB-Stick erfüllt die Anforderungen an Datensicherheit (Art. 32 DSGVO) und Einwilligungsprüfung ebenfalls nicht.",
             "theoryLink": "Urheberrecht (UrhG) & technische/organisatorische Maßnahmen (Art. 32 DSGVO)"
           },
           {
-            "label": "Sie streichen zur Vermeidung jedes Risikos sowohl den Flyer als auch sämtliche Erinnerungsfotos komplett, statt nach datenschutzkonformen Wegen zu suchen.",
+            "label": "Du streichst zur Vermeidung jedes Risikos sowohl den Flyer als auch sämtliche Erinnerungsfotos komplett, obwohl mit eigenen Kinderzeichnungen und dokumentierten Einwilligungen schnell eine rechtssichere Lösung umsetzbar gewesen wäre.",
             "quality": "teilweise",
             "feedback": "Zwar entsteht so kein Rechtsverstoß, doch es wird eine wertvolle Chance für Öffentlichkeitsarbeit, Erziehungspartnerschaft und digitale Bildungsdokumentation verschenkt, obwohl rechtssichere Lösungen problemlos umsetzbar sind.",
             "theoryLink": "Reflektierte digitale Praxis im Rahmen von DSGVO, § 22 KUG und UrhG"
@@ -259,22 +259,22 @@
       },
       {
         "situation": "Mathematische Kalkulation und soziale Teilhabe für den Tierparkausflug: 24 Kinder, Buspauschale 180,00 €, Eintritt 4,50 €/Kind, Snack 1,50 €/Kind. Die Kollegin hatte pauschal 10,00 € pro Kind geschätzt.",
-        "prompt": "Wie berechnen Sie die Kosten exakt (Fixkosten vs. variable Kosten) und wie gehen Sie mit dem Ergebnis verantwortungsvoll um?",
+        "prompt": "Wie berechnest du die Kosten exakt (Fixkosten vs. variable Kosten) und wie gehst du mit dem Ergebnis verantwortungsvoll um?",
         "options": [
           {
-            "label": "Sie legen den Beitrag ohne Rücksprache sofort auf 18,00 € pro Kind fest und schließen Familien, die den Betrag nicht bis Freitag bar bezahlen können, einfach vom Ausflug aus.",
+            "label": "Du setzt den Elternbeitrag ohne offene Aufschlüsselung pauschal auf 18,00 € pro Kind fest und teilst im Elternbrief mit, dass Kinder ohne Barzahlung bis Freitag leider nicht am Tierparkausflug teilnehmen können.",
             "quality": "problematisch",
             "feedback": "Ein willkürlich überhöhter Betrag ohne transparente Kalkulation verletzt wirtschaftliche Sorgfalt, und der Ausschluss von Kindern aus finanziellen Gründen widerspricht dem sozialpädagogischen Inklusions- und Teilhabeauftrag massiv.",
             "theoryLink": "Transparente Kalkulation & sozialpädagogische Verantwortung (Inklusion/Teilhabe)"
           },
           {
-            "label": "Sie kalkulieren in einer Tabellenkalkulation exakt: 180 € Fixkosten + (6 € variable Kosten × 24 Kinder = 144 €) = 324 € Gesamtkosten, also 13,50 € pro Kind – bei 10 € fehlten 84 € in der Kasse! Sie planen einen kleinen Ausfallpuffer mit ein, beantragen einen Zuschuss beim Förderverein, um den Elternbeitrag zu senken, und informieren diskret über Unterstützungsmöglichkeiten (z. B. Bildung und Teilhabe).",
+            "label": "Du rechnest exakt (180 € Fixkosten + 6 € × 24 = 144 € → 324 € = 13,50 €/Kind; bei 10 € fehlten 84 €), planst einen kleinen Puffer ein, fragst beim Förderverein an und weist diskret auf Teilhabehilfen (BuT) hin.",
             "quality": "optimal",
-            "feedback": "Rechnerisch und pädagogisch top! Sie trennen Fixkosten und variable Kosten fehlerfrei, verhindern ein Defizit von 84 €, sichern gegen Krankheitsausfälle ab und achten aktiv auf soziale Teilhabe aller Kinder.",
+            "feedback": "Rechnerisch und pädagogisch top! Du trennst Fixkosten und variable Kosten fehlerfrei, verhinderst ein Defizit von 84 €, sicherst gegen Krankheitsausfälle ab und achtest aktiv auf soziale Teilhabe aller Kinder.",
             "theoryLink": "Fixkosten & variable Kosten, Tabellenkalkulation, soziale Teilhabe (BuT) & transparente Abrechnung"
           },
           {
-            "label": "Sie übernehmen die geschätzten 10,00 € pro Kind und hoffen, dass am Ende ein paar Kinder krank werden, damit der Ausflug günstiger wird.",
+            "label": "Du übernimmst zunächst die geschätzten 10,00 € pro Kind für den Elternbrief und hoffst darauf, dass am Ausflugstag einige Kinder krankheitsbedingt absagen, sodass sich die Kosten für die Gruppe am Ende doch noch ausgleichen.",
             "quality": "teilweise",
             "feedback": "Ein schwerer Denkfehler bei Fixkosten! Wenn Kinder ausfallen, sinken zwar die variablen Eintrittskosten, aber die Buspauschale von 180 € bleibt unverändert – das Defizit pro Kopf wird dadurch sogar noch größer.",
             "theoryLink": "Fixkostendegression / Ausfallrisiko in der Kostenkalkulation"
@@ -284,9 +284,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Erstellen Sie in einem Tabellenkalkulationsprogramm (z. B. Excel oder LibreOffice Calc) eine vollständige Ausflugskalkulation mit automatischen Formeln für Fixkosten, variable Kosten, Gesamtkosten, Pro-Kopf-Kosten und einer zweiten Spalte für den Fall, dass 4 Kinder kurzfristig erkranken.",
-    "Überprüfen Sie die Foto-Einwilligungserklärung und das Datenschutz-Infoblatt Ihrer Praxiseinrichtung anhand der FAQ des LfDI Rheinland-Pfalz: Werden Zwecke getrennt abgefragt, ist der Widerruf erklärt, und ist die Aufbewahrung/Löschung nach Vertragsende geregelt?",
-    "Gestalten Sie eine einseitige Einladung zu einem Kita- oder Jugendtreff-Fest ausschließlich mit rechtlich unbedenklichen Elementen (eigenes Foto/Zeichnung oder sauber nachgewiesene Creative-Commons-Grafik) und dokumentieren Sie kurz, welche Urheberrechtsregeln Sie beachtet haben."
+    "Erstelle in einem Tabellenkalkulationsprogramm (z. B. Excel oder LibreOffice Calc) eine vollständige Ausflugskalkulation mit automatischen Formeln für Fixkosten, variable Kosten, 10-%-Ausfallpuffer, Pro-Kopf-Kosten und einer zweiten Spalte für den Fall, dass 4 Kinder kurzfristig erkranken – sowie eine Dreisatz-Skalierung der Snackmengen von 12 auf 24 Kinder.",
+    "Überprüfe die Foto-Einwilligungserklärung und das Datenschutz-Infoblatt deiner Praxiseinrichtung anhand der FAQ des LfDI Rheinland-Pfalz: Werden Zwecke getrennt abgefragt, ist der Widerruf erklärt, und ist die Aufbewahrung/Löschung nach Vertragsende geregelt?",
+    "Gestalte eine einseitige, barrierearme Einladung (als PDF) zu einem Kita- oder Jugendtreff-Fest ausschließlich mit rechtlich unbedenklichen Elementen (eigenes Foto/Zeichnung oder sauber nachgewiesene Creative-Commons-Grafik) und dokumentiere kurz, welche Urheberrechtsregeln du beachtet hast."
   ],
   "flashcards": [
     {
@@ -305,19 +305,19 @@
       "example": "Eine Zustimmung für das interne Kita-Portfolio berechtigt nicht automatisch zur Veröffentlichung desselben Fotos auf der Website oder in der Lokalzeitung."
     },
     {
-      "term": "Urheberrecht (§ 2 UrhG)",
-      "definition": "Automatischer gesetzlicher Schutz persönlicher geistiger Schöpfungen (Texte, Bilder, Grafiken, Lieder, Noten, Videos) ab Entstehung – auch ohne ©-Vermerk und auch gegenüber gemeinnützigen Einrichtungen.",
-      "example": "Für einen Elternbrief oder ein Liedheft dürfen fremde Bilder und Noten aus dem Internet nicht ohne Lizenz oder freie Creative-Commons-Erlaubnis kopiert werden."
+      "term": "Urheberrecht (§ 2 UrhG) & GEMA-Grundsatz",
+      "definition": "Automatischer gesetzlicher Schutz persönlicher geistiger Schöpfungen (Texte, Bilder, Grafiken, Lieder, Noten, Videos) ab Entstehung – auch ohne ©-Vermerk und für gemeinnützige Einrichtungen; öffentliche Musikwiedergabe bei Festen ist i. d. R. GEMA-meldepflichtig.",
+      "example": "Für einen Flyer oder ein Liedheft nutzt das Team eigene Kinderzeichnungen statt Web-Cliparts und meldet das Sommerfest mit Musik rechtzeitig bei der GEMA."
     },
     {
-      "term": "Technische und organisatorische Maßnahmen (TOM, Art. 32 DSGVO)",
-      "definition": "Sicherheitsvorkehrungen zum Schutz personenbezogener Daten vor Verlust, Zerstörung und unbefugtem Zugriff (z. B. dienstliche Geräte, individuelle Passwörter, Verschlüsselung, automatische Sperre, regelmäßige Backups).",
-      "example": "Entwicklungsberichte werden auf dem verschlüsselten Einrichtungssystem mit regelmäßigem Backup gespeichert, nicht auf privaten USB-Sticks."
+      "term": "TOM, Dateiformate & KI-Check (Art. 32 DSGVO)",
+      "definition": "Sicherheitsvorkehrungen (Dienstgeräte, Verschlüsselung, Backups) plus professionelle Dateipraxis (bearbeitbar intern, barrierearmes PDF nach außen) und strikte Prüfung von KI-Tools (keine Kinderdaten in Prompts, Faktencheck).",
+      "example": "Entwicklungsberichte liegen verschlüsselt auf dem Trägerserver; ein anonymisierter KI-Entwurf für einen Elternbrief wird manuell auf Fachbegriffe und Ton geprüft."
     },
     {
-      "term": "Fixkosten vs. variable Kosten",
-      "definition": "Fixkosten fallen unabhängig von der Teilnehmendenzahl an (z. B. Buspauschale, Raummiete); variable Kosten entstehen pro Person (z. B. Eintritt, Snack). Gesamtkosten = Fixkosten + (variable Kosten × Personenzahl).",
-      "example": "Bei 180 € Buspauschale + 6 € pro Kind kosten 24 Kinder insgesamt 324 € (= 13,50 € pro Kind)."
+      "term": "Fixkosten, variable Kosten, Dreisatz & Prozentrechnung",
+      "definition": "Fixkosten sind unabhängig von der Personenzahl (Buspauschale); variable Kosten entstehen pro Person (Eintritt). Gesamtkosten = Fixkosten + (variable Kosten × Anzahl). Dreisatz und Prozentrechnung sichern Mengenskalierung, Rabatte und Puffer.",
+      "example": "Bei 180 € Buspauschale + 6 € pro Kind kosten 24 Kinder 324 € (= 13,50 € pro Kind); ein Kochrezept für 12 Kinder wird mit Faktor 2 auf 24 Kinder skaliert."
     }
   ],
   "quiz": [
@@ -341,11 +341,11 @@
       "id": "v2-q2",
       "type": "multi",
       "difficulty": "vertiefung",
-      "question": "Welche Aussagen zum Datenschutz, zur Datenweitergabe und zur Aufbewahrung in rheinland-pfälzischen Kitas sind korrekt? (Wählen Sie alle zutreffenden Antworten)",
+      "question": "Welche Aussagen zum Datenschutz, zur Datenweitergabe und zur Aufbewahrung in rheinland-pfälzischen Kitas sind korrekt? (Wähle alle zutreffenden Antworten)",
       "options": [
         "Für den fachlichen Austausch mit Grundschule oder Therapiepraxis ist eine zweckgebundene, informierte Einwilligung der Sorgeberechtigten erforderlich.",
         "Bei gewichtigen Anhaltspunkten für eine Kindeswohlgefährdung (§ 8a SGB VIII) besteht ein eigener, von der Einwilligung unabhängiger gesetzlicher Fall für die Übermittlung der erforderlichen Daten.",
-        "Personenbezogene Unterlagen über Kinder müssen nach Beendigung des Betreuungsvertrags für immer auf den privaten Laptops der Fachkräfte gespeichert bleiben.",
+        "Personenbezogene Unterlagen über Kinder dürfen nach Vertragsende ohne Löschkonzept unbefristet auf privaten Laptops der Mitarbeitenden archiviert werden.",
         "Private Messenger wie WhatsApp auf privaten Smartphones sind nach Einschätzung des LfDI RLP für dienstliche Kinderdaten unzulässig."
       ],
       "correctIndices": [
@@ -394,9 +394,9 @@
       "question": "Welche Aussage zum Urheberrecht (§ 2 UrhG) im sozialpädagogischen Berufsalltag ist richtig?",
       "options": [
         "Bilder aus einer Online-Bildersuche dürfen für Kita-Flyer frei verwendet werden, solange kein ©-Zeichen im Bild steht.",
-        "Das Urheberrecht erlischt automatisch ein Jahr nach Veröffentlichung einer Webseite.",
-        "Gemeinnützige Kindertagesstätten und Jugendzentren sind grundsätzlich vom Urheberrecht befreit.",
-        "Texte, Fotos, Illustrationen und Lieder sind automatisch ab ihrer Entstehung geschützt; für Flyer und Elternbriefe sollten daher eigene Werke, lizenzierte Medien oder korrekt gekennzeichnete freie Lizenzen verwendet werden."
+        "Das Urheberrecht erlischt automatisch ein Jahr nach Veröffentlichung einer Webseite ohne kostenpflichtige Verlängerung.",
+        "Gemeinnützige Kindertagesstätten und Jugendzentren sind für interne Elternbriefe gesetzlich vom Urheberrecht befreit.",
+        "Texte, Fotos, Illustrationen und Lieder sind automatisch ab ihrer Entstehung geschützt – auch ohne ©-Vermerk und in Kitas."
       ],
       "correctIndices": [
         3
@@ -407,7 +407,7 @@
       "id": "v2-q6",
       "type": "multi",
       "difficulty": "pruefung",
-      "question": "Welche Maßnahmen zählen zu wirksamen technischen und organisatorischen Maßnahmen (TOM) für Datensicherheit nach Art. 32 DSGVO in einer Einrichtung? (Wählen Sie alle zutreffenden Antworten)",
+      "question": "Welche Maßnahmen zählen zu wirksamen technischen und organisatorischen Maßnahmen (TOM) für Datensicherheit nach Art. 32 DSGVO in einer Einrichtung? (Wähle alle zutreffenden Antworten)",
       "options": [
         "Nutzung dienstlicher, verschlüsselter Endgeräte mit persönlichen Zugängen und automatischer Bildschirmsperre.",
         "Regelmäßige, gesicherte Backups (Sicherheitskopien) wichtiger Dokumentationen getrennt vom Hauptgerät.",
@@ -420,6 +420,22 @@
         2
       ],
       "explanation": "Verschlüsselte Dienstgeräte mit Zugriffsschutz, regelmäßige Backups sowie sichere Aufbewahrung und Aktenvernichtung bilden zentrale TOM nach Art. 32 DSGVO. Offen sichtbare Gruppenpasswörter (Option D) sind ein grober Sicherheitsverstoß."
+    },
+    {
+      "id": "v2-q7",
+      "type": "case",
+      "difficulty": "vertiefung",
+      "question": "Rechenfall (Dreisatz & Prozentrechnung): Ein Kochrezept ist für 12 Kinder berechnet und benötigt 600 g Mehl sowie Materialkosten von 24,00 €. Du kochst mit 20 Kindern, erhältst auf den Einkauf 10 % Rabatt und willst einen Puffer von 5 % einplanen. Welcher Mehl- und Netto-Materialwert (vor Puffer) ergibt sich exakt?",
+      "options": [
+        "1.000 g Mehl und 36,00 € Materialkosten nach Rabatt",
+        "800 g Mehl und 40,00 € Materialkosten nach Rabatt",
+        "1.000 g Mehl und 40,00 € Materialkosten nach Rabatt",
+        "1.200 g Mehl und 32,40 € Materialkosten nach Rabatt"
+      ],
+      "correctIndices": [
+        0
+      ],
+      "explanation": "Dreisatz Mehl: 600 g ÷ 12 × 20 = 1.000 g. Dreisatz Materialkosten: 24,00 € ÷ 12 × 20 = 40,00 € brutto. Abzüglich 10 % Rabatt (4,00 €) ergeben sich exakt 36,00 € Materialkosten nach Rabatt (mit 5 % Puffer wären es 37,80 €)."
     }
   ],
   "sources": [
@@ -442,10 +458,16 @@
       "note": "Kompakte Praxishilfe für Träger, Leitungen und Fachkräfte in Rheinland-Pfalz"
     },
     {
-      "title": "SGB VIII § 61 & § 65 – Sozialdatenschutz und besonderer Vertrauensschutz",
+      "title": "SGB VIII § 61 – Anwendungsbereich des Sozialdatenschutzes",
+      "url": "https://www.gesetze-im-internet.de/sgb_8/__61.html",
+      "publisher": "Bundesministerium der Justiz / gesetze-im-internet.de",
+      "note": "Grundnorm für den Schutz von Sozialdaten in der Kinder- und Jugendhilfe (i. V. m. SGB X)"
+    },
+    {
+      "title": "SGB VIII § 65 – Besonderer Vertrauensschutz in der persönlichen und erzieherischen Hilfe",
       "url": "https://www.gesetze-im-internet.de/sgb_8/__65.html",
       "publisher": "Bundesministerium der Justiz / gesetze-im-internet.de",
-      "note": "Besonderer Vertrauensschutz in der persönlichen und erzieherischen Hilfe der Kinder- und Jugendhilfe"
+      "note": "Besonderer Vertrauensschutz für anvertraute Sozialdaten in der Kinder- und Jugendhilfe"
     },
     {
       "title": "Kunsturhebergesetz (KunstUrhG) § 22 – Recht am eigenen Bild",

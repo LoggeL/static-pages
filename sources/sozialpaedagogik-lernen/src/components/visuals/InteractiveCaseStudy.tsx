@@ -136,6 +136,7 @@ export const InteractiveCaseStudy: React.FC<InteractiveCaseStudyProps> = ({
                   <button
                     key={optIdx}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() =>
                       setSelectedOptions((prev) => ({ ...prev, [stepIdx]: optIdx }))
                     }

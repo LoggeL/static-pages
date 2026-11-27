@@ -35,7 +35,7 @@
         "Ziel 3 & 4: Einseitigkeiten und Stereotype kritisch benennen; Handeln gegen Diskriminierung üben.",
         "Vorurteilsbewusst statt „vorurteilsfrei“: Kontinuierliche Selbst- und Teamreflexion eigener Normen und Privilegien."
       ],
-      "praxisTip": "Prüfen Sie gemeinsam im Team die Bilderbücher, Wandbilder und Rollenspielmaterialien Ihrer Gruppe: Welche Familienformen, Hauttöne, Sprachen, Körper und Lebenswelten sind selbstverständlich sichtbar – und welche fehlen völlig?"
+      "praxisTip": "Prüfe gemeinsam im Team die Bilderbücher, Wandbilder und Rollenspielmaterialien deiner Gruppe: Welche Familienformen, Hauttöne, Sprachen, Körper und Lebenswelten sind selbstverständlich sichtbar – und welche fehlen völlig?"
     },
     {
       "heading": "2. Kritik an Kulturalisierung, Othering & differenzloser Gleichmacherei",
@@ -47,7 +47,7 @@
         "Kulturalisierung: Reduziert komplexe individuelle oder soziale Fragen unzulässig auf angebliche kulturelle Wesensmerkmale.",
         "Gegenmittel: Offenes, wertfreies Fragen nach konkreten familiären Praktiken und Rahmenbedingungen statt Generalisierungen."
       ],
-      "praxisTip": "Wenn im Team ein Satz fällt, der mit „Bei denen in der Kultur ist das halt so…“ beginnt, haken Sie kollegial nach: „Was genau haben wir bei genau dieser Familie beobachtet, und haben wir sie selbst schon danach gefragt?“"
+      "praxisTip": "Wenn im Team ein Satz fällt, der mit „Bei denen in der Kultur ist das halt so…“ beginnt, hake kollegial nach: „Was genau haben wir bei genau dieser Familie beobachtet, und haben wir sie selbst schon danach gefragt?“"
     },
     {
       "heading": "3. Intersektionalität: Verschränkung von Vielfalts- und Ungleichheitsdimensionen",
@@ -59,7 +59,7 @@
         "Strukturelle Barrieren mitdenken: Kosten für Ausflüge, einsprachige Elternbriefe oder starre Terminzeiten wirken oft mehrfach ausgrenzend.",
         "Lebensweltorientierung: Konkrete Ressourcen und Belastungen jeder Familie individuell wahrnehmen."
       ],
-      "praxisTip": "Prüfen Sie geplante Angebote oder Elternabende mit der intersektionalen Brille: Werden Familien durch Uhrzeit, Sprache, fehlende Kinderbetreuung, Kosten oder unausgesprochene Bildungsnormen gleichzeitig mehrfach ausgeschlossen?"
+      "praxisTip": "Prüfe geplante Angebote oder Elternabende mit der intersektionalen Brille: Werden Familien durch Uhrzeit, Sprache, fehlende Kinderbetreuung, Kosten oder unausgesprochene Bildungsnormen gleichzeitig mehrfach ausgeschlossen?"
     },
     {
       "heading": "4. Geschlechtersensible Pädagogik jenseits starrer Rollenklischees",
@@ -71,7 +71,7 @@
         "Vorbilder und Medien vielfältig gestalten: Unterschiedliche Berufe, Gefühle und Familienrollen sichtbar machen.",
         "Klares, dialogisches Eingreifen bei Ausgrenzung: Stereotype im Gespräch mit Kindern hinterfragen, statt Kinder zu beschämen."
       ],
-      "praxisTip": "Beobachten Sie eine Woche lang bewusst Ihre eigenen spontanen Kommentare beim Ankommen und Spielen: Loben Sie bei allen Kindern gleichermaßen Mut, Kreativität, Hilfsbereitschaft, Gefühle und Ausdauer – unabhängig vom Geschlecht?"
+      "praxisTip": "Beobachte eine Woche lang bewusst deine eigenen spontanen Kommentare beim Ankommen und Spielen: Lobst du bei allen Kindern gleichermaßen Mut, Kreativität, Hilfsbereitschaft, Gefühle und Ausdauer – unabhängig vom Geschlecht?"
     }
   ],
   "visualBlocks": [
@@ -88,7 +88,7 @@
         {
           "id": "vbue-1",
           "badge": "Ziel 1",
-          "label": "Ich- & Bezugsgruppenidentität stärken",
+          "label": "Ich- & Gruppenidentität stärken",
           "metric": "Anerkennung",
           "summary": "Jedes Kind erfährt Wertschätzung für sich, seine Familie und seine Herkunft.",
           "detail": "Kinder erleben, dass ihre Sprache, ihr Aussehen, ihre Familienform und ihre Fähigkeiten selbstverständlich dazugehören – ohne Anpassungsdruck.",
@@ -129,8 +129,8 @@
       "title": "Spannungsfeld im Umgang mit Vielfalt",
       "subtitle": "Professionelle Haltung zwischen differenzloser Gleichmacherei und Kulturalisierung / Othering",
       "centerLabel": "Diversitätshaltung",
-      "leftPole": "Differenzlose Gleichmacherei („Farbenblindheit“)",
-      "rightPole": "Kulturalisierung & Othering",
+      "leftPole": "Differenzloses Wegsehen",
+      "rightPole": "Kulturalismus & Othering",
       "isCycle": false,
       "items": [
         {
@@ -222,19 +222,19 @@
         "prompt": "Welches Vorgehen entspricht der Vorurteilsbewussten Bildung und Erziehung und einer kulturalisierungskritischen Haltung?",
         "options": [
           {
-            "label": "Die Fachkraft verbietet den Jungen der Gruppe für eine Woche die Bauecke, damit sie gezwungen sind, in der Puppenwohnung zu spielen, und belehrt Yusufs Eltern beim Abholen über moderne Gleichberechtigung.",
+            "label": "Die Fachkraft sperrt den Jungen für eine Woche die Bauecke, damit sie Puppen spielen, und belehrt Yusufs Eltern beim Abholen über moderne Gleichberechtigung.",
             "quality": "problematisch",
             "feedback": "Kontraproduktiv und bevormundend! Zwanghafte Rollenverbote widersprechen der geschlechtersensiblen Pädagogik, und eine ungesicherte Belehrung der Eltern reproduziert genau die kulturalisierende Unterstellung.",
             "theoryLink": "Geschlechtersensible Pädagogik (Wahlfreiheit statt Zwang); Kritik an Othering und Elternbevormundung"
           },
           {
-            "label": "Die Fachkraft greift die Ausgrenzung im Gruppenalltag ruhig und klar auf („Bei uns dürfen alle Kinder mit Puppen und Bausteinen spielen“), stärkt Yusuf in seinem Interesse, erweitert Rollenspiel- und Buchangebote um vielfältige Rollenbilder und hinterfragt im Team sachlich die pauschale Kulturzuschreibung der Kollegin.",
+            "label": "Die Fachkraft greift klar ein („Hier spielen alle mit allem“), stärkt Yusuf, erweitert Buch- und Spielangebote und hinterfragt im Team die Kulturzuschreibung.",
             "quality": "optimal",
             "feedback": "Fachlich punktgenau! Alle vier Ziele der Vorurteilsbewussten Bildung greifen zusammen: Yusuf wird gestärkt, Stereotype werden im Dialog hinterfragt, und die unzulässige Kulturalisierung im Team wird professionell reflektiert.",
             "theoryLink": "Vorurteilsbewusste Bildung und Erziehung© (Derman-Sparks / ISTA); Kritik an Kulturalisierung und Doing Gender"
           },
           {
-            "label": "Die Fachkraft tröstet Yusuf kurz, sagt aber zu den anderen Kindern nichts, weil Kinder Rollenfragen unter sich klären sollen; im Team übergeht sie die Bemerkung der Kollegin, um keinen Konflikt auszulösen.",
+            "label": "Die Fachkraft tröstet Yusuf kurz, sagt den anderen Kindern aber nichts, und übergeht im Team die Bemerkung der Kollegin, um keinen Konflikt auszulösen.",
             "quality": "teilweise",
             "feedback": "Trost ist hilfreich, aber Wegsehen bei Ausgrenzung und Schweigen bei Kulturalisierung im Team stabilisieren Stereotype und lassen den diskriminierungskritischen Bildungsauftrag unerfüllt.",
             "theoryLink": "VBuE Ziel 3 & 4 (Einseitigkeiten benennen und gegen Ausgrenzung handeln)"
@@ -246,19 +246,19 @@
         "prompt": "Wie gestaltet das Team die nachhaltige Weiterentwicklung auf Einrichtungs- und Elternebene?",
         "options": [
           {
-            "label": "Die Kita organisiert einmal im Jahr ein „Internationales Buffet“, bei dem Familien in Landestracht kochen sollen, lässt den Gruppenalltag aber ansonsten unverändert.",
+            "label": "Die Kita richtet einmal jährlich ein „Internationales Buffet“ ein, bei dem Familien in Landestracht kochen, lässt den Gruppenalltag aber ansonsten unverändert.",
             "quality": "teilweise",
             "feedback": "Ein einmaliges Fest greift zu kurz und birgt bei starker Fokussierung auf „Landestracht“ sogar die Gefahr von Exotisierung und Othering, wenn Vielfalt im Alltag nicht kontinuierlich gelebt wird.",
             "theoryLink": "Kritik an „Tourist-Curriculum“ / Exotisierung und Othering"
           },
           {
-            "label": "Das Team beschließt, über Herkunft, Familiensprachen und Geschlecht in der Kita künftig gar nicht mehr zu sprechen, weil das Thema zu sensibel sei.",
+            "label": "Das Team beschließt, Herkunft, Familiensprachen und Geschlecht in der Kita künftig gar nicht mehr anzusprechen, weil solche Themen im Alltag zu sensibel seien.",
             "quality": "problematisch",
             "feedback": "Fehlhaltung „differenzlose Gleichmacherei“: Schweigen verhindert Identitätsstärkung und schützt Kinder nicht vor Stereotypen oder Diskriminierung.",
             "theoryLink": "Kritik an differenzloser Gleichmacherei („Farbenblindheit“)"
           },
           {
-            "label": "Das Team teilt im Elterngespräch wertschätzend Yusufs Interessen im Rollenspiel, überprüft systematisch Räume, Spielmaterialien, Bilderbücher und eigene Sprache auf Geschlechter- und Kulturstereotype und prüft mit intersektionalem Blick, ob alle Familien barrierearm in die Kita-Kultur einbezogen sind.",
+            "label": "Das Team teilt Yusufs Rollenspiel-Stärken im Elterngespräch, prüft Räume, Bücher und Sprache auf Stereotype und baut mit intersektionalem Blick Barrieren ab.",
             "quality": "optimal",
             "feedback": "Hervorragend! Das reale Elterngespräch widerlegt die vorherige Kulturalisierung, und die systematische Prüfung von Lernumgebung, Sprache und Familienzugängen verankert Vorurteilsbewusstsein strukturell.",
             "theoryLink": "ISTA / KINDERWELTEN (Lernumgebung & Familienkooperation); Intersektionalität"
@@ -268,9 +268,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Analysieren Sie zehn Bilderbücher Ihrer Praxisstelle anhand der vier Ziele der Vorurteilsbewussten Bildung und Erziehung© (Geschlechterrollen, Hautfarben, Familienformen, Behinderung, soziale Lebenslagen) und benennen Sie drei konkrete Ergänzungsvorschläge.",
-    "Reflektieren Sie eine reale oder beobachtete Alltagssituation, in der ein Verhalten voreilig „kulturalisiert“ oder geschlechtsstereotyp gedeutet wurde, und formulieren Sie drei offene, lebensweltorientierte Alternativhypothesen.",
-    "Erstellen Sie für Ihr Team einen kurzen Impulstext (ca. eine halbe Seite) zum Begriff „Intersektionalität“ mit zwei konkreten Beispielen dafür, wie sich Barrieren im Kita- oder Schulalltag überlagern können."
+    "Analysiere zehn Bilderbücher deiner Praxisstelle anhand der vier Ziele der Vorurteilsbewussten Bildung und Erziehung© (Geschlechterrollen, Hautfarben, Familienformen, Behinderung, soziale Lebenslagen) und benenne drei konkrete Ergänzungsvorschläge.",
+    "Reflektiere eine reale oder beobachtete Alltagssituation, in der ein Verhalten voreilig „kulturalisiert“ oder geschlechtsstereotyp gedeutet wurde, und formuliere drei offene, lebensweltorientierte Alternativhypothesen.",
+    "Erstelle für dein Team einen kurzen Impulstext (ca. eine halbe Seite) zum Begriff „Intersektionalität“ mit zwei konkreten Beispielen dafür, wie sich Barrieren im Kita- oder Schulalltag überlagern können."
   ],
   "flashcards": [
     {
@@ -345,10 +345,10 @@
       "difficulty": "vertiefung",
       "question": "Was analysiert das Konzept der „Intersektionalität“ (u. a. nach Kimberlé Crenshaw)?",
       "options": [
-        "Das Zusammenwirken und die Überlagerung mehrerer sozialer Zugehörigkeits- und Ungleichheitskategorien (z. B. soziale Lage, Geschlecht, Rassismus, Behinderung).",
-        "Die strikte Trennung von biologischer und kognitiver Entwicklung im Vorschulalter.",
-        "Eine Methode zur Einteilung von Kita-Gruppen nach Sprachniveau.",
-        "Die ausschließliche Betrachtung religiöser Feiertage im Jahreskreis."
+        "Wie verschiedene soziale Zugehörigkeits- und Ungleichheitskategorien (z. B. Armut, Geschlecht, Rassismus) sich überlagern und verstärken.",
+        "Wie biologische Reifung und kulturelle Sozialisation in der Entwicklung vollständig getrennt voneinander betrachtet werden können.",
+        "Nach welchem Punktesystem Gruppen nach familiärer Herkunftssprache und sozialem Hintergrund gleichmäßig zusammengesetzt werden.",
+        "Wie verschiedene religiöse Feste im Jahreskreis nacheinander in pädagogischen Projekten ohne Wertung abgebildet werden können."
       ],
       "correctIndices": [
         0
@@ -361,10 +361,10 @@
       "difficulty": "basis",
       "question": "Was bedeutet „Othering“ im Kontext diskriminierungskritischer Pädagogik?",
       "options": [
-        "Das bewusste Einbeziehen mehrsprachiger Bilderbücher in den Gruppenalltag.",
-        "Eine Gesprächsmethode zur Konfliktlösung zwischen zwei Kindern.",
-        "Die Zusammenarbeit von Erzieherinnen mit anderen Berufsgruppen.",
-        "Das hierarchische Markieren bestimmter Personen oder Gruppen als „fremd“ oder „anders“ in Abgrenzung zu einer unausgesprochenen Mehrheitsnorm."
+        "Das bewusste Einbinden mehrsprachiger Bilderbücher und Lieder in den täglichen Morgenkreis einer Kita-Gruppe.",
+        "Eine strukturierte Gesprächsmethode zur fairen Konfliktbearbeitung zwischen zwei gleichaltrigen Kindern im Alltag.",
+        "Die arbeitsteilige Zusammenarbeit von Erzieherinnen und Erziehern mit externen Fachdiensten im Sozialraum.",
+        "Das hierarchische Markieren bestimmter Kinder oder Familien als „fremd“ in Abgrenzung zu einer gesetzten Mehrheitsnorm."
       ],
       "correctIndices": [
         3
@@ -377,10 +377,10 @@
       "difficulty": "pruefung",
       "question": "Praxisfall: Im Gruppenraum spielen fast ausschließlich Mädchen in der Verkleidungsecke und fast ausschließlich Jungen an der Werkbank. Einzelne Kinder, die wechseln möchten, werden von Gleichaltrigen ausgelacht. Was ist eine fachlich angemessene Reaktion im Sinne geschlechtersensibler Pädagogik?",
       "options": [
-        "Die Fachkraft verbietet den Mädchen die Verkleidungsecke und den Jungen die Werkbank für zwei Wochen.",
-        "Die Fachkraft greift beim Auslachen klar schützend ein, thematisiert Rollenklischees altersgerecht im Gespräch, verknüpft Spielbereiche über offene Impulse und reflektiert im Team eigene unbewusste Zuschreibungen.",
-        "Die Fachkraft greift nicht ein, weil sich Kinder ihre geschlechtsspezifischen Räume selbst gewählt haben.",
-        "Die Fachkraft trennt die Gruppe künftig regelmäßig in getrennte Jungen- und Mädchenräume, um Spott zu verhindern."
+        "Die Fachkraft sperrt für zwei Wochen gezielt die Bauecke für Jungen und die Verkleidungsecke für Mädchen.",
+        "Die Fachkraft greift schützend ein, thematisiert Rollenklischees dialogisch, verbindet Spielräume und prüft eigene Zuschreibungen.",
+        "Die Fachkraft greift nicht ein, weil Kinder ihre geschlechtsspezifischen Spielräume im Freispiel selbstständig gewählt haben.",
+        "Die Fachkraft trennt die Gruppe künftig täglich in feste Jungen- und Mädchenzeiten, um Spott am Spielort zu vermeiden."
       ],
       "correctIndices": [
         1
@@ -432,10 +432,10 @@
       "note": "Wissenschaftliche Einordnung von Othering, Kulturalisierung und Alltagsrassismus"
     },
     {
-      "title": "Intersektionalität – Aus Politik und Zeitgeschichte (APuZ 28–29/2020)",
-      "url": "https://www.bpb.de/system/files/dokument_pdf/APuZ_2020-28-29_online.pdf",
+      "title": "Intersektionalität: \"E.T. nach Hause telefonieren\"? (APuZ 16–17/2012)",
+      "url": "https://www.bpb.de/shop/zeitschriften/apuz/130420/intersektionalitaet-e-t-nach-hause-telefonieren/",
       "publisher": "Bundeszentrale für politische Bildung (bpb)",
-      "note": "Vertiefende Fachbeiträge zu Intersektionalität und mehrdimensionaler Diskriminierung"
+      "note": "Grundlegender APuZ-Fachbeitrag von Nana Adusei-Poku zu Intersektionalität und mehrdimensionaler Diskriminierung"
     }
   ]
 }

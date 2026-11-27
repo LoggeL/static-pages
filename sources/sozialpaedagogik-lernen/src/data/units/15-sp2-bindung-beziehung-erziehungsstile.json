@@ -393,10 +393,10 @@
       "difficulty": "vertiefung",
       "question": "Welche wissenschaftliche Zuordnung der Bindungsklassifikationen im Fremde-Situation-Test ist fachlich korrekt?",
       "options": [
-        "Mary Ainsworth et al. beschrieben zunächst drei organisierte Muster (sicher, unsicher-vermeidend, unsicher-ambivalent); Mary Main und Judith Solomon ergänzten 1986 das desorganisierte Muster.",
+        "Ainsworth et al. beschrieben drei organisierte Muster (sicher, vermeidend, ambivalent); Main und Solomon ergänzten 1986 das desorganisierte Muster.",
         "Diana Baumrind und Kurt Lewin entwickelten die vier Bindungstypen auf Basis von Gruppenbeobachtungen in Kindergärten.",
-        "Mary Ainsworth unterschied lediglich zwischen sicherer und desorganisierter Bindung; Bowlby ergänzte später vermeidend und ambivalent.",
-        "John Bowlby entwickelte den Fremde-Situation-Test und klassifizierte darin alle vier Bindungstypen zugleich."
+        "Mary Ainsworth unterschied lediglich sichere und desorganisierte Bindung; Bowlby ergänzte später vermeidend und ambivalent.",
+        "John Bowlby entwickelte den Fremde-Situation-Test und beschrieb darin alle vier Bindungsmuster in einer gemeinsamen Studie."
       ],
       "correctIndices": [
         0
@@ -443,15 +443,15 @@
       "difficulty": "basis",
       "question": "Wie beschreibt John Bowlby das Zusammenspiel von Bindungssystem und Explorationssystem?",
       "options": [
-        "Beide Systeme sind stets gleichzeitig maximal aktiv, insbesondere bei großer Angst.",
+        "Beide Systeme sind in jeder Situation gleich stark aktiv, unabhängig von Angst oder Müdigkeit.",
         "Das Explorationssystem verdrängt das Bindungsbedürfnis bereits ab dem zweiten Lebensmonat dauerhaft.",
-        "Das Bindungssystem wird nur in Konflikten mit Gleichaltrigen aktiviert, nicht bei Trennung oder Müdigkeit.",
-        "Erst wenn das aktivierte Bindungssystem durch eine vertraute Bezugsperson beruhigt ist („sicherer Hafen“), kann das Kind die Umwelt neugierig erkunden („sichere Basis“)."
+        "Das Bindungssystem wird nur bei neuen Gruppenregeln aktiviert, nicht bei Trennung, Schmerz oder Müdigkeit.",
+        "Erst wenn das Bindungssystem durch eine Bezugsperson beruhigt ist, kann das Kind frei explorieren."
       ],
       "correctIndices": [
         3
       ],
-      "explanation": "Bindungs- und Explorationssystem funktionieren wie eine Wippe: Ist das Bindungssystem durch Stress, Trennung oder Müdigkeit aktiviert, sucht das Kind Schutz. Erst nach emotionaler Beruhigung wird Energie für freies Spielen und Lernen frei."
+      "explanation": "Bindungs- und Explorationssystem funktionieren wie eine Wippe: Ist das Bindungssystem durch Stress, Trennung oder Müdigkeit aktiviert, sucht das Kind Schutz („sicherer Hafen“). Erst nach emotionaler Beruhigung wird Energie für freies Spielen und Lernen frei („sichere Basis“)."
     },
     {
       "id": "v2-q6",
@@ -459,10 +459,10 @@
       "difficulty": "vertiefung",
       "question": "Was ist ein gemeinsamer fachlicher Grundsatz elternbegleiteter, strukturierter Eingewöhnungsmodelle wie dem Berliner und dem Münchener Modell?",
       "options": [
-        "Die Fachkraft ersetzt schrittweise die Eltern als primäre Bindungsperson des Kindes.",
-        "Der Übergang erfolgt elternbegleitet und schrittweise, orientiert an den Signalen des Kindes, damit die Fachkraft als verlässliche sekundäre Bezugsperson aufgebaut werden kann.",
-        "Trennungen erfolgen nach einem starren Zeitplan am zweiten Tag – unabhängig davon, ob das Kind sich beruhigen lässt.",
-        "Die Eltern verabschieden sich am ersten Tag ohne Vorankündigung, damit das Kind sich rasch an die Einrichtung gewöhnt."
+        "Die Fachkraft übernimmt nach der ersten Woche schrittweise die Rolle der primären Bindungsperson.",
+        "Der Übergang erfolgt elternbegleitet und orientiert an den Signalen des Kindes zum Aufbau einer sekundären Beziehung.",
+        "Trennungen erfolgen verbindlich nach einem festen Zeitplan am zweiten Tag, damit Kinder sich rasch anpassen.",
+        "Die Eltern verabschieden sich an den ersten Tagen unbemerkt, um akuten Trennungsschmerz möglichst gering zu halten."
       ],
       "correctIndices": [
         1
@@ -521,9 +521,9 @@
     },
     {
       "title": "Disorganized attachment in infancy: a review of the phenomenon and its implications for clinicians and policy-makers",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/28745146/",
-      "publisher": "Attachment & Human Development / PubMed (Granqvist et al., 2017)",
-      "note": "Internationaler Forschungskonsens: desorganisierte Bindung weder feste Eigenschaft noch verlässlicher Indikator für Misshandlung"
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5600694/",
+      "publisher": "Attachment & Human Development / PMC (Granqvist et al., 2017)",
+      "note": "Internationaler Forschungskonsens (Volltext): desorganisierte Bindung weder feste Eigenschaft noch verlässlicher Indikator für Misshandlung"
     },
     {
       "title": "Do the associations of parenting styles with behavior problems and academic achievement vary by culture? Results from a meta-analysis",

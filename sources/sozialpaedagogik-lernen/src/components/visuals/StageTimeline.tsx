@@ -20,7 +20,7 @@ export const StageTimeline: React.FC<{ block: VisualBlock }> = ({ block }) => {
         <div className="overflow-x-auto pb-1">
           <div
             className="relative pt-2"
-            style={{ minWidth: items.length > 3 ? `${items.length * 105}px` : undefined }}
+            style={{ minWidth: items.length > 3 ? `${items.length * 130}px` : undefined }}
           >
             <div className="absolute left-4 right-4 top-6 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700">
               <div
@@ -37,8 +37,9 @@ export const StageTimeline: React.FC<{ block: VisualBlock }> = ({ block }) => {
                   <button
                     key={item.id || idx}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveIdx(idx)}
-                    className="group flex flex-col items-center text-center focus:outline-none"
+                    className="group flex flex-col items-center rounded-xl p-1 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     <div
                       className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-bold transition-all ${
@@ -57,7 +58,7 @@ export const StageTimeline: React.FC<{ block: VisualBlock }> = ({ block }) => {
                       </span>
                     )}
                     <span
-                      className={`mt-1 line-clamp-2 text-[11px] font-semibold leading-tight sm:text-xs ${
+                      className={`mt-1 line-clamp-3 break-words text-[11px] font-semibold leading-tight sm:text-xs ${
                         isActive
                           ? 'text-indigo-700 dark:text-indigo-300'
                           : 'text-slate-600 dark:text-slate-400'

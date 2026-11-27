@@ -355,10 +355,10 @@
       "difficulty": "vertiefung",
       "question": "Wodurch unterscheiden sich Reggio-Pädagogik und Montessori-Pädagogik insbesondere in ihrem Material- und Lernverständnis?",
       "options": [
-        "Montessori verzichtet vollständig auf strukturierte Materialien, während Reggio ausschließlich standardisierte Testbögen nutzt.",
-        "In der Reggio-Pädagogik übernimmt die Fachkraft den Frontalunterricht, während Montessori nur im Wald stattfindet.",
-        "Montessori arbeitet mit klar strukturierten Entwicklungsmaterialien (Isolation der Schwierigkeit, integrierte Fehlerkontrolle), während Reggio stärker auf offene, ästhetische Materialien, Gruppenprojekte und sichtbare Dokumentation setzt.",
-        "Beide Konzepte lehnen das Bild vom aktiven, kompetenten Kind ausdrücklich ab."
+        "Montessori verzichtet vollständig auf vorstrukturierte Materialien, während Reggio ausschließlich mit standardisierten Beobachtungsbögen arbeitet.",
+        "In der Reggio-Pädagogik übernimmt die Fachkraft vor allem direkte Instruktion im Stuhlkreis, während Montessori nur im Naturraum stattfindet.",
+        "Montessori nutzt fehlerkontrollierte Entwicklungsmaterialien in geordneter Umgebung, Reggio offene Materialien, Projekte und Dokumentation.",
+        "Montessori versteht Kinder als eigenständige Lernende, während Reggio das Kind vorwiegend als passiven Empfänger von Wissensvermittlung sieht."
       ],
       "correctIndices": [
         2
@@ -389,10 +389,10 @@
       "difficulty": "basis",
       "question": "Was bedeutet in der Reggio-Pädagogik das bekannte Leitmotiv vom Raum als „drittem Erzieher“?",
       "options": [
-        "Eine ästhetische, anregende, transparente und kindgerechte Raumgestaltung stößt eigenständiges Forschen, Begegnung und Bildung unmittelbar mit an.",
-        "Die Raumgestaltung ersetzt persönliche Beziehungen zu Fachkräften und anderen Kindern vollständig.",
-        "Räume dürfen während eines gesamten Kita-Jahres nicht verändert werden.",
-        "In jedem Gruppenraum müssen immer genau drei erwachsene Fachkräfte anwesend sein."
+        "Eine ästhetische, zugängliche Raumgestaltung regt eigenständiges Forschen, Begegnung und Bildungsprozesse unmittelbar mit an.",
+        "Die durchdachte Raumausstattung ersetzt im Alltag weitgehend die kontinuierliche Begleitung und Beziehung zu Fachkräften.",
+        "Einmal ästhetisch eingerichtete Räume bleiben während eines gesamten Kita-Jahres unverändert, um Verlässlichkeit zu wahren.",
+        "In jedem Funktionsraum müssen neben den Kindern gleichzeitig mindestens drei pädagogische Fachkräfte verlässlich mitarbeiten."
       ],
       "correctIndices": [
         0
@@ -405,10 +405,10 @@
       "difficulty": "vertiefung",
       "question": "Was zeichnet die Waldpädagogik im Vergleich zu einer klassischen Innenraum-Kita besonders aus – und welcher Reflexionspunkt gehört dazu?",
       "options": [
-        "Waldpädagogik eignet sich ausschließlich für Kinder ohne besonderen Förderbedarf.",
-        "Offene Naturmaterialien fördern ganzheitlich Bewegung, Kreativität, Sinne und BNE; zugleich braucht es eine Schutzunterkunft, klare Sicherheitsstandards und bewusste Angebote u. a. für Literacy und Ruhe.",
-        "Kinder nutzen ausschließlich elektronische Lernmedien im Wald; Bewegung spielt kaum eine Rolle.",
-        "Waldkindergärten benötigen keine pädagogische Konzeption und keine Aufsichtspflicht."
+        "Waldpädagogik eignet sich konzeptionell ausschließlich für Kinder ohne besonderen Förderbedarf oder motorische Einschränkungen.",
+        "Naturmaterialien fördern Bewegung, Sinne und BNE; zugleich braucht es Schutzhütte, Sicherheitsstandards sowie Angebote für Literacy und Ruhe.",
+        "Der Fokus liegt auf digitalen Bestimmungs-Apps und Arbeitsblättern im Wald; freies Spiel und Bewegung treten konzeptionell deutlich zurück.",
+        "Durch den Aufenthalt in der freien Natur entfallen eine verschriftlichte Konzeption sowie verbindliche Aufsichts- und Sicherheitsstandards."
       ],
       "correctIndices": [
         1
@@ -421,10 +421,10 @@
       "difficulty": "pruefung",
       "question": "Ein 14-jähriger Jugendlicher in einer Wohngruppe berichtet frustriert von häufigen Konflikten in der Schule. Die Erzieherin fragt: „Gibt es Tage oder Fächer, an denen es schon ein Stück besser läuft? Was machst du da anders – und was hilft dir dabei?“ Welchem Ansatz entspricht diese Fragetechnik?",
       "options": [
-        "Dem autoritär-sanktionsorientierten Erziehungsansatz.",
-        "Der strengen Sinnesmaterial-Methodik nach Maria Montessori.",
-        "Einem rein defizitorientierten Screeningverfahren.",
-        "Dem lösungsorientierten Ansatz nach Steve de Shazer und Insoo Kim Berg (Fokus auf Ausnahmen und Ressourcen)."
+        "Dem autoritär-konfrontativen Erziehungsansatz mit klarem Regelkatalog.",
+        "Der strukturierten Sinnes- und Materialdidaktik nach Maria Montessori.",
+        "Einem rein defizitorientierten Screening- und Diagnoseverfahren.",
+        "Dem lösungsorientierten Ansatz nach Steve de Shazer und Insoo Kim Berg."
       ],
       "correctIndices": [
         3
@@ -440,9 +440,9 @@
       "note": "Originäre Darstellung der fünf Dimensionen, 16 Grundsätze und Leitziele des Situationsansatzes"
     },
     {
-      "title": "Alltag mit dem Situationsansatz",
+      "title": "„Das macht’s echt leichter!“ – den Alltag mit dem Situationsansatz gestalten",
       "url": "https://www.kita-fachtexte.de/fileadmin/Redaktion/Publikationen/KiTaFT_Macha_2018_AlltagmitdemSituationsansatz.pdf",
-      "publisher": "Kita-Fachtexte / WiFF (Klaudia Macha, 2018)",
+      "publisher": "Kita-Fachtexte / WiFF (Katrin Macha, Aleksandra Bielesza & Robert Friedrich, 2018)",
       "note": "Studientext zur Entwicklung, Abgrenzung und praktischen Umsetzung des Situationsansatzes (PDF)"
     },
     {

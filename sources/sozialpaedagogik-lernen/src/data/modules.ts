@@ -174,7 +174,7 @@ export const CURRICULUM_MODULES: CurriculumModuleMeta[] = [
     inClassroomExample: 120,
     counselingHours: 40,
     description:
-      'Reflexion von Biografie, Rolle und Werten, Nähe & Distanz, Feedback, Psychohygiene, Burnout-Prävention und Supervision (inkl. 40 Std. Beratung).',
+      'Reflexion von Biografie, Rolle und Werten, Nähe & Distanz, Feedback, Psychohygiene, Burnout-Prävention, Kollegiale Fallberatung und Supervision.',
     colorClass: 'from-teal-500 to-emerald-600',
     badgeClass: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200',
     pdfPages: 'S. 20–21',
@@ -266,7 +266,7 @@ export const CURRICULUM_MODULES: CurriculumModuleMeta[] = [
   },
   {
     code: 'S-SP-7',
-    title: 'Prozesse religiöser (7a/7b) oder ethisch-philosophischer Bildung (7c)',
+    title: 'Religionspädagogik und ethisch-philosophische Bildung',
     shortTitle: 'Religion & Ethik',
     area: 'sp-pflicht',
     hoursVzTz: 120,
@@ -308,7 +308,7 @@ export const CURRICULUM_MODULES: CurriculumModuleMeta[] = [
     selfLearningExample: 0,
     inClassroomExample: 240,
     description:
-      'Individuelle Profilbildung: je mind. 80 Std. Vertiefung in einem Bildungsbereich/Querschnittsthema sowie in einem Arbeitsfeld/einer Zielgruppe inkl. Praktikum.',
+      'Individuelle Schwerpunktbildung: Systemische Resilienzförderung sowie Vertiefung in Arbeitsfeldern wie Kita, Hort, Ganztagsschule, Hilfen zur Erziehung und Offene Jugendarbeit.',
     colorClass: 'from-violet-500 to-purple-700',
     badgeClass: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200',
     pdfPages: 'S. 48–49',

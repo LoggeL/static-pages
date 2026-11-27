@@ -28,6 +28,7 @@ export const DialogueSimulator: React.FC<{ block: VisualBlock }> = ({ block }) =
             <button
               key={item.id || idx}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveIdx(idx)}
               className={`flex items-start gap-2.5 rounded-2xl border p-3 text-left transition ${
                 isActive

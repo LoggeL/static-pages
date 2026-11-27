@@ -6,7 +6,7 @@
   "unitRole": "core",
   "curriculumRef": "S-FÜ-4 · Infektionsschutz (§ 34 IfSG), Kinder- & Zivilisationskrankheiten, Diagnostik & naturwissenschaftliches Forschen (Lehrplan RLP 2024)",
   "title": "Infektionsschutz, Gesundheit, Beobachtungsauswertung & Forschen",
-  "subtitle": "IfSG §§ 20, 34 & 36, Kinderkrankheiten & Hygiene, Salutogenese, Screenings und Alltagsphänomene",
+  "subtitle": "IfSG §§ 20, 34 & 36, Kinderkrankheiten & Hygiene, Erste Hilfe, Statistik/Testgüte und Alltagsphänomene",
   "year": "2./3. Jahr",
   "estimatedMinutes": 30,
   "hoursRef": "80 Std. (Teil 2/2)",
@@ -15,11 +15,11 @@
     "Prävention",
     "BNE"
   ],
-  "summary": "Naturwissenschaftliches und gesundheitsbezogenes Grundlagenwissen schützt Kinder unmittelbar im Alltag und eröffnet faszinierende Lernanlässe. Diese Einheit erklärt die verbindlichen Vorgaben des Infektionsschutzgesetzes (§§ 20, 34, 36 IfSG) samt RKI-Wiederzulassungsregeln und Hygienepraxis, grenzt akute Kinderkrankheiten sauber von multifaktoriellen Zivilisationskrankheiten ab, zeigt die kritische Einordnung von Entwicklungsscreenings und übersetzt naturwissenschaftliche Alltagsphänomene in ko-konstruktives forschendes Lernen.",
+  "summary": "Naturwissenschaftliches und gesundheitsbezogenes Grundlagenwissen schützt Kinder unmittelbar im Alltag und eröffnet faszinierende Lernanlässe. In dieser Einheit lernst du die verbindlichen Vorgaben des Infektionsschutzgesetzes (§§ 20, 34, 36 IfSG) samt RKI-Wiederzulassungsregeln und Hygienepraxis kennen, grenzt Kinder- von Zivilisationskrankheiten ab, sicherst akute Notfälle über Erste Hilfe und Verbandbuch ab, ordnest statistische Kennwerte und Testgütekriterien sauber ein und übersetzt Alltagsphänomene in forschendes Lernen.",
   "learningGoals": [
     "Ich kann die rechtlichen Pflichten in Gemeinschaftseinrichtungen nach §§ 20, 34 und 36 IfSG (Betretungsverbote, Meldepflichten, Masernschutz, Hygieneplan und RKI-Wiederzulassungsempfehlungen) im Alltag sicher anwenden.",
-    "Ich kann akute Infektionskrankheiten im Kindesalter von nicht-übertragbaren, multifaktoriellen Zivilisationskrankheiten abgrenzen und gesundheitsförderliche Maßnahmen nach dem Salutogenese- und Präventionskonzept begründen.",
-    "Ich kann mathematisch-statistische Kennwerte aus Entwicklungsbeobachtungen und Screenings (z. B. Normwerte, Perzentilen) als Orientierungshilfe einordnen, ohne unzulässige medizinische Diagnosen zu stellen.",
+    "Ich kann akute Infektionskrankheiten im Kindesalter von multifaktoriellen Zivilisationskrankheiten abgrenzen, gesundheitsförderliche Maßnahmen nach der Salutogenese begründen sowie bei akuten Unfällen/Notfällen nach Erste-Hilfe-, Verbandbuch- und Medikamentenregeln handeln.",
+    "Ich kann statistische Kennwerte und Darstellungen (Mittelwert, Median, Perzentilen, Balken-/Linien-/Kreisdiagramme) sowie Testgütekriterien (Objektivität, Reliabilität, Validität) aus Beobachtungen kritisch einordnen, ohne medizinische Diagnosen zu stellen.",
     "Ich kann naturwissenschaftliche Alltagsphänomene (z. B. Wasser, Auftrieb, Licht, Magnetismus) im Kreislauf des forschenden Lernens mit früher Mathematik und BNE altersgerecht gestalten."
   ],
   "sections": [
@@ -33,31 +33,31 @@
         "RKI-Wiederzulassungsempfehlungen: Fachliche Richtschnur für die Rückkehr nach Erkrankung (inkl. Unterscheidung, wann ein ärztliches Urteil nötig ist).",
         "§ 36 & § 20 Abs. 8–9 IfSG: Pflicht zum einrichtungsinternen Hygieneplan und zum Masernschutznachweis für betreute Kinder ab 1 Jahr sowie nach 1970 geborenes Personal."
       ],
-      "praxisTip": "Halten Sie die aktuelle RKI-Wiederzulassungstabelle und den internen Hygieneplan griffbereit im Teamzimmer – und nutzen Sie im Krankheitsfall sachliche, wertfreie Formulierungen gegenüber Eltern (‚Unser Kind hatte zweimal Durchfall, deshalb greift unser Infektionsschutz nach § 34 IfSG‘ statt ‚Es hat sicher Noroviren‘)."
+      "praxisTip": "Halte die aktuelle RKI-Wiederzulassungstabelle und den internen Hygieneplan griffbereit im Teamzimmer – und nutze im Krankheitsfall sachliche, wertfreie Formulierungen gegenüber Eltern (‚Ihr Kind hatte heute zweimal Durchfall, deshalb greift unser Infektionsschutz nach § 34 IfSG‘ statt ‚Es hat sicher Noroviren‘)."
     },
     {
-      "heading": "Kinderkrankheiten, Zivilisationskrankheiten und Salutogenese",
-      "keyTakeaway": "Während akute Kinderkrankheiten erregerbedingt sind und über Impfungen und Basishygiene eingedämmt werden, sind Zivilisationskrankheiten multifaktoriell bedingt – wirksame Prävention stärkt Schutzfaktoren und Lebensräume ohne Stigmatisierung.",
-      "body": "Gesundheitsförderung in der Sozialpädagogik unterscheidet zwei ganz verschiedene Gruppen von Gesundheitsfragen. Akute Infektionskrankheiten im Kindesalter (klassische Kinderkrankheiten wie Masern, Windpocken, Mumps, Röteln, Keuchhusten oder häufige Kita-Infekte wie Scharlach, Ringelröteln und Hand-Fuß-Mund-Krankheit) werden durch Viren oder Bakterien ausgelöst. Gegen viele schwere Erreger schützen die von der STIKO empfohlenen Schutzimpfungen – ein hoher Impfschutz schützt über den Gemeinschaftsschutz auch Kinder, die medizinisch nicht geimpft werden können. Gegen nicht impfpräventable Infekte (z. B. Scharlach, Noroviren, Hand-Fuß-Mund) bildet konsequente Basishygiene (gründliches Händewaschen, Lüften, Wickelhygiene) den wichtigsten Schutz. Davon deutlich zu unterscheiden sind nicht-übertragbare chronische Zivilisationskrankheiten wie starkes Übergewicht (Adipositas), Haltungs- und Bewegungsschwächen, Karies oder Typ-2-Diabetes. Sie entstehen nicht monokausal durch ‚falsches Elternverhalten‘, sondern multifaktoriell im Zusammenspiel von genetischen Anlagen, sozialen Lebenslagen, bewegungsarmen Umwelten, Ernährungsangeboten und dauerhaftem Stress (neurologische Entwicklungsbesonderheiten wie ADHS zählen ausdrücklich nicht zu den Zivilisationskrankheiten!). Das Gesundheitsmodell der Salutogenese nach Aaron Antonovsky fragt deshalb danach, was Kinder gesund erhält – insbesondere durch Stärkung des Kohärenzgefühls (Verstehbarkeit, Handhabbarkeit, Sinnhaftigkeit). In der Praxis verbindet wirksame Primärprävention Verhaltensprävention (z. B. Freude an Bewegung, Wassertrinken, Zähneputzen) mit Verhältnisprävention (bewegungsfreundliche Räume, ausgewogene Kita-Verpflegung nach DGE-Qualitätsstandards, verlässliche Ruhephasen).",
+      "heading": "Kinderkrankheiten, Zivilisationskrankheiten, Salutogenese & Erste Hilfe",
+      "keyTakeaway": "Während akute Kinderkrankheiten erregerbedingt sind und über Impfungen und Basishygiene eingedämmt werden, sind Zivilisationskrankheiten multifaktoriell bedingt – und im Notfall schützen Erste Hilfe, Notruf 112, Verbandbuch und klare Medikamenten-Grenzen.",
+      "body": "Gesundheitsförderung in der Sozialpädagogik unterscheidet zwei ganz verschiedene Gruppen von Gesundheitsfragen. Akute Infektionskrankheiten im Kindesalter (klassische Kinderkrankheiten wie Masern, Windpocken, Mumps, Röteln, Keuchhusten oder häufige Kita-Infekte wie Scharlach, Ringelröteln und Hand-Fuß-Mund-Krankheit) werden durch Viren oder Bakterien ausgelöst. Gegen viele schwere Erreger schützen die von der STIKO empfohlenen Schutzimpfungen – ein hoher Impfschutz schützt über den Gemeinschaftsschutz auch Kinder, die medizinisch nicht geimpft werden können. Gegen nicht impfpräventable Infekte (z. B. Scharlach, Noroviren, Hand-Fuß-Mund) bildet konsequente Basishygiene (gründliches Händewaschen, Lüften, Wickelhygiene) den wichtigsten Schutz. Davon deutlich zu unterscheiden sind nicht-übertragbare chronische Zivilisationskrankheiten wie starkes Übergewicht (Adipositas), Haltungs- und Bewegungsschwächen, Karies oder Typ-2-Diabetes. Sie entstehen nicht monokausal durch ‚falsches Elternverhalten‘, sondern multifaktoriell im Zusammenspiel von genetischen Anlagen, sozialen Lebenslagen, bewegungsarmen Umwelten, Ernährungsangeboten und dauerhaftem Stress (neurologische Entwicklungsbesonderheiten wie ADHS zählen ausdrücklich nicht zu den Zivilisationskrankheiten!). Das Gesundheitsmodell der Salutogenese nach Aaron Antonovsky fragt deshalb danach, was Kinder gesund erhält – insbesondere durch Stärkung des Kohärenzgefühls (Verstehbarkeit, Handhabbarkeit, Sinnhaftigkeit). In der Praxis verbindet wirksame Primärprävention Verhaltensprävention (z. B. Freude an Bewegung, Wassertrinken, Zähneputzen) mit Verhältnisprävention (bewegungsfreundliche Räume, ausgewogene Kita-Verpflegung nach DGE-Qualitätsstandards, verlässliche Ruhephasen). Ebenso unverzichtbar ist sicheres Handeln bei akuten Unfällen und Notfällen: Bei schweren Verletzungen, Atemnot, Bewusstlosigkeit oder starken allergischen Reaktionen gilt sofort Ruhe bewahren, das Kind geschützt erstversorgen (regelmäßige Erste-Hilfe-am-Kind-Fortbildung) und unverzüglich den Notruf 112 absetzen sowie die Eltern verständigen. Jede Erste-Hilfe-Leistung – auch bei kleinen Schürfwunden – wird lückenlos und datenschutzkonform im Verbandbuch dokumentiert (Aufbewahrung mind. fünf Jahre als Nachweis für die Unfallkasse bzw. Unfallanzeige). Zudem gilt eine klare Grenze bei Medikamenten: Arzneimittel und Salben gehören nicht in den Verbandkasten; eine regelmäßige oder Bedarfsmedikation erfolgt niemals eigenmächtig, sondern ausschließlich bei klarer ärztlicher Verordnung, schriftlicher Elternvereinbarung und dokumentierter Einzelgabe (DGUV).",
       "bulletPoints": [
         "Infektionskrankheiten: Erregerbedingt; Schutz durch STIKO-Impfungen (inkl. Gemeinschaftsschutz) und alltagspraktische Basishygiene.",
         "Zivilisationskrankheiten (z. B. Adipositas, Karies, Haltungsschwächen): Nicht ansteckend, multifaktoriell bedingt – keine vereinfachenden Schuldzuweisungen an Familien.",
-        "Präventionsstufen: Primärprävention (Gesundheit stärken, bevor Krankheit entsteht), Sekundärprävention (Früherkennung), Tertiärprävention (Folgeschäden mindern).",
-        "Salutogenese & Verhältnisprävention: Gesundheitsförderliche Räume, Bewegung, Ernährung und Stressreduktion fest im Kita- und Hortalltag verankern."
+        "Salutogenese & Präventionsstufen: Primär-, Sekundär- und Tertiärprävention verbinden Verhaltens- und Verhältnisprävention im Kita-Alltag.",
+        "Erste Hilfe & Notfälle: Bei akuter Gefahr Notruf 112, Kind absichern, jede Hilfeleistung im Verbandbuch dokumentieren und keine eigenmächtige Medikamentengabe ohne ärztliche Verordnung und schriftliche Elternvereinbarung."
       ],
-      "praxisTip": "Gestalten Sie Gesundheitsförderung lustvoll und inklusiv: Gemeinsames Gemüseschnippeln, freie Bewegungsbaustellen und ungesüßte Getränke für alle wirken nachhaltiger als Belehrungen über ‚ungesundes Essen‘."
+      "praxisTip": "Gestalte Gesundheitsförderung lustvoll und inklusiv: Gemeinsames Gemüseschnippeln, freie Bewegungsbaustellen und ungesüßte Getränke für alle wirken nachhaltiger als Belehrungen über ‚ungesundes Essen‘ – und prüfe einmal im Monat gemeinsam im Team, ob Verbandkasten, Notrufplan und Verbandbuch vollständig griffbereit sind."
     },
     {
-      "heading": "Mathematisch-statistische Grundlagen bei Entwicklungsbeobachtungen und Screenings",
-      "keyTakeaway": "Standardisierte Beobachtungsbögen und Perzentilen liefern wertvolle Anhaltspunkte – sie sind jedoch stets kontextbezogen einzuordnen und ersetzen weder qualitative Alltagsbeobachtung noch medizinische Diagnostik.",
-      "body": "In Kindertageseinrichtungen und der Jugendhilfe kommen neben freien Alltagsbeobachtungen auch strukturierte Beobachtungs- und Einschätzverfahren zum Einsatz (z. B. sprach- oder entwicklungsbezogene Beobachtungsbögen oder das Verstehen von Perzentilenkurven im Dialog mit Fachdiensten). Mathematisch-statistische Grundbegriffe helfen Fachkräften, solche Angaben realistisch zu lesen: Ein Mittelwert (Durchschnitt) fasst viele Werte zusammen, sagt aber allein nichts über die normale Streuung (Spannweite) aus – gerade in der frühen Kindheit ist die normale Entwicklungsbandbreite sehr groß! Ein Prozentrang bzw. eine Perzentile (z. B. 25. Perzentile) gibt an, wie viel Prozent einer altersgleichen Vergleichsgruppe denselben oder einen niedrigeren Wert erreichen; Abweichungen an den Rändern sind ein Anlass zur genaueren Beobachtung, aber noch keine Krankheit. Entscheidend für die professionelle Haltung ist die doppelte Grenze von Screenings: Erstens zeigen standardisierte Bögen immer nur eine Momentaufnahme unter bestimmten Bedingungen (Tagesform, Mehrsprachigkeit, Vertrautheit der Situation können Ergebnisse stark beeinflussen). Zweitens dürfen pädagogische Fachkräfte niemals medizinische oder klinische Diagnosen stellen. Erst die Triangulation – also das Zusammenführen strukturierter Beobachtungen, mehrerer qualitativer Alltagsszenen, kollegialer Reflexion und der Perspektive der Eltern – erlaubt begründete pädagogische Förderimpulse oder eine behutsame Empfehlung zur kinderärztlichen bzw. fachlichen Abklärung.",
+      "heading": "Statistische Kennwerte, Diagrammarten & Testgütekriterien bei Beobachtungen",
+      "keyTakeaway": "Mittelwert, Median, Perzentilen und Diagramme machen Entwicklungsdaten anschaulich, während Objektivität, Reliabilität und Validität zeigen, wie aussagekräftig ein Verfahren ist – medizinische Diagnosen ersetzen Screenings jedoch nie.",
+      "body": "In Kindertageseinrichtungen und der Jugendhilfe kommen neben freien Alltagsbeobachtungen auch strukturierte Beobachtungs- und Einschätzverfahren zum Einsatz (z. B. sprach- oder entwicklungsbezogene Beobachtungsbögen oder das Verstehen von Perzentilenkurven im Dialog mit Fachdiensten). Mathematisch-statistische Grundbegriffe helfen Fachkräften, solche Angaben realistisch zu lesen: Der arithmetische Mittelwert (Durchschnitt) fasst alle Messwerte zusammen, reagiert aber empfindlich auf extreme Einzelwerte (Ausreißer); der Median (Zentralwert, der eine geordnete Reihe genau halbiert) bleibt gegenüber einzelnen Ausreißern deutlich robuster. Gerade in der frühen Kindheit ist zudem die normale Streuung (Spannweite) sehr groß! Ein Prozentrang bzw. eine Perzentile (z. B. 25. Perzentile) gibt an, wie viel Prozent einer altersgleichen Vergleichsgruppe denselben oder einen niedrigeren Wert erreichen; Abweichungen an den Rändern sind ein Anlass zur genaueren Beobachtung, aber noch keine Krankheit. Auch Diagrammarten sollten sachgerecht gewählt werden: Balken- oder Säulendiagramme vergleichen Kategorien oder Gruppen auf einen Blick, Liniendiagramme machen Entwicklungsverläufe über die Zeit sichtbar und Kreisdiagramme zeigen Anteile an einem Ganzen (z. B. 100 %). Um die Qualität eines Beobachtungs- oder Testverfahrens zu beurteilen, dienen drei klassische Testgütekriterien: Objektivität (das Ergebnis hängt nicht davon ab, wer beobachtet oder auswertet), Reliabilität (Messzuverlässigkeit bzw. Wiederholungsgenauigkeit unter gleichen Bedingungen) und Validität (Gültigkeit: Misst das Instrument wirklich genau das Merkmal, das es vorgibt zu messen?). Entscheidend für die professionelle Haltung bleibt die doppelte Grenze von Screenings: Erstens zeigen standardisierte Bögen immer nur eine Momentaufnahme unter bestimmten Bedingungen (Tagesform, Mehrsprachigkeit, Vertrautheit der Situation können Ergebnisse stark beeinflussen). Zweitens dürfen pädagogische Fachkräfte niemals medizinische oder klinische Diagnosen stellen. Erst die Triangulation – also das Zusammenführen strukturierter Beobachtungen, mehrerer qualitativer Alltagsszenen, kollegialer Reflexion und der Perspektive der Eltern – erlaubt begründete pädagogische Förderimpulse oder eine behutsame Empfehlung zur kinderärztlichen bzw. fachlichen Abklärung.",
       "bulletPoints": [
-        "Normwerte und Streuung: Große individuelle Entwicklungsbandbreiten bei Kindern stets mitdenken statt starr am Durchschnitt zu messen.",
-        "Perzentilen / Prozentränge: Relativer Vergleich mit einer altersgleichen Bezugsgruppe – Orientierungswert, kein Stempel.",
-        "Kontextsensible Auswertung: Tagesform, Mehrsprachigkeit, Eingewöhnungsphase und kulturelle Vorerfahrungen kritisch einbeziehen.",
-        "Triangulation statt Fehldiagnose: Strukturierte Bögen mit qualitativen Alltagsbeobachtungen und Elterngesprächen verbinden; medizinische Abklärung gehört in ärztliche Hände."
+        "Lage- und Streumaße: Mittelwert (ausreißerempfindlich), Median (robuster Zentralwert), Streuung und Perzentilen als Orientierungswerte statt starrer Normstempel.",
+        "Diagrammarten gezielt lesen: Balken-/Säulendiagramm (Kategorienvergleich), Liniendiagramm (Zeitverlauf), Kreisdiagramm (Anteile am Ganzen).",
+        "Drei Testgütekriterien: Objektivität (Auswertungsunabhängigkeit), Reliabilität (Zuverlässigkeit) und Validität (inhaltliche Gültigkeit).",
+        "Triangulation statt Fehldiagnose: Strukturierte Bögen unter Berücksichtigung von Tagesform und Mehrsprachigkeit mit Alltagsbeobachtungen und Elterngesprächen verbinden."
       ],
-      "praxisTip": "Wenn ein Beobachtungsbogen einen auffälligen Wert zeigt, prüfen Sie zuerst drei Fragen: ‚Hat das Kind die Aufgabe sprachlich verstanden?‘, ‚Wie war die Tagesform?‘ und ‚Zeigt sich dasselbe Bild auch im freien Spiel?‘"
+      "praxisTip": "Wenn ein Beobachtungsbogen einen auffälligen Wert zeigt, prüfe zuerst drei Fragen: ‚Hat das Kind die Aufgabe sprachlich verstanden?‘, ‚Wie war die Tagesform?‘ und ‚Zeigt sich dasselbe Bild auch im freien Spiel?‘"
     },
     {
       "heading": "Alltagsintegrierte naturwissenschaftliche Bildung und forschendes Lernen",
@@ -69,7 +69,7 @@
         "Frühe Mathematik im Alltag: Messen, Wiegen, Sortieren, Zählen, Schätzen und einfache Diagramme aus Natur- und Alltagsmaterialien.",
         "Verbindung zu BNE: Wasser, Wetter, Energie, Abfallkreisläufe und Artenvielfalt im nahen Lebensraum forschend erleben."
       ],
-      "praxisTip": "Legen Sie eine kleine mobile ‚Forscherkiste‘ mit Lupen, Messbechern, einer einfachen Balkenwaage, Magneten, Maßbändern und Klemmbrettern an – so können Kinder Alltagsfragen im Garten oder Gruppenraum sofort selbst untersuchen."
+      "praxisTip": "Lege eine kleine mobile ‚Forscherkiste‘ mit Lupen, Messbechern, einer einfachen Balkenwaage, Magneten, Maßbändern und Klemmbrettern an – so können Kinder Alltagsfragen im Garten oder Gruppenraum sofort selbst untersuchen."
     }
   ],
   "visualBlocks": [
@@ -107,7 +107,7 @@
           "badge": "§ 36 IfSG",
           "metric": "Alltagsstandard",
           "summary": "Jede Gemeinschaftseinrichtung legt verbindliche Verfahren zur Infektionshygiene schriftlich fest.",
-          "detail": "Regelt u. a. Händehygiene, Wickeltisch-Desinfektion, Umgang mit Lebensmitteln, Reinigung von Spielzeug, Lüften und Verhalten bei Erste Hilfe (Einmalhandschuhe).",
+          "detail": "Regelt u. a. Händehygiene, Wickeltisch-Desinfektion, Umgang mit Lebensmitteln, Reinigung von Spielzeug, Lüften und Verhalten bei Erster Hilfe (Einmalhandschuhe).",
           "example": "Nach jedem Wickelvorgang werden Auflage desinfiziert, Handschuhe sachgerecht entsorgt und Hände gewaschen."
         },
         {
@@ -174,7 +174,7 @@
       "kind": "process_flow",
       "title": "Kreislauf des forschenden Lernens im Kita- und Hortalltag",
       "subtitle": "Alltagsphänomene ko-konstruktiv, experimentell und mit früher Mathematik erschließen",
-      "centerLabel": "",
+      "centerLabel": "Forschungszyklus",
       "leftPole": "",
       "rightPole": "",
       "isCycle": true,
@@ -222,50 +222,50 @@
     "title": "Magen-Darm in der Krippe und Eis-Forschung im Garten",
     "setting": "Kindertagesstätte mit Krippen- und Kindergartenbereich in Rheinland-Pfalz",
     "ageGroup": "Krippenkinder (1–2 Jahre) und Vorschulkinder (4–5 Jahre)",
-    "context": "In Ihrer Einrichtung fallen an einem Wintertag zwei sehr unterschiedliche naturwissenschaftlich-gesundheitliche Situationen an: Am Vormittag bekommen in der Krippengruppe innerhalb von zwei Stunden drei zweijährige Kinder plötzlich wässrigen Durchfall und Erbrechen. Eine Mutter möchte ihren Sohn dennoch am nächsten Morgen unbedingt wieder bringen, weil sie einen wichtigen Termin hat. Am Nachmittag entdecken Kinder der Vorschulgruppe im Garten vereiste Pfützen und fragen: ‚Warum ist der kleine Stein im Wasser untergegangen, aber das dicke Eisstück schwimmt oben?‘",
+    "context": "In deiner Einrichtung fallen an einem Wintertag zwei sehr unterschiedliche naturwissenschaftlich-gesundheitliche Situationen an: Am Vormittag bekommen in der Krippengruppe innerhalb von zwei Stunden drei zweijährige Kinder plötzlich wässrigen Durchfall und Erbrechen. Eine Mutter möchte ihren Sohn dennoch am nächsten Morgen unbedingt wieder bringen, weil sie einen wichtigen Termin hat. Am Nachmittag entdecken Kinder der Vorschulgruppe im Garten vereiste Pfützen und fragen: ‚Warum ist der kleine Stein im Wasser untergegangen, aber das dicke Eisstück schwimmt oben?‘",
     "steps": [
       {
         "situation": "Akute Brechdurchfall-Häufung bei Kindern unter sechs Jahren in der Krippe: Drei Zweijährige zeigen deutliche Symptome einer möglichen infektiösen Gastroenteritis.",
-        "prompt": "Wie handeln Sie rechtssicher nach Infektionsschutzgesetz (§§ 34, 36 IfSG) und RKI-Empfehlungen im Team und gegenüber den Eltern?",
+        "prompt": "Wie handelst du rechtssicher nach Infektionsschutzgesetz (§§ 34, 36 IfSG) und RKI-Empfehlungen im Team und gegenüber den Eltern?",
         "options": [
           {
-            "label": "Sie diagnostizieren gegenüber den Eltern sicher einen Norovirus-Ausbruch, hängen einen Aushang mit den Namen der drei erkrankten Kinder an die Eingangstür und warten mit der Information an die Leitung bis zum nächsten Tag.",
+            "label": "Du benennst gegenüber den Eltern klar Noroviren als Ursache, hängst eine Namensliste der drei erkrankten Kinder als Warnung an die Gruppentür und informierst die Leitung erst am nächsten Morgen gesammelt.",
             "quality": "teilweise",
             "feedback": "Mehrere schwere Fehler trotz guten Schutzwillens: Fachkräfte stellen keine medizinischen Diagnosen, ein öffentlicher Aushang mit Kindernamen verletzt den Datenschutz massiv (Aushänge über Infektionen erfolgen immer streng anonymisiert!), und die Information von Leitung und Gesundheitsamt duldet keinen Aufschub.",
             "theoryLink": "§ 34 Abs. 6 IfSG (unverzügliche Meldung), Datenschutz (DSGVO) & Grenzen pädagogischer Diagnostik"
           },
           {
-            "label": "Sie lassen das Kind der berufstätigen Mutter am nächsten Morgen aus Kulanz wieder in die Gruppe, solange es kein Fieber mehr hat, um die Familie nicht unter Druck zu setzen.",
+            "label": "Du lässt das Kind der berufstätigen Mutter am nächsten Morgen vorübergehend wieder in die Gruppe, solange es kein Fieber mehr hat und wach wirkt, um die Familie bei ihrem wichtigen Termin nicht zusätzlich zu belasten.",
             "quality": "problematisch",
             "feedback": "Gesetzlich unzulässig und hoch ansteckend! Bei Kindern unter sechs Jahren greift § 34 Abs. 1 Satz 3 IfSG zwingend – auch bei abklingenden Beschwerden werden Erreger (z. B. Noro- oder Rotaviren) häufig weiter ausgeschieden und gefährden die gesamte Gruppe.",
             "theoryLink": "§ 34 Abs. 1 S. 3 IfSG (zwingendes Betretungsverbot) & RKI-Empfehlungen"
           },
           {
-            "label": "Sie isolieren die betroffenen Kinder liebevoll und geschützt unter Beobachtung, setzen sofort den Hygieneplan um (Einmalhandschuhe, sachgerechte Desinfektion, Händehygiene), informieren die Eltern zur zeitnahen Abholung sowie die Einrichtungsleitung wegen der Meldepflicht nach § 34 Abs. 6 IfSG an das Gesundheitsamt und erklären der Mutter sachlich, dass bei U6-Kindern mit infektiöser Gastroenteritis ein gesetzliches Betretungsverbot (§ 34 Abs. 1 S. 3 IfSG) gilt und eine Wiederzulassung nach RKI-Empfehlung erst nach ausreichender Symptomfreiheit (i. d. R. 48 Stunden) erfolgt.",
+            "label": "Du betreust die Kinder geschützt bis zur Abholung, setzt den Hygieneplan (§ 36 IfSG) um, veranlasst über die Leitung die Meldung ans Gesundheitsamt (§ 34 Abs. 6) und erklärst das U6-Betretungsverbot (§ 34 Abs. 1 S. 3, i. d. R. 48 Std. Symptomfreiheit).",
             "quality": "optimal",
-            "feedback": "Fachlich und rechtlich vorbildlich! Sie schützen alle Kinder und Mitarbeitenden konsequent, wenden § 34 Abs. 1 Satz 3 und Abs. 6 IfSG sowie § 36 IfSG präzise an, vermeiden eigene medizinische Diagnosen und kommunizieren gegenüber der Mutter klar, empathisch und rechtskonform.",
+            "feedback": "Fachlich und rechtlich vorbildlich! Du schützt alle Kinder und Mitarbeitenden konsequent, wendest § 34 Abs. 1 Satz 3 und Abs. 6 IfSG sowie § 36 IfSG präzise an, vermeidest eigene medizinische Diagnosen und kommunizierst gegenüber der Mutter klar, empathisch und rechtskonform.",
             "theoryLink": "§ 34 Abs. 1 S. 3 & Abs. 6 IfSG (Gastroenteritis bei U6-Kindern & Meldepflicht), § 36 IfSG (Hygieneplan), RKI-Wiederzulassungsempfehlungen"
           }
         ]
       },
       {
         "situation": "Naturwissenschaftliche Alltagsfrage der Vorschulkinder im Garten: ‚Warum sinkt der kleine Stein, während das große Eisstück schwimmt?‘",
-        "prompt": "Wie greifen Sie diese Frage methodisch und fachlich im Sinne des forschenden Lernens und der frühen Mathematik auf?",
+        "prompt": "Wie greifst du diese Frage methodisch und fachlich im Sinne des forschenden Lernens und der frühen Mathematik auf?",
         "options": [
           {
-            "label": "Sie greifen die Frage ko-konstruktiv auf, sammeln zuerst Vermutungen der Kinder (‚Was glaubst du, was passiert mit Holz, Eis, Metall und Kiesel?‘), lassen sie in einer Wasserwanne verschiedene Materialien ausprobieren, sortieren und in einer einfachen Bild-Strichliste festhalten und ordnen das Ergebnis altersgerecht ein (nicht allein die Größe, sondern das Material entscheidet – Eis ist leichter als gleich viel flüssiges Wasser).",
+            "label": "Du sammelst zuerst Vermutungen der Kinder zu Holz, Eis, Metall und Kiesel, lässt sie in einer Wasserwanne selbst testen, sortieren und in einer Strichliste festhalten und ordnest ein, dass nicht die Größe, sondern das Material entscheidet.",
             "quality": "optimal",
-            "feedback": "Hervorragend gestaltet! Sie folgen dem Kreislauf des forschenden Lernens, verbinden Naturwissenschaft mit früher Mathematik (Sortieren, Zählen, Strichliste) und bleiben dabei physikalisch präzise und kindgerecht.",
+            "feedback": "Hervorragend gestaltet! Du folgst dem Kreislauf des forschenden Lernens, verbindest Naturwissenschaft mit früher Mathematik (Sortieren, Zählen, Strichliste) und bleibst dabei physikalisch präzise und kindgerecht.",
             "theoryLink": "Forschendes Lernen (Stiftung Kinder forschen), Alltagsphänomene (Dichte/Auftrieb) & frühe Mathematik"
           },
           {
-            "label": "Sie erklären den Kindern kurz die physikalische Formel ‚Dichte gleich Masse durch Volumen‘, damit sie die korrekte Antwort direkt auswendig lernen.",
+            "label": "Du erklärst den Kindern knapp die physikalische Formel ‚Dichte gleich Masse durch Volumen‘ an einer Skizze und lässt sie die Regel als Merksatz wiederholen, damit sie den Fachbegriff direkt sicher beherrschen.",
             "quality": "problematisch",
             "feedback": "Abstrakte Formeln überfordern Vorschulkinder, verhindern eigenes Entdecken und ersticken die natürliche Forschungsfreude.",
             "theoryLink": "Altersangemessene naturwissenschaftliche Bildung & Ko-Konstruktion"
           },
           {
-            "label": "Sie führen das Experiment allein am Tisch vor, während die Kinder mit verschränkten Armen zuschauen, damit niemand nass wird.",
+            "label": "Du führst das Schwimm-Experiment allein am Gartentisch vor, während die Kinder im Kreis zuschauen und benennen, was passiert, damit bei den winterlichen Temperaturen niemand nasse Ärmel bekommt.",
             "quality": "teilweise",
             "feedback": "Zwar wird das Phänomen veranschaulicht, doch ohne eigenes Ausprobieren, Vergleichen und Hypothesenprüfen durch die Kinder bleibt der wichtigste Lernprozess des forschenden Lernens auf der Strecke.",
             "theoryLink": "Handlungsorientierung & eigenaktives Forschen statt reiner Demonstration"
@@ -275,9 +275,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Prüfen Sie den Hygieneplan Ihrer Praxiseinrichtung (§ 36 IfSG) anhand von drei konkreten Alltagsbereichen (Händehygiene, Wickeln/Sanitär, Essensausgabe) und halten Sie fest, wie die RKI-Wiederzulassungstabelle im Krankheitsfall im Team genutzt wird.",
-    "Entwerfen Sie ein 30-minütiges Angebot des forschenden Lernens zu einem naturwissenschaftlichen Alltagsphänomen (z. B. Schwimmen/Sinken, Schatten, Magnete oder Wasserfilter) inklusive Forschungsfrage, kindgerechten Materialien, mathematischem Element (Messen/Zählen/Dokumentieren) und BNE-Bezug.",
-    "Analysieren Sie ein in Ihrer Praxisstelle genutztes Beobachtungs- oder Screening-Instrument: Welche Entwicklungsbereiche erfasst es, welche Rolle spielen Norm- oder Vergleichswerte, und wie wird im Team sichergestellt, dass Ergebnisse nicht als medizinische Diagnose missverstanden werden?"
+    "Prüfe den Hygieneplan deiner Praxiseinrichtung (§ 36 IfSG) anhand von drei konkreten Alltagsbereichen (Händehygiene, Wickeln/Sanitär, Essensausgabe) und halte fest, wie die RKI-Wiederzulassungstabelle im Krankheitsfall im Team genutzt wird.",
+    "Entwirf ein 30-minütiges Angebot des forschenden Lernens zu einem naturwissenschaftlichen Alltagsphänomen (z. B. Schwimmen/Sinken, Schatten, Magnete oder Wasserfilter) inklusive Forschungsfrage, kindgerechten Materialien, mathematischem Element (Messen/Zählen/Dokumentieren) und BNE-Bezug.",
+    "Analysiere ein in deiner Praxisstelle genutztes Beobachtungs- oder Screening-Instrument: Welche Entwicklungsbereiche erfasst es, wie berücksichtigt es Testgütekriterien (Objektivität, Reliabilität, Validität) sowie Norm-/Vergleichswerte, und wie schützt sich das Team vor Fehldiagnosen?"
   ],
   "flashcards": [
     {
@@ -296,14 +296,24 @@
       "example": "Der Hygieneplan legt Desinfektionsmittel, Einwirkzeiten und Händewaschregeln fest; nach Magen-Darm-Infekt gilt bei U6-Kindern i. d. R. 48 Stunden Symptomfreiheit."
     },
     {
+      "term": "Erste Hilfe, Verbandbuch & Medikamenten-Grenze",
+      "definition": "Bei akuten Notfällen gilt Notruf 112 und geschützte Erstversorgung; jede Erste-Hilfe-Leistung muss datenschutzkonform im Verbandbuch (mind. 5 Jahre Aufbewahrung) dokumentiert werden. Medikamente gehören nicht in den Verbandkasten und werden niemals ohne ärztliche Verordnung und schriftliche Elternvereinbarung gegeben.",
+      "example": "Nach einer Schürfwunde auf dem Hof wird das Kind getröstet, die Wunde mit Einmalhandschuhen versorgt und der Vorfall sofort im Verbandbuch eingetragen."
+    },
+    {
       "term": "Salutogenese & Präventionsstufen",
       "definition": "Salutogenese (Antonovsky) stärkt Schutzfaktoren und Kohärenzgefühl (Verstehbarkeit, Handhabbarkeit, Sinnhaftigkeit); Prävention gliedert sich in Primär- (Vorbeugung), Sekundär- (Früherkennung) und Tertiärprävention (Folgeschäden vermeiden) sowie Verhaltens- und Verhältnisprävention.",
       "example": "Eine bewegungsfreundliche Raumgestaltung und zuckerfreie Getränke im Alltag sind wirksame Verhältnis- und Primärprävention."
     },
     {
-      "term": "Perzentilen & Triangulation bei Beobachtungen",
-      "definition": "Perzentilen zeigen den relativen Vergleichswert innerhalb einer altersgleichen Bezugsgruppe; Triangulation verknüpft strukturierte Beobachtungsbögen mit qualitativen Alltagsszenen, Teamreflexion und Elternperspektive statt Einzelwerte als Diagnose zu deuten.",
-      "example": "Ein niedriger Wert in einem Sprachscreening wird im Kontext von Mehrsprachigkeit, Tagesform und freien Spielbeobachtungen geprüft."
+      "term": "Median, Perzentilen & Testgütekriterien",
+      "definition": "Der Median teilt geordnete Messwerte ausreißerrobust in zwei Hälften; Perzentilen ordnen Werte relativ in einer Altersgruppe ein. Aussagekräftige Verfahren erfüllen Objektivität (Beobachterunabhängigkeit), Reliabilität (Messgenauigkeit) und Validität (Gültigkeit) und werden im Alltag mit Beobachtungen trianguliert.",
+      "example": "Ein auffälliger Wert im Sprachscreening wird unter Berücksichtigung von Mehrsprachigkeit, Tagesform und freien Spielbeobachtungen geprüft."
+    },
+    {
+      "term": "Diagrammarten in Auswertung & Dokumentation",
+      "definition": "Balken-/Säulendiagramme vergleichen Häufigkeiten zwischen Kategorien, Liniendiagramme zeigen zeitliche Entwicklungsverläufe und Kreisdiagramme veranschaulichen Prozentanteile an einem Ganzen.",
+      "example": "Mit den Kindern entsteht ein einfaches Säulendiagramm aus Bauklötzen dazu, welche Gegenstände im Wasser schwimmen oder sinken."
     },
     {
       "term": "Kreislauf des forschenden Lernens",
@@ -334,10 +344,10 @@
       "difficulty": "vertiefung",
       "question": "Welche Anforderungen stellt § 20 Abs. 8–9 IfSG (Masernschutz) an Kinder vor der Aufnahme in eine Kindertagesstätte?",
       "options": [
-        "Ein Masernschutznachweis ist erst ab dem zehnten Lebensjahr erforderlich.",
-        "Ab dem vollendeten ersten Lebensjahr ist mindestens eine, ab dem vollendeten zweiten Lebensjahr sind mindestens zwei Masernimpfungen (oder ein ärztlicher Nachweis über Immunität bzw. Kontraindikation) nachzuweisen.",
-        "Der Masernschutznachweis gilt ausschließlich für das pädagogische Personal, nicht für Kinder.",
-        "Eine mündliche Versicherung der Eltern beim Aufnahmegespräch ersetzt den Impfpass vollständig."
+        "Ein Masernschutznachweis wird erst bei Eintritt in die Grundschule geprüft, da Kleinkinder noch nicht geimpft werden dürfen.",
+        "Ab dem vollendeten 1. Lebensjahr ist mindestens eine, ab dem vollendeten 2. Lebensjahr sind mindestens zwei Masernimpfungen (oder Immunität bzw. Kontraindikation) nachzuweisen.",
+        "Der Masernschutznachweis gilt ausschließlich für neu eingestellte pädagogische Fachkräfte, nicht jedoch für betreute Kinder.",
+        "Eine schriftliche Erklärung der Eltern im Aufnahmevertrag reicht aus, um auf die Vorlage von Impfpass oder ärztlichem Attest zu verzichten."
       ],
       "correctIndices": [
         1
@@ -348,11 +358,11 @@
       "id": "v2-q3",
       "type": "multi",
       "difficulty": "vertiefung",
-      "question": "Welche Aussagen unterscheiden akute Infektionskrankheiten im Kindesalter fachlich korrekt von Zivilisationskrankheiten? (Wählen Sie alle zutreffenden Antworten)",
+      "question": "Welche Aussagen unterscheiden akute Infektionskrankheiten im Kindesalter fachlich korrekt von Zivilisationskrankheiten? (Wähle alle zutreffenden Antworten)",
       "options": [
-        "ADHS gehört zu den klassischen ansteckenden Kinderkrankheiten nach § 34 IfSG.",
-        "Zivilisationskrankheiten wie starkes Übergewicht (Adipositas) oder Karies sind nicht ansteckend und entstehen multifaktoriell im Zusammenspiel von Umwelt, sozialer Lage, Anlagen und Lebensstil.",
-        "Gegen nicht impfpräventable Kita-Infekte wie Scharlach oder Hand-Fuß-Mund-Krankheit ist konsequente Basishygiene (insb. Händewaschen, Hygieneplan) der wichtigste Schutz.",
+        "ADHS zählt zu den meldepflichtigen, übertragbaren Kinderkrankheiten nach § 34 IfSG.",
+        "Zivilisationskrankheiten wie starkes Übergewicht (Adipositas) oder Karies sind nicht ansteckend und entstehen multifaktoriell durch Umwelt, Lebenslage und Verhalten.",
+        "Gegen nicht impfpräventable Kita-Infekte wie Scharlach oder Hand-Fuß-Mund-Krankheit ist konsequente Basishygiene (Händewaschen, Hygieneplan) der wichtigste Schutz.",
         "Akute Kinderkrankheiten wie Masern, Windpocken oder Keuchhusten werden durch Erreger (Viren oder Bakterien) ausgelöst und sind übertragbar."
       ],
       "correctIndices": [
@@ -360,7 +370,7 @@
         2,
         3
       ],
-      "explanation": "Optionen B, C und D grenzen Infektionskrankheiten und multifaktorielle nicht-übertragbare Zivilisationskrankheiten sauber ab. ADHS ist weder eine Infektions- noch eine Zivilisationskrankheit (Option A ist falsch)."
+      "explanation": "Die Optionen zu Zivilisationskrankheiten, Basishygiene und Erregerübertragung grenzen beide Bereiche sauber ab. ADHS ist weder eine Infektions- noch eine Zivilisationskrankheit."
     },
     {
       "id": "v2-q4",
@@ -368,10 +378,10 @@
       "difficulty": "pruefung",
       "question": "Wie sind Ergebnisse aus standardisierten Entwicklungsbeobachtungen oder Screenings in der Kita professionell einzuordnen?",
       "options": [
-        "Ein einzelner niedriger Wert in einem Screening-Bogen gilt als gesicherte medizinische Diagnose und wird den Eltern als feststehende Störung mitgeteilt.",
-        "Statistische Normwerte sind grundsätzlich unbrauchbar und sollten durch reines Bauchgefühl ersetzt werden.",
-        "Sie liefern wichtige, strukturierte Hinweise, müssen aber stets im Kontext (z. B. Tagesform, Mehrsprachigkeit) mit qualitativen Alltagsbeobachtungen trianguliert werden; medizinische Diagnostik bleibt Ärztinnen und Fachdiensten vorbehalten.",
-        "Ergebnisse von Entwicklungsbögen dürfen ohne Einwilligung der Eltern an das Gesundheitsamt übermittelt werden."
+        "Ein einzelner niedriger Wert in einem Screening-Bogen gilt als gesicherte Entwicklungsstörung und wird den Eltern als medizinische Diagnose mitgeteilt.",
+        "Statistische Normwerte dienen vor allem dazu, Kinder nach Leistung in feste Förder- oder Regelgruppen einzuteilen, ohne auf die Tagesform zu achten.",
+        "Sie liefern strukturierte Hinweise, müssen aber im Kontext (z. B. Tagesform, Mehrsprachigkeit) mit Alltagsbeobachtungen trianguliert werden; Diagnosen stellen Ärzt:innen.",
+        "Auffällige Ergebnisse aus Entwicklungsbögen müssen nach dem Infektionsschutzgesetz direkt ohne Einwilligung der Eltern an das Gesundheitsamt gemeldet werden."
       ],
       "correctIndices": [
         2
@@ -382,23 +392,23 @@
       "id": "v2-q5",
       "type": "case",
       "difficulty": "pruefung",
-      "question": "Praxisfall: In Ihrer Kita treten innerhalb einer Woche zwei bestätigte Fälle von Scharlach auf. Wie handeln Sie hinsichtlich Information der Eltern und des Gesundheitsamts korrekt?",
+      "question": "Praxisfall: In deiner Kita treten innerhalb einer Woche zwei ärztlich bestätigte Fälle von Scharlach auf. Wie handelst du hinsichtlich Information der Eltern und des Gesundheitsamts korrekt?",
       "options": [
-        "Sie verordnen den Kontaktkindern eigenständig ein Antibiotikum aus der Hausapotheke.",
-        "Sie schreiben die Namen der beiden erkrankten Kinder an das schwarze Brett, damit andere Eltern genau wissen, zu wem ihr Kind Kontakt hatte.",
-        "Sie unternehmen nichts, weil Scharlach im Infektionsschutzgesetz nicht aufgeführt ist.",
-        "Sie informieren die Einrichtungsleitung für die unverzügliche Meldung an das Gesundheitsamt (§ 34 Abs. 6 IfSG), setzen den Hygieneplan um und informieren die übrigen Eltern sachlich und streng anonymisiert (ohne Namen der erkrankten Kinder) über Symptome und Schutzhinweise."
+        "Du gibst den Eltern sofort den Hinweis, prophylaktisch das eigene Schmerz- oder Fiebermittel einzusetzen, und verzichtest auf eine Rückmeldung an die Einrichtungsleitung.",
+        "Du hängst eine Liste mit den Namen der beiden erkrankten Kinder an das schwarze Brett, damit Kontaktfamilien genau wissen, mit wem ihr Kind zuletzt gespielt hat.",
+        "Du wartest zunächst ab, ob noch weitere Kinder der Gruppe typische Symptome entwickeln, weil erst ab fünf bestätigten Erkrankungen eine Meldung an das Gesundheitsamt erfolgt.",
+        "Du informierst die Leitung für die unverzügliche Meldung ans Gesundheitsamt (§ 34 Abs. 6 IfSG), setzt den Hygieneplan um und informierst Eltern anonymisiert über Symptome."
       ],
       "correctIndices": [
         3
       ],
-      "explanation": "Scharlach (Streptococcus pyogenes) ist ausdrücklich in § 34 Abs. 1 Nr. 17 IfSG genannt. Professionelles Handeln verbindet Meldepflicht über die Leitung, Hygieneplan und anonymisierte Elterninformation (Datenschutz!); medizinische Behandlung ist ausschließlich ärztliche Aufgabe."
+      "explanation": "Scharlach (Streptococcus pyogenes) ist ausdrücklich in § 34 Abs. 1 Nr. 17 IfSG genannt. Professionelles Handeln verbindet unverzügliche Meldepflicht über die Leitung, Hygieneplan und anonymisierte Elterninformation (Datenschutz!)."
     },
     {
       "id": "v2-q6",
       "type": "multi",
       "difficulty": "basis",
-      "question": "Was kennzeichnet gutes alltagsintegriertes forschendes Lernen mit Kindern (MINT & BNE)? (Wählen Sie alle zutreffenden Antworten)",
+      "question": "Was kennzeichnet gutes alltagsintegriertes forschendes Lernen mit Kindern (MINT & BNE)? (Wähle alle zutreffenden Antworten)",
       "options": [
         "Es knüpft an reale Alltagsphänomene und eigene Fragen der Kinder an (z. B. Eis, Wasser, Schatten, Pflanzen).",
         "Die Fachkraft führt das Experiment als geheime Zaubershow vor und verrät den Kindern nicht, wie es funktioniert.",
@@ -410,7 +420,41 @@
         2,
         3
       ],
-      "explanation": "Forschendes Lernen ist ko-konstruktiv, transparent und handlungsorientiert (Optionen A, C und D). Geheime Zaubershows ohne eigene Erprobung (Option B) verhindern echtes naturwissenschaftliches Verstehen."
+      "explanation": "Forschendes Lernen ist ko-konstruktiv, transparent und handlungsorientiert. Geheime Zaubershows ohne eigene Erprobung verhindern echtes naturwissenschaftliches Verstehen."
+    },
+    {
+      "id": "v2-q7",
+      "type": "single",
+      "difficulty": "vertiefung",
+      "question": "Was beschreibt im Rahmen von Entwicklungsbeobachtungen und Tests das Gütekriterium der Validität (Gültigkeit) treffend?",
+      "options": [
+        "Das Verfahren liefert auch dann identische Punktwerte, wenn verschiedene Fachkräfte dasselbe Kind beobachten.",
+        "Das Instrument misst tatsächlich genau das Merkmal (z. B. Wortschatz oder Motorik), das es zu erfassen vorgibt – und nicht ungewollt bloße Schüchternheit.",
+        "Die Ergebnisse lassen sich bei wiederholter Messung unter gleichen Rahmenbedingungen zuverlässig reproduzieren.",
+        "Die erhobenen Messwerte werden grundsätzlich als Kreisdiagramm statt als arithmetischer Mittelwert oder Median dargestellt."
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Validität bedeutet inhaltliche Gültigkeit (misst das Verfahren das Richtige?), während Objektivität die Unabhängigkeit von der beobachtenden Person und Reliabilität die Messzuverlässigkeit bei Wiederholung beschreibt."
+    },
+    {
+      "id": "v2-q8",
+      "type": "multi",
+      "difficulty": "pruefung",
+      "question": "Welche Regeln gelten für Erste Hilfe, Unfalldokumentation und Medikamentengabe in der Kita? (Wähle alle zutreffenden Antworten)",
+      "options": [
+        "Jede Erste-Hilfe-Leistung (auch bei kleinen Verletzungen) wird datenschutzkonform im Verbandbuch festgehalten und mindestens fünf Jahre aufbewahrt.",
+        "Bei akuten schweren Notfällen (z. B. Atemnot, Bewusstlosigkeit, starker allergischer Reaktion) wird sofort der Notruf 112 abgesetzt und das Kind geschützt erstversorgt.",
+        "Fachkräfte dürfen Fiebersaft oder Salben aus dem allgemeinen Verbandkasten eigenständig verabreichen, wenn ein Kind quengelig wirkt.",
+        "Eine regelmäßige oder Bedarfsmedikation erfordert eine ärztliche Verordnung, eine schriftliche Elternvereinbarung sowie eine dokumentierte Einzelgabe."
+      ],
+      "correctIndices": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Notruf 112 und geschützte Erstversorgung sichern das Kind im Akutfall; das Verbandbuch dokumentiert jeden Unfall lückenlos für die Unfallkasse. Medikamente gehören nicht in den Verbandkasten und dürfen niemals eigenmächtig verabreicht werden."
     }
   ],
   "sources": [
@@ -437,6 +481,12 @@
       "url": "https://www.kindergesundheit-info.de/fachkraefte/kindergesundheit-in-der-kita/kranke-kinder-in-der-kita/recht-ifsg-kita/",
       "publisher": "Bundesinstitut für Öffentliche Gesundheit (BIÖG / ehem. BZgA)",
       "note": "Praxisnahe Aufbereitung zu IfSG, Hygieneplan, Kinderkrankheiten und Masernschutz in Kitas"
+    },
+    {
+      "title": "Sichere Kita – Unfallprävention, Erste Hilfe und Gesundheitsschutz",
+      "url": "https://www.sichere-kita.de/",
+      "publisher": "DGUV – Deutsche Gesetzliche Unfallversicherung",
+      "note": "Offizielles Fachportal der Unfallversicherungsträger zu Erster Hilfe, Verbandbuch, Medikamentengabe und Sicherheit in Kitas"
     },
     {
       "title": "Gute frühe MINT-Bildung und forschendes Lernen für alle Kinder",

@@ -15,7 +15,11 @@ export const BackupModal: React.FC<BackupModalProps> = ({ open, onClose }) => {
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setConfirmReset(false);
+      setFeedback(null);
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -149,10 +153,14 @@ export const BackupModal: React.FC<BackupModalProps> = ({ open, onClose }) => {
           </div>
 
           <div className="border-t border-slate-100 pt-4 dark:border-slate-700">
-            <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <label
+              htmlFor="backup-json-input"
+              className="text-xs font-semibold text-slate-600 dark:text-slate-400"
+            >
               Oder JSON direkt einfügen:
             </label>
             <textarea
+              id="backup-json-input"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               rows={3}

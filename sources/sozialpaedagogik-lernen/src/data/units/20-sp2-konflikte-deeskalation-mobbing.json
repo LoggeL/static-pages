@@ -244,7 +244,7 @@
           "metric": "Nachhaltigkeit",
           "summary": "Im ruhigen Rahmen Einzelgespräche führen, Mobbing-Indizien prüfen und gezielte Intervention planen.",
           "detail": "Zudem reflektiert die Fachkraft eigene intensive Gefühle (Schreck, Wut) kurz im Team.",
-          "example": "Prüfung der Vorgeschichte, Dokumentation im Team und ggf. Start des No Blame Approach oder Einbezug von Leitung/Eltern."
+          "example": "„Leon, danke, dass du mir vertraust – wir sichern gemeinsam die Chats und besprechen in Ruhe, wen wir ins Boot holen. Und im Team reflektiere ich kurz meinen eigenen Ärger aus der Akutsituation.“"
         }
       ]
     }
@@ -351,7 +351,7 @@
       "options": [
         "Stufe 4 Sorge um Image und Koalitionen, Stufe 5 Gesichtsverlust, Stufe 6 Drohstrategien",
         "Stufe 7 Begrenzte Vernichtungsschläge, Stufe 8 Zersplitterung, Stufe 9 Gemeinsam in den Abgrund",
-        "Forming, Storming und Norming",
+        "Stufe 1 bis 3 im Modell von Tuckman: Forming, Storming und Norming",
         "Stufe 1 Verhärtung, Stufe 2 Debatte, Stufe 3 Taten statt Worte"
       ],
       "correctIndices": [
@@ -365,10 +365,10 @@
       "difficulty": "vertiefung",
       "question": "Welche Zusammensetzung und Grundregel kennzeichnen Schritt 2 (Unterstützungsgruppe) im No Blame Approach nach Blum und Beck?",
       "options": [
-        "Die gesamte Klasse stimmt öffentlich darüber ab, wer von der Einrichtung verwiesen wird.",
-        "Das betroffene Kind sitzt den Tätern allein gegenüber, um ihnen ihre Schuld direkt ins Gesicht zu sagen.",
-        "Eine Gruppe von ca. 6–8 Peers (am Mobbing Beteiligte sowie prosoziale/neutrale Kinder bzw. Jugendliche) trifft sich ohne das betroffene Kind; es gibt keine Schuldzuweisungen oder Strafen, sondern es werden konkrete eigene Hilfsschritte entwickelt.",
-        "Ausschließlich die Eltern aller Kinder beschließen gemeinsam einen Strafenkatalog."
+        "Die gesamte Gruppe stimmt offen darüber ab, welche Sanktionen oder einrichtungsbezogenen Ausschlüsse gegenüber Beteiligten greifen.",
+        "Das betroffene Kind konfrontiert die Hauptakteur:innen im Beisein der Fachkraft direkt mit seinen Verletzungen und fordert Wiedergutmachung.",
+        "Rund 6–8 beteiligte und prosoziale Peers treffen sich ohne das betroffene Kind und entwickeln ohne Schuldzuweisung eigene Hilfsschritte.",
+        "Die Fachkraft erarbeitet gemeinsam mit allen Sorgeberechtigten einen verbindlichen Strafenkatalog, der im Anschluss der Gruppe mitgeteilt wird."
       ],
       "correctIndices": [
         2
@@ -399,10 +399,10 @@
       "difficulty": "basis",
       "question": "Welche Kombination von Merkmalen grenzt Mobbing fachlich korrekt von einem einmaligen Streit ab?",
       "options": [
-        "Lautstärke des Streits und Beteiligung mindestens einer Lehrkraft.",
-        "Jede Meinungsverschiedenheit zwischen zwei Kindern unter sechs Jahren.",
-        "Ausschließlich körperliche Auseinandersetzungen auf dem Außengelände.",
-        "Systematische Wiederholung über einen längeren Zeitraum, bestehendes Machtungleichgewicht, gezielte Schädigung/Ausgrenzung und erschwerte Selbstbefreiung."
+        "Eine besonders hohe Lautstärke der Auseinandersetzung sowie das wiederholte Eingreifen mindestens einer erwachsenen Fachkraft.",
+        "Jede wiederkehrende Meinungsverschiedenheit über Spielregeln zwischen zwei Kindern im Alter zwischen drei und sechs Jahren.",
+        "Ausschließlich körperliche Übergriffe auf dem Außengelände, die zu sichtbaren Verletzungen oder Sachbeschädigungen führen.",
+        "Systematische Wiederholung über längere Zeit, bestehendes Machtungleichgewicht, Schädigungsabsicht und erschwerte Selbstbefreiung."
       ],
       "correctIndices": [
         3
@@ -433,10 +433,10 @@
       "difficulty": "pruefung",
       "question": "In einer Jugendgruppe kursieren seit zwei Wochen bearbeitete Spottfotos einer 13-jährigen Besucherin in einem Messengergruppenchat; sie traut sich nicht mehr in den Jugendtreff. Welche Kombination erster Schritte ist fachlich angemessen?",
       "options": [
-        "Die Spottfotos im Jugendtreff ausdrucken und offen diskutieren, wer sie lustig findet.",
-        "Die Jugendliche emotional stützen und schützen, gemeinsam Beweise sichern (Screenshots), Leitung und Sorgeberechtigte einbeziehen, Lösch- bzw. Meldewege sowie strafrechtliche Relevanz prüfen und erst auf dieser Basis geeignete Gruppen- und Schutzmaßnahmen planen.",
-        "Abwarten, ob sich die Lage in einigen Wochen von allein beruhigt.",
-        "Der Jugendlichen raten, ihr Smartphone komplett abzuschaffen und den Vorfall zu vergessen."
+        "Die ausgedruckten Spottfotos zeitnah in einer offenen Gruppenrunde zeigen, damit alle gemeinsam über fehlenden Humor diskutieren.",
+        "Die Jugendliche schützen und stützen, Screenshots sichern, Leitung und Eltern einbeziehen sowie Meldewege und Schutzschritte planen.",
+        "Zunächst einige Wochen beobachten und abwarten, ob sich die Dynamik im Gruppenchat nach Schulbeginn wieder von selbst beruhigt.",
+        "Der Jugendlichen zu einem vollständigen Verzicht auf Messenger-Dienste raten und die Fotos ohne weitere Meldung löschen lassen."
       ],
       "correctIndices": [
         1
@@ -446,10 +446,10 @@
   ],
   "sources": [
     {
-      "title": "Konflikt – Fachartikel im socialnet Lexikon",
-      "url": "https://www.socialnet.de/lexikon/Konflikt",
-      "publisher": "socialnet Lexikon",
-      "note": "Grundlagen zu Konfliktarten, Eskalationsdynamiken und Konfliktbearbeitung"
+      "title": "Konflikte im Team",
+      "url": "https://www.kita-fachtexte.de/fileadmin/Redaktion/Publikationen/KiTaFT_Hohmann_2018_KonflikteimTeam.pdf",
+      "publisher": "Kita-Fachtexte / WiFF (Kathrin Hohmann, 2018)",
+      "note": "Studientext zu Konfliktarten, Ursachen, Eskalationsverlauf und konstruktiver Konfliktbearbeitung (PDF)"
     },
     {
       "title": "Konflikteskalationstreppe nach Friedrich Glasl",
@@ -458,10 +458,10 @@
       "note": "Übersicht zu den 9 Eskalationsstufen, drei Ebenen und zugeordneten Interventionsstrategien (PDF)"
     },
     {
-      "title": "Mobbing – Fachartikel im socialnet Lexikon",
-      "url": "https://www.socialnet.de/lexikon/Mobbing",
-      "publisher": "socialnet Lexikon",
-      "note": "Abgrenzung von Konflikt und Mobbing, Rollen im Gruppenprozess und Folgen für Beteiligte"
+      "title": "Sachanalyse: Mobbing",
+      "url": "https://www.bpb.de/lernen/angebote/grafstat/mobbing/46499/sachanalyse-mobbing/",
+      "publisher": "Bundeszentrale für politische Bildung (bpb)",
+      "note": "Abgrenzung von Konflikt und Mobbing, Rollen im Gruppenprozess und psychosomatische Folgen für Betroffene"
     },
     {
       "title": "Von Tätern zu Helfern – Die „No Blame Approach“-Methode",

@@ -88,7 +88,7 @@
         {
           "id": "py-1",
           "label": "Information & Transparenz",
-          "badge": "Stufe 1 (Fundament)",
+          "badge": "Ebene 1 (Fundament)",
           "metric": "Basis",
           "summary": "Altersgerechte, ehrliche Aufklärung über Abläufe, Regeln und Entscheidungsgrenzen.",
           "detail": "Ohne verständliche Information können Kinder keine eigene Meinung bilden. Transparenz macht auch klar, welche Rahmenbedingungen (z. B. Sicherheit) nicht verhandelbar sind.",
@@ -97,7 +97,7 @@
         {
           "id": "py-2",
           "label": "Anhörung (Art. 12 UN-KRK)",
-          "badge": "Stufe 2",
+          "badge": "Ebene 2",
           "metric": "Meinung hören",
           "summary": "Kinder werden vor einer Entscheidung nach ihrer Sichtweise gefragt.",
           "detail": "Fachkräfte holen aktiv die Perspektive der Kinder ein und nehmen sie ernst, treffen die abschließende Entscheidung aber noch selbst – mit nachvollziehbarer Begründung.",
@@ -106,7 +106,7 @@
         {
           "id": "py-3",
           "label": "Mitwirkung & Mitgestalten",
-          "badge": "Stufe 3",
+          "badge": "Ebene 3",
           "metric": "Beteiligung",
           "summary": "Kinder bringen eigene Ideen ein und gestalten Abläufe oder Projekte aktiv mit.",
           "detail": "Die Kinder übernehmen Teilaufgaben und prägen die konkrete Umsetzung deutlich mit, während die Gesamtsteuerung bei den Fachkräften verbleibt.",
@@ -114,8 +114,8 @@
         },
         {
           "id": "py-4",
-          "label": "Verbindliche Mitentscheidung",
-          "badge": "Stufe 4",
+          "label": "Mitentscheidung (geteilt)",
+          "badge": "Ebene 4",
           "metric": "Geteilte Macht",
           "summary": "Kinder und Erwachsene entscheiden in vereinbarten Bereichen gleichberechtigt.",
           "detail": "In der Kita-Verfassung oder im Gruppenrat ist verbindlich geregelt, über welche Themen demokratisch abgestimmt wird – das Ergebnis gilt für alle.",
@@ -123,8 +123,8 @@
         },
         {
           "id": "py-5",
-          "label": "Selbstbestimmung & Initiative",
-          "badge": "Stufe 5 (Spitze)",
+          "label": "Selbstbestimmtes Handeln",
+          "badge": "Ebene 5 (Spitze)",
           "metric": "Eigenständigkeit",
           "summary": "Kinder initiieren und steuern Vorhaben eigenständig; Fachkräfte unterstützen auf Anfrage.",
           "detail": "Die Idee, Planung und Durchführung liegen bei den Kindern oder Jugendlichen selbst. Die Fachkraft sichert den Rahmen, stellt Ressourcen bereit und berät bei Bedarf.",
@@ -395,10 +395,10 @@
       "difficulty": "basis",
       "question": "Welches zentrale Recht garantiert Artikel 12 der UN-Kinderrechtskonvention?",
       "options": [
-        "Ein kommunales Wahlrecht für Jugendliche ab zwölf Jahren in allen Bundesländern.",
-        "Das Recht von Kindern, sämtliche Aufsichts- und Sicherheitsregeln einer Einrichtung allein festzulegen.",
-        "Das Recht des Kindes, seine Meinung in allen es berührenden Angelegenheiten frei zu äußern, sowie die Pflicht, diese alters- und reifeangemessen zu berücksichtigen.",
-        "Das Recht auf ausschließliche Vertretung kindlicher Interessen durch Eltern ohne eigene Anhörung des Kindes."
+        "Ein kommunales Wahlrecht für alle Kinder und Jugendlichen ab dem zwölften Lebensjahr in sämtlichen Bundesländern.",
+        "Das Recht von Kindern, sämtliche Aufsichts-, Hygiene- und Sicherheitsregeln einer Einrichtung ohne Erwachsene festzulegen.",
+        "Das Recht jedes Kindes, seine Meinung in allen es berührenden Angelegenheiten frei zu äußern und altersangemessen berücksichtigt zu sehen.",
+        "Das Recht auf ausschließliche Vertretung kindlicher Interessen durch Sorgeberechtigte ohne persönliche Anhörung des Kindes."
       ],
       "correctIndices": [
         2
@@ -445,10 +445,10 @@
       "difficulty": "vertiefung",
       "question": "Worin besteht der zentrale Kerngedanke des Demokratiekonzepts von Hansen, Knauer und Sturzenhecker („Die Kinderstube der Demokratie“)?",
       "options": [
-        "Demokratiebildung gelingt am besten durch wöchentlichen Frontalunterricht über Staatsorgane im Vorschulalter.",
-        "Partizipation wird als reflektierte Machtabgabe strukturell (z. B. in einer Kita-Verfassung) verankert, die verbindlich klärt, welche Rechte Kinder haben und wo der Schutzauftrag der Erwachsenen greift.",
-        "Beteiligung sollte nur dann gewährt werden, wenn sich eine Kindergruppe zuvor besonders regelkonform verhalten hat.",
-        "Erwachsene ziehen sich vollständig aus pädagogischen Entscheidungen zurück, damit Kinder uneingeschränkt alles selbst bestimmen."
+        "Demokratiebildung gelingt vor allem durch regelmäßige Gesprächskreise, in denen Vorschulkinder Wissensfragen zur Politik beantworten.",
+        "Macht wird über eine Kita-Verfassung strukturell geteilt, sodass Beteiligungsrechte verbindlich gelten und Schutzgrenzen klar bleiben.",
+        "Erweiterte Beteiligungsrechte werden gezielt als Belohnung vergeben, wenn eine Kindergruppe Vereinbarungen zuvor zuverlässig einhält.",
+        "Pädagogische Fachkräfte geben jede Steuerungsverantwortung ab, damit Kinder alle Alltagsfragen ohne Erwachsenenvorgaben entscheiden."
       ],
       "correctIndices": [
         1
@@ -461,10 +461,10 @@
       "difficulty": "pruefung",
       "question": "Ein dreijähriges Kind weint regelmäßig vor dem gemeinsamen Mittagsschlaf, hält sich an der Bezugsfachkraft fest und sagt „Nicht schlafen!“. Wie handelt die Fachkraft im Sinne eines gelebten Beschwerdeverfahrens professionell?",
       "options": [
-        "Sie schließt das Kind ohne Rücksprache sofort vom Nachmittagsangebot aus, bis es den Ablauf akzeptiert.",
-        "Sie ignoriert das Verhalten, da eine gültige Beschwerde erst vorliegt, wenn Eltern schriftlich Kritik äußern.",
-        "Sie besteht auf der Gruppenregel „Alle schlafen gleichzeitig“, weil Ausnahmen die Gruppenordnung gefährden.",
-        "Sie nimmt das verbale und nonverbale Signal als ernstzunehmende Beschwerde wahr, prüft im Team flexible Ruhe-Alternativen statt Schlafzwang und begleitet das Kind feinfühlig."
+        "Sie schließt das Kind konsequent von weiteren Nachmittagsangeboten aus, bis es den gemeinsamen Mittagsschlaf akzeptiert.",
+        "Sie wertet das Verhalten nicht als Beschwerde, solange keine schriftliche Rückmeldung der Sorgeberechtigten im Büro eingeht.",
+        "Sie hält aus Gründen der Verlässlichkeit starr an der einheitlichen Schlafzeit fest, damit keine Ausnahmen diskutiert werden.",
+        "Sie erkennt das verbale und nonverbale Signal als Beschwerde an, begleitet das Kind feinfühlig und prüft Ruhe-Alternativen im Team."
       ],
       "correctIndices": [
         3
@@ -477,10 +477,10 @@
       "difficulty": "basis",
       "question": "Welche Funktion erfüllen Ombudsstellen nach § 9a SGB VIII in der Kinder- und Jugendhilfe?",
       "options": [
-        "Sie bieten jungen Menschen und ihren Familien unabhängige, fachlich nicht weisungsgebundene Beratung sowie Vermittlung und Klärung bei Konflikten mit öffentlichen und freien Jugendhilfeträgern.",
-        "Sie fungieren als weisungsgebundene Disziplinarbehörde des jeweiligen Einrichtungsträgers.",
-        "Sie ersetzen die Betriebserlaubnisprüfung der Landesjugendämter vollständig.",
-        "Sie dürfen ausschließlich von Kita-Leitungen und Trägern, nicht aber von Jugendlichen selbst kontaktiert werden."
+        "Sie beraten und vermitteln unabhängig und fachlich weisungsfrei bei Konflikten mit öffentlichen oder freien Trägern der Jugendhilfe.",
+        "Sie handeln als weisungsgebundene Beschwerdestelle des jeweiligen Einrichtungsträgers mit direktem Durchgriffsrecht auf Teams.",
+        "Sie übernehmen regelmäßig die jährliche Prüfung und Erteilung von Betriebserlaubnissen anstelle der Landesjugendämter.",
+        "Sie stehen ausschließlich Kita-Leitungen und Jugendämtern für Rückfragen offen, nicht aber Kindern, Jugendlichen oder Eltern."
       ],
       "correctIndices": [
         0

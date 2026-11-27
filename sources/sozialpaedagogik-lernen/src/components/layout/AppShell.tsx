@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Award,
@@ -35,6 +35,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
   const [sidebarQuery, setSidebarQuery] = useState('');
   const [openModules, setOpenModules] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
@@ -90,6 +99,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       >
         <button
           type="button"
+          aria-expanded={isOpen}
           onClick={() => toggleMod(mod.code)}
           className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left"
         >
@@ -267,7 +277,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Seitennavigation"
+        >
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}

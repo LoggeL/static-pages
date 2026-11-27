@@ -103,8 +103,18 @@ export const ProcessFlowDiagram: React.FC<{ block: VisualBlock }> = ({ block }) 
                         markerEnd={`url(#arrow-${block.id})`}
                       />
                       <g
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Schritt ${idx + 1}: ${item.label}`}
+                        aria-pressed={isActive}
                         onClick={() => setActiveIdx(idx)}
-                        className="cursor-pointer"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActiveIdx(idx);
+                          }
+                        }}
+                        className="cursor-pointer focus:outline-none"
                       >
                         <circle
                           cx={nx}
@@ -141,6 +151,7 @@ export const ProcessFlowDiagram: React.FC<{ block: VisualBlock }> = ({ block }) 
                   <button
                     key={item.id || idx}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveIdx(idx)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
                       isActive
@@ -158,11 +169,11 @@ export const ProcessFlowDiagram: React.FC<{ block: VisualBlock }> = ({ block }) 
                       {idx + 1}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="break-words text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">
                         {item.label}
                       </div>
                       {item.badge && (
-                        <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        <div className="break-words text-xs text-slate-500 dark:text-slate-400">
                           {item.badge}
                         </div>
                       )}
@@ -185,8 +196,9 @@ export const ProcessFlowDiagram: React.FC<{ block: VisualBlock }> = ({ block }) 
                 <React.Fragment key={item.id || idx}>
                   <button
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveIdx(idx)}
-                    className={`group flex flex-1 flex-col justify-between rounded-xl border p-3 text-left transition ${
+                    className={`group flex flex-1 flex-col justify-between rounded-xl border p-3 text-left transition md:min-w-[145px] ${
                       isActive
                         ? 'border-teal-500 bg-teal-600 text-white shadow-md'
                         : isPast

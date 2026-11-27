@@ -95,7 +95,7 @@
         },
         {
           "id": "t-2",
-          "label": "Storming (Konflikt & Aushandlung)",
+          "label": "Storming (Aushandlung)",
           "badge": "Phase 2",
           "metric": "Klärung",
           "summary": "Unterschiedliche Bedürfnisse, Rollen- und Machtansprüche treten offen zutage.",
@@ -122,7 +122,7 @@
         },
         {
           "id": "t-5",
-          "label": "Adjourning (Abschluss & Übergang)",
+          "label": "Adjourning (Abschied)",
           "badge": "Phase 5",
           "metric": "Abschied",
           "summary": "Würdigung des Gemeinsamen, Rückblick und bewusste Gestaltung des Abschieds.",
@@ -328,10 +328,10 @@
       "difficulty": "basis",
       "question": "Welche Aussage zum Gruppenentwicklungsmodell nach Bruce W. Tuckman (ergänzt mit Jensen) ist fachlich korrekt?",
       "options": [
-        "Die Storming-Phase tritt ausschließlich bei fehlerhafter pädagogischer Leitung auf und muss vollständig verhindert werden.",
-        "In der Performing-Phase benötigt die Gruppe die strengste autoritäre Steuerung durch die Fachkraft.",
-        "Das Modell beschreibt die Phasen Forming, Storming, Norming, Performing und Adjourning; bei Personalwechsel, Neuzugängen oder neuen Konflikten können frühere Phasen erneut auftreten.",
-        "Jede Gruppe durchläuft Forming, Storming, Norming, Performing und Adjourning zwingend einmalig und exakt linear ohne Rückschritte."
+        "Die Storming-Phase deutet stets auf methodische Mängel in der Gruppenleitung hin und sollte durch feste Vorgaben verhindert werden.",
+        "In der Performing-Phase braucht die Gruppe besonders engmaschige, direktive Vorgaben, damit bestehende Routinen erhalten bleiben.",
+        "Das Modell umfasst Forming, Storming, Norming, Performing und Adjourning; bei Neuzugängen oder Wechseln kehren frühere Phasen oft zurück.",
+        "Jede Gruppe durchläuft Forming, Storming, Norming, Performing und Adjourning zwingend einmalig und exakt linear ohne jeden Rückschritt."
       ],
       "correctIndices": [
         2
@@ -344,10 +344,10 @@
       "difficulty": "vertiefung",
       "question": "Wie sind die vier Positionen (Alpha, Beta, Gamma, Omega) im rangdynamischen Modell nach Raoul Schindler fachlich einzuordnen?",
       "options": [
-        "Als juristische Kategorien zur Einschätzung von Kindeswohlgefährdung.",
-        "Als angeborene, lebenslang unveränderliche Persönlichkeitstypen einzelner Kinder.",
-        "Als verbindliche Hierarchiestufen für die Dienstplangestaltung im Kita-Team.",
-        "Als dynamische, situations- und aufgabenbezogene Gruppenpositionen, die je nach Aktivität und Gruppenklima wechseln können."
+        "Als formale Leitungsfunktionen, die vorab per Dienstplan im Team für das gesamte Halbjahr festgelegt werden.",
+        "Als stabile, angeborene Persönlichkeitsmerkmale, die Kinder in nahezu allen Gruppen dauerhaft beibehalten.",
+        "Als standardisierte Beobachtungskriterien zur Diagnostik von Sprachentwicklungsverzögerungen in Gruppen.",
+        "Als dynamische, aufgaben- und situationsbezogene Gruppenpositionen, die je nach Thema und Klima wechseln."
       ],
       "correctIndices": [
         3
@@ -378,10 +378,10 @@
       "difficulty": "basis",
       "question": "Was macht ein Soziogramm nach Jacob Levy Moreno in einer Gruppe sichtbar?",
       "options": [
-        "Den individuellen sprachlichen Entwicklungsstand eines einzelnen Kindes im Vergleich zur Altersnorm.",
-        "Aktuelle soziale Beziehungs- und Wahlstrukturen wie Wahlhäufungen („Sterne“), Paare, Cliquen und mögliche Isolationsprozesse.",
-        "Die Raumakustik und Bewegungswege innerhalb eines Kita-Gebäudes.",
-        "Die erblichen Temperamentsmerkmale der einzelnen Gruppenmitglieder."
+        "Den individuellen sprachlichen Entwicklungsstand jedes einzelnen Kindes im Vergleich zu standardisierten Altersnormen.",
+        "Aktuelle soziale Beziehungs- und Wahlstrukturen wie Wahlhäufungen („Sterne“), Paare, Cliquen und Isolationsrisiken.",
+        "Die langfristige Wirksamkeit einzelner Raumgestaltungs- und Bewegungskonzepte über ein vollständiges Kita-Jahr.",
+        "Die stabilen Temperaments- und Persönlichkeitseigenschaften einzelner Kinder unabhängig vom jeweiligen Gruppensetting."
       ],
       "correctIndices": [
         1
@@ -394,10 +394,10 @@
       "difficulty": "pruefung",
       "question": "In einer Hortgruppe wird ein neunjähriges Kind bei freien Spielwahlen häufig übergangen, während zwei feste Cliquen den Ton angeben. Welche erste pädagogische Strategie ist am sinnvollsten?",
       "options": [
-        "Die Fachkraft teilt dem Kind einen separaten Einzelspielplatz zu, damit es keine Ablehnung mehr erlebt.",
-        "Die Fachkraft hält sich vollständig heraus, da Gruppenprozesse grundsätzlich nicht begleitet werden sollten.",
-        "Die Fachkraft beobachtet systematisch die Interessen und Stärken aller Kinder, gestaltet gemischte, kooperative Projektgruppen mit wechselnden Aufgaben und bespricht faire Beteiligungsregeln im Gruppenrat.",
-        "Die Fachkraft weist die Cliquen öffentlich zurecht und zwingt sie, das Kind ab sofort immer mitspielen zu lassen."
+        "Die Fachkraft richtet für das Kind einen ruhigen Einzelspielbereich ein, damit es weiteren Ablehnungserfahrungen ausweicht.",
+        "Die Fachkraft greift zunächst gar nicht ein, weil freie Spielwahlen ausschließlich von den Kindern selbst geregelt werden sollten.",
+        "Die Fachkraft beobachtet Interessen aller Kinder, bildet gemischte kooperative Kleingruppen und klärt Spielregeln im Gruppenrat.",
+        "Die Fachkraft ermahnt die Cliquen öffentlich im Sitzkreis und verpflichtet sie, das Kind ab sofort in jedes Spiel aufzunehmen."
       ],
       "correctIndices": [
         2
@@ -410,10 +410,10 @@
       "difficulty": "vertiefung",
       "question": "Welche Funktion erfüllt in Schindlers Modell typischerweise die Beta-Position?",
       "options": [
-        "Sie bringt fachliches oder praktisches Können beratend ein und unterstützt die sachliche Zielerreichung, ohne direkt die Führungsrolle zu beanspruchen.",
-        "Sie bezeichnet ausschließlich externe Aufsichtsbehörden außerhalb der Gruppe.",
-        "Sie lehnt jede Zusammenarbeit ab und dient ausschließlich als Sündenbock.",
-        "Sie bestimmt autoritär alle Strafen für Regelverstöße in der Gruppe."
+        "Sie bringt fachliches oder praktisches Können beratend ein und stützt die Zielerreichung, ohne selbst die Führung zu beanspruchen.",
+        "Sie vertritt vor allem die Gegenposition zur Gruppe, äußert grundsätzlichen Widerspruch und gerät häufig in eine Randrolle.",
+        "Sie übernimmt gegenüber der Gruppe automatisch die dominierende Gesamtführung und trifft alle Richtungsentscheidungen allein.",
+        "Sie repräsentiert ausschließlich die mitlaufende Mehrheit, die eigene Impulse zurückhält und lediglich Vorgaben anderer ausführt."
       ],
       "correctIndices": [
         0

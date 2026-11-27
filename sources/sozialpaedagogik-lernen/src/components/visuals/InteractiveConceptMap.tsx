@@ -12,16 +12,29 @@ const NODE_COLORS = [
   { fill: '#14b8a6', soft: 'bg-teal-50 border-teal-200 text-teal-900 dark:bg-teal-950/50 dark:border-teal-800 dark:text-teal-100' },
 ];
 
-function wrapLabel(text: string, maxLen = 16): string[] {
-  const words = text.split(/\s+/);
+function wrapLabel(text: string, maxLen = 22): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = '';
   for (const word of words) {
-    if ((current + ' ' + word).trim().length <= maxLen) {
-      current = (current + ' ' + word).trim();
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxLen) {
+      current = candidate;
     } else {
       if (current) lines.push(current);
-      current = word.length > maxLen ? word.slice(0, maxLen - 1) + '…' : word;
+      if (word.length > maxLen) {
+        const splitIdx = word.lastIndexOf('-', maxLen);
+        if (splitIdx > 4) {
+          lines.push(word.slice(0, splitIdx + 1));
+          current = word.slice(splitIdx + 1);
+        } else {
+          // Lange deutsche Komposita sauber trennen statt hart abzuschneiden
+          lines.push(`${word.slice(0, maxLen - 1)}-`);
+          current = word.slice(maxLen - 1);
+        }
+      } else {
+        current = word;
+      }
     }
   }
   if (current) lines.push(current);
@@ -33,10 +46,12 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
   const [activeIdx, setActiveIdx] = useState(0);
   const activeItem = items[activeIdx] ?? items[0];
 
-  const cx = 340;
-  const cy = 205;
-  const rx = 215;
-  const ry = 138;
+  if (!items.length) return null;
+
+  const cx = 370;
+  const cy = 215;
+  const rx = 235;
+  const ry = 146;
 
   const nodes = items.map((item, idx) => {
     const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / items.length;
@@ -51,8 +66,8 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
     <div className="space-y-4">
       <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 to-paper-100/70 p-3 dark:border-slate-700/70 dark:from-slate-900/70 dark:to-ink-800">
         <svg
-          viewBox="0 0 680 410"
-          className="mx-auto h-auto w-full max-w-[680px] select-none"
+          viewBox="0 0 740 430"
+          className="mx-auto h-auto w-full max-w-[740px] select-none"
           role="img"
           aria-label={block.title}
         >
@@ -119,14 +134,19 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
           {/* Äußere Konzeptknoten */}
           {nodes.map(({ item, idx, x, y, color }) => {
             const isActive = idx === activeIdx;
-            const lines = wrapLabel(item.label, 16);
+            const lines = wrapLabel(item.label, 22);
+            const maxLineLen = Math.max(...lines.map((l) => l.length), 0);
+            const textSizeClass =
+              maxLineLen > 18 ? 'text-[10.5px]' : maxLineLen > 14 ? 'text-[11px]' : 'text-[12px]';
             return (
               <g
                 key={item.id || idx}
                 onClick={() => setActiveIdx(idx)}
-                className="cursor-pointer"
+                className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-teal-600"
                 role="button"
                 tabIndex={0}
+                aria-label={item.label}
+                aria-pressed={isActive}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -138,16 +158,16 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
                   <circle
                     cx={x}
                     cy={y}
-                    r={56}
+                    r={60}
                     fill={color.fill}
                     fillOpacity={0.14}
                   />
                 )}
                 <rect
-                  x={x - 74}
-                  y={y - 36}
-                  width={148}
-                  height={72}
+                  x={x - 88}
+                  y={y - 37}
+                  width={176}
+                  height={74}
                   rx={16}
                   fill={isActive ? color.fill : 'white'}
                   stroke={color.fill}
@@ -160,12 +180,12 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
                   y={y - (lines.length - 1) * 7}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  className={`text-[12px] font-semibold transition-colors ${
+                  className={`${textSizeClass} font-semibold transition-colors ${
                     isActive ? 'fill-white' : 'fill-slate-800 dark:fill-slate-100'
                   }`}
                 >
                   {lines.map((line, lIdx) => (
-                    <tspan key={lIdx} x={x} dy={lIdx === 0 ? 0 : 15}>
+                    <tspan key={lIdx} x={x} dy={lIdx === 0 ? 0 : 14}>
                       {line}
                     </tspan>
                   ))}
@@ -181,6 +201,7 @@ export const InteractiveConceptMap: React.FC<{ block: VisualBlock }> = ({ block 
             <button
               key={item.id || idx}
               type="button"
+              aria-pressed={idx === activeIdx}
               onClick={() => setActiveIdx(idx)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 idx === activeIdx

@@ -59,8 +59,15 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const interactive = target.closest('button, a, select, input, textarea, [role="button"]');
+        if (interactive && !interactive.hasAttribute('data-flashcard-surface')) {
+          return;
+        }
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         setFlipped((f) => !f);
@@ -74,7 +81,13 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goNext, goPrev]);
 
-  if (!card) return null;
+  if (!card) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-ink-800 dark:text-slate-300">
+        Für diese Einheit sind aktuell noch keine Lernkarten hinterlegt.
+      </div>
+    );
+  }
 
   const isMastered = Boolean(mastery[cardIndex]);
 
@@ -102,9 +115,11 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
       {/* 3D Flipcard (Grid-Stack verhindert Abschneiden auf schmalen Displays) */}
       <div
         className="perspective-1000 cursor-pointer select-none"
+        data-flashcard-surface="true"
         onClick={() => setFlipped((f) => !f)}
         role="button"
         tabIndex={0}
+        aria-label="Lernkarte umdrehen"
         aria-pressed={flipped}
         onKeyDown={(e) => {
           if (e.key === 'Enter') setFlipped((f) => !f);
@@ -116,7 +131,10 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
           }`}
         >
           {/* Vorderseite */}
-          <div className="backface-hidden col-start-1 row-start-1 flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-paper-100 p-6 text-center shadow-card dark:border-slate-700 dark:from-ink-800 dark:to-slate-900">
+          <div
+            aria-hidden={flipped}
+            className="backface-hidden col-start-1 row-start-1 flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-paper-100 p-6 text-center shadow-card dark:border-slate-700 dark:from-ink-800 dark:to-slate-900"
+          >
             <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800 dark:bg-teal-900/60 dark:text-teal-200">
               Fachbegriff
             </span>
@@ -129,7 +147,10 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
           </div>
 
           {/* Rückseite */}
-          <div className="backface-hidden rotate-y-180 col-start-1 row-start-1 flex flex-col justify-between rounded-3xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-5 shadow-card dark:border-teal-800 dark:from-teal-950/60 dark:to-ink-800 sm:p-6">
+          <div
+            aria-hidden={!flipped}
+            className="backface-hidden rotate-y-180 col-start-1 row-start-1 flex flex-col justify-between rounded-3xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-5 shadow-card dark:border-teal-800 dark:from-teal-950/60 dark:to-ink-800 sm:p-6"
+          >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">

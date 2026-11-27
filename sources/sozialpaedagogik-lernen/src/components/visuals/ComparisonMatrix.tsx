@@ -17,6 +17,8 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
+  if (!items.length) return null;
+
   const visibleItems =
     selectedIds.length > 0
       ? items.filter((it, idx) => selectedIds.includes(it.id || String(idx)))
@@ -34,6 +36,7 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
+            aria-pressed={selectedIds.length === 0}
             onClick={() => setSelectedIds([])}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               selectedIds.length === 0
@@ -50,6 +53,7 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
               <button
                 key={key}
                 type="button"
+                aria-pressed={active}
                 onClick={() => toggleFilter(key)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   active
@@ -66,6 +70,7 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
         <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
           <button
             type="button"
+            aria-pressed={viewMode === 'cards'}
             onClick={() => setViewMode('cards')}
             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
               viewMode === 'cards'
@@ -77,6 +82,7 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === 'table'}
             onClick={() => setViewMode('table')}
             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
               viewMode === 'table'
@@ -91,14 +97,17 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
 
       {viewMode === 'cards' ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {visibleItems.map((item, idx) => (
+          {visibleItems.map((item, idx) => {
+            const origIdx = items.indexOf(item);
+            const accentIdx = origIdx >= 0 ? origIdx : idx;
+            return (
             <motion.div
               key={item.id || idx}
               layout
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               className={`flex flex-col justify-between rounded-2xl border border-t-4 border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/80 dark:bg-ink-800 ${
-                CARD_ACCENTS[idx % CARD_ACCENTS.length]
+                CARD_ACCENTS[accentIdx % CARD_ACCENTS.length]
               }`}
             >
               <div>
@@ -131,7 +140,8 @@ export const ComparisonMatrix: React.FC<{ block: VisualBlock }> = ({ block }) =>
                 </div>
               )}
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-ink-800">

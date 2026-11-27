@@ -36,7 +36,7 @@
         "Primacy- und Recency-Effekt: Der erste bzw. der jüngste Eindruck verzerrt die Gesamteinschätzung über einen längeren Zeitraum.",
         "Gegenmittel: Systematische Verfahren nutzen, zu verschiedenen Zeitpunkten beobachten und Eindrücke im Mehr-Augen-Prinzip im Team abgleichen."
       ],
-      "praxisTip": "Notieren Sie vor einem Entwicklungsgespräch gezielt drei Beobachtungen aus den letzten Monaten, die Ihrem spontanen Gesamteindruck eines Kindes widersprechen – das deckt Primacy-, Recency- und Bestätigungsfehler zuverlässig auf."
+      "praxisTip": "Notiere vor einem Entwicklungsgespräch gezielt drei Beobachtungen aus den letzten Monaten, die deinem spontanen Gesamteindruck eines Kindes widersprechen – das deckt Primacy-, Recency- und Bestätigungsfehler zuverlässig auf."
     },
     {
       "heading": "2. Strikte Trennung von Beobachtung (Beschreibung) und Deutung (Hypothese)",
@@ -48,7 +48,7 @@
         "Auch scheinbar positive Etiketten („soziales Mädchen“, „pflegeleichtes Kind“) sind Wertungen und können Bedürfnisse verdecken.",
         "Zwei-Spalten-Protokolle (links Beschreibung, rechts Deutung/offene Fragen) sichern die Trennung zuverlässig im Alltag."
       ],
-      "praxisTip": "Prüfen Sie Ihre Protokollsätze mit dem „Kamera-Test“: Könnte eine unbeteiligte Person genau das beschreiben, was Sie notiert haben? Alles, was nur im Kopf der beobachtenden Person entsteht, wandert in die Deutungsspalte."
+      "praxisTip": "Prüfe deine Protokollsätze mit dem „Kamera-Test“: Könnte eine unbeteiligte Person genau das beschreiben, was du notiert hast? Alles, was nur im Kopf der beobachtenden Person entsteht, wandert in die Deutungsspalte."
     },
     {
       "heading": "3. Beobachtungs- und Dokumentationsverfahren sachlich einordnen",
@@ -61,7 +61,7 @@
         "BaSiK sowie SELDAK / SISMIK: Alltagsintegrierte Sprachentwicklungs- und Literacy-Beobachtung für ein- und mehrsprachige Kinder.",
         "Methodenpassung: Ressourcenorientierte Lerndokumentation und gezielte Entwicklungsbeobachtung ergänzen einander."
       ],
-      "praxisTip": "Halten Sie bei jedem Verfahren schriftlich fest, wofür es gedacht ist und wofür nicht: Ein offenes Portfolio ersetzt kein Frühwarnsystem bei sprachlichen oder motorischen Risiken – und eine Checkliste allein zeigt noch keine Interessen und Stärken des Kindes."
+      "praxisTip": "Halte bei jedem Verfahren schriftlich fest, wofür es gedacht ist und wofür nicht: Ein offenes Portfolio ersetzt kein Frühwarnsystem bei sprachlichen oder motorischen Risiken – und eine Checkliste allein zeigt noch keine Interessen und Stärken des Kindes."
     },
     {
       "heading": "4. Datenschutz, Einwilligung & partizipative Dokumentation",
@@ -73,7 +73,7 @@
         "Eigenständige gesetzliche Befugnis im Kinderschutz: Bei § 8a SGB VIII richtet sich die Übermittlung ausschließlich der erforderlichen Daten an das Jugendamt nach dem gesetzlichen Schutzauftrag – unabhängig von einer Einwilligung.",
         "Zugriffsschutz, Aushändigung & Löschung: Beobachtungsbögen zugriffsgeschützt sichern; Portfolio beim Übergang aushändigen; Aufbewahrung und Löschung nach Vertragsende richten sich nach den trägerspezifischen Datenschutz- und Löschregeln."
       ],
-      "praxisTip": "Fragen Sie auch Kinder ab dem Kita-Alter konkret, welche Zeichnungen oder Fotos in ihr Portfolio kommen sollen und wem sie Seiten daraus zeigen möchten – so verbinden sich Datenschutz und Partizipation im Alltag."
+      "praxisTip": "Frage auch Kinder ab dem Kita-Alter konkret, welche Zeichnungen oder Fotos in ihr Portfolio kommen sollen und wem sie Seiten daraus zeigen möchten – so verbinden sich Datenschutz und Partizipation im Alltag."
     }
   ],
   "visualBlocks": [
@@ -175,7 +175,7 @@
     },
     {
       "id": "vb-3",
-      "kind": "concept_map",
+      "kind": "comparison",
       "title": "Beobachtungs- und Dokumentationsverfahren im Vergleich",
       "subtitle": "Ausgewählte Praxisverfahren nach Zielsetzung, Stärke und fachlicher Grenze eingeordnet",
       "centerLabel": "Methodenmix",
@@ -242,19 +242,19 @@
         "prompt": "Welche Form der Protokollierung entspricht dem fachlichen Standard der Trennung von Beobachtung und Deutung?",
         "options": [
           {
-            "label": "Sie notiert getrennt nach Beschreibung und Hypothese: Links Ort, Zeit, Mimik, Gestik und wörtliche Äußerungen aus Morgenkreis und Freispiel; rechts als offene Hypothese, dass Mila in vertrauten Kleingruppen differenziert spricht und im großen Kreis möglicherweise noch Sicherheit braucht.",
+            "label": "Sie trennt Beschreibung und Hypothese: Links Ort, Zeit, Mimik und wörtliche Sätze; rechts die Vermutung, dass Mila in Kleingruppen sicherer spricht.",
             "quality": "optimal",
             "feedback": "Fachlich überzeugend! Die verhaltensnahe Beschreibung aus unterschiedlichen Situationen korrigiert den bisherigen Eindruck (selektive Wahrnehmung / Primacy-Effekt), während die Deutung transparent als prüfbare Hypothese getrennt bleibt.",
             "theoryLink": "Trennung von Beobachtung und Deutung; Korrektur selektiver Wahrnehmung"
           },
           {
-            "label": "Sie schreibt ins Protokoll: „Mila fühlt sich im Morgenkreis unwohl, ist aber eigentlich ein sehr kluges, kommunikatives Mädchen, das einfach noch etwas Zeit zum Auftauen braucht.“",
+            "label": "Sie notiert im Protokoll: „Mila fühlt sich im Morgenkreis unwohl, ist aber ein sehr kluges, kommunikatives Mädchen, das einfach noch Zeit zum Auftauen braucht.“",
             "quality": "teilweise",
             "feedback": "Zwar ist die Haltung wohlwollend und ressourcenorientiert, aber es fehlen konkrete, überprüfbare Verhaltensbeschreibungen. „Fühlt sich unwohl“ und „klug“ sind bereits Deutungen bzw. Bewertungen.",
             "theoryLink": "Vermeidung positiver wie negativer Bewertungen in der Beschreibungsspalte"
           },
           {
-            "label": "Sie dokumentiert: „Mila verweigert im Morgenkreis die Sprache; Verdacht auf selektiven Mutismus und Sprachdefizit – dringender Therapiebedarf.“",
+            "label": "Sie dokumentiert im Bogen: „Mila verweigert im Morgenkreis die Sprache; dringender Verdacht auf selektiven Mutismus und ein behandlungsbedürftiges Sprachdefizit.“",
             "quality": "problematisch",
             "feedback": "Unzulässig: Hier wird ein situatives Verhalten ohne Kontextvergleich pathologisiert und eine klinische Diagnose vermutet, die außerhalb des pädagogischen Auftrags liegt und Stigmatisierung begünstigt.",
             "theoryLink": "Abgrenzung pädagogische Beobachtung vs. klinische Diagnostik; Anti-Stigmatisierung"
@@ -266,19 +266,19 @@
         "prompt": "Wie entscheidet das Team fachlich und datenschutzrechtlich korrekt über das weitere Vorgehen?",
         "options": [
           {
-            "label": "Die Leitung mailt den Beobachtungsbogen mit Milas Namen an die Logopädiepraxis, weil im Betreuungsvertrag eine allgemeine Klausel zur „Zusammenarbeit mit Fachstellen“ steht.",
+            "label": "Die Leitung mailt den Beobachtungsbogen mit Milas Namen an die Logopädiepraxis, weil im Betreuungsvertrag eine allgemeine Klausel zur Zusammenarbeit steht.",
             "quality": "problematisch",
             "feedback": "Rechtswidrig! Eine pauschale Klausel im Betreuungsvertrag ersetzt keine anlassbezogene, informierte und ausdrückliche Einwilligung der Sorgeberechtigten zur Weitergabe personenbezogener Daten an Dritte.",
             "theoryLink": "Datenschutz in Kitas: Zweckbindung und Einwilligungserfordernis bei Datenweitergabe"
           },
           {
-            "label": "Das Team wertet die Beobachtungen gemeinsam aus, setzt ein passendes alltagsintegriertes Verfahren (z. B. SISMIK oder BaSiK) ergänzt um eine ressourcenorientierte Lerngeschichte ein, sucht das transparente Gespräch mit den Eltern und übermittelt Unterlagen im Rahmen einer Kooperation mit einer Therapiepraxis oder Grundschule ausschließlich nach ausdrücklicher, zweckgebundener schriftlicher Einwilligung der Sorgeberechtigten.",
+            "label": "Das Team nutzt SISMIK/BaSiK samt Lerngeschichte, bespricht alles mit den Eltern und sendet Berichte an Fachstellen nur nach ausdrücklicher schriftlicher Einwilligung.",
             "quality": "optimal",
             "feedback": "Richtig! Die Kombination aus alltagsintegrierter mehrsprachigkeitsbewusster Sprachbeobachtung, Ressourcenblick, kollegialer Auswertung und Elternpartnerschaft ist fachlich fundiert; zudem wird das Datenschutzrecht strikt gewahrt.",
             "theoryLink": "Methodenmix (SISMIK/BaSiK & Lerngeschichten); Datenschutz und Einwilligung (§ 62 SGB VIII / DSGVO)"
           },
           {
-            "label": "Das Team schickt keine Mail an die Praxis, hakt aber lediglich rasch die Grenzsteine der Entwicklung ab und empfiehlt den Eltern beim Abholen pauschal, vorsorglich ein Logopädie-Rezept einzuholen.",
+            "label": "Das Team sendet keine Mail an die Praxis, hakt aber rasch nur die Grenzsteine ab und empfiehlt den Eltern beim Abholen pauschal, ein Logopädie-Rezept einzuholen.",
             "quality": "teilweise",
             "feedback": "Der Datenschutz wird gewahrt, aber die fachliche Vorgehensweise greift zu kurz: Ohne genauere alltagsintegrierte Sprachbeobachtung unter Berücksichtigung der Mehrsprachigkeit und ohne geplantes Entwicklungsgespräch ist eine pauschale Therapieempfehlung vorschnell.",
             "theoryLink": "Passung und Grenzen von Beobachtungsverfahren; Elternpartnerschaft"
@@ -288,9 +288,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Führen Sie in einer realen oder videografierten Alltagssituation ein 10-minütiges Zwei-Spalten-Protokoll (links ausschließlich sicht- und hörbare Fakten, rechts Hypothesen und offene Fragen) und lassen Sie eine Kommilitonin oder Kollegin prüfen, ob sich noch Wertungen in die linke Spalte eingeschlichen haben.",
-    "Vergleichen Sie zwei Beobachtungsverfahren aus Ihrer Praxisstelle (z. B. Bildungs- und Lerngeschichten vs. BaSiK, PERIK oder Grenzsteine der Entwicklung) anhand der Kriterien Zielgruppe, Beobachtungsfokus, Ressourcenorientierung, Zeitaufwand und Grenzen.",
-    "Prüfen Sie in Ihrer Einrichtung, wie Beobachtungsbögen, Portfolios und Foto- bzw. Weitergabe-Einwilligungen organisiert sind, und formulieren Sie drei konkrete Qualitätsmerkmale für datenschutzkonforme und partizipative Dokumentation."
+    "Führe in einer realen oder videografierten Alltagssituation ein 10-minütiges Zwei-Spalten-Protokoll (links ausschließlich sicht- und hörbare Fakten, rechts Hypothesen und offene Fragen) und lass eine Kommilitonin oder Kollegin prüfen, ob sich noch Wertungen in die linke Spalte eingeschlichen haben.",
+    "Vergleiche zwei Beobachtungsverfahren aus deiner Praxisstelle (z. B. Bildungs- und Lerngeschichten vs. BaSiK, PERIK oder Grenzsteine der Entwicklung) anhand der Kriterien Zielgruppe, Beobachtungsfokus, Ressourcenorientierung, Zeitaufwand und Grenzen.",
+    "Prüfe in deiner Einrichtung, wie Beobachtungsbögen, Portfolios und Foto- bzw. Weitergabe-Einwilligungen organisiert sind, und formuliere drei konkrete Qualitätsmerkmale für datenschutzkonforme und partizipative Dokumentation."
   ],
   "flashcards": [
     {
@@ -381,10 +381,10 @@
       "difficulty": "pruefung",
       "question": "Praxisfall: Im Team gilt der vierjährige Ben seit seiner Eingewöhnung vor einem Jahr als „unruhiger Störenfried“. Bei Fallbesprechungen fallen fast nur noch schwierige Momente auf, und Ben bekommt seltener anspruchsvolle Aufgaben zugetraut. Wie kann das Team diesen Kreislauf fachlich durchbrechen?",
       "options": [
-        "Das Team verzichtet künftig auf schriftliche Notizen über Ben, um ihn nicht weiter zu belasten.",
-        "Die Leitung weist Ben einen festen Einzelplatz neben dem Tisch der Fachkraft zu, damit Konflikte gar nicht erst entstehen.",
-        "Das Team bestätigt den ersten Eindruck im Elterngespräch und bittet die Eltern, zu Hause strengere Regeln einzuführen.",
-        "Eine Kollegin aus einer anderen Gruppe beobachtet Ben verhaltensnah in mehreren Alltagssituationen, das Team gleicht die Eindrücke im Mehr-Augen-Prinzip ab und formuliert gezielt ressourcenorientierte Impulse."
+        "Das Team verzichtet künftig komplett auf schriftliche Beobachtungsnotizen über Ben, um bestehende Vorurteile im Team nicht weiter zu verfestigen.",
+        "Die Leitung weist Ben einen festen Einzelplatz neben dem Tisch der Bezugsfachkraft zu, damit Unruhe im Gruppenraum gar nicht erst entstehen kann.",
+        "Das Team bestätigt den ersten Eindruck im Elterngespräch sachlich und bittet die Familie, zu Hause konsequentere Regeln für ruhiges Sitzen einzuführen.",
+        "Eine Kollegin beobachtet Ben verhaltensnah in mehreren Alltagssituationen; das Team gleicht die Befunde ab und plant ressourcenorientierte Impulse."
       ],
       "correctIndices": [
         3

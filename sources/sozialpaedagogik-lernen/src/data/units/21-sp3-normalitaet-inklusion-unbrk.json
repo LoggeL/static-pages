@@ -35,7 +35,7 @@
         "Soziales Modell: Fokus auf gesellschaftliche, räumliche, kommunikative und einstellungsbedingte Teilhabebarrieren.",
         "Bio-psycho-soziales Modell (ICF / § 2 Abs. 1 SGB IX): Behinderung entsteht in der Wechselwirkung von Beeinträchtigung und Umweltfaktoren – individuelle Unterstützungsbedarfe und Barriereabbau gehören zusammen."
       ],
-      "praxisTip": "Fragen Sie bei Schwierigkeiten im Gruppenalltag nicht zuerst „Was stimmt mit dem Kind nicht?“, sondern systematisch nach den Umweltfaktoren: Welche akustischen, räumlichen, zeitlichen oder sprachlichen Barrieren erschweren gerade die Teilhabe?"
+      "praxisTip": "Frage bei Schwierigkeiten im Gruppenalltag nicht zuerst „Was stimmt mit dem Kind nicht?“, sondern systematisch nach den Umweltfaktoren: Welche akustischen, räumlichen, zeitlichen oder sprachlichen Barrieren erschweren gerade die Teilhabe?"
     },
     {
       "heading": "2. Integration vs. Inklusion & der Index für Inklusion",
@@ -47,7 +47,7 @@
         "Index für Inklusion (Booth & Ainscow): Qualitätsentwicklung auf den drei Ebenen Kultur, Struktur und Praxis unter Beteiligung von Team, Eltern und Kindern.",
         "Spannungsfeld im Blick behalten: Individuelle Nachteilsausgleiche oder gezielte Förderung bleiben legitim, solange sie Teilhabe ermöglichen statt auszugrenzen."
       ],
-      "praxisTip": "Nutzen Sie einzelne Leitfragen aus dem Index für Inklusion für eine 20-minütige Teamreflexion – etwa: „Können alle Kinder unserer Gruppe die wichtigsten Spielmaterialien selbstständig erreichen und mitentscheiden, was im Tagesverlauf passiert?“"
+      "praxisTip": "Nutze einzelne Leitfragen aus dem Index für Inklusion für eine 20-minütige Teamreflexion – etwa: „Können alle Kinder unserer Gruppe die wichtigsten Spielmaterialien selbstständig erreichen und mitentscheiden, was im Tagesverlauf passiert?“"
     },
     {
       "heading": "3. Menschenrechtlicher Rahmen: UN-BRK Art. 7 & Art. 24",
@@ -59,7 +59,7 @@
         "Art. 24 UN-BRK: Recht auf ein inklusives Bildungssystem auf allen Ebenen, Diskriminierungsverbot und Pflicht zu angemessenen Vorkehrungen.",
         "Nationale Umsetzung u. a. über § 22a Abs. 4 SGB VIII (gemeinsame Förderung in der Kita) und das Teilhaberecht nach SGB IX."
       ],
-      "praxisTip": "Prüfen Sie bei Beteiligungsrunden (z. B. Kinderkonferenz oder Abstimmungen), ob Kinder mit geringer Lautsprache, Hör- oder kognitiven Beeinträchtigungen gleichberechtigt mitentscheiden können – etwa über Symbole, Gebärden oder Zeigetafeln (Art. 7 UN-BRK)."
+      "praxisTip": "Prüfe bei Beteiligungsrunden (z. B. Kinderkonferenz oder Abstimmungen), ob Kinder mit geringer Lautsprache, Hör- oder kognitiven Beeinträchtigungen gleichberechtigt mitentscheiden können – etwa über Symbole, Gebärden oder Zeigetafeln (Art. 7 UN-BRK)."
     },
     {
       "heading": "4. Stigmatisierung, Labeling Approach & Anti-Stigmatisierung im Alltag",
@@ -71,7 +71,7 @@
         "Teamsprache und Dokumentation reflektieren: Verhaltensnahe, ressourcenorientierte Formulierungen statt pauschaler Defizit-Labels.",
         "Anti-Stigmatisierung stärkt Peer-Beziehungen, Zugehörigkeit und Selbstwirksamkeit aller Kinder."
       ],
-      "praxisTip": "Vereinbaren Sie im Team eine klare Sprachkultur: Sprechen Sie nicht von „I-Kindern“ oder „Auffälligen“, sondern benennen Sie konkret die Person und die benötigte Unterstützung (z. B. „Timo braucht bei lauten Übergängen vorab ein visuelles Signal und einen ruhigen Startplatz“)."
+      "praxisTip": "Vereinbare im Team eine klare Sprachkultur: Sprecht nicht von „I-Kindern“ oder „Auffälligen“, sondern benennt konkret die Person und die benötigte Unterstützung (z. B. „Timo braucht bei lauten Übergängen vorab ein visuelles Signal und einen ruhigen Startplatz“)."
     }
   ],
   "visualBlocks": [
@@ -116,12 +116,12 @@
     },
     {
       "id": "vb-2",
-      "kind": "spectrum",
+      "kind": "process_flow",
       "title": "Von Exklusion bis Inklusion",
       "subtitle": "Historische und konzeptionelle Stufen im Umgang mit gesellschaftlicher Vielfalt",
       "centerLabel": "Entwicklungslinie",
-      "leftPole": "Exklusion (Ausschluss)",
-      "rightPole": "Inklusion (Zugehörigkeit von Anfang an)",
+      "leftPole": "",
+      "rightPole": "",
       "isCycle": false,
       "items": [
         {
@@ -222,19 +222,19 @@
         "prompt": "Welcher Umgang entspricht dem bio-psycho-sozialen Modell (ICF) und dem Anti-Stigmatisierungsauftrag?",
         "options": [
           {
-            "label": "Das Team verzichtet auf das Wort „verhaltensauffällig“, belässt den lauten Speisesaal-Ablauf aber unverändert, weil alle Kinder gleich behandelt werden sollen.",
+            "label": "Das Team verzichtet im Gespräch bewusst auf das Etikett „verhaltensauffällig“, belässt den lauten Speisesaal-Ablauf aber unverändert, weil alle Kinder gleich behandelt werden sollen.",
             "quality": "teilweise",
             "feedback": "Die Vermeidung des Etiketts ist richtig, doch bloße Gleichbehandlung ohne Barriereabbau („Integration ohne Systemanpassung“) verwehrt Timo angemessene Vorkehrungen und hält die Überforderung aufrecht.",
             "theoryLink": "Unterschied Integration vs. Inklusion; UN-BRK Art. 24 (angemessene Vorkehrungen)"
           },
           {
-            "label": "Das Team weist das pauschale Etikett „nicht gruppenfähig“ zurück, analysiert die Wechselwirkung zwischen Timos sensorischer Empfindlichkeit und den Umweltbarrieren (Lärmpegel, unangekündigter Massenübergang) und testet Anpassungen wie einen früheren, ruhigeren Tischstart, visuellen Ablaufplan und Gehörschutz-Option.",
+            "label": "Das Team verwirft das Etikett „nicht gruppenfähig“, analysiert Timos Stress als Wechselwirkung mit Lärm und Übergang und testet einen ruhigeren Tischstart samt Ablaufplan.",
             "quality": "optimal",
             "feedback": "Fachlich überzeugend! Statt das Kind defizitorientiert zu etikettieren oder zu separieren, nimmt das Team Umweltfaktoren im Sinne der ICF in den Blick und baut konkrete Teilhabebarrieren ab.",
             "theoryLink": "Bio-psycho-soziales Modell (ICF / § 2 Abs. 1 SGB IX); Index für Inklusion; Labeling Approach"
           },
           {
-            "label": "Das Team legt fest, dass Timo künftig allein im Nebenraum isst, und rät den Eltern zu einer Sondereinrichtung, damit die übrige Gruppe Ruhe hat.",
+            "label": "Das Team legt fest, dass Timo künftig allein im Nebenraum isst, und rät den Eltern zu einer Sondereinrichtung, damit im großen Speisesaal wieder Ruhe einkehrt.",
             "quality": "problematisch",
             "feedback": "Widerspricht dem Inklusionsauftrag! Das Kind wird im Sinne des medizinischen Defizitmodells individualisiert und in Separation bzw. Exklusion gedrängt, statt institutionelle Barrieren zu bearbeiten.",
             "theoryLink": "UN-BRK Art. 24; Kritik am medizinischen Defizitmodell und an Separation"
@@ -246,19 +246,19 @@
         "prompt": "Wie setzt das Team Artikel 7 UN-BRK und den Index für Inklusion nachhaltig um?",
         "options": [
           {
-            "label": "Das Team hängt öffentlich ein Ampelsystem mit Timos Namen im Speisesaal auf, um sein „richtiges“ Verhalten vor der Gruppe sichtbar zu bewerten.",
+            "label": "Das Team hängt öffentlich ein Ampelsystem mit Timos Namen im Speisesaal auf, um erwünschtes Verhalten beim Mittagessen für die Gruppe sichtbar zu bewerten.",
             "quality": "problematisch",
             "feedback": "Stigmatisierend und fachlich unzulässig: Öffentliche Bewertungssysteme verstärken Etikettierung und Beschämung vor Gleichaltrigen (Labeling Approach) statt Barrieren abzubauen.",
             "theoryLink": "Labeling Approach (Becker); Schutz vor Stigmatisierung und Beschämung"
           },
           {
-            "label": "Die Fachkräfte legen einen festen Sonderplan allein für Timo fest, ohne ihn selbst oder die Eltern nach ihrer Einschätzung zu fragen, um ihn nicht zu verunsichern.",
+            "label": "Die Fachkräfte legen einen festen Sonderplan allein für Timo fest, verzichten aber auf Rückfragen an ihn oder die Eltern, um ihn im Alltag nicht zu verunsichern.",
             "quality": "teilweise",
             "feedback": "Gut gemeint, aber zu wenig partizipativ: Sowohl das Mitspracherecht des Kindes (Art. 7 UN-BRK) als auch die Erziehungspartnerschaft mit den Eltern bleiben ungenutzt.",
             "theoryLink": "UN-BRK Art. 7; Partizipation in inklusiven Prozessen"
           },
           {
-            "label": "Das Team befragt Timo altersgerecht zu dem, was ihm beim Übergang hilft (z. B. mit Symbolkarten), wertet die Lösungen mit den Eltern auf Augenhöhe aus und überprüft im Team mithilfe des Index für Inklusion, wie Akustik und Übergänge der gesamten Einrichtung für alle Kinder ruhiger gestaltet werden können.",
+            "label": "Das Team beteiligt Timo mit Symbolkarten (Art. 7 UN-BRK), wertet die Hilfen mit den Eltern aus und prüft per Index für Inklusion ruhigere Abläufe für alle.",
             "quality": "optimal",
             "feedback": "Vorbildlich! Timos Perspektive wird im Sinne von Art. 7 UN-BRK ernst genommen, die Eltern werden ressourcenorientiert beteiligt, und die strukturelle Verbesserung kommt im Sinne des Index für Inklusion allen Kindern zugute.",
             "theoryLink": "UN-BRK Art. 7 (Meinungsäußerung von Kindern); Index für Inklusion (Kultur, Struktur, Praxis)"
@@ -268,9 +268,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Führen Sie in Ihrer Praxisstelle einen kurzen „Barriere-Rundgang“ entlang der drei Dimensionen des Index für Inklusion (Kultur, Struktur, Praxis) durch und dokumentieren Sie je eine bauliche, eine kommunikative und eine organisatorische Barriere samt realistischer Abbau-Idee.",
-    "Sammeln Sie fünf im Alltag häufig gehörte Etikettierungen (z. B. „schwierig“, „I-Kind“, „nicht gruppenfähig“) und formulieren Sie diese mithilfe des bio-psycho-sozialen Modells (ICF) in verhaltens- und umweltbezogene Beschreibungen um.",
-    "Lesen Sie Artikel 7 und Artikel 24 der UN-BRK und entwerfen Sie einen kurzen, verständlichen Infotext für einen Elternabend, der den Unterschied zwischen Integration und Inklusion an einem konkreten Kita- oder Hortbeispiel erklärt."
+    "Führe in deiner Praxisstelle einen kurzen „Barriere-Rundgang“ entlang der drei Dimensionen des Index für Inklusion (Kultur, Struktur, Praxis) durch und dokumentiere je eine bauliche, eine kommunikative und eine organisatorische Barriere samt realistischer Abbau-Idee.",
+    "Sammle fünf im Alltag häufig gehörte Etikettierungen (z. B. „schwierig“, „I-Kind“, „nicht gruppenfähig“) und formuliere sie mithilfe des bio-psycho-sozialen Modells (ICF) in verhaltens- und umweltbezogene Beschreibungen um.",
+    "Lies Artikel 7 und Artikel 24 der UN-BRK und entwirf einen kurzen, verständlichen Infotext für einen Elternabend, der den Unterschied zwischen Integration und Inklusion an einem konkreten Kita- oder Hortbeispiel erklärt."
   ],
   "flashcards": [
     {
@@ -311,10 +311,10 @@
       "difficulty": "basis",
       "question": "Was kennzeichnet das bio-psycho-soziale Modell von Behinderung (ICF und § 2 Abs. 1 SGB IX) im Vergleich zum rein medizinischen Modell?",
       "options": [
-        "Es versteht Behinderung als Wechselwirkung zwischen individuellen Beeinträchtigungen und einstellungs- sowie umweltbedingten Barrieren.",
-        "Es bestreitet, dass körperliche oder seelische Beeinträchtigungen überhaupt existieren.",
-        "Es sieht allein medizinische Heilung als Weg zur gesellschaftlichen Teilhabe.",
-        "Es gilt ausschließlich für erwachsene Menschen im Berufsleben."
+        "Es fasst Behinderung als Wechselwirkung zwischen individuellen Beeinträchtigungen und einstellungs- bzw. umweltbedingten Barrieren auf.",
+        "Es betrachtet Teilhabeprobleme fast ausschließlich als Folge fehlender Anpassungsbereitschaft oder geringer Resilienz des einzelnen Kindes.",
+        "Es führt Teilhabebarrieren ausschließlich auf bauliche Hindernisse zurück und klammert reale gesundheitliche Beeinträchtigungen völlig aus.",
+        "Es begreift Behinderung als ein rein individuelles medizinisches Defizit, das vorrangig durch Therapie oder Sondereinrichtungen behoben wird."
       ],
       "correctIndices": [
         0
@@ -345,10 +345,10 @@
       "difficulty": "basis",
       "question": "Worin liegt der zentrale konzeptionelle Unterschied zwischen Integration und Inklusion?",
       "options": [
-        "Integration bezieht sich nur auf Kitas, Inklusion ausschließlich auf weiterführende Schulen.",
-        "Bei Inklusion werden individuelle Hilfen und Barriereabbau komplett abgeschafft, damit alle gleich sind.",
-        "Integration fügt einzelne Kinder nachträglich in weitgehend unveränderte Strukturen mit Sonderstatus ein, während Inklusion Kulturen, Strukturen und Praktiken von vornherein auf Vielfalt ausrichtet.",
-        "Beide Begriffe bedeuten fachlich exakt dasselbe."
+        "Integration verfolgt das Ziel einer gemeinsamen Beschulung bis zur 4. Klasse, während Inklusion erst ab der Sekundarstufe rechtlich greift.",
+        "Bei Inklusion werden individuelle Hilfen und Nachteilsausgleiche abgebaut, damit sämtliche Kinder unter identischen Bedingungen lernen.",
+        "Integration fügt einzelne Kinder nachträglich mit Sonderstatus in bestehende Strukturen ein; Inklusion richtet das System auf Vielfalt aus.",
+        "Integration gestaltet Kulturen und Strukturen grundlegend für alle um, während Inklusion lediglich einzelne Assistenzstunden im Alltag ergänzt."
       ],
       "correctIndices": [
         2
@@ -379,10 +379,10 @@
       "difficulty": "pruefung",
       "question": "Praxisfall: Ein vierjähriges Kind mit körperlicher Beeinträchtigung nutzt einen Rollator. Im Gartenbereich verhindert eine hohe Türschwelle den selbstständigen Zugang zum Sandbereich. Eine Fachkraft schlägt vor, das Kind täglich hinüberzutragen. Wie ist dieser Vorschlag im Sinne von Inklusion und ICF zu bewerten?",
       "options": [
-        "Optimal, weil das Kind so am schnellsten in den Sandkasten gelangt und keine baulichen Kosten entstehen.",
-        "Unzulässig, weil Kinder mit Rollator aus Sicherheitsgründen nicht im Außengelände spielen dürfen.",
-        "Optimal, solange ausschließlich die Gruppenleitung das Kind trägt.",
-        "Unzureichend als Dauerlösung: Tragen macht das Kind dauerhaft abhängig, statt im Sinne von Inklusion und ICF die bauliche Barriere (z. B. durch eine geeignete Rampe) abzubauen und selbstständige Teilhabe zu ermöglichen."
+        "Die Lösung ist fachlich tragfähig, weil das Kind so ohne Umbaumaßnahmen am schnellsten den Sandbereich erreicht und mitspielen kann.",
+        "Die Lösung ist sinnvoll als dauerhafte Routine, solange die feste Bezugskraft das Kind vorher fragt und behutsam zum Sandplatz trägt.",
+        "Die Lösung scheitert rechtlich daran, dass Kinder mit Rollator im Außengelände aus Haftungsgründen nicht am Sandspiel teilnehmen dürfen.",
+        "Die Lösung greift dauerhaft zu kurz, weil tägliches Tragen abhängig macht, statt im Sinne von ICF und Inklusion eine Rampe zu schaffen."
       ],
       "correctIndices": [
         3
@@ -395,13 +395,13 @@
       "difficulty": "pruefung",
       "question": "Was beschreibt das sogenannte „Etikettierungs-Ressourcen-Dilemma“ in der inklusiven pädagogischen Praxis?",
       "options": [
-        "Fachkräfte haben zu wenige Etiketten, um die Eigentumsfächer aller Kinder eindeutig zu beschriften.",
-        "Um zusätzliche Unterstützungsleistungen oder Personalmittel zu erhalten, verlangen Verwaltungssysteme oft formale Bedarfs- oder Diagnosefeststellungen, die zugleich ein Risiko von Sonderstatus und Stigmatisierung bergen.",
-        "Ressourcenorientierte Dokumentation verbietet jede Zusammenarbeit mit Eltern und Fachstellen.",
-        "Kinder ohne formale Diagnose dürfen nach § 22a SGB VIII keine individuelle Förderung erhalten."
+        "Teams erhalten oft erst dann Assistenz- oder Personalmittel, wenn formale Diagnosen vorliegen, die im Alltag jedoch Stigmatisierung fördern können.",
+        "Einrichtungen müssen pädagogische Entwicklungsberichte zwingend mit medizinischen ICD-Kürzeln versehen, bevor sie Gespräche mit Eltern führen.",
+        "Ressourcenorientierte Förderpläne dürfen im Kita-Alltag nicht mehr genutzt werden, sobald ein Kind eine bewilligte Eingliederungshilfe erhält.",
+        "Kinder ohne ärztliche Diagnose haben nach § 22a Abs. 4 SGB VIII keinen Anspruch auf gemeinsame Förderung und Unterstützung in einer Regeleinrichtung."
       ],
       "correctIndices": [
-        1
+        0
       ],
       "explanation": "Das Etikettierungs-Ressourcen-Dilemma benennt genau diesen Widerspruch: Formale Feststellungen ermöglichen wichtige Hilfen, können aber stigmatisieren, wenn sie die alltägliche Sicht auf das Kind verengen. Professionelle Fachkräfte trennen deshalb Verwaltungsnotwendigkeit von einer wertschätzenden, anti-stigmatisierenden Alltagshaltung."
     }

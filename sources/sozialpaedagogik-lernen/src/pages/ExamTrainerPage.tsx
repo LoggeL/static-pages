@@ -40,6 +40,7 @@ export const ExamTrainerPage: React.FC = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
   const [finished, setFinished] = useState(false);
+  const [confirmAbort, setConfirmAbort] = useState(false);
 
   const { coreModules } = useMemo(
     () => getOrderedModulesForLearningPath(CURRICULUM_MODULES),
@@ -93,6 +94,7 @@ export const ExamTrainerPage: React.FC = () => {
     setCurrentIdx(0);
     setAnswers({});
     setFinished(false);
+    setConfirmAbort(false);
   };
 
   const toggleAnswer = (q: ExamQuestion, optIdx: number) => {
@@ -249,16 +251,48 @@ export const ExamTrainerPage: React.FC = () => {
               {q.moduleCode} · E{String(q.unitNumber).padStart(2, '0')}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setSessionQuestions(null)}
-            className="text-xs font-semibold text-slate-500 hover:underline"
-          >
-            Abbrechen
-          </button>
+          {!confirmAbort ? (
+            <button
+              type="button"
+              onClick={() => setConfirmAbort(true)}
+              className="text-xs font-semibold text-slate-500 hover:underline dark:text-slate-400"
+            >
+              Abbrechen
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-rose-700 dark:text-rose-300">
+                Runde wirklich beenden?
+              </span>
+              <button
+                type="button"
+                onClick={() => setConfirmAbort(false)}
+                className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              >
+                Weiter üben
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionQuestions(null);
+                  setConfirmAbort(false);
+                }}
+                className="rounded-lg bg-rose-600 px-2.5 py-1 font-bold text-white hover:bg-rose-700"
+              >
+                Ja, abbrechen
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <div
+          role="progressbar"
+          aria-valuenow={currentIdx + 1}
+          aria-valuemin={1}
+          aria-valuemax={sessionQuestions.length}
+          aria-label="Prüfungsfortschritt"
+          className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+        >
           <div
             className="h-full bg-teal-600 transition-all"
             style={{
@@ -292,6 +326,7 @@ export const ExamTrainerPage: React.FC = () => {
                 <button
                   key={idx}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleAnswer(q, idx)}
                   className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm transition ${
                     active
@@ -316,7 +351,28 @@ export const ExamTrainerPage: React.FC = () => {
             })}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {sessionQuestions.map((item, idx) => {
+              const answered = (answers[item.id] ?? []).length > 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCurrentIdx(idx)}
+                  aria-label={`Zu Prüfungsfrage ${idx + 1}`}
+                  className={`h-2.5 w-6 rounded-full transition ${
+                    idx === currentIdx
+                      ? 'bg-slate-900 dark:bg-white'
+                      : answered
+                      ? 'bg-teal-500'
+                      : 'bg-slate-200 dark:bg-slate-700'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <button
               type="button"
               disabled={currentIdx === 0}
@@ -539,6 +595,12 @@ export const ExamTrainerPage: React.FC = () => {
                 ({filteredPool.length} passende Fragen im Pool)
               </span>
             </div>
+
+            {mode === 'schwaechen' && weakUnitIds.size === 0 && (
+              <p className="w-full rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                Starke Leistung: Du hast bereits alle fachlichen Einheiten bestanden! Wähle oben „Fach-Mix“ oder „Modul-Training“ für weitere Runden.
+              </p>
+            )}
 
             <button
               type="button"

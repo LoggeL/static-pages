@@ -94,6 +94,60 @@ export function getOrderedModulesForLearningPath<
   return { coreModules, orientationModules };
 }
 
+/**
+ * Ordnet Lerneinheiten exakt entlang des visuellen Lernpfads (Kernmodule
+ * S-SP-1..9 vor S-FÜ-1..4, Orientierungseinheiten LEITLINIEN am Ende; innerhalb
+ * jedes Moduls aufsteigend nach Einheiten-Nummer).
+ */
+export function getOrderedUnitsForLearningPath<
+  U extends Pick<LearningUnit, 'id' | 'number' | 'moduleCode' | 'moduleArea' | 'unitRole'>,
+  M extends { code: string; area: ModuleArea }
+>(
+  units: U[],
+  modules: M[]
+): { coreUnits: U[]; orientationUnits: U[]; orderedUnits: U[] } {
+  const { coreModules, orientationModules } = getOrderedModulesForLearningPath(modules);
+  const byModule = new Map<string, U[]>();
+
+  for (const unit of units) {
+    const list = byModule.get(unit.moduleCode) ?? [];
+    list.push(unit);
+    byModule.set(unit.moduleCode, list);
+  }
+
+  const sortAsc = (list: U[]) => [...list].sort((a, b) => a.number - b.number);
+  const seen = new Set<string>();
+
+  const collectForModules = (mods: M[]): U[] => {
+    const result: U[] = [];
+    for (const mod of mods) {
+      for (const unit of sortAsc(byModule.get(mod.code) ?? [])) {
+        seen.add(unit.id);
+        result.push(unit);
+      }
+    }
+    return result;
+  };
+
+  const coreUnits = collectForModules(coreModules);
+  const orientationUnits = collectForModules(orientationModules);
+
+  for (const unit of sortAsc(units)) {
+    if (seen.has(unit.id)) continue;
+    if (isOrientationUnit(unit)) {
+      orientationUnits.push(unit);
+    } else {
+      coreUnits.push(unit);
+    }
+  }
+
+  return {
+    coreUnits,
+    orientationUnits,
+    orderedUnits: [...coreUnits, ...orientationUnits],
+  };
+}
+
 export function getSafeExternalUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl.trim());

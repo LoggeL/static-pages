@@ -25,6 +25,7 @@ import {
   getCurriculumReferenceLabel,
   getFeaturedStarterUnits,
   getOrderedModulesForLearningPath,
+  getOrderedUnitsForLearningPath,
   getPrimaryStarterUnit,
   getSafeExternalUrl,
   getSourceHostname,
@@ -489,4 +490,43 @@ test('Prüfungstrainer schließt Orientierungseinheiten und Lehrplan-Trivia aus 
   // Antworten-Check unabhängig von Auswahlreihenfolge
   assert.equal(isExamAnswerCorrect({ correctIndices: [0, 2] }, [2, 0]), true);
   assert.equal(isExamAnswerCorrect({ correctIndices: [0, 2] }, [0]), false);
+});
+
+test('getOrderedUnitsForLearningPath ordnet Prev/Next entlang des visuellen Lernpfads ohne Rücksprünge in S-FÜ/LEITLINIEN', () => {
+  const pathUnits: LearningUnit[] = [
+    makeUnit({ id: '01-leit', number: 1, moduleCode: 'LEITLINIEN', moduleArea: 'grundlagen', unitRole: 'orientation' }),
+    makeUnit({ id: '03-leit', number: 3, moduleCode: 'LEITLINIEN', moduleArea: 'grundlagen', unitRole: 'orientation' }),
+    makeUnit({ id: '04-fue1', number: 4, moduleCode: 'S-FÜ-1', moduleArea: 'fue', unitRole: 'core' }),
+    makeUnit({ id: '11-fue4', number: 11, moduleCode: 'S-FÜ-4', moduleArea: 'fue', unitRole: 'core' }),
+    makeUnit({ id: '12-sp1', number: 12, moduleCode: 'S-SP-1', moduleArea: 'sp-pflicht', unitRole: 'core' }),
+    makeUnit({ id: '15-sp2', number: 15, moduleCode: 'S-SP-2', moduleArea: 'sp-pflicht', unitRole: 'core' }),
+    makeUnit({ id: '50-sp9', number: 50, moduleCode: 'S-SP-9', moduleArea: 'sp-wahlpflicht', unitRole: 'core' }),
+  ];
+
+  // Reihenfolge darf nicht von Eingabereihenfolge abhängen
+  const { coreUnits, orientationUnits, orderedUnits } = getOrderedUnitsForLearningPath(
+    [...pathUnits].reverse(),
+    CURRICULUM_MODULES
+  );
+
+  assert.deepEqual(
+    coreUnits.map((u) => u.id),
+    ['12-sp1', '15-sp2', '50-sp9', '04-fue1', '11-fue4']
+  );
+  assert.deepEqual(
+    orientationUnits.map((u) => u.id),
+    ['01-leit', '03-leit']
+  );
+  assert.deepEqual(
+    orderedUnits.map((u) => u.id),
+    ['12-sp1', '15-sp2', '50-sp9', '04-fue1', '11-fue4', '01-leit', '03-leit']
+  );
+
+  // E12 ist Start des Lernpfads (kein Rücksprung auf E11), E50 führt zu E04, E04 zurück zu E50 (nicht E03)
+  const idx12 = orderedUnits.findIndex((u) => u.id === '12-sp1');
+  const idx50 = orderedUnits.findIndex((u) => u.id === '50-sp9');
+  const idx04 = orderedUnits.findIndex((u) => u.id === '04-fue1');
+  assert.equal(idx12, 0);
+  assert.equal(orderedUnits[idx50 + 1]?.id, '04-fue1');
+  assert.equal(orderedUnits[idx04 - 1]?.id, '50-sp9');
 });

@@ -36,7 +36,7 @@
         "Verhaltens- & Verhältnisprävention verbinden: Persönliche Kompetenzen und strukturelle Rahmenbedingungen gemeinsam entwickeln.",
         "Vorbildrolle & Fachkräftegesundheit: Eigene Haltung zu Essen, Trinken, Pausen und Stressbewältigung bewusst reflektieren."
       ],
-      "praxisTip": "Prüfen Sie Ihren Gruppenalltag aus Sicht des Kohärenzgefühls: Wissen die Kinder durch klare, visuelle Tagesstrukturen, was als Nächstes kommt (Verstehbarkeit), und dürfen sie ihren Alltag konkret mitgestalten (Bedeutsamkeit)?"
+      "praxisTip": "Prüfe deinen Gruppenalltag aus Sicht des Kohärenzgefühls: Wissen die Kinder durch klare, visuelle Tagesstrukturen, was als Nächstes kommt (Verstehbarkeit), und dürfen sie ihren Alltag konkret mitgestalten (Bedeutsamkeit)?"
     },
     {
       "heading": "Esskultur ohne Zwang oder Belohnung & Partizipation bei Mahlzeiten",
@@ -48,7 +48,7 @@
         "Partizipation leben: Kinderrestaurant, selbstständiges Auftun kleiner Portionen, Tischdienst und Mitbestimmung bei Essenswünschen.",
         "Kultursensibilität & Inklusion: Religiöse, weltanschauliche und allergiebedingte Besonderheiten wertschätzend in den gemeinsamen Tisch integrieren."
       ],
-      "praxisTip": "Ermöglichen Sie Kindern beim Auftun das Prinzip „Erst wenig nehmen, jederzeit nachholen dürfen“ – das schützt vor Überforderung, stärkt das Sättigungsgefühl und reduziert ganz nebenbei Lebensmittelverschwendung (BNE)."
+      "praxisTip": "Ermögliche Kindern beim Auftun das Prinzip „Erst wenig nehmen, jederzeit nachholen dürfen“ – das schützt vor Überforderung, stärkt das Sättigungsgefühl und reduziert ganz nebenbei Lebensmittelverschwendung (BNE)."
     },
     {
       "heading": "DGE-Qualitätsstandard für die Verpflegung in Kitas (FIT KID)",
@@ -60,7 +60,7 @@
         "Nachhaltigkeit (BNE): Saisonale und regionale Lebensmittel, pflanzliche Vielfalt und bewusste Reduktion von Lebensmittelabfällen.",
         "Lebenswelt & Qualitätssicherung: Essatmosphäre, pädagogische Begleitung, Elterninformation und mögliche FIT-KID-/DGE-Zertifizierung."
       ],
-      "praxisTip": "Stellen Sie im Gruppenraum dauerhaft eine für Kinder selbstständig nutzbare Wasser-Trinkstation mit kindgerechten Gläsern bereit – so wird regelmäßiges Wassertrinken zur selbstverständlichen Routine."
+      "praxisTip": "Stelle im Gruppenraum dauerhaft eine für Kinder selbstständig nutzbare Wasser-Trinkstation mit kindgerechten Gläsern bereit – so wird regelmäßiges Wassertrinken zur selbstverständlichen Routine."
     },
     {
       "heading": "Beziehungsvolle Pflege, Körperhygiene, Entspannung & Infektionsschutzrecht",
@@ -72,7 +72,7 @@
         "§ 34 & § 36 IfSG: Verbindliche Besuchsverbote und Meldepflichten bei bestimmten Infektionskrankheiten (§ 34) sowie innerbetrieblicher Hygieneplan (§ 36).",
         "Lebensmittelrecht: HACCP-Hygienekontrollen (Temperaturen, Sauberkeit) und transparente Kennzeichnung der 14 Hauptallergene nach LMIV."
       ],
-      "praxisTip": "Üben Sie das gründliche Händewaschen (ca. 20–30 Sekunden mit Seife, auch zwischen den Fingern) spielerisch mit einem kurzen gemeinsamen Lied statt durch mahnende Kontrollen."
+      "praxisTip": "Übe das gründliche Händewaschen (ca. 20–30 Sekunden mit Seife, auch zwischen den Fingern) spielerisch mit einem kurzen gemeinsamen Lied statt durch mahnende Kontrollen."
     }
   ],
   "visualBlocks": [
@@ -116,7 +116,7 @@
         {
           "id": "sal-4",
           "badge": "Rahmen",
-          "label": "Verhaltens- & Verhältnisprävention",
+          "label": "Verhalten & Verhältnisse",
           "metric": "Setting-Ansatz",
           "summary": "Individuelle Gesundheitskompetenz und gesunde Einrichtungsstrukturen greifen ineinander.",
           "detail": "Gute Raumakustik, vollwertige Verpflegung, tägliche Frischluft und gesunde Arbeitsbedingungen des Teams bilden die strukturelle Basis.",
@@ -229,22 +229,22 @@
     "steps": [
       {
         "situation": "Jonas wirkt angespannt und stochert widerwillig in den Nudeln, weil der Nachtisch an das Probieren der Gemüsesoße gekoppelt wurde.",
-        "prompt": "Wie begegnen Sie dieser Essenssituation pädagogisch professionell – gegenüber Jonas und anschließend im Team?",
+        "prompt": "Wie begegnest du dieser Essenssituation pädagogisch professionell – gegenüber Jonas und anschließend im Team?",
         "options": [
           {
-            "label": "Sie bleiben bei der Regel der Kollegin, reduzieren die Vorgabe aber auf „einen einzigen kleinen Probierlöffel“, damit Jonas lernt, Neues zu versuchen.",
+            "label": "Du unterstützt die Regel der Kollegin aus Teamloyalität, reduzierst die Vorgabe aber auf „einen einzigen kleinen Probierlöffel“, damit Jonas ohne große Hürde Neues kennenlernt.",
             "quality": "teilweise",
             "feedback": "Noch problematisch: Auch ein einzelner „Pflichtlöffel“ bleibt Probierzwang mit Belohnungskopplung und greift in Jonas’ körperliche Selbstbestimmung ein. Neugier entsteht durch zwangloses, wiederholtes Anbieten – nicht durch Bedingungen.",
             "theoryLink": "Freiwilligkeit vs. Probierzwang in der frühkindlichen Ernährungsbildung"
           },
           {
-            "label": "Sie nehmen Jonas’ Teller weg und erklären ihm vor der Gruppe, dass andere Kinder froh über gesundes Gemüse wären und er deshalb heute ganz auf den Nachtisch verzichten muss.",
+            "label": "Du nimmst Jonas’ Teller weg und erklärst ihm vor der Gruppe, dass andere Kinder froh über gesundes Gemüse wären und er deshalb heute ganz auf den Nachtisch verzichten muss.",
             "quality": "problematisch",
             "feedback": "Hochproblematisch: Beschämung vor der Gruppe, moralischer Druck und Essensentzug verletzen die Würde des Kindes und stören das Verhältnis zu Essen und Sättigung nachhaltig.",
             "theoryLink": "Grenzachtende Esskultur; Schutz kindlicher Würde und Selbstbestimmung"
           },
           {
-            "label": "Sie nehmen den Druck sofort aus der Situation, lassen Jonas selbstbestimmt essen und auch am Obst-Joghurt teilhaben, leben gelassen Freude am gesamten Essen vor und vereinbaren später im Team eine gemeinsame Linie ohne Probierzwang und Belohnungs-Junktim.",
+            "label": "Du nimmst den Druck raus, lässt Jonas selbstbestimmt essen und am Joghurt teilhaben, lebst Essfreude vor und klärst im Team eine gemeinsame Linie ohne Probierzwang.",
             "quality": "optimal",
             "feedback": "Fachlich optimal: Das Koppeln von Nachtisch an ungeliebtes Gemüse wertet Gemüse implizit als „Pflichtübung“ ab und Süßes/Nachtisch als Belohnung auf – Studien zeigen, dass dies Abneigungen eher verstärkt. Entspannte Begleitung, geteilte Verantwortung und das Vorbild der Fachkraft fördern dagegen langfristig Neugier und gesunde Selbstregulation.",
             "theoryLink": "Geteilte Verantwortung beim Essen (Satter); DGE-Qualitätsstandard Kita; Salutogenese & Partizipation"
@@ -253,22 +253,22 @@
       },
       {
         "situation": "Lea hat plötzlich am Nebentisch erbrochen und weint erschrocken. Andere Kinder schauen besorgt herüber.",
-        "prompt": "Wie setzen Sie Fürsorge, Hygieneplan und Infektionsschutzrecht (§§ 34, 36 IfSG) fachlich und rechtlich korrekt um?",
+        "prompt": "Wie setzt du Fürsorge, Hygieneplan und Infektionsschutzrecht (§§ 34, 36 IfSG) fachlich und rechtlich korrekt um?",
         "options": [
           {
-            "label": "Sie betreuen Lea ruhig und geschützt abseits der Essensgruppe, rufen umgehend ihre Eltern zum Abholen an, sichern den betroffenen Bereich und reinigen/desinfizieren ihn mit Einmalhandschuhen gemäß Hygieneplan (§ 36 IfSG), achten auf gründliches Händewaschen aller Kinder und informieren die Leitung zur Dokumentation und Prüfung einer Meldung nach § 34 IfSG.",
+            "label": "Du betreust Lea ruhig abseits der Gruppe, lässt sie abholen, desinfizierst den Bereich nach Hygieneplan (§ 36 IfSG), achtest auf Händewaschen und meldest den Fall der Leitung (§ 34 IfSG).",
             "quality": "optimal",
-            "feedback": "Vorbildlich und rechtssicher: Sie verbinden feinfühlige emotionale Begleitung der weinenden Lea mit sofortigen, hygienisch korrekten Schutzmaßnahmen nach § 36 IfSG und den gesetzlichen Vorgaben des § 34 IfSG (Besuchsverbot bei Verdacht auf infektiöse Gastroenteritis bei Kindern unter 6 Jahren, Informations- und Meldekette über die Leitung).",
+            "feedback": "Vorbildlich und rechtssicher: Du verbindest feinfühlige emotionale Begleitung der weinenden Lea mit sofortigen, hygienisch korrekten Schutzmaßnahmen nach § 36 IfSG und den gesetzlichen Vorgaben des § 34 IfSG (Besuchsverbot bei Verdacht auf infektiöse Gastroenteritis bei Kindern unter 6 Jahren, Informations- und Meldekette über die Leitung).",
             "theoryLink": "§ 34 IfSG (Besuchsverbot/Meldepflicht bei Gastroenteritis U6) & § 36 IfSG (Hygieneplan); fürsorgliche Begleitung"
           },
           {
-            "label": "Sie lassen Lea sofort abholen und informieren die Eltern der ganzen Gruppe per Chat namentlich („Lea hat heute erbrochen, bitte aufpassen!“), verzichten aber auf eine Desinfektion nach Hygieneplan.",
+            "label": "Du lässt Lea sofort abholen und informierst die Eltern der ganzen Gruppe per Chat namentlich („Lea hat heute erbrochen, bitte aufpassen!“), verzichtest aber auf eine Desinfektion nach Hygieneplan.",
             "quality": "teilweise",
             "feedback": "Doppelt fehlerhaft: Das Abholenlassen ist richtig, doch zum einen verletzt die namentliche Nennung den Datenschutz (Hinweise erfolgen stets anonymisiert!), zum anderen fehlt die zwingende hygienische Aufbereitung nach § 36 IfSG.",
             "theoryLink": "Datenschutz bei Infektionshinweisen & innerbetrieblicher Hygieneplan (§ 36 IfSG)"
           },
           {
-            "label": "Sie wischen den Boden rasch mit einem feuchten Küchentuch ab, geben Lea ein Glas Wasser und lassen sie erst einmal ruhig in der Kuschelecke weiterspielen, um zu sehen, ob es ihr am Nachmittag besser geht.",
+            "label": "Du wischst den Boden rasch mit einem feuchten Küchentuch ab, gibst Lea ein Glas Wasser und lässt sie erst einmal ruhig in der Kuschelecke weiterspielen, um zu sehen, ob es ihr am Nachmittag besser geht.",
             "quality": "problematisch",
             "feedback": "Fachlich und rechtlich unzulässig: Bei Verdacht auf eine infektiöse Magen-Darm-Erkrankung im U6-Bereich gilt nach § 34 Abs. 1 IfSG ein sofortiges Besuchsverbot; einfaches Abwischen mit einem Küchentuch ohne Desinfektion nach Hygieneplan birgt zudem ein hohes Ansteckungsrisiko für die gesamte Einrichtung.",
             "theoryLink": "Verstoß gegen § 34 IfSG und innerbetrieblichen Hygieneplan (§ 36 IfSG)"
@@ -278,9 +278,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Beobachten Sie eine Mahlzeit in Ihrer Praxiseinrichtung gezielt unter den Kriterien Partizipation, Selbstbestimmung (Abwesenheit von Zwang/Belohnung), Essatmosphäre und Kultursensibilität. Formulieren Sie zwei konkrete, realistische Weiterentwicklungsvorschläge.",
-    "Vergleichen Sie einen realen Wochen-Speiseplan Ihrer Einrichtung mit den zentralen Orientierungswerten des DGE-Qualitätsstandards für die Verpflegung in Kitas (Gemüse/Obst, Vollkorn, Getränke, Fleisch/Fisch, Nachhaltigkeit) und dokumentieren Sie Stärken sowie Optimierungspotenziale.",
-    "Lesen Sie den einrichtungsbezogenen Hygieneplan (§ 36 IfSG) sowie das Belehrungsmerkblatt nach § 34 IfSG Ihrer Praxisstelle durch und fassen Sie auf einer Seite die konkreten Zuständigkeiten und Meldewege bei Magen-Darm-Infekten oder meldepflichtigen Kinderkrankheiten zusammen."
+    "Beobachte eine Mahlzeit in deiner Praxiseinrichtung gezielt unter den Kriterien Partizipation, Selbstbestimmung (Abwesenheit von Zwang/Belohnung), Essatmosphäre und Kultursensibilität. Formuliere zwei konkrete, realistische Weiterentwicklungsvorschläge.",
+    "Vergleiche einen realen Wochen-Speiseplan deiner Einrichtung mit den zentralen Orientierungswerten des DGE-Qualitätsstandards für die Verpflegung in Kitas (Gemüse/Obst, Vollkorn, Getränke, Fleisch/Fisch, Nachhaltigkeit) und dokumentiere Stärken sowie Optimierungspotenziale.",
+    "Lies den einrichtungsbezogenen Hygieneplan (§ 36 IfSG) sowie das Belehrungsmerkblatt nach § 34 IfSG deiner Praxisstelle durch und fasse auf einer Seite die konkreten Zuständigkeiten und Meldewege bei Magen-Darm-Infekten oder meldepflichtigen Kinderkrankheiten zusammen."
   ],
   "flashcards": [
     {
@@ -337,10 +337,10 @@
       "difficulty": "pruefung",
       "question": "Praxissituation: Ein vierjähriges Kind möchte beim Mittagessen keine gedünsteten Möhren essen, freut sich aber auf den Obstsalat als Nachtisch. Welche Reaktion entspricht einer professionellen, selbstbestimmten Esskultur?",
       "options": [
-        "„Du musst mindestens drei Stückchen Möhren probieren, erst danach gibt es den Obstsalat.“",
-        "„Wenn du keine Möhren isst, bekommst du heute gar nichts mehr, damit du beim nächsten Mal hungriger bist.“",
-        "Die Fachkraft akzeptiert die Entscheidung ohne Kommentar oder Druck, stellt den Obstsalat für alle bereit und lädt durch entspanntes Mitessen zwanglos zum Kennenlernen verschiedener Lebensmittel ein.",
-        "Die Fachkraft mischt die Möhren heimlich unter das Kartoffelpüree, damit das Kind die Vitamine unbemerkt aufnimmt."
+        "„Du musst wenigstens drei Stückchen Möhren probieren, damit du Neues kennenlernst – erst danach gibt es heute den Obstsalat.“",
+        "„Wenn du keine Möhren isst, bekommst du heute keinen Nachtisch mehr, damit du beim nächsten Mal größeren Hunger mitbringst.“",
+        "Die Fachkraft akzeptiert die Entscheidung ohne Druck, stellt den Obstsalat bereit und lädt durch entspanntes Mitessen zum Probieren ein.",
+        "Die Fachkraft zerdrückt die Möhren unauffällig im Kartoffelpüree, damit das Kind die wichtigen Vitamine ohne Konflikt mit aufnimmt."
       ],
       "correctIndices": [
         2
@@ -371,10 +371,10 @@
       "difficulty": "pruefung",
       "question": "Wie unterscheiden sich die Regelungsinhalte von § 34 und § 36 des Infektionsschutzgesetzes (IfSG) für Kindertageseinrichtungen?",
       "options": [
-        "Beide Paragrafen sind freiwillige Empfehlungen ohne rechtliche Verbindlichkeit für freie Träger.",
-        "§ 34 IfSG regelt die Kennzeichnung der 14 Hauptallergene; § 36 IfSG legt die Mindesttemperatur beim Kochen fest.",
-        "§ 34 IfSG betrifft ausschließlich das Küchenpersonal, während § 36 IfSG nur die ärztliche Impfberatung regelt.",
-        "§ 34 IfSG regelt gesundheitliche Anforderungen, Besuchs-/Tätigkeitsverbote und Meldepflichten bei bestimmten Infektionskrankheiten; § 36 IfSG verpflichtet Einrichtungen zu innerbetrieblichen Hygieneplänen."
+        "Beide Paragrafen formulieren unverbindliche fachliche Orientierungshilfen, deren konkrete Umsetzung im Ermessen des Einrichtungsträgers liegt.",
+        "§ 34 IfSG regelt vor allem die Kennzeichnung der 14 Hauptallergene auf Speiseplänen; § 36 IfSG legt Hygiene- und Kühltemperaturen beim Kochen fest.",
+        "§ 34 IfSG gilt vorrangig für Beschäftigte in der Kita-Küche, während § 36 IfSG die ärztlichen Impf- und Gesundheitsberatungen vor Aufnahme regelt.",
+        "§ 34 IfSG regelt Besuchsverbote, Mitteilungs- und Meldepflichten bei bestimmten Infektionskrankheiten; § 36 IfSG verpflichtet zu Hygieneplänen."
       ],
       "correctIndices": [
         3
@@ -405,10 +405,10 @@
       "difficulty": "basis",
       "question": "Was unterscheidet Verhältnisprävention von Verhaltensprävention in einer gesundheitsfördernden Kindertagesstätte?",
       "options": [
-        "Verhaltensprävention ersetzt bei Kindern unter sechs Jahren jede Form von Verhältnisprävention.",
-        "Verhältnisprävention verändert gesundheitsrelevante Lebens- und Umgebungsbedingungen (z. B. Lärmschutz, Verpflegungsqualität, Bewegungsräume), während Verhaltensprävention individuelle Kompetenzen und Gewohnheiten stärkt.",
-        "Verhältnisprävention ist Aufgabe des Gesundheitsamtes, sodass pädagogische Fachkräfte sie nicht beeinflussen können.",
-        "Verhältnisprävention richtet sich ausschließlich an Eltern, Verhaltensprävention ausschließlich an Kinder."
+        "Verhaltensprävention ersetzt bei Kindern unter sechs Jahren strukturelle Maßnahmen, weil junge Kinder Regeln über direkte Gewöhnung lernen.",
+        "Verhältnisprävention gestaltet gesundheitsrelevante Umgebungsbedingungen (z. B. Lärmschutz, Verpflegung), Verhaltensprävention stärkt eigene Kompetenzen.",
+        "Verhältnisprävention liegt überwiegend in der Zuständigkeit des Gesundheitsamtes, sodass pädagogische Teams sie im Kita-Alltag kaum mitgestalten.",
+        "Verhältnisprävention richtet sich in erster Linie an Eltern und Trägervertreter, Verhaltensprävention hingegen direkt an die Kinder der Einrichtung."
       ],
       "correctIndices": [
         1

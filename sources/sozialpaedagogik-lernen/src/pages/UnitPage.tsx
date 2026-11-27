@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -20,7 +20,7 @@ import {
   Target,
 } from 'lucide-react';
 import { ALL_UNITS, UNITS_BY_ID } from '../data/units';
-import { MODULES_BY_CODE } from '../data/modules';
+import { CURRICULUM_MODULES, MODULES_BY_CODE } from '../data/modules';
 import { useProgress } from '../context/ProgressContext';
 import {
   getCurrentQuizResult,
@@ -31,6 +31,7 @@ import {
 } from '../lib/storage';
 import {
   getCurriculumReferenceLabel,
+  getOrderedUnitsForLearningPath,
   getSafeExternalUrl,
   getSourceHostname,
   isOrientationUnit,
@@ -60,6 +61,12 @@ export const UnitPage: React.FC = () => {
   } = useProgress();
 
   const [activeTab, setActiveTab] = useState<UnitTab>('wissen');
+  const tabRefs = useRef<Partial<Record<UnitTab, HTMLButtonElement | null>>>({});
+
+  const orderedUnits = useMemo(
+    () => getOrderedUnitsForLearningPath(ALL_UNITS, CURRICULUM_MODULES).orderedUnits,
+    []
+  );
 
   useEffect(() => {
     if (unit) {
@@ -107,9 +114,9 @@ export const UnitPage: React.FC = () => {
   const caseDone = Boolean(progress.caseStudyCompleted[unit.id]);
   const readSections = getValidReadSections(unit, progress);
 
-  const unitIdx = ALL_UNITS.findIndex((u) => u.id === unit.id);
-  const prevUnit = unitIdx > 0 ? ALL_UNITS[unitIdx - 1] : null;
-  const nextUnit = unitIdx < ALL_UNITS.length - 1 ? ALL_UNITS[unitIdx + 1] : null;
+  const unitIdx = orderedUnits.findIndex((u) => u.id === unit.id);
+  const prevUnit = unitIdx > 0 ? orderedUnits[unitIdx - 1] : null;
+  const nextUnit = unitIdx >= 0 && unitIdx < orderedUnits.length - 1 ? orderedUnits[unitIdx + 1] : null;
 
   const curriculumRefText = getCurriculumReferenceLabel(unit, modMeta?.title);
 
@@ -289,16 +296,35 @@ export const UnitPage: React.FC = () => {
         className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-soft dark:border-slate-800 dark:bg-ink-800"
         aria-label="Einheiten-Bereiche"
       >
-        {tabs.map((tab) => {
+        {tabs.map((tab, tabIdx) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              ref={(el) => {
+                tabRefs.current[tab.id] = el;
+              }}
+              id={`unit-tab-${tab.id}`}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-controls={`unit-tabpanel-${tab.id}`}
+              tabIndex={active ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(e) => {
+                let targetIdx: number | null = null;
+                if (e.key === 'ArrowRight') targetIdx = (tabIdx + 1) % tabs.length;
+                else if (e.key === 'ArrowLeft') targetIdx = (tabIdx - 1 + tabs.length) % tabs.length;
+                else if (e.key === 'Home') targetIdx = 0;
+                else if (e.key === 'End') targetIdx = tabs.length - 1;
+                if (targetIdx !== null) {
+                  e.preventDefault();
+                  const nextTab = tabs[targetIdx];
+                  setActiveTab(nextTab.id);
+                  tabRefs.current[nextTab.id]?.focus();
+                }
+              }}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
                 active
                   ? 'bg-teal-600 text-white shadow-sm'
@@ -325,7 +351,12 @@ export const UnitPage: React.FC = () => {
 
       {/* Tab Content */}
       {activeTab === 'wissen' && (
-        <div className="space-y-6">
+        <div
+          role="tabpanel"
+          id="unit-tabpanel-wissen"
+          aria-labelledby="unit-tab-wissen"
+          className="space-y-6"
+        >
           {/* Lernziele */}
           <section className="rounded-3xl border border-teal-200/80 bg-gradient-to-br from-teal-50/70 to-emerald-50/50 p-5 dark:border-teal-900/50 dark:from-teal-950/35 dark:to-emerald-950/20 sm:p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
@@ -352,7 +383,7 @@ export const UnitPage: React.FC = () => {
             const secRead = readSections.includes(idx);
 
             return (
-              <div key={idx} className="space-y-6">
+              <div key={`${unit.id}-${visual?.id ?? sec?.heading ?? idx}`} className="space-y-6">
                 {sec && (
                   <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-ink-800 sm:p-6">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -411,7 +442,7 @@ export const UnitPage: React.FC = () => {
                   </article>
                 )}
 
-                {visual && <VisualBlockRenderer block={visual} />}
+                {visual && <VisualBlockRenderer key={`${unit.id}-${visual.id}`} block={visual} />}
               </div>
             );
           })}
@@ -523,7 +554,10 @@ export const UnitPage: React.FC = () => {
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setActiveTab('fall')}
+              onClick={() => {
+                setActiveTab('fall');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-700"
             >
               Weiter zum Praxis-Fallbeispiel <ArrowRight className="h-4 w-4" />
@@ -533,44 +567,52 @@ export const UnitPage: React.FC = () => {
       )}
 
       {activeTab === 'fall' && (
-        <InteractiveCaseStudy
-          key={unit.id}
-          caseStudy={unit.caseStudy}
-          isCompleted={caseDone}
-          onComplete={() => markCaseStudyComplete(unit.id)}
-        />
+        <div role="tabpanel" id="unit-tabpanel-fall" aria-labelledby="unit-tab-fall">
+          <InteractiveCaseStudy
+            key={unit.id}
+            caseStudy={unit.caseStudy}
+            isCompleted={caseDone}
+            onComplete={() => markCaseStudyComplete(unit.id)}
+          />
+        </div>
       )}
 
       {activeTab === 'karten' && (
-        <FlashcardDeck
-          key={unit.id}
-          cards={unit.flashcards}
-          mastery={mastery}
-          onToggleMastery={(cardIdx, mastered) =>
-            toggleFlashcardMastery(unit.id, cardIdx, mastered)
-          }
-        />
+        <div role="tabpanel" id="unit-tabpanel-karten" aria-labelledby="unit-tab-karten">
+          <FlashcardDeck
+            key={unit.id}
+            cards={unit.flashcards}
+            mastery={mastery}
+            onToggleMastery={(cardIdx, mastered) =>
+              toggleFlashcardMastery(unit.id, cardIdx, mastered)
+            }
+          />
+        </div>
       )}
 
       {activeTab === 'quiz' && (
-        <UnitQuiz
-          key={unit.id}
-          questions={unit.quiz}
-          savedResult={savedQuizResult}
-          onSaveResult={(score, total, answers) =>
-            saveQuizResult(unit.id, score, total, answers)
-          }
-        />
+        <div role="tabpanel" id="unit-tabpanel-quiz" aria-labelledby="unit-tab-quiz">
+          <UnitQuiz
+            key={unit.id}
+            questions={unit.quiz}
+            savedResult={savedQuizResult}
+            onSaveResult={(score, total, answers) =>
+              saveQuizResult(unit.id, score, total, answers)
+            }
+          />
+        </div>
       )}
 
       {activeTab === 'notizen' && (
-        <UnitNotes
-          key={unit.id}
-          unitId={unit.id}
-          initialNote={progress.notes[unit.id] ?? ''}
-          selfLearningTasks={unit.selfLearningTasks}
-          onSaveNote={(txt) => saveNote(unit.id, txt)}
-        />
+        <div role="tabpanel" id="unit-tabpanel-notizen" aria-labelledby="unit-tab-notizen">
+          <UnitNotes
+            key={unit.id}
+            unitId={unit.id}
+            initialNote={progress.notes[unit.id] ?? ''}
+            selfLearningTasks={unit.selfLearningTasks}
+            onSaveNote={(txt) => saveNote(unit.id, txt)}
+          />
+        </div>
       )}
 
       {/* Untere Einheiten-Navigation */}
@@ -583,6 +625,7 @@ export const UnitPage: React.FC = () => {
             >
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="min-w-0 truncate">
+                {prevUnit.moduleCode !== unit.moduleCode ? `${prevUnit.moduleCode} · ` : ''}
                 E{String(prevUnit.number).padStart(2, '0')}: {prevUnit.title}
               </span>
             </Link>
@@ -603,6 +646,7 @@ export const UnitPage: React.FC = () => {
               className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
             >
               <span className="min-w-0 truncate">
+                {nextUnit.moduleCode !== unit.moduleCode ? `${nextUnit.moduleCode} · ` : ''}
                 E{String(nextUnit.number).padStart(2, '0')}: {nextUnit.title}
               </span>
               <ArrowRight className="h-4 w-4 shrink-0" />

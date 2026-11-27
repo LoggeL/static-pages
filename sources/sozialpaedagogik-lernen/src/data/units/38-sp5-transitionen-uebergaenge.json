@@ -34,7 +34,7 @@
         "Interaktionale Ebene: Rollenwechsel und Aufbau neuer Beziehungen zu Bezugspersonen und Peers.",
         "Kontextuelle Ebene: Orientierung in neuen Lebenswelten und Vernetzung der beteiligten Institutionen."
       ],
-      "praxisTip": "Beziehen Sie bei Übergängen bewusst auch die Perspektive der Eltern ein: Für Mütter und Väter bedeutet der Kita- oder Schulstart ebenfalls einen Rollenwechsel, der mit Stolz, Trennungssorge und neuen Erwartungen verbunden sein kann."
+      "praxisTip": "Beziehe bei Übergängen bewusst auch die Perspektive der Eltern ein: Für Mütter und Väter bedeutet der Kita- oder Schulstart ebenfalls einen Rollenwechsel, der mit Stolz, Trennungssorge und neuen Erwartungen verbunden sein kann."
     },
     {
       "heading": "2. Eingewöhnung: Berliner Modell & Münchener Modell sachlich abgegrenzt",
@@ -46,7 +46,7 @@
         "Kein Bindungstyp-Fehlschluss: Starkes Weinen bei einer Trennung zeigt ein Schutz- und Nähebedürfnis und steuert das Tempo – es belegt keinen „unsicheren Bindungstyp“.",
         "Individuelles Tempo: Beide Modelle erfordern flexible Zeitplanung, transparente Elterninformation und sensible Dokumentation."
       ],
-      "praxisTip": "Informieren Sie Eltern bereits vor Vertragsbeginn konkret über den geplanten Zeitbedarf (oft 2–4 Wochen oder länger) und besprechen Sie verbindlich, dass Kinder im Trennungsmoment niemals „heimlich weggeschlichen“, sondern kurz, klar und verlässlich verabschiedet werden."
+      "praxisTip": "Informiere Eltern bereits vor Vertragsbeginn konkret über den geplanten Zeitbedarf (oft 2–4 Wochen oder länger) und besprich verbindlich, dass Kinder im Trennungsmoment niemals „heimlich weggeschlichen“, sondern kurz, klar und verlässlich verabschiedet werden."
     },
     {
       "heading": "3. Makrotransition Kita–Grundschule: Übergang statt Überführung",
@@ -58,7 +58,7 @@
         "Partizipation der Kinder: Schulbesuche, Gespräche über Erwartungen und Übergangsportfolios stärken Selbstwirksamkeit.",
         "Datenschutz: Individuelle Entwicklungsberichte dürfen nur mit konkreter schriftlicher Einwilligung der Eltern an die Schule übermittelt werden."
       ],
-      "praxisTip": "Nutzen Sie ein gemeinsames Übergangsgespräch mit Eltern (und altersgerecht dem Kind), um das Portfolio zusammen durchzugehen: So bestimmen Familie und Kind selbst mit, welche Stärken und Wünsche die Grundschule erfahren soll."
+      "praxisTip": "Nutze ein gemeinsames Übergangsgespräch mit Eltern (und altersgerecht dem Kind), um das Portfolio zusammen durchzugehen: So bestimmen Familie und Kind selbst mit, welche Stärken und Wünsche die Grundschule erfahren soll."
     },
     {
       "heading": "4. Mikrotransitionen im Alltag stressarm und feinfühlig begleiten",
@@ -70,7 +70,7 @@
         "Qualitätsmerkmale: Rechtzeitige Ankündigung, visuelle/akustische Übergangssignale, gestaffelte Kleingruppen und verlässliche Rituale.",
         "Inklusive Wirkung: Durchdachte Mikrotransitionen entlasten besonders junge Kinder und Kinder mit erhöhtem Strukturbedarf."
       ],
-      "praxisTip": "Beobachten Sie eine Woche lang gezielt die Garderoben- oder Aufräumzeit mit einer Stoppuhr: Wie viele Minuten warten einzelne Kinder passiv? Oft senkt schon ein gestaffelter Start in zwei Kleingruppen den Stresspegel dramatisch."
+      "praxisTip": "Beobachte eine Woche lang gezielt die Garderoben- oder Aufräumzeit mit einer Stoppuhr: Wie viele Minuten warten einzelne Kinder passiv? Oft senkt schon ein gestaffelter Start in zwei Kleingruppen den Stresspegel dramatisch."
     }
   ],
   "visualBlocks": [
@@ -154,7 +154,7 @@
     },
     {
       "id": "vb-3",
-      "kind": "timeline",
+      "kind": "feature_grid",
       "title": "Makro- und Mikrotransitionen professionell begleiten",
       "subtitle": "Von alltäglichen Übergängen bis zu großen institutionellen Lebenswechseln",
       "centerLabel": "Übergangsgestaltung",
@@ -212,19 +212,19 @@
         "prompt": "Wie handelt die Fachkraft gemäß dem Berliner Eingewöhnungsmodell und bindungstheoretischer Fachlichkeit?",
         "options": [
           {
-            "label": "Sie hält Kian 20 Minuten lang fest und bittet die Mutter draußen zu warten, damit Kian lernt, dass Weinen nicht zum sofortigen Abholen führt.",
+            "label": "Sie hält Kian zwanzig Minuten lang ruhig auf dem Arm und bittet die Mutter draußen zu warten, damit Kian allmählich lernt, dass Weinen nicht zum sofortigen Abholen führt.",
             "quality": "problematisch",
             "feedback": "Fachlich falsch und belastend: Anhaltender, ungetrösteter Trennungsstress widerspricht dem Berliner Modell und gefährdet den Vertrauensaufbau zu Fachkraft und Einrichtung.",
             "theoryLink": "Berliner Eingewöhnungsmodell (Abbruchkriterium); feinfühlige Stressregulation"
           },
           {
-            "label": "Sie holt die Mutter rasch zurück, vermerkt aber im Entwicklungsbogen, Kian zeige aufgrund des heftigen Weinens offensichtlich einen „unsicher-ambivalenten Bindungstyp“.",
+            "label": "Sie holt die Mutter rasch zurück in die Gruppe, vermerkt aber anschließend im Beobachtungsbogen, Kian zeige beim Trennen deutlich einen „unsicher-ambivalenten Bindungstyp“.",
             "quality": "teilweise",
             "feedback": "Das rasche Zurückholen der Mutter ist richtig – der diagnostische Schluss auf einen Bindungstyp aus einer einzelnen Trennungssituation ist jedoch ein schwerer fachlicher Fehlschluss!",
             "theoryLink": "Kein Bindungstyp-Schluss aus Einzelverhalten; fachgerechte Beobachtung"
           },
           {
-            "label": "Sie bricht den Trennungsversuch nach dem Berliner Modell zeitnah ab, holt die Mutter ruhig zurück, vermittelt ihr im Gespräch Zuversicht (kein Rückschritt, sondern wichtiges Signal) und plant eine verlängerte gemeinsame Stabilisierungsphase vor dem nächsten Versuch.",
+            "label": "Sie bricht die Trennung nach Berliner Modell sofort ab, holt die Mutter ruhig zurück, gibt ihr Zuversicht und plant vor dem nächsten Versuch eine längere Stabilisierungsphase.",
             "quality": "optimal",
             "feedback": "Fachlich punktgenau! Das Berliner Modell sieht genau dieses klare Abbruchkriterium und die Anpassung des Tempos vor – ohne Pathologisierung des Kindes und in wertschätzender Partnerschaft mit der Mutter.",
             "theoryLink": "Berliner Eingewöhnungsmodell (infans); Griebel & Niesel (individuelle & interaktionale Ebene)"
@@ -236,19 +236,19 @@
         "prompt": "Wie gestaltet die Kita Jules Übergang trialogisch, kindorientiert und datenschutzkonform?",
         "options": [
           {
-            "label": "Die Fachkraft begleitet Jules Gefühle aktiv, organisiert im Kooperationsrahmen mit der Schule einen Schnupperbesuch (ggf. mit Erstklass-Paten), erstellt mit Jule eine Auswahl aus ihrem Portfolio und tauscht sich mit der Lehrkraft erst nach ausdrücklicher schriftlicher Einwilligung der Eltern (bevorzugt im gemeinsamen Gespräch) aus.",
+            "label": "Sie begleitet Jules Gefühle, plant mit der Schule einen Schnupperbesuch samt Paten, wählt mit Jule Portfolio-Seiten aus und tauscht sich erst nach schriftlicher Elterneinwilligung aus.",
             "quality": "optimal",
             "feedback": "Vorbildlich! Alle drei Ebenen nach Griebel & Niesel (Gefühle/Identität, neue Beziehungen, institutionelle Kooperation) werden verbunden, Jule partizipiert aktiv, und der Datenschutz bleibt vollständig gewahrt.",
             "theoryLink": "Griebel & Niesel (3 Ebenen); § 22a Abs. 2 Nr. 3 SGB VIII; Datenschutz bei Kita–Grundschule-Kooperation"
           },
           {
-            "label": "Die Fachkraft füllt rasch einen Übergabebogen aus und sendet ihn direkt an die Grundschule, damit die Lehrerin frühzeitig über Jules Entwicklungsstand informiert ist.",
+            "label": "Sie füllt direkt nach der Anfrage einen standardisierten Übergabebogen aus und sendet ihn per Post an die Grundschule, damit die Lehrkraft frühzeitig über Jules Entwicklungsstand informiert ist.",
             "quality": "problematisch",
             "feedback": "Datenschutzrechtlich unzulässig und nicht partizipativ: Ohne ausdrückliche schriftliche Einwilligung der Eltern dürfen keine personenbezogenen Entwicklungsdaten an die Grundschule übermittelt werden; zudem werden Eltern und Kind ausgeschlossen.",
             "theoryLink": "Datenschutz / Einwilligungserfordernis; Kritik an „Überführung“ ohne Beteiligung"
           },
           {
-            "label": "Die Kita übt mit Jule in den letzten Wochen täglich konzentriert Arbeitsblätter, verzichtet aber auf Schulbesuche und Elterngespräche, da die Grundschule erst ab dem ersten Schultag zuständig sei.",
+            "label": "Sie übt mit Jule in den letzten Wochen gezielt Vorschul-Arbeitsblätter, verzichtet aber auf Schulbesuche und Elterngespräche, da die Grundschule erst ab dem ersten Schultag zuständig sei.",
             "quality": "teilweise",
             "feedback": "Greift deutlich zu kurz: Einseitiges Arbeitsblatt-Training ersetzt weder die ko-konstruktive Kooperation zwischen Kita, Schule und Familie (§ 22a SGB VIII) noch die emotionale und soziale Begleitung des Übergangs.",
             "theoryLink": "Leitprinzip „Übergang statt Überführung“; Griebel & Niesel (kontextuelle Ebene)"
@@ -258,9 +258,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Erstellen Sie eine übersichtliche Vergleichskarte zwischen dem Berliner und dem Münchener Eingewöhnungsmodell (theoretischer Fokus, Elternrolle, Rolle der Kindergruppe, Zeitpunkt der ersten Trennung) für ein Aufnahmegespräch mit neuen Eltern.",
-    "Beobachten Sie in Ihrer Praxisstelle zwei unterschiedliche Mikrotransitionen (z. B. morgendliches Ankommen und Wechsel zum Mittagessen) und prüfen Sie diese anhand der Kriterien Ankündigung, Wartezeit, Partizipation und Beziehungsbegleitung.",
-    "Entwerfen Sie einen realistischen Kooperationskalender für das letzte Jahr vor der Einschulung, der die drei Ebenen des Transitionsmodells nach Griebel & Niesel (individuell, interaktional, kontextuell) sowie den Datenschutz ausdrücklich berücksichtigt."
+    "Erstelle eine übersichtliche Vergleichskarte zwischen dem Berliner und dem Münchener Eingewöhnungsmodell (theoretischer Fokus, Elternrolle, Rolle der Kindergruppe, Zeitpunkt der ersten Trennung) für ein Aufnahmegespräch mit neuen Eltern.",
+    "Beobachte in deiner Praxisstelle zwei unterschiedliche Mikrotransitionen (z. B. morgendliches Ankommen und Wechsel zum Mittagessen) und prüfe diese anhand der Kriterien Ankündigung, Wartezeit, Partizipation und Beziehungsbegleitung.",
+    "Entwirf einen realistischen Kooperationskalender für das letzte Jahr vor der Einschulung, der die drei Ebenen des Transitionsmodells nach Griebel & Niesel (individuell, interaktional, kontextuell) sowie den Datenschutz ausdrücklich berücksichtigt."
   ],
   "flashcards": [
     {
@@ -301,10 +301,10 @@
       "difficulty": "basis",
       "question": "Was kennzeichnet das Münchener Eingewöhnungsmodell (Winner & Erndt-Doll) im Unterschied zum Berliner Eingewöhnungsmodell?",
       "options": [
-        "Es verzichtet vollständig auf die Anwesenheit der Eltern, damit das Kind sich rasch verselbstständigt.",
-        "Es legt eine starre Trennung am ersten Tag nach 15 Minuten fest.",
-        "Es wird ausschließlich für Kinder im Grundschulalter eingesetzt.",
-        "Es versteht die Eingewöhnung als Transition der gesamten Familie, bindet Eltern aktiv in den Kita-Alltag und die Kindergruppe als soziale Ressource ein und trennt erst nach aufgebauter Sicherheit."
+        "Es verzichtet nach einem kurzen Aufnahmegespräch ganz auf die Anwesenheit der Eltern im Gruppenalltag.",
+        "Es legt unabhängig vom Verhalten des Kindes eine erste feste Trennung bereits am zweiten Tag fest.",
+        "Es wurde speziell für den Übergang älterer Kinder aus der Kita in die Grundschule entwickelt.",
+        "Es bindet Eltern und Kindergruppe aktiv ein und trennt erst nach sicher aufgebauter Orientierung."
       ],
       "correctIndices": [
         3
@@ -317,10 +317,10 @@
       "difficulty": "pruefung",
       "question": "Welche fachliche Aussage gilt für das Weinen eines Kleinkindes beim ersten Trennungsversuch während der Eingewöhnung?",
       "options": [
-        "Es ist ein wichtiges Signal zur individuellen Steuerung des Eingewöhnungstempos und erlaubt keinen diagnostischen Schluss auf einen bestimmten Bindungstyp.",
-        "Es beweist zuverlässig das Vorliegen einer unsicher-ambivalenten oder desorganisierten Bindung.",
-        "Es zeigt, dass die Eltern das Kind zu Hause übermäßig verwöhnt haben.",
-        "Es sollte ignoriert werden, damit sich das Kind schneller an den Gruppenalltag gewöhnt."
+        "Es steuert allein das individuelle Eingewöhnungstempo und erlaubt keinen Rückschluss auf einen Bindungstyp.",
+        "Es belegt zuverlässig das Vorliegen einer unsicher-ambivalenten oder desorganisierten Bindung zum Elternteil.",
+        "Es zeigt vor allem, dass das Kind zu Hause noch nicht ausreichend an klare Regeln gewöhnt wurde.",
+        "Es sollte ruhig ignoriert werden, damit sich das Kind ohne Verzögerung an die Gruppe anpasst."
       ],
       "correctIndices": [
         0
@@ -349,10 +349,10 @@
       "difficulty": "pruefung",
       "question": "Praxisfall: In einer Kita-Gruppe kommt es täglich beim Wechsel vom Freispiel in den Garten in der engen Garderobe zu Gedränge, Weinen und Konflikten, weil 20 Kinder gleichzeitig ihre Regenkleidung anziehen sollen. Welche Maßnahme verbessert diese Mikrotransition am wirksamsten?",
       "options": [
-        "Die Fachkräfte verkürzen die Gartenzeit, damit weniger Anziehphasen entstehen.",
-        "Das Team kündigt das Spielende frühzeitig visuell/akustisch an, staffelt den Garderobengang in zwei kleine Gruppen und begleitet jüngere oder unsichere Kinder gezielt mit klaren Ritualen.",
-        "Kinder, die trödeln, müssen als letzte allein im Gruppenraum warten, bis sie sich beeilen.",
-        "Die Fachkräfte ziehen alle 20 Kinder selbst rasch im Akkord an, um Konflikte zu vermeiden."
+        "Die Fachkräfte verkürzen die Gartenzeit auf den Nachmittag, damit im Vormittag weniger Anziehphasen entstehen.",
+        "Das Team kündigt das Spielende früh an, staffelt den Garderobengang in Kleingruppen und nutzt klare Rituale.",
+        "Kinder, die beim Anziehen noch zögern, warten gemeinsam auf einer Bank im Flur, bis alle anderen fertig sind.",
+        "Die Fachkräfte ziehen alle 20 Kinder zügig nacheinander selbst an, um Gedränge und Streit zu vermeiden."
       ],
       "correctIndices": [
         1

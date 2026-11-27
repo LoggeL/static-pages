@@ -35,7 +35,7 @@
         "Entwicklungsgerechte Praxis: Konkrete Alltagsanlässe (Essen, Wasser, Reparieren, Fairness) statt Überforderung durch Krisenangst.",
         "Haltung statt Moralisieren: Kinder und Familien wertschätzend einbeziehen und soziale Lebenslagen (z. B. begrenztes Haushaltsbudget) mitdenken."
       ],
-      "praxisTip": "Starten Sie BNE im Kleinen aus den Fragen der Kinder heraus – zum Beispiel: ‚Was passiert eigentlich mit unseren Essensresten?‘ oder ‚Können wir das kaputte Buch gemeinsam reparieren, statt es wegzuwerfen?‘"
+      "praxisTip": "Starte BNE im Kleinen aus den Fragen der Kinder heraus – zum Beispiel: ‚Was passiert eigentlich mit unseren Essensresten?‘ oder ‚Können wir das kaputte Buch gemeinsam reparieren, statt es wegzuwerfen?‘"
     },
     {
       "heading": "Bildung in der digitalen Welt: Die sechs KMK-Kompetenzbereiche in der Praxis",
@@ -47,7 +47,7 @@
         "Schutz & Sicherheit: Datenschutz, Recht am eigenen Bild, Jugendschutz sowie gesunde Balance zwischen analoger und digitaler Zeit.",
         "Reflexion im Alltag: Medienwirkungen, Werbung, Desinformation und eigene Nutzungsgewohnheiten altersgerecht zum Thema machen."
       ],
-      "praxisTip": "Nutzen Sie ein Gruppen-Tablet nicht als ‚ruhigstellendes Abspielgerät‘, sondern als gemeinsames Werkzeug – etwa indem Vorschulkinder die Schritte ihres Bauprojekts selbst fotografieren und daraus eine Geschichte für ihr Portfolio erzählen."
+      "praxisTip": "Nutze ein Gruppen-Tablet nicht als ‚ruhigstellendes Abspielgerät‘, sondern als gemeinsames Werkzeug – etwa indem Vorschulkinder die Schritte ihres Bauprojekts selbst fotografieren und daraus eine Geschichte für ihr Portfolio erzählen."
     },
     {
       "heading": "Partizipation und Inklusion als gelebte Alltagsprinzipien",
@@ -59,7 +59,7 @@
         "Strukturelle Inklusion: Barrieren in Räumen, Kommunikation und Angeboten abbauen, statt Defizite einzelnen Kindern zuzuschreiben.",
         "Wechselwirkung: BNE und digitale Werkzeuge können Teilhabe gezielt stärken – z. B. durch Vorlesefunktionen, Bildkarten oder mehrsprachige Dokumentation."
       ],
-      "praxisTip": "Prüfen Sie vor jedem Angebot mit zwei kurzen Fragen: ‚Wo können Kinder hier wirklich mitentscheiden?‘ und ‚Welches Kind könnte durch Raum, Sprache oder Material ungewollt ausgeschlossen werden?‘"
+      "praxisTip": "Prüfe vor jedem Angebot mit zwei kurzen Fragen: ‚Wo können Kinder hier wirklich mitentscheiden?‘ und ‚Welches Kind könnte durch Raum, Sprache oder Material ungewollt ausgeschlossen werden?‘"
     },
     {
       "heading": "Ko-konstruktives Lernen und doppelte Vermittlungspraxis",
@@ -71,7 +71,7 @@
         "Doppelte Vermittlungspraxis: Wertschätzung, Partizipation und Reflexion im eigenen Lernprozess prägen die berufliche Beziehungsgestaltung.",
         "Theorie-Praxis-Verzahnung: Fachwissen an realen Praxissituationen prüfen und in selbstgesteuerten Lernphasen gezielt vertiefen."
       ],
-      "praxisTip": "Probieren Sie im nächsten Gespräch mit Kindern oder Jugendlichen bewusst offene, ko-konstruktive Impulse aus (‚Was vermutest du, warum das so ist?‘, ‚Welche Idee hast du, wie wir das herausfinden können?‘) statt sofort die richtige Erklärung zu liefern."
+      "praxisTip": "Probiere im nächsten Gespräch mit Kindern oder Jugendlichen bewusst offene, ko-konstruktive Impulse aus (‚Was vermutest du, warum das so ist?‘, ‚Welche Idee hast du, wie wir das herausfinden können?‘), statt sofort die richtige Erklärung zu liefern."
     }
   ],
   "visualBlocks": [
@@ -254,23 +254,23 @@
     "context": "In einer inklusiven Kita mit Hort (darunter Kinder mit verschiedenen Familiensprachen sowie der siebenjährige Tariq mit starker Sehbeeinträchtigung) fragen Kinder beim Mittagessen, warum es heute Äpfel aus der Region gibt, letzte Woche aber Trauben aus Übersee. Das Team möchte daraus ein Projekt zu BNE und Medienbildung gestalten. Eine Kollegin schlägt vor, den Kindern einen kritischen Dokumentarfilm über Klimakatastrophen zu zeigen und danach alle Eltern anzuschreiben, dass künftig nur noch teure Bio-Produkte in die Brotdose dürfen.",
     "steps": [
       {
-        "situation": "Projektplanung unter Einbezug von BNE, Inklusion, Partizipation und Medienbildung: Wie greifen Sie den Impuls der Kinder fachlich angemessen auf, ohne Kinder zu ängstigen oder Familien sozial auszugrenzen?",
+        "situation": "Projektplanung unter Einbezug von BNE, Inklusion, Partizipation und Medienbildung: Wie greifst du den Impuls der Kinder fachlich angemessen auf, ohne Kinder zu ängstigen oder Familien sozial auszugrenzen?",
         "prompt": "Welches pädagogische Vorgehen verbindet BNE, KMK-Digitalkompetenzen, Inklusion und Ko-Konstruktion am überzeugendsten?",
         "options": [
           {
-            "label": "Sie zeigen den Dokumentarfilm und verteilen eine strenge Verbotsliste für Brotdosen an die Eltern, damit das Thema Nachhaltigkeit schnell und konsequent sichtbar wird.",
+            "label": "Du zeigst den Dokumentarfilm und verteilst eine strenge Verbotsliste für Brotdosen an die Eltern, damit das Thema Nachhaltigkeit schnell und konsequent sichtbar wird.",
             "quality": "problematisch",
             "feedback": "Ein beängstigender Film überfordert die Altersgruppe, und eine moralisierende Verbotsliste stigmatisiert Familien mit knappen finanziellen Mitteln. Das widerspricht sowohl dem BNE-Prinzip der Gestaltungskompetenz als auch einer inklusiven, wertschätzenden Erziehungspartnerschaft.",
             "theoryLink": "BNE (Gestaltungskompetenz ohne Moralisierungsdruck), soziale Dimension von Nachhaltigkeit, Inklusion"
           },
           {
-            "label": "Sie sammeln in einer Kinderkonferenz die Fragen der Kinder, besuchen gemeinsam einen regionalen Marktstand oder Bauernhof, lassen die Kinder (inklusive Tariq über tastbare Materialien und Tonaufnahmen auf dem Tablet) eine kleine Hör- und Fotoreportage erstellen und laden Familien ein, eigene Lieblingsspeisen und Tipps gegen Lebensmittelverschwendung einzubringen.",
+            "label": "Du sammelst die Kinderfragen, besuchst einen Marktstand, lässt die Kinder (inklusive Tariq über Tast- und Tonaufnahmen) eine kleine Reportage erstellen und lädst Familien zum Austausch ein.",
             "quality": "optimal",
-            "feedback": "Hervorragend vernetzt! Sie knüpfen ko-konstruktiv an echte Kinderfragen an, ermöglichen durch Audio- und Tasterfahrungen inklusive Teilhabe für Tariq und mehrsprachige Kinder, setzen das Tablet aktiv und geschützt (KMK 3 & 4) ein und holen Familien ressourcenorientiert statt belehrend ins Boot.",
+            "feedback": "Hervorragend vernetzt! Du knüpfst ko-konstruktiv an echte Kinderfragen an, ermöglichst durch Audio- und Tasterfahrungen inklusive Teilhabe für Tariq und mehrsprachige Kinder, setzt das Tablet aktiv und geschützt (KMK 3 & 4) ein und holst Familien ressourcenorientiert statt belehrend ins Boot.",
             "theoryLink": "BNE (Gestaltungskompetenz), KMK-Strategie ‚Bildung in der digitalen Welt‘, Inklusion & Ko-Konstruktion"
           },
           {
-            "label": "Sie bereiten ein fertiges Plakat über regionale Obstsorten vor, hängen es im Flur auf und verzichten komplett auf digitale Medien und Kinderbefragung, damit das Projekt für alle einfach bleibt.",
+            "label": "Du bereitest ein fertiges Plakat über regionale Obstsorten vor, hängst es im Flur auf und verzichtest komplett auf digitale Medien und Kinderbefragung, damit das Projekt für alle einfach bleibt.",
             "quality": "teilweise",
             "feedback": "Das Thema wird zwar ohne Überforderung angesprochen, jedoch bleiben echte Partizipation, ko-konstruktives Forschen, inklusive Zugänge (z. B. Audio für Tariq) sowie sinnvolle digitale Produktionskompetenzen ungenutzt.",
             "theoryLink": "Partizipation vs. Instruktion; Ko-Konstruktion und KMK-Digitalkompetenzen"
@@ -279,24 +279,24 @@
       },
       {
         "situation": "Datenschutz, Urheberrecht und Reflexion bei der Projektdokumentation: Die Kinder sind stolz auf ihre erstellten Fotos und Sprachaufnahmen und schlagen vor, alles sofort im Internet zu veröffentlichen, damit ‚alle Menschen das sehen können‘.",
-        "prompt": "Wie nutzen Sie diesen Moment pädagogisch und rechtssicher im Sinne von ‚Schützen und sicher Agieren‘ (KMK 4) und doppelter Vermittlungspraxis?",
+        "prompt": "Wie nutzt du diesen Moment pädagogisch und rechtssicher im Sinne von ‚Schützen und sicher Agieren‘ (KMK 4) und doppelter Vermittlungspraxis?",
         "options": [
           {
-            "label": "Sie laden die Reportage direkt auf einem öffentlichen Kanal hoch, weil Partizipation bedeutet, jeden Wunsch der Kinder unverzüglich umzusetzen.",
+            "label": "Du lädst die Reportage direkt auf einem öffentlichen Kanal hoch, weil Partizipation bedeutet, jeden Wunsch der Kinder unverzüglich umzusetzen.",
             "quality": "problematisch",
             "feedback": "Partizipation hebt niemals Datenschutz und Persönlichkeitsrechte auf! Eine Veröffentlichung von Kinderfotos und -stimmen ohne schriftliche Einwilligung der Sorgeberechtigten verletzt DSGVO und § 22 KunstUrhG und missachtet den Schutzauftrag.",
             "theoryLink": "KMK-Bereich 4 (Schützen und sicher Agieren), Datenschutz & Kinderrechte"
           },
           {
-            "label": "Sie löschen alle Aufnahmen der Kinder sicherheitshalber sofort wieder, um jedes datenschutzrechtliche Risiko zu vermeiden.",
+            "label": "Du löschst alle Aufnahmen der Kinder sicherheitshalber sofort wieder, um jedes datenschutzrechtliche Risiko zu vermeiden.",
             "quality": "teilweise",
             "feedback": "Zwar entsteht kein Datenschutzverstoß, doch das kommentarlose Löschen entwertet die Arbeit der Kinder und verschenkt eine wertvolle Lernchance für altersgerechte Medien- und Datenschutzbildung.",
             "theoryLink": "Wertschätzende Medienpädagogik & Reflexion statt pauschaler Vermeidung"
           },
           {
-            "label": "Sie nehmen die Begeisterung der Kinder ernst, erklären altersgerecht, warum Fotos und Stimmen besonders geschützt werden müssen, prüfen gemeinsam mit Leitung und Eltern die Einwilligungen und gestalten als sichere Alternative eine geschützte Präsentation beim Familiennachmittag (bzw. anonymisierte Audio- und Materialfotos für den internen Bereich).",
+            "label": "Du würdigst die Begeisterung, erklärst den Schutz von Fotos und Stimmen, prüfst die Einwilligungen und planst eine geschützte Präsentation beim Familiennachmittag.",
             "quality": "optimal",
-            "feedback": "Vorbildliche doppelte Vermittlungspraxis! Sie zeigen Kindern konkret und respektvoll, dass ihre Selbstbestimmung und ihr Recht auf Datenschutz ernst genommen werden, und finden gemeinsam einen sicheren Weg, ihre Ergebnisse sichtbar zu würdigen.",
+            "feedback": "Vorbildliche doppelte Vermittlungspraxis! Du zeigst Kindern konkret und respektvoll, dass ihre Selbstbestimmung und ihr Recht auf Datenschutz ernst genommen werden, und findest gemeinsam einen sicheren Weg, ihre Ergebnisse sichtbar zu würdigen.",
             "theoryLink": "KMK 3 & 4 (Produzieren & Schützen), Partizipation im geschützten Rahmen, doppelte Vermittlungspraxis"
           }
         ]
@@ -304,9 +304,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Beobachten Sie einen typischen Tag in Ihrer Praxisstelle unter der BNE-Brille (Ökologie, Soziales, Ökonomie, globale Bezüge): Welche drei konkreten Alltagssituationen bieten Anknüpfungspunkte für altersgerechte Gestaltungskompetenz ohne Moralisieren?",
-    "Wählen Sie zwei der sechs KMK-Kompetenzbereiche der ‚Bildung in der digitalen Welt‘ aus und entwerfen Sie dazu eine konkrete, alters- und datenschutzgerechte Praxisidee für Ihre Zielgruppe (Kita, Hort oder Jugendarbeit).",
-    "Überprüfen Sie ein geplantes oder bereits durchgeführtes Gruppenangebot mit Blick auf Inklusion und Ko-Konstruktion: Welche möglichen sprachlichen, körperlichen oder sozialen Barrieren könnten bestehen, und wie lassen sich diese abbauen?"
+    "Beobachte einen typischen Tag in deiner Praxisstelle unter der BNE-Brille (Ökologie, Soziales, Ökonomie, globale Bezüge): Welche drei konkreten Alltagssituationen bieten Anknüpfungspunkte für altersgerechte Gestaltungskompetenz ohne Moralisieren?",
+    "Wähle zwei der sechs KMK-Kompetenzbereiche der ‚Bildung in der digitalen Welt‘ aus und entwirf dazu eine konkrete, alters- und datenschutzgerechte Praxisidee für deine Zielgruppe (Kita, Hort oder Jugendarbeit).",
+    "Überprüfe ein geplantes oder bereits durchgeführtes Gruppenangebot mit Blick auf Inklusion und Ko-Konstruktion: Welche möglichen sprachlichen, körperlichen oder sozialen Barrieren könnten bestehen, und wie lassen sich diese abbauen?"
   ],
   "flashcards": [
     {
@@ -361,9 +361,9 @@
       "id": "v2-q2",
       "type": "multi",
       "difficulty": "basis",
-      "question": "Welche der folgenden Bereiche gehören zu den sechs Kompetenzbereichen der KMK-Strategie ‚Bildung in der digitalen Welt‘? (Wählen Sie alle zutreffenden Aussagen)",
+      "question": "Welche der folgenden Bereiche gehören zu den sechs Kompetenzbereichen der KMK-Strategie ‚Bildung in der digitalen Welt‘? (Wähle alle zutreffenden Aussagen)",
       "options": [
-        "Verpflichtendes Programmieren eigener Betriebssysteme",
+        "Standardisierte Frühtests im Vorschulalter",
         "Schützen und sicher Agieren",
         "Suchen, Verarbeiten und Aufbewahren",
         "Analysieren und Reflektieren"
@@ -373,7 +373,7 @@
         2,
         3
       ],
-      "explanation": "Die sechs KMK-Kompetenzbereiche sind: Suchen/Verarbeiten/Aufbewahren, Kommunizieren/Kooperieren, Produzieren/Präsentieren, Schützen/sicher Agieren, Problemlösen/Handeln sowie Analysieren/Reflektieren. Das Programmieren eigener Betriebssysteme (Option A) gehört nicht dazu."
+      "explanation": "Die sechs KMK-Kompetenzbereiche sind: Suchen/Verarbeiten/Aufbewahren, Kommunizieren/Kooperieren, Produzieren/Präsentieren, Schützen/sicher Agieren, Problemlösen/Handeln sowie Analysieren/Reflektieren. Eine automatisierte Leistungsüberprüfung im Vorschulalter (Option A) gehört nicht dazu."
     },
     {
       "id": "v2-q3",
@@ -399,7 +399,7 @@
       "options": [
         "Die Fachkraft hält im Morgenkreis einen zehnminütigen Vortrag über den Wasserkreislauf und fragt anschließend drei Fakten ab.",
         "Die Kinder spielen völlig ohne Begleitung, während die Fachkraft sich bewusst aus jedem Gespräch heraushält.",
-        "Die Kinder probieren beim Wasserspiel eigene Ideen aus; die Fachkraft greift ihre Vermutungen mit offenen Fragen auf, denkt gemeinsam mit ihnen weiter und stellt passende Materialien zum Überprüfen bereit.",
+        "Die Kinder erproben beim Wasserspiel eigene Ideen; die Fachkraft greift ihre Vermutungen mit offenen Fragen auf und stellt Prüfmaterial bereit.",
         "Die Fachkraft verteilt identische Ausmalblätter zum Thema Regen, damit am Ende alle Ergebnisse gleich aussehen."
       ],
       "correctIndices": [
@@ -411,23 +411,23 @@
       "id": "v2-q5",
       "type": "case",
       "difficulty": "pruefung",
-      "question": "Praxisfall: In einer Kita-Gruppe überlegen Fachkräfte, wie sie Tablets sinnvoll einsetzen können. Ein Vorschlag lautet, den zweijährigen Kindern in der Abholphase Videos anzumachen, damit es ruhiger wird; ein anderer schlägt vor, mit den Fünfjährigen eine vertonte Fotogeschichte über ihren Garten zu produzieren. Wie bewerten Sie beide Vorschläge fachlich?",
+      "question": "Praxisfall: In einer Kita-Gruppe überlegen Fachkräfte, wie sie Tablets sinnvoll einsetzen können. Ein Vorschlag lautet, den zweijährigen Kindern in der Abholphase Videos anzumachen, damit es ruhiger wird; ein anderer schlägt vor, mit den Fünfjährigen eine vertonte Fotogeschichte über ihren Garten zu produzieren. Wie bewertest du beide Vorschläge fachlich?",
       "options": [
-        "Beide Vorschläge sind gleichwertig, weil Kinder in jedem Alter so früh wie möglich digitale Erfahrungen sammeln sollten.",
-        "Videos für Zweijährige sind pädagogisch wertvoller als eigene Produktionen, weil Kinder dabei still sitzen lernen.",
-        "Beide Vorschläge sind abzulehnen, weil digitale Endgeräte in Kindertagesstätten grundsätzlich unzulässig sind.",
-        "Der Einsatz von Videos als Ruhigstellung für Zweijährige ist fachlich problematisch, da bei U3-Kindern sinnliche Primärerfahrungen und Beziehung im Vordergrund stehen; die begleitete Fotogeschichte mit Fünfjährigen fördert dagegen aktiv und altersangemessen Medienkompetenz (KMK 3)."
+        "Beide Vorschläge sind fachlich gleichwertig, da digitale Geräte heute selbstverständlich zum Alltag gehören und schon im frühen Kindesalter flexibel eingesetzt werden sollten.",
+        "Videos in der Abholphase sind sinnvoller als eine Fotoproduktion, da Zweijährige am späten Nachmittag ohnehin nur noch passive Entspannung durch kurze Clips benötigen.",
+        "Beide Ideen sind abzulehnen, weil digitale Endgeräte in Kindertagesstätten wegen des Primats analoger Sinneserfahrungen grundsätzlich nichts verloren haben.",
+        "Passive Videos für Zweijährige sind problematisch, da bei U3-Kindern sinnliche Primärerfahrungen und Beziehung zählen; die begleitete Fotogeschichte mit Fünfjährigen fördert dagegen aktiv Medienkompetenz."
       ],
       "correctIndices": [
         3
       ],
-      "explanation": "Medienbildung muss stets alters- und kontextsensibel differenziert werden: Passive Bildschirmbeschäftigung für unter Dreijährige verdrängt wesentliche sinnliche und soziale Grunderfahrungen. Eine begleitete, kreative Fotogeschichte mit Vorschulkindern nutzt digitale Medien dagegen aktiv als Gestaltungs- und Sprachanlass (bei gewahrtem Datenschutz)."
+      "explanation": "Medienbildung muss stets alters- und kontextsensibel differenziert werden: Passive Bildschirmbeschäftigung für unter Dreijährige verdrängt wesentliche sinnliche und soziale Grunderfahrungen. Eine begleitete, kreative Fotogeschichte mit Vorschulkindern nutzt digitale Medien dagegen aktiv im KMK-Bereich ‚Produzieren und Präsentieren‘ (bei gewahrtem Datenschutz)."
     },
     {
       "id": "v2-q6",
       "type": "multi",
       "difficulty": "pruefung",
-      "question": "Welche Aussagen treffen auf das Prinzip der ‚doppelten Vermittlungspraxis‘ und echte Partizipation in der Sozialpädagogik zu? (Wählen Sie alle zutreffenden Aussagen)",
+      "question": "Welche Aussagen treffen auf das Prinzip der ‚doppelten Vermittlungspraxis‘ und echte Partizipation in der Sozialpädagogik zu? (Wähle alle zutreffenden Aussagen)",
       "options": [
         "Wie Beziehungsgestaltung, Wertschätzung und Beteiligung im eigenen Lernprozess erfahren werden, wirkt prägend auf das spätere pädagogische Handeln in der Praxis zurück.",
         "Partizipation bedeutet, dass Erwachsene ihre Aufsichts- und Schutzverantwortung vollständig an die Kindergruppe abgeben.",

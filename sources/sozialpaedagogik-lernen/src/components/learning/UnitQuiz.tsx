@@ -173,8 +173,10 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
       : 0;
   const passedNow = percentNow >= 70;
   const wrongCount = activeQuestions.length - scoreNow;
+  const isRetrySubset = activeQuestions.length < questions.length;
 
   if (finished) {
+    const showGreenBanner = isRetrySubset ? wrongCount === 0 : passedNow;
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.98 }}
@@ -183,25 +185,41 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
       >
         <div
           className={`rounded-2xl border p-6 text-center ${
-            passedNow
+            showGreenBanner
               ? 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 dark:border-emerald-800 dark:from-emerald-950/50 dark:to-teal-950/40'
               : 'border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 dark:border-amber-800 dark:from-amber-950/40 dark:to-orange-950/30'
           }`}
         >
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-            {passedNow ? (
+            {showGreenBanner ? (
               <Award className="h-8 w-8 text-emerald-600" />
             ) : (
               <Sparkles className="h-8 w-8 text-amber-600" />
             )}
           </div>
           <h3 className="mt-3 font-serif text-2xl font-bold text-slate-900 dark:text-white">
-            {passedNow ? 'Quiz bestanden!' : 'Weiter üben lohnt sich!'}
+            {isRetrySubset
+              ? wrongCount === 0
+                ? 'Fehler-Wiederholung gemeistert!'
+                : 'Fehler-Wiederholung abgeschlossen'
+              : passedNow
+              ? 'Quiz bestanden!'
+              : 'Weiter üben lohnt sich!'}
           </h3>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-            Du hast <strong>{scoreNow}</strong> von{' '}
-            <strong>{activeQuestions.length}</strong> Fragen richtig beantwortet (
-            <strong>{percentNow} %</strong>). Bestehensgrenze: 70 %.
+            {isRetrySubset ? (
+              <>
+                Du hast <strong>{scoreNow}</strong> von{' '}
+                <strong>{activeQuestions.length}</strong> nachgeholten Fragen richtig beantwortet (
+                <strong>{percentNow} %</strong>). Starte für den Gesamt-Abschluss das gesamte Quiz neu.
+              </>
+            ) : (
+              <>
+                Du hast <strong>{scoreNow}</strong> von{' '}
+                <strong>{activeQuestions.length}</strong> Fragen richtig beantwortet (
+                <strong>{percentNow} %</strong>). Bestehensgrenze: 70 %.
+              </>
+            )}
           </p>
           {currentSavedResult && currentSavedResult.total > 0 && (
             <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-900/70 dark:text-slate-200">
@@ -218,7 +236,8 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
             Detailauswertung
           </h4>
           {activeQuestions.map((q, i) => {
-            const ok = isAnswerCorrect(q, selectedMap[q.id] ?? []);
+            const chosen = selectedMap[q.id] ?? [];
+            const ok = isAnswerCorrect(q, chosen);
             return (
               <div
                 key={q.id}
@@ -238,6 +257,14 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
                     <div className="font-semibold text-slate-900 dark:text-white">
                       {i + 1}. {q.question}
                     </div>
+                    {!ok && (
+                      <div className="text-xs text-rose-800 dark:text-rose-200">
+                        <span className="font-semibold">Deine Wahl: </span>
+                        {chosen.length > 0
+                          ? chosen.map((idx) => q.options[idx]).join(' | ')
+                          : 'Nicht beantwortet'}
+                      </div>
+                    )}
                     <div className="text-xs text-slate-700 dark:text-slate-300">
                       <span className="font-semibold">Richtige Antwort: </span>
                       {q.correctIndices.map((idx) => q.options[idx]).join(' | ')}
@@ -313,7 +340,14 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
       </div>
 
       {/* Fortschrittsbalken */}
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+      <div
+        role="progressbar"
+        aria-valuenow={currentIdx + 1}
+        aria-valuemin={1}
+        aria-valuemax={activeQuestions.length}
+        aria-label="Quiz-Fortschritt"
+        className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+      >
         <div
           className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
           style={{
@@ -378,6 +412,7 @@ export const UnitQuiz: React.FC<UnitQuizProps> = ({
                     key={optIdx}
                     type="button"
                     disabled={isChecked}
+                    aria-pressed={isSelected}
                     onClick={() => toggleOption(currentQ, optIdx)}
                     className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm transition ${btnClass}`}
                   >

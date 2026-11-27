@@ -34,7 +34,7 @@
         "Gewichtige Anhaltspunkte durch sachliche, datierte und verhaltensnahe Dokumentation erfassen (getrennt von Vermutungen).",
         "Keine suggestiven Befragungen von Kindern und keine eigenmächtige Detektivarbeit."
       ],
-      "praxisTip": "Notieren Sie Äußerungen eines Kindes möglichst wortwörtlich in Anführungszeichen samt Datum, Anlass und situativem Kontext – und bewahren Sie Kinderschutzdokumentationen separat und zugriffsgeschützt auf."
+      "praxisTip": "Notiere Äußerungen eines Kindes möglichst wortwörtlich in Anführungszeichen samt Datum, Anlass und situativem Kontext – und bewahre Kinderschutzdokumentationen separat und zugriffsgeschützt auf."
     },
     {
       "heading": "2. Verfahren nach § 8a Abs. 4 SGB VIII & Fachberatung nach § 8b SGB VIII",
@@ -47,7 +47,7 @@
         "Stufenfolge: Auf Hilfen hinwirken und deren Wirksamkeit prüfen – Jugendamt informieren, wenn die Gefährdung anders nicht abgewendet werden kann.",
         "§ 8b SGB VIII: Rechtsanspruch auf IseF-Einzelfallberatung (Abs. 1) und Trägerberatung für Schutzleitlinien (Abs. 2)."
       ],
-      "praxisTip": "Halten Sie die Kontaktdaten der zuständigen IseF, des örtlichen Jugendamts und regionaler Beratungsstellen im Schutzordner sofort griffbereit, sodass im Ernstfall keine wertvolle Zeit verloren geht."
+      "praxisTip": "Halte die Kontaktdaten der zuständigen IseF, des örtlichen Jugendamts und regionaler Beratungsstellen im Schutzordner sofort griffbereit, sodass im Ernstfall keine wertvolle Zeit verloren geht."
     },
     {
       "heading": "3. Schweigepflicht, Datenschutz & präzise Abgrenzung zu § 4 KKG",
@@ -60,7 +60,7 @@
         "Transparenzgebot mit Schutzvorbehalt: Eltern werden vor einer Jugendamtsinformation informiert, außer wenn dadurch akute Gefahr für das Kind droht.",
         "Klare Rollengrenzen: Erzieherinnen und Erzieher begleiten, vermitteln Hilfen und schützen – sie führen weder Therapien noch eigenmächtige Kontroll-Hausbesuche durch."
       ],
-      "praxisTip": "Führen Sie schwierige Kinderschutzgespräche mit Eltern nach Möglichkeit zu zweit (z. B. Bezugsfachkraft und Leitung), bereiten Sie konkrete Beobachtungsbeispiele vor und dokumentieren Sie Gesprächsverlauf sowie vereinbarte Schritte schriftlich."
+      "praxisTip": "Führe schwierige Kinderschutzgespräche mit Eltern nach Möglichkeit zu zweit (z. B. Bezugsfachkraft und Leitung), bereite konkrete Beobachtungsbeispiele vor und dokumentiere Gesprächsverlauf sowie vereinbarte Schritte schriftlich."
     },
     {
       "heading": "4. Institutionelle Gewaltschutzkonzepte nach § 45 Abs. 2 Nr. 4 SGB VIII",
@@ -72,7 +72,7 @@
         "Verhaltenskodex und Personalverantwortung (u. a. erweitertes Führungszeugnis nach § 72a SGB VIII, regelmäßige Fortbildung).",
         "Interventionsketten für familiäre Gefährdungen (§ 8a Abs. 4 SGB VIII) und institutionelle Vorfälle (inkl. Meldepflicht nach § 47 SGB VIII)."
       ],
-      "praxisTip": "Ein Schutzkonzept schützt nur, wenn es gelebt wird: Überprüfen Sie im Team regelmäßig an konkreten Alltagsszenen (z. B. Wickelsituation, Trösten, Fotografieren), ob der Verhaltenskodex allen – auch neuen Kolleginnen, Praktikanten und Vertretungskräften – klar und handlungsleitend ist."
+      "praxisTip": "Ein Schutzkonzept schützt nur, wenn es gelebt wird: Überprüfe im Team regelmäßig an konkreten Alltagsszenen (z. B. Wickelsituation, Trösten, Fotografieren), ob der Verhaltenskodex allen – auch neuen Kolleginnen, Praktikanten und Vertretungskräften – klar und handlungsleitend ist."
     }
   ],
   "visualBlocks": [
@@ -250,19 +250,19 @@
         "prompt": "Welcher erste Handlungsschritt entspricht dem gesetzlichen Verfahren nach § 8a Abs. 4 SGB VIII?",
         "options": [
           {
-            "label": "Sie dokumentiert alle Beobachtungen samt Daten, Kontext und Mattis wörtlicher Aussage sachlich und getrennt von Vermutungen, informiert unverzüglich die Kita-Leitung und leitet eine zeitnahe Gefährdungseinschätzung im Team unter beratender Hinzuziehung einer IseF ein.",
+            "label": "Sie dokumentiert Beobachtungen samt Datum und wörtlichem Zitat getrennt von Vermutungen, informiert die Leitung und startet die Team-Einschätzung mit beratender IseF.",
             "quality": "optimal",
             "feedback": "Genau richtig! Eine belastbare, verhaltensnahe Dokumentation, die Vermeidung von Alleingängen und die rasche Gefährdungseinschätzung im Team gemeinsam mit einer pseudonymisiert beratenden IseF sind die zentralen ersten Schritte nach § 8a Abs. 4 SGB VIII.",
             "theoryLink": "§ 8a Abs. 4 Nr. 1 und 2 SGB VIII; Trennung von Beobachtung und Deutung"
           },
           {
-            "label": "Sie stellt die Mutter am selben Nachmittag spontan im Flur zur Rede und fragt direkt nach, ob sie zu Hause überfordert sei und warum das Knie noch nicht behandelt wurde.",
+            "label": "Sie spricht die Mutter am selben Nachmittag spontan im Flur auf ihre Erschöpfung an und fragt direkt nach, warum Mattis Knie noch nicht ärztlich versorgt wurde.",
             "quality": "teilweise",
             "feedback": "Zwar ist die Einbeziehung der Mutter im Verfahren wichtig, aber eine unvorbereitete Konfrontation zwischen Tür und Angel ohne Dokumentation, Team-Einschätzung und IseF-Beratung verstößt gegen den strukturierten Ablauf und birgt das Risiko von Beschämung und Kontaktabbruch.",
             "theoryLink": "Strukturierte Verfahrensfolge nach § 8a Abs. 4 SGB VIII; professionelle Gesprächsvorbereitung"
           },
           {
-            "label": "Sie ruft noch am selben Mittag ohne Information der Leitung beim Jugendamt an und meldet eine „schwere Verwahrlosung wegen mütterlicher Depression“.",
+            "label": "Sie ruft noch am selben Mittag ohne Information der Leitung beim Jugendamt an und meldet eine „schwere Verwahrlosung aufgrund mütterlicher Depression“.",
             "quality": "problematisch",
             "feedback": "Fachlich und rechtlich fehlerhaft: Alleingang ohne Leitung, Team und IseF, unzulässige medizinische Spekulation („Depression“) sowie Überspringen der gesetzlich vorgeschriebenen Stufen (Team-Einschätzung, Elterneinbeziehung und Hilfevermittlung, da hier keine akute Gefährdung des wirksamen Schutzes durch ein Gespräch erkennbar ist).",
             "theoryLink": "§ 8a Abs. 4 SGB VIII; Abgrenzung zu klinischer Diagnostik und Verhältnismäßigkeit"
@@ -274,19 +274,19 @@
         "prompt": "Wie gestaltet die Einrichtung die Elterneinbeziehung und das weitere Verfahren rechtssicher?",
         "options": [
           {
-            "label": "Die Bezugsfachkraft bietet der Mutter im Vertrauen an, Matti morgens privat zu Hause abzuholen und selbst mit ihm in die Kinderarztpraxis zu fahren, damit keine Behörden eingeschaltet werden müssen.",
+            "label": "Die Bezugsfachkraft bietet der Mutter vertraulich an, Matti morgens privat zu Hause abzuholen und selbst mit ihm zum Kinderarzt zu fahren, damit vorerst keine Behörden eingeschaltet werden.",
             "quality": "teilweise",
             "feedback": "Empathisch gemeint, aber unprofessionell: Das überschreitet die beruflichen Rollengrenzen, löst die zugrundeliegende häusliche Überforderung nicht und ersetzt keine verbindliche, überprüfbare Hilfevermittlung im Rahmen von § 8a Abs. 4 SGB VIII.",
             "theoryLink": "Professionelle Beratungsgrenzen und systemische Hilfevermittlung"
           },
           {
-            "label": "Weil die Mutter im Gespräch weint und verspricht, ab nächster Woche besser auf alles zu achten, beendet das Team das § 8a-Verfahren ohne schriftliche Vereinbarung und ohne Kontrolltermin, um das Vertrauen zu wahren.",
+            "label": "Weil die Mutter im Gespräch weint und verspricht, ab nächster Woche besser auf alles zu achten, beendet das Team das § 8a-Verfahren ohne schriftliche Absprache und Kontrolltermin.",
             "quality": "problematisch",
             "feedback": "Gefährliche Fehleinschätzung! Bei bestätigten gewichtigen Anhaltspunkten reicht eine unverbindliche Zusage nicht aus. Die tatsächliche Abwendung der Gefährdung muss zeitnah überprüft werden; gelingt dies nicht, ist das Jugendamt zwingend zu informieren.",
             "theoryLink": "§ 8a Abs. 4 Satz 3 SGB VIII: Wirksame Gefährdungsabwendung und Informationspflicht"
           },
           {
-            "label": "Bezugsfachkraft und Leitung laden die Mutter zu einem vorbereiteten, geschützten Gespräch ein, benennen sachlich die konkreten Beobachtungen ohne Schuldzuweisung, hören ihre Sicht an, wirken konkret auf Hilfen hin (zeitnahe ärztliche Versorgung, Frühe Hilfen / Erziehungsberatung) und vereinbaren überprüfbare Schritte mit Folgetermin – inklusive transparentem Hinweis auf die Pflicht zur Jugendamtsinformation, falls die Gefährdung nicht abgewendet wird.",
+            "label": "Fachkraft und Leitung laden ins geschützte Gespräch, nennen sachliche Beobachtungen, wirken auf konkrete Hilfen (Arzt, Frühe Hilfen) hin und prüfen Fristen samt Jugendamts-Hinweis.",
             "quality": "optimal",
             "feedback": "Vorbildlich umgesetzt! Das Vorgehen verbindet wertschätzende, transparente Elternarbeit mit klarem Schutzauftrag, konkretem Hinwirken auf Hilfen und verbindlicher Wirksamkeitsprüfung gemäß § 8a Abs. 4 SGB VIII.",
             "theoryLink": "§ 8a Abs. 4 Nr. 3 und Satz 3 SGB VIII; Hilfevermittlung und Transparenzgebot"
@@ -296,9 +296,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Recherchieren Sie für Ihre Praxisregion die zuständige insoweit erfahrene Fachkraft (IseF), das örtliche Jugendamt (ASD), den Kinderschutzdienst sowie niedrigschwellige Angebote der Frühen Hilfen und erstellen Sie eine kompakte Notfall- und Netzwerkübersicht.",
-    "Analysieren Sie das institutionelle Schutzkonzept Ihrer Praxisstelle (oder eine öffentlich zugängliche Kita-Schutzkonzeption) anhand der Vorgaben des § 45 Abs. 2 Nr. 4 SGB VIII: Welche Bausteine sind konkret ausgearbeitet, und wie funktionieren interne sowie externe Beschwerdewege für Kinder?",
-    "Üben Sie in einem Rollenspiel zu zweit die Eröffnung eines schwierigen Kinderschutzgesprächs mit Eltern: Formulieren Sie drei sachliche, wertfreie Beobachtungssätze und einen klaren, nicht drohenden Hinweis auf Hilfemöglichkeiten sowie den gesetzlichen Schutzauftrag."
+    "Recherchiere für deine Praxisregion die zuständige insoweit erfahrene Fachkraft (IseF), das örtliche Jugendamt (ASD), den Kinderschutzdienst sowie niedrigschwellige Angebote der Frühen Hilfen und erstelle eine kompakte Notfall- und Netzwerkübersicht.",
+    "Analysiere das institutionelle Schutzkonzept deiner Praxisstelle (oder eine öffentlich zugängliche Kita-Schutzkonzeption) anhand der Vorgaben des § 45 Abs. 2 Nr. 4 SGB VIII: Welche Bausteine sind konkret ausgearbeitet, und wie funktionieren interne sowie externe Beschwerdewege für Kinder?",
+    "Übe in einem Rollenspiel zu zweit die Eröffnung eines schwierigen Kinderschutzgesprächs mit Eltern: Formuliere drei sachliche, wertfreie Beobachtungssätze und einen klaren, nicht drohenden Hinweis auf Hilfemöglichkeiten sowie den gesetzlichen Schutzauftrag."
   ],
   "flashcards": [
     {
@@ -373,10 +373,10 @@
       "difficulty": "pruefung",
       "question": "Wie grenzen sich § 8a Abs. 4 SGB VIII und § 4 KKG rechtlich sauber voneinander ab?",
       "options": [
-        "§ 8a Abs. 4 SGB VIII gilt für Fachkräfte in Einrichtungen freier Jugendhilfeträger (z. B. Kitas); § 4 KKG ist die abgestufte Befugnisnorm für bestimmte Berufsgeheimnisträger wie Ärztinnen, Psychologen, Lehrkräfte und staatlich anerkannte Sozialpädagoginnen.",
-        "§ 4 KKG ersetzt § 8a SGB VIII vollständig, sobald ein Kind das Grundschulalter erreicht hat.",
-        "§ 4 KKG verpflichtet Kita-Erzieherinnen dazu, bei jedem Verdacht ohne Elterngespräch sofort Strafanzeige bei der Polizei zu stellen.",
-        "Beide Normen verbieten jede Datenweitergabe an das Jugendamt ohne vorherige schriftliche Einwilligung beider Eltern."
+        "§ 8a Abs. 4 SGB VIII gilt für Fachkräfte in freien Einrichtungen (z. B. Kitas); § 4 KKG für bestimmte Berufsgeheimnisträger.",
+        "§ 4 KKG ersetzt § 8a SGB VIII vollständig, sobald ein betreutes Kind die Einschulung erreicht und die Grundschule besucht.",
+        "§ 4 KKG verpflichtet Kita-Erzieherinnen dazu, bei jedem gewichtigen Anhaltspunkt ohne Elterngespräch direkt Polizei zu rufen.",
+        "Beide Normen verbieten eine Meldung an das Jugendamt grundsätzlich, solange nicht beide Sorgeberechtigten schriftlich zustimmen."
       ],
       "correctIndices": [
         0
@@ -389,10 +389,10 @@
       "difficulty": "pruefung",
       "question": "Praxisfall: Ein fünfjähriges Kind zeigt am Rücken mehrere streifenförmige Hämatome und berichtet der Erzieherin beim Umziehen spontan von schweren Schlägen zu Hause, verbunden mit großer Angst vor dem Abholen. Wann darf die Einrichtung von der vorherigen Einbeziehung der Eltern absehen?",
       "options": [
-        "Gar nicht – Eltern müssen aus Gründen des Art. 6 GG in jedem denkbaren Fall vor dem Jugendamt angehört werden.",
-        "Immer dann, wenn das Team die Eltern als unfreundlich empfindet oder ein unangenehmes Gespräch befürchtet.",
-        "Erst nachdem die Erzieherin selbst die Familienwohnung besucht und Beweise gesichert hat.",
-        "Wenn nach fachlicher Einschätzung im Team mit Leitung und IseF durch eine vorherige Einbeziehung der Eltern der wirksame Schutz des Kindes infrage gestellt wird (z. B. akute Gefahr weiterer Misshandlung oder Verschleierung)."
+        "Gar nicht – Eltern müssen aufgrund des Elternrechts aus Art. 6 GG in jedem denkbaren Fall vorab angehört werden.",
+        "Immer dann, wenn das Team die Eltern als unkooperativ einschätzt oder einen schweren Konflikt im Gespräch erwartet.",
+        "Erst nachdem die Fachkraft unangekündigt die Wohnung besucht und belastbare eigene Beweise gesichert hat.",
+        "Wenn eine vorherige Elterneinbeziehung nach Team- und IseF-Einschätzung den wirksamen Schutz des Kindes gefährdet."
       ],
       "correctIndices": [
         3
@@ -423,10 +423,10 @@
       "difficulty": "basis",
       "question": "Welches Recht von Kindern ist in § 1631 Abs. 2 BGB ausdrücklich verankert?",
       "options": [
-        "Das Recht auf einen bedarfsgerechten Betreuungsplatz ab dem ersten Lebensjahr.",
-        "Das Recht auf Pflege und Erziehung unter Ausschluss von Gewalt, körperlichen Bestrafungen, seelischen Verletzungen und anderen entwürdigenden Maßnahmen.",
-        "Das Recht auf freie Wahl der Schulform unabhängig vom Willen der Eltern.",
-        "Das Recht von Einrichtungsträgern auf Einsichtnahme in erweiterte Führungszeugnisse."
+        "Das Recht auf einen bedarfsgerechten Betreuungsplatz ab dem vollendeten ersten Lebensjahr.",
+        "Das Recht auf Pflege und Erziehung ohne Gewalt, Körperstrafen und entwürdigende Maßnahmen.",
+        "Das Recht auf freie Wahl der Schulform und Bildungseinrichtung unabhängig vom Elternwillen.",
+        "Das Recht von Einrichtungsträgern auf regelmäßige Vorlage erweiterter Führungszeugnisse."
       ],
       "correctIndices": [
         1

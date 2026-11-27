@@ -6,22 +6,22 @@
   "unitRole": "core",
   "curriculumRef": "S-SP-3 · Entwicklungspsychologie & Entwicklungstheorien (Lehrplan RLP 2024)",
   "title": "Entwicklungspsychologie & zentrale Entwicklungstheorien",
-  "subtitle": "Piaget (inkl. Kritik), Wygotski/ZNE, Erikson, Bronfenbrenner, Moral/Empathie sowie Resilienz & Salutogenese",
+  "subtitle": "Piaget (inkl. Kritik), Wygotski/ZNE, Lerntheorien (Pawlow/Skinner/Bandura), Erikson, Bronfenbrenner, Sozialisation, Moral & Resilienz",
   "year": "1.–3. Jahr",
-  "estimatedMinutes": 35,
+  "estimatedMinutes": 42,
   "hoursRef": "240 Std. (Teil 4/5)",
   "pdfPages": "S. 24–25",
   "crossCuttingTags": [
     "Inklusion",
     "Prävention"
   ],
-  "summary": "Entwicklungstheorien sind keine starren Schubladen, sondern Denkwerkzeuge, um kindliches Erleben und Handeln im Kontext zu verstehen. Diese Einheit ordnet Piaget samt moderner Kritik, Wygotskis Zone der nächsten Entwicklung, Eriksons psychosoziale Aufgaben, Bronfenbrenners ökosystemischen Ansatz, Moral- und Empathieentwicklung sowie Resilienz und Salutogenese praxisnah und wissenschaftlich differenziert ein.",
+  "summary": "Entwicklungstheorien sind keine starren Schubladen, sondern Denkwerkzeuge, um kindliches Erleben, Lernen und Verhalten im Kontext zu verstehen. Diese Einheit ordnet Piaget samt moderner Kritik, Wygotskis Zone der nächsten Entwicklung, klassische, operante und sozial-kognitive Lerntheorien (Pawlow, Skinner, Bandura), Sozialisation und Entwicklungsaufgaben (Havighurst), Eriksons psychosoziale Aufgaben, Bronfenbrenners ökosystemischen Ansatz, Moral- und Empathieentwicklung sowie Resilienz und Salutogenese praxisnah ein.",
   "learningGoals": [
     "Ich kann Jean Piagets kognitive Entwicklungstheorie (Assimilation, Akkommodation, Stadien) erklären und anhand moderner entwicklungspsychologischer Kritik differenziert einordnen.",
     "Ich kann Lew Wygotskis soziokulturellen Ansatz (Zone der nächsten Entwicklung) und Scaffolding gezielt auf Lern- und Spielsituationen anwenden.",
-    "Ich kann Erik H. Eriksons psychosoziale Entwicklungsaufgaben und Urie Bronfenbrenners ökologische Systemtheorie nutzen, um kindliches Verhalten mehrdimensional zu verstehen.",
-    "Ich kann zentrale Grundlagen der Empathie- und Moralentwicklung (u. a. nach Kohlberg samt differenzierter Einordnung) für die Begleitung sozialer Konflikte nutzen.",
-    "Ich kann Resilienz und das Salutogenese-Modell (Kohärenzgefühl nach Antonovsky) als dynamische, kontextabhängige Konzepte anwenden, ohne Kinder über einseitige Zuschreibungen zu etikettieren."
+    "Ich kann klassische Konditionierung (Pawlow), operante Konditionierung (Skinner inkl. pädagogischer Kritik) und Modelllernen (Bandura) unterscheiden und in ihren Möglichkeiten und Grenzen bewerten.",
+    "Ich kann primäre, sekundäre und tertiäre Sozialisation sowie Entwicklungsaufgaben (Havighurst), Eriksons psychosoziale Themen und Bronfenbrenners Systemebenen auf Fallkontexte beziehen.",
+    "Ich kann Grundlagen der Empathie- und Moralentwicklung (Kohlberg samt Differenzierung) sowie Resilienz und Salutogenese (Antonovsky) für eine stärkende Alltagspraxis nutzen."
   ],
   "sections": [
     {
@@ -34,7 +34,7 @@
         "Moderne Kritik & Differenzierung: Frühere Kompetenzen bei alltagsnahen Aufgaben, bereichsspezifische Unterschiede statt gleichförmiger Stufen.",
         "Pädagogische Konsequenz: Selbsttätiges Forschen, Materialvielfalt und individuelle Beobachtung statt schematischer Altersnormen."
       ],
-      "praxisTip": "Verwenden Sie Piagets Stufen nicht als Ausschlussargument („Das kann ein Vierjähriger noch nicht“), sondern prüfen Sie im Alltag, welche anschaulichen Materialien und Fragen ein Kind beim nächsten Denkschritt unterstützen."
+      "praxisTip": "Verwende Piagets Stufen nicht als Ausschlussargument („Das kann ein Vierjähriger noch nicht“), sondern prüfe im Alltag, welche anschaulichen Materialien und Fragen ein Kind beim nächsten Denkschritt unterstützen."
     },
     {
       "heading": "2. Lew Wygotski: Soziokulturelles Lernen, Zone der nächsten Entwicklung & Scaffolding",
@@ -46,7 +46,7 @@
         "Scaffolding: Zeitweiliges, flexibel angepasstes Unterstützungsgerüst mit schrittweisem Rückzug der Hilfe.",
         "Peer-Lernen: Auch altersgemischte Spielgruppen eröffnen wechselseitige Lernchancen in der ZNE."
       ],
-      "praxisTip": "Wenn ein Kind bei einer Bau- oder Bastelaufgabe frustriert stockt, übernehmen Sie nicht sofort das Werkstück, sondern bieten Sie eine kleine Brücke an: „Schau mal, welche beiden Steine liegen hier ganz stabil? Was könnte als Nächstes darauf passen?“"
+      "praxisTip": "Wenn ein Kind bei einer Bau- oder Bastelaufgabe frustriert stockt, übernimm nicht sofort das Werkstück, sondern biete eine kleine Brücke an: „Schau mal, welche beiden Steine liegen hier ganz stabil? Was könnte als Nächstes darauf passen?“"
     },
     {
       "heading": "3. Erikson & Bronfenbrenner: Lebenslaufaufgaben im ökologischen Systemgefüge",
@@ -58,7 +58,7 @@
         "Bedeutung des Mesosystems: Stabile, wertschätzende Kooperation zwischen Familie, Kita und Schule stärkt Entwicklungschancen unmittelbar.",
         "Pädagogische Haltung: Verhalten stets im Zusammenspiel von Kind, Beziehungen und Rahmenbedingungen verstehen."
       ],
-      "praxisTip": "Zeichnen Sie bei schwierigen Fallbesprechungen kurz Bronfenbrenners Systemkreise auf ein Blatt – oft wird binnen Minuten sichtbar, welche Belastungen gar nicht „im Kind“ liegen, sondern im Meso- oder Exosystem (z. B. Schichtwechsel der Eltern oder Gruppenwechsel)."
+      "praxisTip": "Zeichne bei schwierigen Fallbesprechungen kurz Bronfenbrenners Systemkreise auf ein Blatt – oft wird binnen Minuten sichtbar, welche Belastungen gar nicht „im Kind“ liegen, sondern im Meso- oder Exosystem (z. B. Schichtwechsel der Eltern oder Gruppenwechsel)."
     },
     {
       "heading": "4. Empathie, Moralentwicklung (Kohlberg) sowie Resilienz & Salutogenese",
@@ -70,7 +70,31 @@
         "Resilienz: Dynamischer, veränderbarer Schutzprozess im Wechselspiel von Kind und Umwelt – keine angeborene Eigenschaft.",
         "Salutogenese (Antonovsky): Gesundheit und Bewältigung stärken durch Verstehbarkeit, Handhabbarkeit und Sinnhaftigkeit (Kohärenzgefühl)."
       ],
-      "praxisTip": "Begleiten Sie Alltagskonflikte im Sinne von Empathie- und Moralentwicklung ohne Beschämung: Benennen Sie sichtbare Gefühle beider Kinder („Schau, Elias weint, weil sein Turm umgefallen ist“) und suchen Sie gemeinsam faire Lösungen."
+      "praxisTip": "Begleite Alltagskonflikte im Sinne von Empathie- und Moralentwicklung ohne Beschämung: Benenne sichtbare Gefühle beider Kinder („Schau, Elias weint, weil sein Turm umgefallen ist“) und suche gemeinsam mit den Kindern faire Lösungen."
+    },
+    {
+      "heading": "5. Verhaltens- und Lerntheorien: Pawlow, Skinner & Bandura kritisch einordnen",
+      "keyTakeaway": "Reizverknüpfung, Konsequenzen und Vorbildlernen erklären wichtige Lernprozesse im Alltag – pädagogisch wirksam werden sie erst ohne Manipulation, Beschämung oder reine Belohnungsdressur.",
+      "body": "Behavioristische und sozial-kognitive Lerntheorien richten den Blick darauf, wie beobachtbares Verhalten und Handlungsmuster erworben und verändert werden. Bei der klassischen Konditionierung (Iwan Pawlow) wird ein zunächst neutraler Reiz (z. B. ein bestimmtes Lied, ein Raum oder ein Geräusch) wiederholt zeitnah mit einem unkonditionierten, automatisch wirkenden Reiz gekoppelt, bis der ehemals neutrale Reiz selbst als konditionierter Reiz eine körperliche oder emotionale Reaktion auslöst – im Alltag etwa wohltuende Entspannung bei einem vertrauten Schlafritual oder aber anhaltende Anspannung vor einem lauten Raum. Die operante Konditionierung (B. F. Skinner) untersucht Lernen über nachfolgende Konsequenzen: Verhalten wird häufiger gezeigt, wenn eine angenehme Konsequenz folgt (positive Verstärkung, z. B. echtes Lob oder Spielzeit) oder ein unangenehmer Zustand entfällt (negative Verstärkung, z. B. das Abschalten eines grellen Lärms nach ruhiger Klärung – wichtig: negative Verstärkung ist keine Strafe!). Verhalten nimmt ab durch Bestrafung (Hinzufügen eines unangenehmen Reizes oder Entzug eines angenehmen) sowie durch Löschung (Ausbleiben erwarteter Verstärkung). Für die Sozialpädagogik ist hier eine klare fachliche Kritik zentral: Starre Belohnungs-, Stempel- oder Ampelsysteme erzeugen äußere Abhängigkeit, können intrinsische Hilfsbereitschaft verdrängen (Korrumpierungseffekt) und bei öffentlicher Bestrafung Scham sowie Ausgrenzung verstärken. Albert Banduras sozial-kognitive Theorie (Modelllernen / Beobachtungslernen) erweitert dieses Bild entscheidend: Kinder und Jugendliche lernen komplexe soziale Handlungen auch ohne eigene Verstärkung durch das Beobachten von Modellen (Fachkräfte, Eltern, Peers). Bandura unterscheidet die Aneignungsphase (Aufmerksamkeits- und Behaltensprozesse) von der Ausführungsphase (motorische Reproduktionsfähigkeit und motivationale Prozesse, etwa durch stellvertretende Verstärkung). Gerade deshalb prägt die gelebte Konflikt-, Fehler- und Sprachkultur von Fachkräften das Gruppenklima stärker als jede Regelpredigt.",
+      "bulletPoints": [
+        "Klassische Konditionierung (Pawlow): Emotionale und physiologische Verknüpfungen durch wiederholte Reizkopplung (z. B. Rituale vs. angstauslösende Signale).",
+        "Operante Konditionierung (Skinner): Positive/negative Verstärkung stärkt Verhalten; Bestrafung und Löschung schwächen es – negative Verstärkung meint Wegfall eines belastenden Reizes.",
+        "Kritische Pädagogik: Vermeide mechanische Punktetafeln und beschämende Strafen; setze auf begründete Rückmeldung, natürliche Konsequenzen und intrinsische Motivation.",
+        "Modelllernen (Bandura): Aneignung (Aufmerksamkeit, Behalten) und Ausführung (Können, Motivation/stellvertretende Verstärkung) – Fachkräfte wirken stets als Vorbilder."
+      ],
+      "praxisTip": "Achte eine Woche lang darauf, wann du Verhalten kommentierst: Beschreibe konkret und wertschätzend die Sache statt pauschaler Belohnungssternchen – und lebe Fehlerfreundlichkeit sowie ruhiges Konfliktlösen sichtbar als Modell vor."
+    },
+    {
+      "heading": "6. Sozialisation (primär, sekundär, tertiär) & Entwicklungsaufgaben (Havighurst)",
+      "keyTakeaway": "Sozialisation beschreibt das aktive Hineinwachsen in Gesellschaft über Familie, Bildungseinrichtungen und Beruf; Entwicklungsaufgaben nach Havighurst strukturieren altersbezogene Anforderungen ohne starren Druck.",
+      "body": "Während Entwicklung stärker psychologische Reifungs- und Veränderungsprozesse fokussiert, beschreibt Sozialisation den lebenslangen Prozess, in dem Menschen gesellschaftliche Werte, Normen, Rollen, Sprache und Handlungskompetenzen in Wechselwirkung mit ihrer Umwelt erwerben – und selbst aktiv mitgestalten (im Sinne von Klaus Hurrelmann als „produktive Realitätsverarbeiter“). Fachlich werden drei aufeinander aufbauende Bereiche unterschieden: Die primäre Sozialisation findet in der frühen Kindheit vor allem in der Familie bzw. den engsten Bezugsbeziehungen statt und legt emotionale, sprachliche und grundlegende normative Fundamente. Die sekundäre Sozialisation setzt mit dem Eintritt in Kita, Schule, Peergroup, Vereine und digitale Medien ein und erweitert das Handeln um vielfältige soziale Rollen und gesellschaftliche Regeln. Die tertiäre Sozialisation umfasst die weitere Ausdifferenzierung im Jugend- und Erwachsenenalter – insbesondere in Ausbildung, Studium, Beruf (so auch deine eigene fachliche Sozialisation in der Fachschule und Praxis) sowie neuen Lebensrollen. Ergänzend hilft das Konzept der Entwicklungsaufgaben nach Robert J. Havighurst: Jeder Lebensabschnitt stellt spezifische Anforderungen, die aus dem Zusammenspiel von körperlicher Reifung, gesellschaftlichen Erwartungen und individuellen Zielen entstehen – etwa Laufen, Sprechen und Bindungsaufbau in der frühen Kindheit, soziale Kooperation, Gewissensbildung und Kulturtechniken im Kindesalter sowie Ablösung vom Elternhaus, Peergroup-Zugehörigkeit, Identitätsfindung und Berufsorientierung im Jugendalter. Erfolgreiche Bewältigung stärkt Selbstwirksamkeit und erleichtert spätere Aufgaben; zugleich dürfen Entwicklungsaufgaben niemals als starre Defizitnorm gegen Kinder mit besonderen Startbedingungen gewendet werden.",
+      "bulletPoints": [
+        "Primäre Sozialisation: Familie und frühe Bindungspersonen als Fundament für Vertrauen, Sprache und Grundnormen.",
+        "Sekundäre Sozialisation: Kita, Schule, Gleichaltrige und Medien erweitern Rollenverständnis und gesellschaftliche Teilhabe.",
+        "Tertiäre Sozialisation: Berufliche Ausbildung, Arbeitswelt und Erwachsenenrollen prägen lebenslanges Weiterlernen.",
+        "Entwicklungsaufgaben (Havighurst): Zusammenspiel aus biologischer Reifung, gesellschaftlichen Erwartungen und eigenen Zielen (von früher Kindheit bis Jugendalter)."
+      ],
+      "praxisTip": "Nutze in Elterngesprächen oder bei Jugendlichen Havighursts Perspektive, um Anforderungen sichtbar zu machen – frage aber immer zugleich, welche Rahmenbedingungen das junge Gegenüber gerade zur Bewältigung braucht."
     }
   ],
   "visualBlocks": [
@@ -170,12 +194,21 @@
         },
         {
           "id": "eco-4",
-          "badge": "Ebene 4 & 5",
-          "label": "Makro- & Chronosystem",
-          "metric": "Gesellschaft & Zeit",
-          "summary": "Kulturelle Werte, Gesetze (Makro) sowie biografische und historische Veränderungen (Chrono).",
-          "detail": "Kinderrechte, Sozialgesetze, gesellschaftliche Normen sowie zeitliche Übergänge (Einschulung, Trennung, gesellschaftlicher Wandel) bilden den übergeordneten Rahmen.",
-          "example": "Rechtsanspruch auf Kita-Betreuung (Makro) und Übergang in die Grundschule (Chrono)."
+          "badge": "Ebene 4",
+          "label": "Makrosystem",
+          "metric": "Gesellschaft & Kultur",
+          "summary": "Übergeordnete Gesetze, kulturelle Werte, soziale Normen und Bildungspolitik.",
+          "detail": "Kinderrechte, Sozialgesetze, Geschlechterbilder und gesellschaftliche Wertvorstellungen strukturieren die Chancen in allen darunterliegenden Systemen.",
+          "example": "Rechtsanspruch auf Kita-Betreuung oder gesetzlicher Kinderschutzauftrag."
+        },
+        {
+          "id": "eco-5",
+          "badge": "Ebene 5",
+          "label": "Chronosystem",
+          "metric": "Zeit & Übergänge",
+          "summary": "Biografische Lebensereignisse, Entwicklungsübergänge und historischer Wandel.",
+          "detail": "Normative Übergänge (Kita-Eintritt, Einschulung) wie nicht-normative Einschnitte (Trennung, Flucht, Digitalisierung) verändern das gesamte Systemgefüge über die Zeit.",
+          "example": "Übergang von der Kita in die Grundschule oder Geburt eines Geschwisterkindes."
         }
       ]
     },
@@ -226,6 +259,54 @@
           "example": "Konstante Bezugsfachkraft gibt Halt während einer belastenden Trennungsphase der Eltern."
         }
       ]
+    },
+    {
+      "id": "vb-4",
+      "kind": "comparison",
+      "title": "Lern- & Sozialisationstheorien im Praxischeck",
+      "subtitle": "Klassische, operante und sozial-kognitive Lerntheorien sowie Sozialisation & Entwicklungsaufgaben",
+      "centerLabel": "Lernen & Sozialisation",
+      "leftPole": "",
+      "rightPole": "",
+      "isCycle": false,
+      "items": [
+        {
+          "id": "lt-1",
+          "badge": "Reiz-Kopplung",
+          "label": "Klassische Konditionierung (Pawlow)",
+          "metric": "Reiz → Reaktion",
+          "summary": "Verknüpft bisher neutrale Reize durch Wiederholung mit emotionalen oder körperlichen Reaktionen.",
+          "detail": "Erklärt, warum vertraute Übergangssignale Geborgenheit auslösen – aber auch, wie unangenehme Orte oder scharfe Töne unwillkürliche Angst triggern können.",
+          "example": "Ein ruhiges Klangschalen-Ritual vor dem Vorlesen signalisiert Verlässlichkeit und Entspannung."
+        },
+        {
+          "id": "lt-2",
+          "badge": "Konsequenzlernen",
+          "label": "Operante Konditionierung (Skinner)",
+          "metric": "Verstärkung / Kritik",
+          "summary": "Verhalten wird durch folgende Verstärkung wahrscheinlicher oder durch Bestrafung bzw. Löschung seltener.",
+          "detail": "Unterscheidet positive Verstärkung (angenehmer Reiz hinzu) und negative Verstärkung (belastender Reiz entfällt). Starre Belohnungstafeln und Strafen bergen allerdings Motivationsverlust und Beschämung.",
+          "example": "Statt Sticker-Belohnung: unmittelbare, sachliche Rückmeldung zur gelungenen Teamarbeit."
+        },
+        {
+          "id": "lt-3",
+          "badge": "Vorbildlernen",
+          "label": "Modelllernen (Bandura)",
+          "metric": "Beobachtung",
+          "summary": "Kinder lernen neue Handlungen, indem sie Modelle beobachten und deren Konsequenzen einordnen.",
+          "detail": "Verbindet Aneignungsphase (Aufmerksamkeit, Behalten) und Ausführungsphase (Umsetzung, Motivation). Wertschätzende Fachkräfte und Peers wirken stärker als Verbote.",
+          "example": "Eine Fachkraft entschuldigt sich ehrlich für ein Missverständnis – Kinder übernehmen diese Konfliktkultur."
+        },
+        {
+          "id": "lt-4",
+          "badge": "Lebenslauf",
+          "label": "Sozialisation & Havighurst",
+          "metric": "Instanzen & Aufgaben",
+          "summary": "Primäre, sekundäre und tertiäre Sozialisation prägen gemeinsam die Bewältigung von Entwicklungsaufgaben.",
+          "detail": "Familie (primär), Kita/Schule/Peers/Medien (sekundär) und Berufswelt (tertiär) formen Lebenswelten, in denen Kinder altersbezogene Entwicklungsaufgaben aktiv bearbeiten.",
+          "example": "Begleitung eines Jugendlichen bei Identitätsfindung und Berufsorientierung im Jugendtreff."
+        }
+      ]
     }
   ],
   "caseStudy": {
@@ -239,19 +320,19 @@
         "prompt": "Welches pädagogische Handeln verbindet Wygotskis Zone der nächsten Entwicklung, modernes Piaget-Verständnis und Eriksons Phase „Initiative vs. Schuldgefühl“?",
         "options": [
           {
-            "label": "Die Fachkraft weist Klara sofort wegen des geworfenen Bausteins aus dem Baubereich und erklärt, Bauen mit Brücken sei erst für Vorschulkinder ab sechs Jahren geeignet.",
+            "label": "Die Fachkraft schließt Klara wegen des geworfenen Steins aus dem Baubereich aus und erklärt, Brückenbauen sei erst für Kinder ab sechs Jahren geeignet.",
             "quality": "problematisch",
             "feedback": "Fachlich mehrfach unpassend: Das vereinfacht Piagets Stufen zu einer starren Altersschublade, dämpft Klaras Eigeninitiative (Erikson) und bietet keine Unterstützung bei der Emotionsregulation.",
             "theoryLink": "Kritik an starrem Stufendenken; Erikson (Initiative vs. Schuldgefühl)"
           },
           {
-            "label": "Die Fachkraft fängt Klaras Frustration feinfühlig auf, setzt eine klare Sicherheitsgrenze fürs Werfen, würdigt ihre Bauidee und erkundet gemeinsam mit ihr im Sinne des Scaffolding (ZNE), wie breitere Grundsteine mehr Halt geben – sodass Klara die Brücke selbst weiterbauen kann.",
+            "label": "Die Fachkraft fängt Klaras Frust auf, setzt eine klare Wurf-Grenze, würdigt ihre Idee und erkundet mit ihr im Sinne von Scaffolding stabilere Grundsteine.",
             "quality": "optimal",
             "feedback": "Hervorragend! Gefühlsbegleitung, klare Sicherheitsgrenze, Vertrauen in kindliche Lernfähigkeit (differenzierter Piaget) und gezieltes Scaffolding in der ZNE (Wygotski) stärken zugleich Eigeninitiative (Erikson) und Handhabbarkeit (Salutogenese).",
             "theoryLink": "Wygotski (ZNE & Scaffolding); differenziertes Piaget-Verständnis; Erikson & Antonovsky"
           },
           {
-            "label": "Die Fachkraft tröstet Klara herzlich und baut ihr anschließend rasch eine stabile Brücke fertig, damit Klara sofort mit dem Zug spielen kann.",
+            "label": "Die Fachkraft tröstet Klara herzlich und baut ihr anschließend rasch selbst eine stabile Brücke fertig, damit Klara direkt mit dem Zug spielen kann.",
             "quality": "teilweise",
             "feedback": "Der Trost tut gut, doch das vollständige Abnehmen der Aufgabe unterläuft Wygotskis Scaffolding-Prinzip und nimmt Klara die wertvolle Selbstwirksamkeitserfahrung beim eigenen Problemlösen.",
             "theoryLink": "Abgrenzung Scaffolding vs. Aufgabenübernahme; Selbstwirksamkeit"
@@ -263,19 +344,19 @@
         "prompt": "Wie nutzt die Fachkraft Empathie-/Moralentwicklung und Bronfenbrenners ökosystemischen Blick in dieser Situation?",
         "options": [
           {
-            "label": "Die Fachkraft zwingt Klara, sich sofort bei Noah zu entschuldigen, und merkt im Beobachtungsbogen an, Klara habe ein ausgeprägtes Empathiedefizit.",
+            "label": "Die Fachkraft zwingt Klara zu einer sofortigen Entschuldigung bei Noah und notiert im Beobachtungsbogen pauschal ein ausgeprägtes Empathiedefizit.",
             "quality": "problematisch",
             "feedback": "Fehlurteil: Erzwungene Entschuldigungen fördern keine echte Perspektivübernahme, und eine einzelne Konfliktszene rechtfertigt keinerlei Defizit-Zuschreibung.",
             "theoryLink": "Empathie- und Moralentwicklung; Vermeidung von Stigmatisierung"
           },
           {
-            "label": "Die Fachkraft trennt die Kinder kommentarlos und richtet eine strenge Altersgrenze im Baubereich ein, ohne die familiäre Veränderung bei Klara weiter zu berücksichtigen.",
+            "label": "Die Fachkraft trennt beide Kinder kommentarlos und führt eine feste Altersgrenze ein, ohne Klaras aktuelle Familiensituation in den Blick zu nehmen.",
             "quality": "teilweise",
             "feedback": "Eine räumliche Entlastung kann kurzfristig helfen, doch die Lernchance für Perspektivübernahme bleibt ungenutzt, und wichtige Kontextfaktoren aus Klaras Mikrosystem (Familie) werden ausgeblendet.",
             "theoryLink": "Bronfenbrenner (Mikro-/Mesosystem); alltagsintegrierte Empathiebegleitung"
           },
           {
-            "label": "Die Fachkraft übersetzt ruhig beide Perspektiven („Du bist erschrocken und wütend wegen deiner Brücke – und Noah ist aus Versehen gestolpert“), unterstützt beim gemeinsamen Wiederaufbau und nutzt im Team sowie mit den Eltern den ökosystemischen Blick (Bronfenbrenner), um Klara in ihrer familiären Umbruchphase gezielt Verstehbarkeit, Rückhalt und exklusive Spielzeit zu sichern.",
+            "label": "Die Fachkraft übersetzt ruhig beide Perspektiven, hilft beim Wiederaufbau und sichert Klara im Team- und Elternblick gezielt Rückhalt in ihrer Umbruchphase.",
             "quality": "optimal",
             "feedback": "Vorbildlich! Hier greifen Perspektivübernahme/Empathieförderung, Bronfenbrenners Mikro- und Mesosystem-Perspektive sowie Resilienz- und Kohärenzstärkung (Antonovsky) stimmig ineinander.",
             "theoryLink": "Empathie- und Moralentwicklung; Bronfenbrenner (Mikro-/Mesosystem); Salutogenese & Resilienz"
@@ -285,9 +366,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Beobachten Sie eine Spiel- oder Alltagssituation in Ihrer Praxisstelle und analysieren Sie diese nacheinander durch zwei unterschiedliche theoretische Brillen (z. B. Wygotskis ZNE und Bronfenbrenners Systemebenen): Welche neuen Handlungsoptionen eröffnet jede Perspektive?",
-    "Notieren Sie zu jeder der drei Komponenten von Antonovskys Kohärenzgefühl (Verstehbarkeit, Handhabbarkeit, Sinnhaftigkeit) zwei konkrete Rituale oder Strukturen aus dem Kita-, Hort- oder Jugendhilfealltag.",
-    "Formulieren Sie in einem kurzen Reflexionstext (ca. 150 Wörter), warum Piagets und Kohlbergs Stufenmodelle in der pädagogischen Praxis hilfreiche Orientierungsrahmen sein können, aber nicht als starre Bewertungsraster genutzt werden dürfen."
+    "Beobachte eine Spiel- oder Alltagssituation in deiner Praxisstelle und analysiere sie nacheinander durch zwei unterschiedliche theoretische Brillen (z. B. Wygotskis ZNE, Banduras Modelllernen oder Bronfenbrenners Systemebenen): Welche neuen Handlungsoptionen eröffnet jede Perspektive?",
+    "Notiere zu jeder der drei Komponenten von Antonovskys Kohärenzgefühl (Verstehbarkeit, Handhabbarkeit, Sinnhaftigkeit) zwei konkrete Rituale oder Strukturen aus dem Kita-, Hort- oder Jugendhilfealltag.",
+    "Formuliere in einem kurzen Reflexionstext (ca. 150 Wörter), warum starre Belohnungs- und Ampelsysteme (operante Konditionierung) in der pädagogischen Praxis kritisch gesehen werden und welche Alternativen Banduras Modelllernen eröffnet."
   ],
   "flashcards": [
     {
@@ -319,6 +400,21 @@
       "term": "Salutogenese & Kohärenzgefühl (Antonovsky)",
       "definition": "Gesundheitsorientiertes Modell, das fragt, was Menschen stärkt und gesund erhält. Kern ist das Kohärenzgefühl aus Verstehbarkeit (Orientierung), Handhabbarkeit (Vertrauen in Bewältigungsressourcen) und Sinnhaftigkeit (Bedeutsamkeit).",
       "example": "Klare Tagesstrukturen, lösbare Aufgaben und echte Mitbestimmung stärken das Kohärenzgefühl von Kindern."
+    },
+    {
+      "term": "Klassische & Operante Konditionierung (Pawlow / Skinner)",
+      "definition": "Klassische Konditionierung (Pawlow) koppelt neutrale Reize mit unwillkürlichen Reaktionen. Operante Konditionierung (Skinner) erklärt Verhaltensänderung über Konsequenzen: positive/negative Verstärkung (Verhalten steigt) vs. Bestrafung/Löschung (Verhalten sinkt). Negative Verstärkung ist das Wegfallen eines unangenehmen Reizes, keine Strafe.",
+      "example": "Ein hektischer, lauter Flur wird mit Angst verknüpft (klassisch); ein Kind reduziert Schreien, weil ruhiges Nachfragen verlässlich gehört wird (operant)."
+    },
+    {
+      "term": "Modelllernen / Sozial-kognitive Theorie (Bandura)",
+      "definition": "Lernen durch Beobachten von Modellen in zwei Phasen: Aneignungsphase (Aufmerksamkeit, Behalten) und Ausführungsphase (motorische Umsetzung, Motivation bzw. stellvertretende Verstärkung). Betont Eigenaktivität und Vorbildwirkung.",
+      "example": "Kinder übernehmen ruhige Gesprächsregeln, weil sie beobachten, wie respektvoll Fachkräfte miteinander Konflikte klären."
+    },
+    {
+      "term": "Sozialisation (primär/sekundär/tertiär) & Havighurst",
+      "definition": "Sozialisation ist der lebenslange Prozess der Persönlichkeitsentwicklung im gesellschaftlichen Austausch über Familie (primär), Kita/Schule/Peers/Medien (sekundär) und Beruf/Erwachsenenwelt (tertiär). Entwicklungsaufgaben nach Havighurst bündeln phasenbezogene Anforderungen aus Reifung, Umwelt und eigenen Zielen.",
+      "example": "Beim Übergang in den Beruf (tertiäre Sozialisation) meistert eine Berufspraktikantin neue fachliche Rollenanforderungen."
     }
   ],
   "quiz": [
@@ -328,10 +424,10 @@
       "difficulty": "vertiefung",
       "question": "Welche wesentliche Korrektur nimmt die moderne Entwicklungspsychologie an Jean Piagets klassischem Stufenmodell vor?",
       "options": [
-        "Sie zeigt, dass Kinder in alltagsnahen, verständlichen Situationen manche Kompetenzen früher zeigen als angenommen und Entwicklung bereichsspezifischer sowie sozial stärker eingebettet verläuft als in starren Altersstufen.",
-        "Sie widerlegt vollständig, dass Kinder Wissen aktiv durch Handeln konstruieren.",
-        "Sie belegt, dass kognitive Entwicklung exakt mit dem 6. Lebensjahr abgeschlossen ist.",
-        "Sie ersetzt alle kognitiven Theorien vollständig durch klassische Konditionierung."
+        "Kinder zeigen in lebensnahen Situationen manche Kompetenzen früher als angenommen; Entwicklung verläuft bereichsspezifisch und sozial eingebettet.",
+        "Kognitive Entwicklung entsteht ausschließlich über passive Reiz-Reaktions-Ketten, ohne dass Kinder eigene Denkschemata selbstständig umbauen.",
+        "Sprache und soziale Begleitung durch Erwachsene verzögern die kognitive Reifung, weil Kinder Denkschritte rein isoliert durchlaufen sollten.",
+        "Alle vier Stadien folgen biologisch starr auf den Monat genau und schließen sich gegenseitig unabhängig vom jeweiligen Aufgabenbereich aus."
       ],
       "correctIndices": [
         0
@@ -421,6 +517,56 @@
         3
       ],
       "explanation": "Zwischen moralischem Urteilen und tatsächlichem Handeln besteht oft eine Lücke (z. B. unter Gruppendruck oder emotionalem Stress). Kohlbergs Stufen werden heute durch Fürsorgeethik und Befunde zur frühen Fairness- und Empathieentwicklung differenziert ergänzt."
+    },
+    {
+      "id": "v2-q7",
+      "type": "single",
+      "difficulty": "basis",
+      "question": "Was versteht die Lerntheorie nach B. F. Skinner unter „negativer Verstärkung“ – und warum werden starre Belohnungssysteme pädagogisch kritisch eingeordnet?",
+      "options": [
+        "Sie bezeichnet eine unangenehme Strafe nach Fehlverhalten, die das Vertrauen zu Bezugspersonen nachhaltig stärkt.",
+        "Sie meint den Wegfall eines unangenehmen Reizes nach einem Verhalten; starre Belohnungssysteme können jedoch intrinsische Motivation verdrängen.",
+        "Sie beschreibt das vollständige Ignorieren eines Kindes, bis es alle Gruppenregeln ohne eigene Rückmeldung dauerhaft befolgt.",
+        "Sie koppelt einen neutralen Ton wiederholt mit einem Schreckreiz, um unerwünschte Handlungen über Reflexe abzubauen."
+      ],
+      "correctIndices": [
+        1
+      ],
+      "explanation": "Negative Verstärkung erhöht die Auftretenswahrscheinlichkeit eines Verhaltens, indem ein unangenehmer Reiz (z. B. Lärm oder Druck) entfällt – sie ist keine Bestrafung. Pädagogisch werden starre Punkte- oder Sticker-Systeme kritisiert, weil sie äußere Steuerung fördern und intrinsische Motivation (Korrumpierungseffekt) schwächen können."
+    },
+    {
+      "id": "v2-q8",
+      "type": "case",
+      "difficulty": "pruefung",
+      "question": "Praxisfall: Im Hort beobachten jüngere Kinder aufmerksam, wie zwei ältere Kinder bei einem Streit mithilfe der Fachkraft ruhig ihre Sicht schildern und gemeinsam eine Lösung finden. Am nächsten Tag wendet ein siebenjähriges Kind genau diesen Gesprächsablauf selbst im Spiel an. Welcher Ansatz erklärt diesen Prozess am treffendsten?",
+      "options": [
+        "Klassische Konditionierung nach Iwan Pawlow durch reine Reiz-Reaktions-Koppelung",
+        "Streng isolierte Reifung der formal-operationalen Denkstruktur nach Jean Piaget",
+        "Sozial-kognitives Modelllernen nach Albert Bandura (Aneignungs- und Ausführungsphase)",
+        "Tertiäre Sozialisation durch Anpassung an berufliche Prüfungsordnungen"
+      ],
+      "correctIndices": [
+        2
+      ],
+      "explanation": "Das Kind beobachtet das Modellverhalten und seine positiven sozialen Folgen (Aneignungsphase: Aufmerksamkeit und Behalten) und setzt die Strategie am nächsten Tag motiviert selbst um (Ausführungsphase)."
+    },
+    {
+      "id": "v2-q9",
+      "type": "multi",
+      "difficulty": "vertiefung",
+      "question": "Welche Aussagen zur Sozialisation und zu Entwicklungsaufgaben nach Robert J. Havighurst treffen fachlich zu?",
+      "options": [
+        "Primäre Sozialisation vollzieht sich vor allem in der Familie und legt emotionale und sprachliche Grundlagen.",
+        "Kita, Schule, Peergroup und Medien zählen zur sekundären Sozialisation, Ausbildung und Beruf zur tertiären.",
+        "Entwicklungsaufgaben entstehen im Zusammenspiel aus biologischer Reifung, gesellschaftlichen Erwartungen und individuellen Zielen.",
+        "Sozialisation endet vollständig mit dem sechsten Lebensjahr, sobald alle familiären Grundnormen erlernt sind."
+      ],
+      "correctIndices": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Sozialisation ist ein lebenslanger, aktiver Prozess über primäre (Familie), sekundäre (Kita, Schule, Peers, Medien) und tertiäre (Ausbildung, Beruf, Erwachsenenwelt) Instanzen. Havighurst beschreibt Entwicklungsaufgaben als Zusammenspiel aus Reifung, Umweltanforderungen und eigenen Zielen."
     }
   ],
   "sources": [
@@ -459,6 +605,24 @@
       "url": "https://books.publisso.de/de/publisso_gold/publishing/books/overview/54/392",
       "publisher": "Bundesinstitut für Öffentliche Gesundheit (BIÖG / ehem. BZgA) via PUBLISSO",
       "note": "Fachlexikon-Beitrag zu Antonovskys Salutogenese-Modell und Kohärenzgefühl"
+    },
+    {
+      "title": "Lob frisst Hilfsbereitschaft – Extrinsische Belohnung vs. intrinsische Motivation",
+      "url": "https://nifbe.de/fachbeitraege/lob-frisst-hilfsbereitschaft/",
+      "publisher": "Niedersächsisches Institut für frühkindliche Bildung und Entwicklung (nifbe e.V.)",
+      "note": "Kritische pädagogische Einordnung von Lob, Verstärkung und Belohnungssystemen"
+    },
+    {
+      "title": "Frühkindliche Sozialisation – Fachbeitrag",
+      "url": "https://nifbe.de/fachbeitraege/fruehkindliche-sozialisation/",
+      "publisher": "Niedersächsisches Institut für frühkindliche Bildung und Entwicklung (nifbe e.V.)",
+      "note": "Leopoldina-/Akademien-Positionspapier zu frühkindlicher Sozialisation, sensiblen Entwicklungsfenstern und frühpädagogischer Prozessqualität"
+    },
+    {
+      "title": "Lerntheorie – socialnet Lexikon",
+      "url": "https://www.socialnet.de/lexikon/Lerntheorie",
+      "publisher": "socialnet GmbH",
+      "note": "Systematischer Überblick zu klassischer und operanter Konditionierung (Pawlow, Skinner) sowie sozial-kognitivem Modelllernen (Bandura)"
     }
   ]
 }

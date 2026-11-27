@@ -17,6 +17,8 @@ export const InteractiveGridCards: React.FC<{ block: VisualBlock }> = ({ block }
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true });
   const [understood, setUnderstood] = useState<Record<number, boolean>>({});
 
+  if (!items.length) return null;
+
   const understoodCount = items.filter((_, i) => understood[i]).length;
 
   return (
@@ -62,7 +64,13 @@ export const InteractiveGridCards: React.FC<{ block: VisualBlock }> = ({ block }
                   onClick={() =>
                     setUnderstood((prev) => ({ ...prev, [idx]: !prev[idx] }))
                   }
-                  title="Als verstanden abhaken"
+                  title={isChecked ? 'Als offen markieren' : 'Als verstanden abhaken'}
+                  aria-label={
+                    isChecked
+                      ? `${item.label} als offen markieren`
+                      : `${item.label} als verstanden abhaken`
+                  }
+                  aria-pressed={isChecked}
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition ${
                     isChecked
                       ? 'border-emerald-500 bg-emerald-500 text-white'
@@ -79,6 +87,7 @@ export const InteractiveGridCards: React.FC<{ block: VisualBlock }> = ({ block }
 
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() =>
                   setExpanded((prev) => ({ ...prev, [idx]: !prev[idx] }))
                 }

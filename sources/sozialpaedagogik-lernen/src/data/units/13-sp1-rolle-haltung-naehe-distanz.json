@@ -315,15 +315,15 @@
       "difficulty": "basis",
       "question": "Was besagt das berufsethische Abstinenzgebot in pädagogischen Arbeitsfeldern?",
       "options": [
-        "Fachkräfte dürfen im Dienst keinerlei freundliche Gespräche mit Eltern führen.",
-        "Pädagogische Beziehungen dienen dem Wohl der Adressat:innen und dürfen nicht zur Befriedigung privater, emotionaler oder materieller Eigenbedürfnisse der Fachkraft genutzt werden.",
-        "Kinder dürfen in der Kita grundsätzlich niemals körperlich getröstet werden.",
-        "Fachkräfte verzichten in Konflikten vollständig auf eigene fachliche Positionen."
+        "Fachkräfte halten im Dienst sachlichen Abstand zu Eltern und führen nur dokumentierte Elterngespräche.",
+        "Pädagogische Beziehungen dienen dem Wohl der Adressat:innen und nicht privaten Eigenbedürfnissen der Fachkraft.",
+        "Kinder werden in der Kita grundsätzlich ohne körperliche Nähe getröstet, um eigene Grenzen sicher zu wahren.",
+        "Fachkräfte stellen ihre eigenen fachlichen Bewertungen in Teamkonflikten vollständig hinter Mehrheiten zurück."
       ],
       "correctIndices": [
         1
       ],
-      "explanation": "Das Abstinenzgebot schützt Kinder, Jugendliche und Familien vor Instrumentalisierung und Grenzverletzungen, indem es Berufsauftrag und private Bedürfnisse klar voneinander trennt."
+      "explanation": "Das Abstinenzgebot schützt Kinder, Jugendliche und Familien vor Instrumentalisierung und Grenzverletzungen, indem es Berufsauftrag und private, emotionale oder materielle Bedürfnisse der Fachkraft klar voneinander trennt."
     },
     {
       "id": "v2-q3",
@@ -365,10 +365,10 @@
       "difficulty": "pruefung",
       "question": "Ein 14-jähriger Jugendlicher in einer Wohngruppe fragt eine Fachkraft, ob sie sich über Instagram privat befreunden können, damit er ihr auch am Wochenende schreiben kann, wenn es ihm schlecht geht. Welche Reaktion ist fachlich angemessen?",
       "options": [
-        "Sie würdigt sein Vertrauen, erklärt klar ihre professionelle Rolle (Kontakt über offizielle Einrichtungswege und verlässliche Ansprechpersonen am Wochenende) und klärt gemeinsam, wer im Dienst ansprechbar ist.",
-        "Sie legt ein geheimes Zweitprofil nur für Jugendliche ihrer Gruppe an, ohne das Team zu informieren.",
-        "Sie nimmt die Anfrage an, damit der Jugendliche jederzeit einen privaten Draht zu ihr hat.",
-        "Sie blockiert ihn kommentarlos und spricht das Thema nie wieder an."
+        "Sie würdigt sein Vertrauen, verweist auf offizielle Einrichtungswege und klärt gemeinsam verlässliche Dienst-Ansprechpersonen.",
+        "Sie legt ein gesondertes Profil nur für Jugendliche ihrer Gruppe an, nutzt es aber eigenverantwortlich außerhalb der Dokumentation.",
+        "Sie nimmt die Anfrage ausnahmsweise an, um in akuten Krisensituationen schnell und niedrigschwellig für ihn erreichbar zu bleiben.",
+        "Sie lehnt die Anfrage kommentarlos ab und bittet ihn, persönliche Sorgen ausschließlich in der wöchentlichen Gruppenrunde zu klären."
       ],
       "correctIndices": [
         0
@@ -381,15 +381,15 @@
       "difficulty": "vertiefung",
       "question": "Welche drei Kernvariablen prägen die personzentrierte Grundhaltung nach Carl Rogers?",
       "options": [
-        "Autorität, Sanktion und Neutralität",
-        "Beobachtung, Diagnose und Therapie",
-        "Empathisches Verstehen, unbedingte positive Wertschätzung und Kongruenz (Echtheit)",
-        "Distanzierung, Anpassung und Kontrolle"
+        "Konsequenz, Leistungsanspruch und Neutralität",
+        "Strukturierung, Beobachtung und Verhaltensdiagnose",
+        "Empathisches Verstehen, Wertschätzung und Kongruenz",
+        "Rollendistanz, Anpassung und Konfliktvermeidung"
       ],
       "correctIndices": [
         2
       ],
-      "explanation": "Carl Rogers benannte Empathie, unbedingte positive Wertschätzung und Kongruenz als zentrale Bedingungen förderlicher, respektvoller Beziehungsarbeit."
+      "explanation": "Carl Rogers benannte Empathie, unbedingte positive Wertschätzung und Kongruenz (Echtheit) als zentrale Bedingungen förderlicher, respektvoller Beziehungsarbeit."
     }
   ],
   "sources": [

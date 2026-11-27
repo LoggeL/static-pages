@@ -33,7 +33,7 @@
         "Datenschutz und Schweigepflicht: Nur erforderliche Angaben dokumentieren, sicher aufbewahren und niemals ohne Rechtsgrundlage oder Einwilligung an Dritte weitergeben.",
         "Normgerechte Form: Klare Gliederung, sachlicher Stil, vollständige Metadaten (Datum, Anlass, Verfasserin/Verfasser) und fehlerfreie Rechtschreibung."
       ],
-      "praxisTip": "Lesen Sie jeden fertigen Elternbrief oder Entwicklungsbericht einmal aus der Perspektive der Eltern laut vor: Sind alle Aussagen verständlich, frei von verletzenden Etiketten und klar im Anliegen?"
+      "praxisTip": "Lies jeden fertigen Elternbrief oder Entwicklungsbericht einmal aus der Perspektive der Eltern laut vor: Sind alle Aussagen verständlich, frei von verletzenden Etiketten und klar im Anliegen?"
     },
     {
       "heading": "Beobachtung, Deutung und pädagogische Dokumentation",
@@ -45,7 +45,7 @@
         "Wahrnehmungsfehler reflektieren: Halo-Effekt, Zuschreibungen (‚schüchtern‘, ‚aggressiv‘) und selektive Wahrnehmung bewusst hinterfragen.",
         "Mehrperspektivität: Beobachtungen aus mehreren Alltagssituationen und kollegiale Rückmeldungen zusammenführen."
       ],
-      "praxisTip": "Markieren Sie in Ihrem nächsten Beobachtungsprotokoll alle Adjektive und Verben farbig: Streichen Sie wertende Deutungen (‚trotzig‘, ‚unmotiviert‘) aus dem Beobachtungsteil und übersetzen Sie sie in konkret beobachtbare Handlungen."
+      "praxisTip": "Markiere in deinem nächsten Beobachtungsprotokoll alle Adjektive und Verben farbig: Streiche wertende Deutungen (‚trotzig‘, ‚unmotiviert‘) aus dem Beobachtungsteil und übersetze sie in konkret beobachtbare Handlungen."
     },
     {
       "heading": "Portfolioarbeit und mündliches Präsentieren im Berufsalltag",
@@ -57,7 +57,7 @@
         "Präsentationsstruktur: Klarer Einstieg, logisch gegliederter Hauptteil mit Praxisbeispielen, bündiger Schluss und offene Fragerunde.",
         "Medien & Vortragsstil: Visuelle Klarheit (wenig Text pro Folie), freies Sprechen, verständliche Sprache und bewusster Kontakt zum Publikum."
       ],
-      "praxisTip": "Üben Sie wichtige Präsentationen oder Elternabend-Beiträge einmal laut mit gestoppter Zeit vor einer Kollegin oder einem Kollegen und prüfen Sie, ob jede Folie in fünf Sekunden erfassbar ist."
+      "praxisTip": "Übe wichtige Präsentationen oder Elternabend-Beiträge einmal laut mit gestoppter Zeit vor einer Kollegin oder einem Kollegen und prüfe, ob jede Folie in fünf Sekunden erfassbar ist."
     },
     {
       "heading": "Grundlagen wissenschaftlichen Arbeitens und Quellenkritik",
@@ -69,7 +69,7 @@
         "Einheitliches Literaturverzeichnis: Alle im Text verwendeten Quellen vollständig, alphabetisch und nach derselben Zitiernorm aufführen.",
         "Nachvollziehbarkeit und Sachlichkeit: Eigene fachliche Einschätzungen klar als solche kennzeichnen und argumentativ begründen."
       ],
-      "praxisTip": "Notieren Sie bei jeder Recherche sofort Autor, Jahr, Titel, Verlag bzw. URL, Abrufdatum und die genaue Seitenzahl – das erspart aufwendiges Nachsuchen und verhindert versehentliche Plagiate."
+      "praxisTip": "Notiere bei jeder Recherche sofort Autor, Jahr, Titel, Verlag bzw. URL, Abrufdatum und die genaue Seitenzahl – das erspart aufwendiges Nachsuchen und verhindert versehentliche Plagiate."
     }
   ],
   "visualBlocks": [
@@ -213,26 +213,26 @@
     "title": "„Leon kann sich einfach nicht konzentrieren!“ – Vom Notizzettel zum professionellen Entwicklungsbericht",
     "setting": "Kindertagesstätte in Rheinland-Pfalz (Vorbereitung und Durchführung eines Entwicklungsgesprächs)",
     "ageGroup": "Kindergartenkind (4 Jahre)",
-    "context": "Für den vierjährigen Leon steht das jährliche Entwicklungsgespräch an. Eine Kollegin legt Ihnen hastig geschriebene Notizzettel aus den letzten Wochen auf den Tisch. Darauf steht: ‚Leon stört ständig im Stuhlkreis, hört nicht zu, hat vermutlich Konzentrationsstörung – Eltern sollen mal beim Kinderarzt abklären lassen.‘ Gleichzeitig wissen Sie aus eigenen Beobachtungen, dass Leon sich im Baubereich und beim Bilderbuchbetrachten in kleinen Gruppen sehr ausdauernd vertieft und detailreich erzählt.",
+    "context": "Für den vierjährigen Leon steht das jährliche Entwicklungsgespräch an. Eine Kollegin legt dir hastig geschriebene Notizzettel aus den letzten Wochen auf den Tisch. Darauf steht: ‚Leon stört ständig im Stuhlkreis, hört nicht zu, hat vermutlich Konzentrationsstörung – Eltern sollen mal beim Kinderarzt abklären lassen.‘ Gleichzeitig weißt du aus eigenen Beobachtungen, dass Leon sich im Baubereich und beim Bilderbuchbetrachten in kleinen Gruppen sehr ausdauernd vertieft und detailreich erzählt.",
     "steps": [
       {
         "situation": "Sichtung und Aufbereitung der schriftlichen Dokumentation: Die vorliegenden Zettel vermischen knappe Alltagseindrücke mit negativen Zuschreibungen und einer unzulässigen Verdachtsdiagnose.",
-        "prompt": "Wie erstellen Sie auf dieser Grundlage eine fachlich und sprachlich professionelle Dokumentation zur Vorbereitung des Gesprächs?",
+        "prompt": "Wie erstellst du auf dieser Grundlage eine fachlich und sprachlich professionelle Dokumentation zur Vorbereitung des Gesprächs?",
         "options": [
           {
-            "label": "Sie führen gemeinsam mit der Kollegin gezielte, kontextbezogene Beobachtungen in verschiedenen Alltagssituationen (Großgruppe vs. Kleingruppe) durch, trennen im Bericht klar konkrete Beobachtungen von vorsichtigen fachlichen Einordnungen und stellen Leons Ressourcen ebenso sichtbar dar wie situative Herausforderungen.",
+            "label": "Du führst gezielte Beobachtungen in Groß- und Kleingruppe durch, trennst Beobachtung von Deutung und stellst Leons Stärken wie Herausforderungen sichtbar dar.",
             "quality": "optimal",
-            "feedback": "Fachlich erstklassig! Sie reduzieren den Einfluss von Wahrnehmungsfehlern durch Mehrperspektivität, bleiben in der Sprache konkret und ressourcenorientiert und schaffen eine verlässliche, faire Grundlage für den Dialog mit den Eltern.",
+            "feedback": "Fachlich erstklassig! Du reduzierst den Einfluss von Wahrnehmungsfehlern durch Mehrperspektivität, bleibst in der Sprache konkret und ressourcenorientiert und schaffst eine verlässliche, faire Grundlage für den Dialog mit den Eltern.",
             "theoryLink": "Beobachtungs- und Dokumentationsstandards, Mehrperspektivität, professionelle Fachsprache"
           },
           {
-            "label": "Sie übernehmen die Notizen der Kollegin unverändert in den Entwicklungsbericht und ergänzen lediglich höflich, dass eine ärztliche Abklärung empfohlen werde.",
+            "label": "Du übernimmst die Notizen der Kollegin unverändert in den Entwicklungsbericht und ergänzt lediglich höflich, dass eine ärztliche Abklärung empfohlen werde.",
             "quality": "problematisch",
             "feedback": "Vorschnelle Zuschreibungen und medizinische Verdachtsdiagnosen überschreiten den sozialpädagogischen Auftrag, verstoßen gegen die Trennung von Beobachtung und Deutung und können Eltern massiv verunsichern oder stigmatisieren.",
             "theoryLink": "Trennung von Beobachtung und Deutung; Vermeidung diagnostischer Zuschreibungen und Wahrnehmungsfehler"
           },
           {
-            "label": "Sie lassen alle kritischen Beobachtungen aus dem Stuhlkreis komplett weg und schreiben ausschließlich positive Sätze, um die Eltern nicht zu beunruhigen.",
+            "label": "Du lässt alle kritischen Beobachtungen aus dem Stuhlkreis komplett weg und schreibst ausschließlich positive Sätze, um die Eltern nicht zu beunruhigen.",
             "quality": "teilweise",
             "feedback": "Eine wertschätzende Haltung ist wichtig, doch das Verschweigen realer Herausforderungen im Gruppenalltag verhindert eine offene Erziehungspartnerschaft und gezielte pädagogische Unterstützung für Leon.",
             "theoryLink": "Transparenz und Sachlichkeit in Entwicklungsberichten"
@@ -241,22 +241,22 @@
       },
       {
         "situation": "Durchführung des Entwicklungsgesprächs: Zu Beginn wirken Leons Eltern angespannt und fragen sofort: ‚Macht Leon wieder Ärger in der Gruppe?‘ Zudem möchten sie wissen, ob sie Kopien der internen Gruppennotizen aller Kinder der Gruppe mitnehmen dürfen.",
-        "prompt": "Wie gestalten Sie das Gespräch sprachlich, strukturell und datenschutzrechtlich professionell?",
+        "prompt": "Wie gestaltest du das Gespräch sprachlich, strukturell und datenschutzrechtlich professionell?",
         "options": [
           {
-            "label": "Sie lesen den gesamten Entwicklungsbericht schnell und mit vielen Fachbegriffen vor, ohne Rückfragen zuzulassen, damit alle Punkte in zwanzig Minuten abgehakt sind.",
+            "label": "Du liest den gesamten Entwicklungsbericht schnell und mit vielen Fachbegriffen vor, ohne Rückfragen zuzulassen, damit alle Punkte in zwanzig Minuten abgehakt sind.",
             "quality": "problematisch",
             "feedback": "Ein monologischer Vortrag im Fachjargon verhindert echten Dialog, verstärkt die Anspannung der Eltern und verschenkt das wertvolle Wissen der Familie über Leon.",
             "theoryLink": "Dialogische Gesprächsführung und Adressatenorientierung"
           },
           {
-            "label": "Sie beruhigen die Eltern mit einem wertschätzenden Einstieg zu Leons Stärken (inkl. ausgewählter Beispiele aus seinem Portfolio), schildern sachlich und ohne Vorwürfe die konkreten Beobachtungen aus dem Großgruppen- und Kleingruppenkontext, fragen nach den Erfahrungen der Eltern zu Hause, vereinbaren gemeinsame nächste Schritte und erklären freundlich, dass interne Notizen zu anderen Kindern dem Datenschutz unterliegen.",
+            "label": "Du startest mit Leons Stärken im Portfolio, schilderst Beobachtungen sachlich, erfragst die Elternsicht und erklärst freundlich, warum Notizen zu anderen Kindern geschützt sind.",
             "quality": "optimal",
-            "feedback": "Vorbildlich umgesetzt! Sie strukturieren das Gespräch transparent, nutzen adressatengerechte, verständliche Sprache, beziehen die Eltern auf Augenhöhe ein und wahren konsequent den Datenschutz aller beteiligten Kinder.",
+            "feedback": "Vorbildlich umgesetzt! Du strukturierst das Gespräch transparent, nutzt adressatengerechte, verständliche Sprache, beziehst die Eltern auf Augenhöhe ein und wahrst konsequent den Datenschutz aller beteiligten Kinder.",
             "theoryLink": "Adressatengerechte Gesprächsführung, Portfolio-Einbezug, Datenschutz in der Kita (LfDI RLP)"
           },
           {
-            "label": "Sie besprechen Leons Entwicklung ausführlich und wertschätzend, überlassen den Eltern zum Vergleich aber auch einen kurzen Blick in die Beobachtungsliste der Gruppe, in der Namen anderer Kinder stehen.",
+            "label": "Du besprichst Leons Entwicklung ausführlich und wertschätzend, überlässt den Eltern zum Vergleich aber auch einen kurzen Blick in die Beobachtungsliste der Gruppe, in der Namen anderer Kinder stehen.",
             "quality": "teilweise",
             "feedback": "Die Gesprächshaltung ist gut, doch die Einsicht in personenbezogene Daten anderer Kinder verstößt eindeutig gegen den Datenschutz (DSGVO) und gefährdet das Vertrauen in der Einrichtung.",
             "theoryLink": "Datenschutz und Vertraulichkeit bei pädagogischen Dokumentationen"
@@ -266,9 +266,9 @@
     ]
   },
   "selfLearningTasks": [
-    "Formulieren Sie fünf alltagssprachlich wertende Sätze (z. B. ‚Das Kind ist aggressiv / faul / schüchtern / unkonzentriert / trotzig‘) in präzise, wertfreie Verhaltensbeobachtungen und jeweils zwei mögliche, kontextbezogene Deutungshypothesen um.",
-    "Entwerfen Sie einen einseitigen Elternbrief für eine Veranstaltung Ihrer Praxisstelle (z. B. Elternabend oder Ausflug) und prüfen Sie ihn anhand der Kriterien Verständlichkeit, Wertschätzung, vollständige Informationen und Barrierearmut.",
-    "Recherchieren Sie zu einer pädagogischen Fragestellung (z. B. Sprachbildung im Alltag) drei unterschiedliche Quellen (ein Gesetzestext, ein begutachteter Fachtext und ein beliebiger Online-Blog), bewerten Sie deren Vertrauenswürdigkeit nach Quellenkritik-Kriterien und erstellen Sie für die beiden seriösen Quellen korrekte Literaturangaben."
+    "Formuliere fünf alltagssprachlich wertende Sätze (z. B. ‚Das Kind ist aggressiv / faul / schüchtern / unkonzentriert / trotzig‘) in präzise, wertfreie Verhaltensbeobachtungen und jeweils zwei mögliche, kontextbezogene Deutungshypothesen um.",
+    "Entwirf einen einseitigen Elternbrief für eine Veranstaltung deiner Praxisstelle (z. B. Elternabend oder Ausflug) und prüfe ihn anhand der Kriterien Verständlichkeit, Wertschätzung, vollständige Informationen und Barrierearmut.",
+    "Recherchiere zu einer pädagogischen Fragestellung (z. B. Sprachbildung im Alltag) drei unterschiedliche Quellen (ein Gesetzestext, ein begutachteter Fachtext und ein beliebiger Online-Blog), bewerte deren Vertrauenswürdigkeit nach Quellenkritik-Kriterien und erstelle für die beiden seriösen Quellen korrekte Literaturangaben."
   ],
   "flashcards": [
     {
@@ -309,10 +309,10 @@
       "difficulty": "basis",
       "question": "Welche Formulierung in einem Beobachtungsprotokoll trennt fachlich sauber zwischen Beobachtung und Deutung?",
       "options": [
-        "„Paul hielt den blauen Bagger mit beiden Händen fest und rief ‚Meins!‘, als Jonas danach griff. (Hypothese: Paul war mitten im eigenen Spielplan und brauchte Unterstützung beim Aushandeln.)“",
-        "„Paul war heute egoistisch und wollte den anderen Kindern aus Bosheit keinen Bagger abgeben.“",
-        "„Paul zeigt deutliche Defizite im Sozialverhalten und eine gestörte Impulskontrolle.“",
-        "„Paul hat heute wieder einmal Schwierigkeiten gemacht, was typisch für ihn ist.“"
+        "„Paul hielt den blauen Bagger mit beiden Händen fest und rief ‚Meins!‘, als Jonas danach griff. Mögliche Einordnung: Paul war mitten im eigenen Spielplan und brauchte Unterstützung beim Aushandeln.“",
+        "„Paul verhielt sich heute wieder deutlich egoistisch und wollte den anderen Kindern aus purer Besitzgier keines der großen Baustellenfahrzeuge für das gemeinsame Spiel abgeben.“",
+        "„Paul zeigt heute im Freispiel erkennbare Defizite im Sozialverhalten sowie eine deutlich gestörte Impulskontrolle beim Teilen von Spielmaterialien mit Gleichaltrigen.“",
+        "„Paul hat heute beim gemeinsamen Spiel im Baubereich wieder einmal erhebliche Schwierigkeiten gemacht, was sich leider bereits seit einigen Wochen bei ihm beobachten lässt.“"
       ],
       "correctIndices": [
         0
@@ -323,7 +323,7 @@
       "id": "v2-q2",
       "type": "multi",
       "difficulty": "vertiefung",
-      "question": "Welche Anforderungen gelten für korrektes wissenschaftliches Arbeiten in Facharbeiten und konzeptionellen Texten? (Wählen Sie alle zutreffenden Aussagen)",
+      "question": "Welche Anforderungen gelten für korrektes wissenschaftliches Arbeiten in Facharbeiten und konzeptionellen Texten? (Wähle alle zutreffenden Aussagen)",
       "options": [
         "Sowohl wörtliche (direkte) als auch sinngemäß in eigene Worte übertragene (indirekte) Übernahmen aus fremden Quellen müssen eindeutig belegt werden.",
         "Internetquellen sind auf Urheberschaft, Aktualität und fachliche Seriosität zu prüfen und mit URL sowie Abrufdatum anzugeben.",
@@ -344,7 +344,7 @@
       "question": "Was beschreibt der sogenannte ‚Halo-Effekt‘ als typische Fehlerquelle in der pädagogischen Beobachtung?",
       "options": [
         "Die systematische Überprüfung einer Beobachtung durch zwei verschiedene Fachkräfte.",
-        "Die unbewusste Verzerrung, bei der ein einzelnes auffälliges Merkmal (positiv oder negativ) die Wahrnehmung und Bewertung aller übrigen Eigenschaften eines Menschen überstrahlt.",
+        "Ein einzelnes Merkmal (positiv oder negativ) überstrahlt die Wahrnehmung aller übrigen Eigenschaften.",
         "Die schriftliche Zusammenfassung eines Beobachtungsbogens in einfacher Sprache für Eltern.",
         "Die datenschutzkonforme Anonymisierung von Kindernamen in Facharbeiten."
       ],
@@ -357,7 +357,7 @@
       "id": "v2-q4",
       "type": "multi",
       "difficulty": "vertiefung",
-      "question": "Welche Grundsätze kennzeichnen eine fachlich gute Portfolioarbeit mit Kindern in der Kindertagesstätte? (Wählen Sie alle zutreffenden Aussagen)",
+      "question": "Welche Grundsätze kennzeichnen eine fachlich gute Portfolioarbeit mit Kindern in der Kindertagesstätte? (Wähle alle zutreffenden Aussagen)",
       "options": [
         "Das Portfolio dokumentiert Lern- und Entwicklungsprozesse ressourcenorientiert statt als Fehler- oder Mängelliste.",
         "Das Kind wird aktiv an der Auswahl von Fotos, Werken und Kommentaren beteiligt.",
@@ -375,12 +375,12 @@
       "id": "v2-q5",
       "type": "case",
       "difficulty": "pruefung",
-      "question": "Praxisfall: Sie bereiten einen 15-minütigen Fachbeitrag für einen Elternabend zum Thema ‚Alltagsintegrierte Sprachbildung‘ vor. Viele Eltern haben Deutsch als Zweitsprache. Welche Gestaltung ist am professionellsten?",
+      "question": "Praxisfall: Du bereitest einen 15-minütigen Fachbeitrag für einen Elternabend zum Thema ‚Alltagsintegrierte Sprachbildung‘ vor. Viele Eltern haben Deutsch als Zweitsprache. Welche Gestaltung ist am professionellsten?",
       "options": [
-        "Sie kopieren einen zweiseitigen wissenschaftlichen Fachtext mit dichter Fachterminologie auf zehn Folien und lesen ihn vollständig vor.",
-        "Sie verzichten auf jede Vorbereitung und reden spontan drauflos, damit der Abend locker wirkt.",
-        "Sie gliedern den Vortrag in drei klare Kernpunkte, sprechen frei in verständlicher Sprache mit konkreten Alltagsbeispielen, nutzen übersichtliche visuelle Folien und schaffen Raum für Fragen und Austausch.",
-        "Sie teilen lediglich einen Zettel mit Literaturhinweisen aus und verzichten auf mündliche Erläuterungen."
+        "Du kopierst einen ausführlichen wissenschaftlichen Fachtext mit dichter Fachterminologie auf zehn Textfolien und liest ihn wortgetreu vor, um fachlich unangreifbar zu bleiben.",
+        "Du verzichtest bewusst auf jede Vorbereitung, Foliengestaltung oder Gliederung und sprichst völlig spontan frei heraus, damit der Abend locker und ungezwungen wirkt.",
+        "Du gliederst den Vortrag in drei klare Kernpunkte, sprichst frei in verständlicher Sprache mit konkreten Alltagsbeispielen, nutzt übersichtliche Folien und planst Zeit für Fragen ein.",
+        "Du teilst lediglich ein detailliertes Handout mit weiterführenden Literaturhinweisen aus und beschränkst den mündlichen Teil auf eine zweiminütige Begrüßung ohne Praxisbeispiele."
       ],
       "correctIndices": [
         2
@@ -391,12 +391,12 @@
       "id": "v2-q6",
       "type": "single",
       "difficulty": "pruefung",
-      "question": "Eine Ergotherapiepraxis bittet telefonisch um Übersendung des letzten schriftlichen Entwicklungsberichts eines Kita-Kindes. Wie handeln Sie rechtlich und professionell korrekt?",
+      "question": "Eine Ergotherapiepraxis bittet telefonisch um Übersendung des letzten schriftlichen Entwicklungsberichts eines Kita-Kindes. Wie handelst du rechtlich und professionell korrekt?",
       "options": [
-        "Sie schicken den Bericht sofort per unverschlüsselter E-Mail, weil die Praxis schließlich zum Wohl des Kindes handelt.",
-        "Sie verweigern jegliche Kooperation mit Therapeutinnen und Therapeuten grundsätzlich, auch wenn Eltern ausdrücklich zustimmen.",
-        "Sie diktieren den Inhalt am Telefon, weil mündliche Auskünfte nicht unter den Datenschutz fallen.",
-        "Sie geben den Bericht nicht ohne wirksame schriftliche Einwilligung (Schweigepflichtentbindung) der Sorgeberechtigten heraus und klären einen datenschutzkonformen Übermittlungsweg."
+        "Du schickst den Bericht sofort per unverschlüsselter E-Mail, weil die Praxis schließlich zum Wohl des Kindes handelt.",
+        "Du verweigerst jegliche Kooperation mit Therapeutinnen und Therapeuten grundsätzlich, auch wenn Eltern ausdrücklich zustimmen.",
+        "Du diktierst den Inhalt am Telefon, weil mündliche Auskünfte nicht unter den Datenschutz fallen.",
+        "Du gibst den Bericht erst nach schriftlicher Einwilligung (Schweigepflichtentbindung) der Eltern sicher heraus."
       ],
       "correctIndices": [
         3
