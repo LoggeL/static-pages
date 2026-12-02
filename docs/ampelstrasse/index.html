@@ -1231,7 +1231,10 @@ function render(dt,force){
   pens.forEach((p,i)=>{p.classList.toggle('now',i===ci);p.classList.toggle('past',i<ci);if(i===ci)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});
   lighting();endLogic(dt);stepParts(dt,dx*s)}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(auto&&!rw)autoStep(dt);render(dt);requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(built===null)layout();   // beim Laden noch ohne Fenstergröße: erneut messen, bis die Szene gebaut werden kann
+  else{if(auto&&!rw)autoStep(dt);render(dt)}
+  requestAnimationFrame(frame)}
 
 /* ---------- Autoplay & Navigation ---------- */
 let auto=false,autoY=0;
