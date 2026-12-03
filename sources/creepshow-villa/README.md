@@ -2,7 +2,7 @@
 
 Ein begehbares Papiertheater zum Sommerstück 2026 „Creepshow“ des Kolpingtheaters Ramsen: Titelbild, Haus-Querschnitt, neun spielbare Schlüsselszenen, Pause und Schlussvorhang. Alles ist mit HTML, CSS und SVG gezeichnet; die Geräusche erzeugt die Web-Audio-API. Es gibt keine Bilddateien.
 
-Die veröffentlichte Seite ist eine einzelne Datei: `public/creepshow-villa/index.html` (identisch unter `docs/creepshow-villa/`). Sie trägt `noindex` und ist nicht in der Galerie verlinkt.
+Die veröffentlichte Seite ist eine einzelne Datei: `public/creepshow-villa/index.html` (identisch unter `docs/creepshow-villa/`). Sie ist in der Galerie verlinkt, trägt aber `noindex`, damit Suchmaschinen sie nicht aufnehmen.
 
 ## Bauen
 
