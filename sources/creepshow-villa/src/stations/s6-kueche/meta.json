@@ -1,0 +1,29 @@
+{
+  "id": "s6",
+  "nr": 6,
+  "akt": 1,
+  "raum": "Die Küche",
+  "titel": "Mhm.",
+  "szenen": "Szenen 11 · 14 · 23",
+  "farbe": "#ff8a4a",
+  "anleitung": "Du bist Jacques: Lass dein Gegenüber ausreden, sag im richtigen Moment „Mhm.“ und fülle das Seelentrost-Glas.",
+  "teaser": "Koch Jacques kommt mit einer einzigen Silbe aus, und mehr braucht es auch nicht. Ob der Graf im Nachthemd keinen Schlaf findet, Heideltraut Liebeskummer hat oder Emil von Käse schwärmt: Alle landen an seinem Schneidebrett. Dass hinter ihm ein benommener Dr. Düsterwald Käse stibitzt, nimmt er schulterzuckend zur Kenntnis. Und das Geschenk der Zwillinge? Wechselt für ein Stück Käse den Besitzer.",
+  "drusilla": "In all meinen Jahren als Hausgeist habe ich viele Ratgeber kommen und gehen sehen. Keiner war so gut wie ein Mann mit Messer, Möhre und genau einer Silbe.",
+  "zitate": [
+    { "wer": "Graf Thaddäus", "text": "Ihr findet einfach immer die richtigen Worte." },
+    { "wer": "Emil", "text": "Diese Speisekammer ist ein Käseparadies." },
+    { "wer": "Jacques", "text": "Mhm, …" }
+  ],
+  "technik": [
+    { "art": "Licht", "text": "Q34" },
+    { "art": "Technik", "text": "Raum Mitte (Küche) öffnen" },
+    { "art": "Requisite", "text": "Schneidebrett & Messer" },
+    { "art": "Requisite", "text": "Käserad & Kartoffelsack" },
+    { "art": "Ton", "text": "KO Sound" },
+    { "art": "Licht", "text": "Q42" },
+    { "art": "Requisite", "text": "Geschenk" },
+    { "art": "Technik", "text": "Zündung Pyrotechnik Geschenk" },
+    { "art": "Requisite", "text": "Torte" },
+    { "art": "Licht", "text": "Q63" }
+  ]
+}

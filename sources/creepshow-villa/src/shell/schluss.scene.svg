@@ -1,0 +1,45 @@
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="sc-licht" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#ffe9ac" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9ac" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sc-wand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0d30"/><stop offset="1" stop-color="#4a2052"/></linearGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#sc-wand)"/>
+<g fill="none" stroke="#d9a94e" stroke-width="4" opacity=".4"><path d="M90 640 V250 Q180 130 270 250 V640"/><path d="M330 640 V250 Q420 130 510 250 V640"/><path d="M570 640 V250 Q660 130 750 250 V640"/><path d="M850 640 V250 Q940 130 1030 250 V640"/><path d="M1090 640 V250 Q1180 130 1270 250 V640"/><path d="M1330 640 V250 Q1420 130 1510 250 V640"/></g>
+<circle cx="800" cy="230" r="120" fill="#241042" stroke="#d9a94e" stroke-width="12"/>
+<path d="M800 200 c-20 -34 -60 -34 -96 -14 c38 6 46 28 78 42 l18 62 18 -62 c32 -14 40 -36 78 -42 c-36 -20 -76 -20 -96 14 Z" fill="#f7dc96"/><circle cx="800" cy="186" r="15" fill="#f7dc96"/>
+<path d="M120 120 Q460 260 800 120 Q1140 260 1480 120" fill="none" stroke="#d9a94e" stroke-width="3"/>
+<path d="M109 120 h22 l-11 28 Z" fill="#e0467a"/><path d="M161.30769230769232 139.88165680473372 h22 l-11 28 Z" fill="#9df0c8"/><path d="M213.61538461538464 156.44970414201183 h22 l-11 28 Z" fill="#f7dc96"/><path d="M265.9230769230769 169.7041420118343 h22 l-11 28 Z" fill="#8a6adf"/><path d="M318.2307692307693 179.64497041420117 h22 l-11 28 Z" fill="#e0467a"/><path d="M370.53846153846155 186.2721893491124 h22 l-11 28 Z" fill="#9df0c8"/><path d="M422.84615384615387 189.58579881656806 h22 l-11 28 Z" fill="#f7dc96"/><path d="M475.15384615384613 189.58579881656806 h22 l-11 28 Z" fill="#8a6adf"/><path d="M527.4615384615386 186.2721893491124 h22 l-11 28 Z" fill="#e0467a"/><path d="M579.7692307692307 179.64497041420117 h22 l-11 28 Z" fill="#9df0c8"/><path d="M632.0769230769231 169.7041420118343 h22 l-11 28 Z" fill="#f7dc96"/><path d="M684.3846153846154 156.44970414201183 h22 l-11 28 Z" fill="#8a6adf"/><path d="M736.6923076923077 139.88165680473372 h22 l-11 28 Z" fill="#e0467a"/><path d="M789 120 h22 l-11 28 Z" fill="#9df0c8"/><path d="M789 120 h22 l-11 28 Z" fill="#f7dc96"/><path d="M841.3076923076923 139.88165680473372 h22 l-11 28 Z" fill="#8a6adf"/><path d="M893.6153846153846 156.44970414201183 h22 l-11 28 Z" fill="#e0467a"/><path d="M945.9230769230769 169.7041420118343 h22 l-11 28 Z" fill="#9df0c8"/><path d="M998.2307692307693 179.64497041420117 h22 l-11 28 Z" fill="#f7dc96"/><path d="M1050.5384615384614 186.2721893491124 h22 l-11 28 Z" fill="#8a6adf"/><path d="M1102.8461538461538 189.58579881656806 h22 l-11 28 Z" fill="#e0467a"/><path d="M1155.1538461538462 189.58579881656806 h22 l-11 28 Z" fill="#9df0c8"/><path d="M1207.4615384615386 186.2721893491124 h22 l-11 28 Z" fill="#f7dc96"/><path d="M1259.7692307692307 179.64497041420117 h22 l-11 28 Z" fill="#8a6adf"/><path d="M1312.076923076923 169.7041420118343 h22 l-11 28 Z" fill="#e0467a"/><path d="M1364.3846153846152 156.44970414201183 h22 l-11 28 Z" fill="#9df0c8"/><path d="M1416.6923076923076 139.88165680473372 h22 l-11 28 Z" fill="#f7dc96"/><path d="M1469 120 h22 l-11 28 Z" fill="#8a6adf"/>
+<rect y="650" width="1600" height="350" fill="#4a2a1a"/>
+<path d="M310 668 H1290 L1310 720 H290 Z" fill="#6a1c3a" stroke="#d9a94e" stroke-width="4"/>
+<path d="M0 760 H1600 M0 850 H1600 M0 940 H1600" stroke="#2c170c" stroke-width="4"/>
+<rect width="1600" height="1000" fill="url(#sc-licht)"/>
+<g data-id="hintere">
+<g data-figur="diener" data-id="diener" data-x="360" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="bruno" data-id="bruno" data-x="432" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="karl" data-id="karl" data-x="500" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="suzie" data-id="suzie" data-x="570" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="schniebli" data-id="schniebli" data-x="660" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="bote" data-id="bote" data-x="752" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="portrait1" data-id="portrait1" data-x="848" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="portrait2" data-id="portrait2" data-x="944" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="heideltraut" data-id="heideltraut" data-x="1040" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="motte" data-id="motte" data-x="1124" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="iset" data-id="iset" data-x="1196" data-y="702" data-s="0.58" data-mood="froh"></g>
+<g data-figur="dienerin" data-id="dienerin" data-x="1262" data-y="702" data-s="0.58" data-mood="froh"></g>
+</g>
+<g data-id="vordere">
+<g data-figur="felia" data-id="felia" data-x="352" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="fiona" data-id="fiona" data-x="438" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="lucy" data-id="lucy" data-x="536" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="viktor" data-id="viktor" data-x="632" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="wilson" data-id="wilson" data-x="716" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="clara" data-id="clara" data-x="800" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="mia" data-id="mia" data-x="878" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="graf" data-id="graf" data-x="956" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="jacques" data-id="jacques" data-x="1048" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="emil" data-id="emil" data-x="1144" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="adrian" data-id="adrian" data-x="1236" data-y="928" data-s="0.7" data-mood="froh"></g>
+<g data-figur="kuschel" data-id="kuschel" data-x="1296" data-y="946" data-s="0.55"></g>
+</g>
+<g data-figur="drusilla" data-id="drusilla" data-x="580" data-y="420" data-s="0.55" data-mood="lieb" data-arm-l="70" data-arm-r="70"></g>
+</svg>

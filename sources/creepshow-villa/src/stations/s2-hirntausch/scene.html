@@ -1,0 +1,733 @@
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="s2-himmel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#060920"/><stop offset=".42" stop-color="#1a225c"/><stop offset=".72" stop-color="#45408e"/><stop offset="1" stop-color="#86629c"/>
+  </linearGradient>
+  <linearGradient id="s2-boden-wald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2c2a52"/><stop offset="1" stop-color="#120f28"/>
+  </linearGradient>
+  <radialGradient id="s2-halo"><stop offset="0" stop-color="#fff6cf" stop-opacity=".8"/><stop offset=".42" stop-color="#cfd8ff" stop-opacity=".22"/><stop offset="1" stop-color="#7aa8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="s2-warm"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9a3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="s2-blau"><stop offset="0" stop-color="#e8f6ff" stop-opacity="1"/><stop offset=".4" stop-color="#6fb4ff" stop-opacity=".7"/><stop offset="1" stop-color="#4a8cff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="s2-rosa"><stop offset="0" stop-color="#fff0fa" stop-opacity="1"/><stop offset=".4" stop-color="#ff7ac4" stop-opacity=".7"/><stop offset="1" stop-color="#ff4aa8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="s2-gruen"><stop offset="0" stop-color="#e6fff2" stop-opacity=".95"/><stop offset=".45" stop-color="#6fe8a8" stop-opacity=".5"/><stop offset="1" stop-color="#3ac888" stop-opacity="0"/></radialGradient>
+  <radialGradient id="s2-nebel"><stop offset="0" stop-color="#c4ccff" stop-opacity=".4"/><stop offset="1" stop-color="#c4ccff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="s2-kupfer" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5e2c1c"/><stop offset=".22" stop-color="#b8673a"/><stop offset=".38" stop-color="#f2b380"/><stop offset=".55" stop-color="#c0703e"/><stop offset="1" stop-color="#4e2418"/>
+  </linearGradient>
+  <linearGradient id="s2-messing" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbe6a8"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a521a"/>
+  </linearGradient>
+  <linearGradient id="s2-eisen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#24243c"/><stop offset=".4" stop-color="#6a6a94"/><stop offset="1" stop-color="#1c1c30"/>
+  </linearGradient>
+  <linearGradient id="s2-pfeiler" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#57557e"/><stop offset=".45" stop-color="#8886ae"/><stop offset="1" stop-color="#413f66"/>
+  </linearGradient>
+  <linearGradient id="s2-holz" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4a2a18"/><stop offset=".5" stop-color="#8a5a34"/><stop offset="1" stop-color="#3c2012"/>
+  </linearGradient>
+  <linearGradient id="s2-mauer" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1b1d38"/><stop offset=".55" stop-color="#363a64"/><stop offset="1" stop-color="#282a4a"/>
+  </linearGradient>
+  <linearGradient id="s2-estrich" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3450"/><stop offset="1" stop-color="#1c1830"/>
+  </linearGradient>
+  <linearGradient id="s2-strahl" x1="0" y1="0" x2=".5" y2="1">
+    <stop offset="0" stop-color="#cfe0ff" stop-opacity=".34"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="s2-flur" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a3c20"/><stop offset=".5" stop-color="#ffcf7a"/><stop offset="1" stop-color="#a8642c"/>
+  </linearGradient>
+  <clipPath id="s2-turmclip"><path d="M935 376 V332 Q935 304 960 304 Q985 304 985 332 V376 Z"/></clipPath>
+</defs>
+
+<!-- ============ BÜHNENBILD 1: DAS TOR IM WALD ============ -->
+<g class="s2-tor">
+  <rect x="0" y="0" width="1600" height="1000" fill="url(#s2-himmel)"/>
+  <g class="s2-sterne"></g>
+
+  <g data-aktion="mond" data-label="Der Mond" class="s2-mond">
+    <circle cx="1150" cy="195" r="230" fill="url(#s2-halo)"/>
+    <circle cx="1150" cy="195" r="78" fill="#fdf1c4"/>
+    <circle cx="1122" cy="170" r="15" fill="#e8d596"/><circle cx="1182" cy="222" r="20" fill="#ead89c"/><circle cx="1170" cy="160" r="8" fill="#e8d596"/><circle cx="1126" cy="232" r="9" fill="#e8d596"/>
+    <g class="s2-mondgesicht">
+      <path d="M1122 190 q12 10 24 0 M1162 190 q12 10 24 0" fill="none" stroke="#8a7448" stroke-width="4" stroke-linecap="round"/>
+      <path d="M1134 218 q20 14 40 0" fill="none" stroke="#8a7448" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g class="s2-wolke s2-wolke--1" fill="#8f86c4" opacity=".28">
+    <path d="M180 190 q20 -46 70 -34 q26 -44 86 -22 q50 -14 66 30 q54 2 50 32 q-4 22 -50 20 L220 216 q-52 4 -40 -26 Z"/>
+  </g>
+  <g class="s2-wolke s2-wolke--2" fill="#a59ad6" opacity=".22">
+    <path d="M1030 252 q26 -30 66 -18 q40 -34 84 -4 q54 -8 62 24 q-4 18 -40 16 L1064 270 q-42 4 -34 -18 Z"/>
+  </g>
+
+  <g class="s2-wald-fern"></g>
+  <g class="s2-wald-mitte"></g>
+
+  <!-- Villa Falkenstein -->
+  <g class="s2-villa">
+    <ellipse cx="800" cy="560" rx="330" ry="300" fill="url(#s2-gruen)" opacity=".18"/>
+    <g fill="#241b4a" stroke="#6a5aa8" stroke-width="3" stroke-linejoin="round">
+      <rect x="716" y="236" width="26" height="90"/><rect x="866" y="258" width="24" height="80"/>
+      <rect x="655" y="468" width="290" height="334"/>
+      <rect x="592" y="318" width="80" height="484"/>
+      <rect x="918" y="278" width="84" height="524"/>
+    </g>
+    <g fill="#140e30" stroke="#7c6ab8" stroke-width="3" stroke-linejoin="round">
+      <path d="M640 478 L800 292 L960 478 Z"/>
+      <path d="M578 326 L632 178 L686 326 Z"/>
+      <path d="M902 286 L960 124 L1018 286 Z"/>
+    </g>
+    <path d="M632 178 V150 M960 124 V92" stroke="#c8b8f0" stroke-width="4"/>
+    <path d="M960 96 q26 -8 34 6 q-18 -2 -34 8 Z M632 154 q-22 -8 -30 4 q16 -2 30 8 Z" fill="#c8b8f0"/>
+    <g class="s2-dach-ziegel" fill="none" stroke="#3a2c66" stroke-width="3">
+      <path d="M680 440 h240 M712 404 h176 M744 368 h112 M598 296 h68 M610 262 h44 M920 256 h80 M934 218 h52 M946 180 h28"/>
+    </g>
+    <!-- Fenster -->
+    <g fill="#ffcf6a" stroke="#7a521a" stroke-width="4">
+      <circle cx="800" cy="410" r="26"/>
+      <path d="M614 420 V384 Q632 360 650 384 V420 Z"/>
+      <path d="M614 506 V474 Q632 450 650 474 V506 Z" fill="#b88a58"/>
+      <path d="M694 576 V528 Q718 500 742 528 V576 Z"/>
+      <path d="M858 576 V528 Q882 500 906 528 V576 Z" fill="#c9985a"/>
+      <path d="M694 690 V648 Q718 622 742 648 V690 Z" fill="#a87a50"/>
+      <path d="M858 690 V648 Q882 622 906 648 V690 Z"/>
+      <path d="M940 470 V440 Q960 416 980 440 V470 Z" fill="#c9985a"/>
+    </g>
+    <path d="M774 410 h52 M800 384 v52 M632 372 v48 M718 514 v62 M882 514 v62 M694 548 h48 M858 548 h48" stroke="#7a521a" stroke-width="3" fill="none"/>
+    <path d="M766 800 V676 Q800 630 834 676 V800 Z" fill="#120a24" stroke="#d9a94e" stroke-width="4"/>
+    <circle cx="820" cy="736" r="5" fill="#d9a94e"/>
+    <!-- Turmfenster mit Hausgeist -->
+    <g data-aktion="drusilla" data-label="Turmfenster der Villa">
+      <path d="M935 376 V332 Q935 304 960 304 Q985 304 985 332 V376 Z" fill="#ffcf6a"/>
+      <g clip-path="url(#s2-turmclip)">
+        <g class="s2-spuk" opacity="0">
+          <rect x="930" y="300" width="60" height="80" fill="#123b31"/>
+          <g data-figur="drusilla" data-id="spuk" data-x="960" data-y="458" data-s=".36" data-mood="schlau"></g>
+        </g>
+      </g>
+      <path class="s2-sprossen" d="M960 304 v72 M935 340 h50" stroke="#7a521a" stroke-width="3" fill="none"/>
+      <path d="M935 376 V332 Q935 304 960 304 Q985 304 985 332 V376 Z" fill="none" stroke="#7a521a" stroke-width="5"/>
+      <rect x="928" y="374" width="64" height="9" rx="3" fill="#6a5aa8"/>
+    </g>
+    <g class="s2-rauchfaden" fill="#b9aee0" opacity=".35">
+      <circle cx="729" cy="220" r="10"/><circle cx="740" cy="196" r="14"/><circle cx="732" cy="166" r="18"/>
+    </g>
+  </g>
+
+  <!-- Waldboden -->
+  <path d="M0 790 Q260 762 520 792 Q800 808 1100 788 Q1360 766 1600 796 V1000 H0 Z" fill="url(#s2-boden-wald)"/>
+  <g class="s2-pflaster" fill="#4a4676"></g>
+
+  <!-- Knorriger Baum links -->
+  <g class="s2-altbaum">
+    <path d="M190 900 C250 830 262 720 258 610 C254 520 230 470 188 430 L226 438 C246 452 262 470 270 492 C266 420 244 340 196 280 L240 300 C266 328 286 366 296 410 C296 340 316 270 368 212 L358 268 C338 310 328 360 330 420 C352 392 384 372 432 366 L452 340 L450 366 L486 358 L450 382 C400 394 356 420 336 466 C372 452 420 450 476 460 L500 446 L492 466 L520 478 L482 478 C430 476 372 478 336 506 C324 560 326 700 348 800 C356 846 384 880 430 904 L346 890 L324 916 L300 884 L262 916 L256 886 Z" fill="#140f2a" stroke="#4e447e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M286 560 q10 80 -4 170 M312 540 q-6 120 14 220 M294 760 q-8 60 -30 100" stroke="#33295a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="298" cy="640" rx="19" ry="28" fill="#07040f"/>
+    <g class="s2-hoehlenaugen"><circle cx="290" cy="636" r="4" fill="#ffe27a"/><circle cx="307" cy="636" r="4" fill="#ffe27a"/></g>
+    <g data-aktion="eule" data-label="Eine Eule" class="s2-eule">
+      <ellipse cx="410" cy="424" rx="34" ry="42" fill="#8a6a56" stroke="#e8d4b0" stroke-width="2.5"/>
+      <path d="M382 398 L374 370 L398 386 Z M438 398 L446 370 L422 386 Z" fill="#8a6a56" stroke="#e8d4b0" stroke-width="2"/>
+      <ellipse cx="410" cy="440" rx="21" ry="24" fill="#d9c29a"/>
+      <path d="M398 432 l6 6 l6 -6 l6 6 l6 -6 M400 448 l5 6 l5 -6 l5 6 l5 -6" fill="none" stroke="#8a6a56" stroke-width="2.5"/>
+      <g class="s2-eulenaugen">
+        <circle cx="397" cy="406" r="13" fill="#fff4c4"/><circle cx="423" cy="406" r="13" fill="#fff4c4"/>
+        <circle cx="398" cy="407" r="6.5" fill="#1d1022"/><circle cx="422" cy="407" r="6.5" fill="#1d1022"/>
+        <circle cx="400" cy="404" r="2" fill="#fff"/><circle cx="424" cy="404" r="2" fill="#fff"/>
+      </g>
+      <path d="M405 418 L410 430 L415 418 Z" fill="#e8a13c"/>
+      <path d="M394 464 v8 M402 465 v8 M418 465 v8 M426 464 v8" stroke="#e8a13c" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g class="s2-netz" stroke="#cfd4ff" stroke-width="1.4" fill="none" opacity=".4">
+      <path d="M330 420 L330 520 M330 420 L398 520 M330 420 L452 478 M330 458 q14 6 26 -8 q16 8 26 -2 M330 490 q28 12 45 -8 q24 8 36 -6"/>
+    </g>
+  </g>
+
+  <!-- Torpfeiler und Torflügel -->
+  <g class="s2-torbau">
+    <path d="M625 474 Q800 424 975 474" fill="none" stroke="#2c2c48" stroke-width="12"/>
+    <g class="s2-fluegel s2-fluegel--l"></g>
+    <g class="s2-fluegel s2-fluegel--r"></g>
+
+    <g class="s2-schild">
+      <path d="M672 440 Q800 396 928 440 L920 486 Q800 446 680 486 Z" fill="#1d1030" stroke="url(#s2-messing)" stroke-width="5" stroke-linejoin="round"/>
+      <path id="s2-schildbogen" d="M682 470 Q800 432 918 470" fill="none"/>
+      <text font-family="Cinzel, Didot, serif" font-weight="700" font-size="21" letter-spacing="1.5" fill="#f7dc96"><textPath href="#s2-schildbogen" startOffset="50%" text-anchor="middle">VILLA FALKENSTEIN</textPath></text>
+    </g>
+
+    <g class="s2-pfeiler-l">
+      <rect x="558" y="478" width="72" height="326" fill="url(#s2-pfeiler)" stroke="#c4c0ea" stroke-width="2"/>
+      <path d="M558 522 h72 M558 576 h72 M558 630 h72 M558 684 h72 M558 738 h72 M594 478 v44 M580 522 v54 M608 576 v54 M588 630 v54 M610 684 v54 M584 738 v66" stroke="#3c3a62" stroke-width="3" fill="none"/>
+      <path d="M546 482 h96 l-8 -22 h-80 Z M550 804 h88 l8 20 h-104 Z" fill="#9a97c0" stroke="#d4d0f4" stroke-width="2"/>
+      <circle cx="594" cy="414" r="76" fill="url(#s2-warm)"/>
+      <path d="M576 460 L570 408 H618 L612 460 Z" fill="#ffcf6a" stroke="#2c1a30" stroke-width="5"/>
+      <path d="M562 408 L594 380 L626 408 Z" fill="#2c1a30"/><circle cx="594" cy="378" r="6" fill="#2c1a30"/>
+      <path class="cs-flamme" d="M594 418 q14 20 0 32 q-14 -12 0 -32 Z" fill="#ff7a2a"/>
+      <path d="M594 408 v52" stroke="#2c1a30" stroke-width="3"/>
+      <g>
+        <rect x="567" y="606" width="54" height="40" rx="6" fill="url(#s2-messing)" stroke="#3a2408" stroke-width="2"/>
+        <text x="594" y="633" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="19" fill="#2b1608">Nr.&#8201;1</text>
+      </g>
+      <path d="M560 800 q-6 -60 10 -90 q-14 -30 6 -50 M570 740 q18 -6 20 -22 M566 770 q-16 -8 -22 -22" fill="none" stroke="#3c7a58" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#4f9a6c"><ellipse cx="590" cy="716" rx="9" ry="6"/><ellipse cx="545" cy="746" rx="9" ry="6"/><ellipse cx="578" cy="660" rx="8" ry="5"/></g>
+    </g>
+
+    <g class="s2-pfeiler-r">
+      <rect x="970" y="478" width="72" height="326" fill="url(#s2-pfeiler)" stroke="#c4c0ea" stroke-width="2"/>
+      <path d="M970 524 h72 M970 578 h72 M970 700 h72 M970 750 h72 M1000 478 v46 M1020 524 v54 M996 700 v50 M1016 750 v54" stroke="#3c3a62" stroke-width="3" fill="none"/>
+      <path d="M958 482 h96 l-8 -22 h-80 Z M962 804 h88 l8 20 h-104 Z" fill="#9a97c0" stroke="#d4d0f4" stroke-width="2"/>
+      <g data-aktion="rabe" data-label="Ein Rabe" class="s2-rabe">
+        <ellipse cx="1008" cy="436" rx="30" ry="21" fill="#1a1428" stroke="#7a6ab0" stroke-width="2"/>
+        <path d="M1028 428 L1062 446 L1030 446 Z" fill="#1a1428" stroke="#7a6ab0" stroke-width="2"/>
+        <g class="s2-rabenkopf"><circle cx="984" cy="416" r="18" fill="#1a1428" stroke="#7a6ab0" stroke-width="2"/>
+          <path d="M970 410 L948 420 L970 424 Z" fill="#e8a13c"/><circle cx="980" cy="412" r="4.5" fill="#fff4c4"/><circle cx="979" cy="412" r="2.2" fill="#1a1428"/></g>
+        <path d="M1000 455 v8 M1016 455 v8" stroke="#e8a13c" stroke-width="3"/>
+        <path d="M992 428 q22 -4 32 18" stroke="#4a3c78" stroke-width="3" fill="none"/>
+      </g>
+      <g data-aktion="klingel" data-label="Klingel am Tor" class="s2-klingel">
+        <circle cx="1006" cy="630" r="62" fill="url(#s2-warm)" opacity=".7"/>
+        <rect x="982" y="594" width="48" height="72" rx="10" fill="url(#s2-messing)" stroke="#3a2408" stroke-width="2"/>
+        <circle cx="1006" cy="634" r="14" fill="#5a3a10"/>
+        <circle class="s2-klingelknopf" cx="1006" cy="632" r="10" fill="#fff0c4"/>
+        <text x="1006" y="612" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="9.5" fill="#2b1608">KLINGEL</text>
+        <path d="M994 656 h24" stroke="#5a3a10" stroke-width="3"/>
+      </g>
+      <g class="s2-glocke">
+        <path d="M1042 528 h26 q10 0 10 10" fill="none" stroke="#2c1a30" stroke-width="6" stroke-linecap="round"/>
+        <g class="s2-glocke-schwung">
+          <path d="M1078 538 v12" stroke="#2c1a30" stroke-width="4"/>
+          <path d="M1058 586 Q1062 550 1078 550 Q1094 550 1098 586 Z" fill="url(#s2-messing)" stroke="#3a2408" stroke-width="2"/>
+          <rect x="1054" y="584" width="48" height="8" rx="4" fill="url(#s2-messing)"/>
+          <circle cx="1078" cy="598" r="6" fill="#7a521a"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Stufen -->
+    <g stroke="#b9b4e2" stroke-width="2">
+      <path d="M626 802 H974 L980 830 H620 Z" fill="#76739c"/>
+      <path d="M600 830 H1000 L1008 862 H592 Z" fill="#69668e"/>
+      <path d="M572 862 H1028 L1038 898 H562 Z" fill="#5b587e"/>
+    </g>
+    <path d="M690 804 l-4 24 M830 804 l4 24 M660 832 l-6 28 M760 832 v28 M900 832 l6 28 M640 866 l-8 30 M740 866 l-3 30 M870 866 l5 30 M960 866 l8 30" stroke="#403d62" stroke-width="3"/>
+  </g>
+
+  <!-- Wegweiser -->
+  <g class="s2-wegweiser">
+    <rect x="1190" y="640" width="16" height="262" rx="4" fill="url(#s2-holz)"/>
+    <g transform="rotate(-3 1196 668)">
+      <path d="M1100 668 L1126 648 H1262 V690 H1126 Z" fill="#8a5a34" stroke="#e8c890" stroke-width="2.5"/>
+      <text x="1190" y="676" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="19" fill="#fbeccb">VILLA</text>
+    </g>
+    <g transform="rotate(4 1196 720)">
+      <path d="M1274 720 L1250 700 H1130 V740 H1250 Z" fill="#7a4b2a" stroke="#e8c890" stroke-width="2.5"/>
+      <text x="1189" y="727" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="16" fill="#fbeccb">DORF 12 km</text>
+    </g>
+    <g transform="rotate(-2 1196 772)" data-aktion="netz" data-label="Schild: kein Empfang">
+      <rect x="1146" y="752" width="104" height="40" rx="5" fill="#f1e4c6" stroke="#6b3a1e" stroke-width="3"/>
+      <path d="M1160 784 v-6 M1169 784 v-11 M1178 784 v-17 M1187 784 v-23" stroke="#8a8296" stroke-width="6"/>
+      <path d="M1154 758 L1194 788" stroke="#b02c3c" stroke-width="5" stroke-linecap="round"/>
+      <text x="1222" y="778" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="14" fill="#3a1830">LOCH</text>
+    </g>
+  </g>
+</g>
+
+<!-- Figuren am Tor -->
+<g class="s2-torfiguren">
+  <g class="s2-zwillinge">
+    <g class="s2-fiona-halter"><g data-figur="fiona" data-id="fiona1" data-x="680" data-y="832" data-s=".8" data-mood="froh" data-halt-l="hammer"></g></g>
+    <g class="s2-felia-halter"><g data-figur="felia" data-id="felia1" data-x="920" data-y="832" data-s=".8" data-mood="schlau" data-halt-r="seil"></g></g>
+  </g>
+  <g class="s2-emil-halter">
+    <g data-figur="emil" data-id="emil1" data-x="470" data-y="928" data-s=".95" data-mood="sorge" data-halt-r="karte" data-arm-r="62" data-arm-l="16"></g>
+  </g>
+  <g class="s2-schoss" style="display:none">
+    <!-- angewinkelte Beine auf der Treppe + Brotdose -->
+    <ellipse cx="790" cy="948" rx="74" ry="10" fill="#000" opacity=".28"/>
+    <g stroke="rgba(255,240,212,.45)" stroke-width="2.5">
+      <path d="M748 888 L762 930 H786 L774 886 Z M806 886 L794 930 H818 L832 888 Z" fill="#f6d3b4"/>
+      <path d="M752 946 q-2 -22 20 -20 q18 2 18 20 Z M790 946 q0 -18 18 -20 q22 -2 20 20 Z" fill="#2a1c20"/>
+      <path d="M750 848 Q790 838 830 848 L834 870 Q790 880 746 870 Z" fill="#345a3e"/>
+      <ellipse cx="755" cy="876" rx="27" ry="23" fill="#467654"/><ellipse cx="825" cy="876" rx="27" ry="23" fill="#467654"/>
+      <path d="M740 870 q14 -14 30 -6 M810 864 q16 -8 30 6" fill="none" stroke="#6a9c74" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="s2-brotdose" style="display:none">
+    <g data-aktion="brotdose" data-label="Emils Brotdose">
+      <path d="M866 866 L934 866 L928 900 H872 Z" fill="#3d8ac4" stroke="#fff0d4" stroke-width="2.5"/>
+      <path d="M866 866 L872 838 H944 L934 866 Z" fill="#5aa8dc" stroke="#fff0d4" stroke-width="2.5"/>
+      <rect x="876" y="852" width="48" height="18" rx="5" fill="#e8b866"/>
+      <path d="M878 860 h44" stroke="#8fd46a" stroke-width="5"/>
+      <path d="M886 868 L920 868 L920 856 L886 862 Z" fill="#f6c845"/>
+      <circle cx="906" cy="864" r="2.5" fill="#d9a521"/>
+      <rect x="888" y="880" width="24" height="10" rx="3" fill="#fff4dc"/>
+      <text x="900" y="888" text-anchor="middle" font-family="Cinzel, serif" font-size="8" font-weight="700" fill="#2a1626">EMIL</text>
+    </g>
+  </g>
+</g>
+
+<!-- Vordergrund Wald -->
+<g class="s2-torvorn">
+  <g transform="translate(-92 4)"><g data-aktion="busch" data-label="Ein Busch mit Augen" class="s2-busch">
+    <path d="M1236 944 q-26 -30 6 -52 q-8 -42 38 -40 q14 -34 54 -16 q36 -16 52 20 q40 4 30 44 q28 24 -4 46 Z" fill="#15243a" stroke="#4f6a88" stroke-width="2.5"/>
+    <g class="s2-buschaugen"><ellipse cx="1262" cy="892" rx="8" ry="10" fill="#ffe27a"/><ellipse cx="1288" cy="892" rx="8" ry="10" fill="#ffe27a"/><circle cx="1263" cy="893" r="3.5" fill="#1d1022"/><circle cx="1289" cy="893" r="3.5" fill="#1d1022"/></g>
+  </g></g>
+  <g class="s2-kuerbis" data-aktion="kuerbis" data-label="Ein Kürbis">
+    <circle cx="1070" cy="918" r="56" fill="url(#s2-warm)"/>
+    <ellipse cx="1052" cy="926" rx="22" ry="28" fill="#c4601c"/><ellipse cx="1088" cy="926" rx="22" ry="28" fill="#c4601c"/><ellipse cx="1070" cy="927" rx="26" ry="31" fill="#e8782a"/>
+    <path d="M1070 897 q-2 -14 12 -18" stroke="#4f7a46" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path class="cs-glimmen" d="M1052 914 l10 -4 l-2 12 Z M1088 914 l-10 -4 l2 12 Z M1048 934 q22 20 44 0 l-8 2 l-4 6 l-6 -5 l-8 5 l-5 -6 l-6 3 Z" fill="#ffe27a"/>
+  </g>
+  <g class="s2-pilze">
+    <path d="M462 962 v-20 h14 v20 Z M496 970 v-14 h10 v14 Z" fill="#e8dcc4"/>
+    <path d="M444 946 q25 -34 50 0 Z" fill="#b83a5a"/><path d="M486 958 q15 -22 30 0 Z" fill="#b83a5a"/>
+    <circle cx="460" cy="936" r="4" fill="#fff0e0"/><circle cx="478" cy="938" r="3" fill="#fff0e0"/><circle cx="501" cy="951" r="2.5" fill="#fff0e0"/>
+  </g>
+  <g class="s2-gras" fill="none" stroke="#2f5a58" stroke-width="5" stroke-linecap="round"></g>
+  <g class="s2-gluehwuermchen"></g>
+  <g class="s2-fledermaus s2-fledermaus--1"><g class="s2-schlag"><path d="M0 0 q-12 -22 -44 -12 q12 4 10 16 q10 -8 18 4 q6 -10 16 -2 q10 -8 16 2 q8 -12 18 -4 q-2 -12 10 -16 q-32 -10 -44 12 Z" fill="#0c0818"/></g></g>
+  <g class="s2-fledermaus s2-fledermaus--2"><g class="s2-schlag"><path d="M0 0 q-9 -16 -32 -9 q9 3 7 12 q7 -6 13 3 q4 -7 12 -2 q7 -6 12 2 q6 -9 13 -3 q-2 -9 7 -12 q-23 -7 -32 9 Z" fill="#0c0818"/></g></g>
+  <g class="s2-nebelbank">
+    <ellipse class="s2-nebel s2-nebel--1" cx="420" cy="950" rx="420" ry="80" fill="url(#s2-nebel)"/>
+    <ellipse class="s2-nebel s2-nebel--2" cx="1120" cy="968" rx="470" ry="76" fill="url(#s2-nebel)"/>
+    <ellipse class="s2-nebel s2-nebel--3" cx="780" cy="1000" rx="520" ry="76" fill="url(#s2-nebel)"/>
+  </g>
+</g>
+
+<!-- ============ BÜHNENBILD 2: DER KERKER (senkt sich vom Schnürboden) ============ -->
+<g class="s2-kerker" style="display:none">
+  <g class="s2-kulisse">
+    <rect x="0" y="0" width="1600" height="1000" fill="url(#s2-mauer)"/>
+    <g class="s2-steine"></g>
+    <!-- Gewölbe -->
+    <path d="M0 0 H1600 V300 C1520 150 1420 90 1300 82 C1150 74 1010 90 940 190 C880 82 660 82 600 190 C520 90 420 74 300 82 C180 90 80 150 0 300 Z" fill="#141229" opacity=".9"/>
+    <path d="M0 300 C80 150 180 90 300 82 C420 74 520 90 600 190 C660 82 880 82 940 190 C1010 90 1150 74 1300 82 C1420 90 1520 150 1600 300" fill="none" stroke="#6a6c9c" stroke-width="18"/>
+    <path d="M0 300 C80 150 180 90 300 82 C420 74 520 90 600 190 C660 82 880 82 940 190 C1010 90 1150 74 1300 82 C1420 90 1520 150 1600 300" fill="none" stroke="#2a2a4c" stroke-width="3" stroke-dasharray="3 40"/>
+    <g fill="#565886" stroke="#8c8ebc" stroke-width="2">
+      <rect x="180" y="250" width="70" height="552"/><rect x="1350" y="250" width="70" height="552"/>
+      <rect x="168" y="232" width="94" height="30" rx="4"/><rect x="1338" y="232" width="94" height="30" rx="4"/>
+    </g>
+    <path d="M180 320 h70 M180 400 h70 M180 480 h70 M180 560 h70 M180 640 h70 M180 720 h70 M1350 320 h70 M1350 400 h70 M1350 480 h70 M1350 560 h70 M1350 640 h70 M1350 720 h70" stroke="#35365c" stroke-width="3"/>
+
+    <!-- Gitterfenster mit Mondlicht -->
+    <path d="M372 262 V186 Q410 126 448 186 V262 Z" fill="#16204e" stroke="#7274a6" stroke-width="12"/>
+    <circle cx="428" cy="186" r="17" fill="#fdf1c4"/><circle cx="422" cy="182" r="4" fill="#e8d596"/>
+    <circle cx="390" cy="204" r="2.5" fill="#fff"/><circle cx="402" cy="170" r="2" fill="#fff"/><circle cx="436" cy="232" r="2" fill="#fff"/>
+    <path d="M391 156 V262 M410 148 V262 M429 156 V262 M372 214 H448" stroke="#14122a" stroke-width="6"/>
+    <rect x="360" y="260" width="100" height="13" rx="3" fill="#8486b6"/>
+    <path d="M374 190 L448 190 L640 820 L430 820 Z" fill="url(#s2-strahl)"/>
+
+    <!-- Regal mit Gläsern -->
+    <g class="s2-regal">
+      <path d="M338 372 v40 q26 -6 34 -40 M552 372 v40 q-26 -6 -34 -40" fill="none" stroke="#2c1a14" stroke-width="9"/>
+      <rect x="322" y="360" width="246" height="16" rx="3" fill="url(#s2-holz)" stroke="#c9986a" stroke-width="2"/>
+      <g data-aktion="hirnglas" data-label="Ein Gehirn im Glas" class="s2-hirnglas">
+        <circle cx="362" cy="322" r="56" fill="url(#s2-gruen)" opacity=".7"/>
+        <rect x="334" y="288" width="56" height="72" rx="12" fill="#2f7a68" fill-opacity=".6" stroke="#bdf5dc" stroke-width="2.5"/>
+        <rect x="338" y="278" width="48" height="14" rx="4" fill="url(#s2-messing)"/>
+        <g class="s2-glashirn">
+          <path d="M344 326 q-4 -16 12 -17 q6 -9 17 -2 q14 -1 12 14 q8 12 -6 18 q-6 10 -18 5 q-16 6 -17 -18 Z" fill="#f29ab4" stroke="#a8486a" stroke-width="2"/>
+          <path d="M362 309 q-6 12 3 18 q-10 8 -4 16 M350 322 q10 -2 10 8 M375 318 q-9 5 -2 12 q8 2 8 8" fill="none" stroke="#a8486a" stroke-width="2"/>
+        </g>
+        <path d="M341 296 v46" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+        <circle class="s2-blase s2-blase--1" cx="352" cy="350" r="3.5" fill="#dffff0"/><circle class="s2-blase s2-blase--2" cx="374" cy="352" r="2.5" fill="#dffff0"/>
+      </g>
+      <g data-aktion="augenglas" data-label="Ein Glas voller Augen">
+        <rect x="402" y="306" width="48" height="54" rx="14" fill="#5a6ab0" fill-opacity=".5" stroke="#cfdcff" stroke-width="2.5"/>
+        <rect x="406" y="298" width="40" height="11" rx="3" fill="#8a5a34"/>
+        <g class="s2-glasaugen">
+          <circle cx="416" cy="345" r="10" fill="#fff8ee"/><circle cx="436" cy="347" r="10" fill="#fff8ee"/><circle cx="426" cy="328" r="10" fill="#fff8ee"/>
+          <circle cx="418" cy="343" r="4.5" fill="#2a6a8a"/><circle cx="433" cy="346" r="4.5" fill="#4a7a2a"/><circle cx="428" cy="327" r="4.5" fill="#7a3a6a"/>
+        </g>
+      </g>
+      <path d="M466 360 L478 330 V308 H492 V330 L504 360 Z" fill="#bfe9ff" fill-opacity=".35" stroke="#dff4ff" stroke-width="2.5"/>
+      <path d="M470 357 L478 338 H492 L500 357 Z" fill="#b06adf"/>
+      <circle class="s2-blase s2-blase--3" cx="485" cy="330" r="4" fill="#d8a8ff"/>
+      <g data-aktion="kaese" data-label="Ein Stück Käse" class="s2-regalkaese">
+        <ellipse cx="535" cy="357" rx="28" ry="5" fill="#cfd8e4"/>
+        <path d="M512 355 L560 355 L560 332 L512 346 Z" fill="#f6c845" stroke="#fff0b0" stroke-width="2"/>
+        <circle cx="546" cy="346" r="4" fill="#d9a521"/><circle cx="532" cy="350" r="2.5" fill="#d9a521"/><circle cx="555" cy="340" r="2" fill="#d9a521"/>
+      </g>
+    </g>
+
+    <!-- Bauplan -->
+    <g transform="rotate(3 1060 230)" class="s2-bauplan">
+      <rect x="988" y="150" width="146" height="168" rx="4" fill="#eadbb4" stroke="#8a6a3a" stroke-width="2"/>
+      <circle cx="1061" cy="158" r="7" fill="#a3213a"/>
+      <text x="1061" y="186" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive" font-weight="700" font-size="26" fill="#3a1830">Bauplan</text>
+      <g fill="none" stroke="#3a2a58" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="1020" cy="232" r="20"/><path d="M1004 218 l-4 -10 l10 5 l2 -12 l8 10 l6 -11 l3 12 l10 -6 l-3 12"/>
+        <circle cx="1014" cy="232" r="2"/><circle cx="1027" cy="232" r="2"/><path d="M1013 242 q7 5 14 0"/>
+        <circle cx="1102" cy="236" r="16"/><circle cx="1090" cy="218" r="8"/><circle cx="1114" cy="218" r="8"/>
+        <circle cx="1096" cy="234" r="2"/><circle cx="1108" cy="234" r="2"/><path d="M1098 244 l4 3 l4 -3 M1092 246 l-12 3 M1112 246 l12 3"/>
+        <path d="M1044 224 q18 -14 32 0 M1070 216 l7 9 l-11 2 M1076 248 q-16 14 -32 0 M1050 256 l-7 -9 l11 -2"/>
+      </g>
+      <text x="1061" y="282" text-anchor="middle" font-family="Caveat, cursive" font-size="21" fill="#3a1830">Hirn &#8644; Hirn</text>
+      <text x="1061" y="306" text-anchor="middle" font-family="Caveat, cursive" font-size="18" fill="#a3213a">Geheim! – V.</text>
+    </g>
+
+    <!-- Fackeln -->
+    <g class="s2-fackel">
+      <circle class="cs-glimmen" cx="592" cy="240" r="130" fill="url(#s2-warm)"/>
+      <path d="M580 268 h24 l-6 56 h-12 Z" fill="url(#s2-holz)"/><rect x="576" y="262" width="32" height="12" rx="4" fill="#3a3450"/>
+      <path class="cs-flamme" d="M592 196 q34 40 0 68 q-34 -28 0 -68 Z" fill="#ff8a2a"/><path class="cs-flamme" d="M592 222 q18 24 0 40 q-18 -16 0 -40 Z" fill="#ffe27a"/>
+    </g>
+    <g class="s2-fackel">
+      <circle class="cs-glimmen" cx="952" cy="240" r="130" fill="url(#s2-warm)"/>
+      <path d="M940 268 h24 l-6 56 h-12 Z" fill="url(#s2-holz)"/><rect x="936" y="262" width="32" height="12" rx="4" fill="#3a3450"/>
+      <path class="cs-flamme" d="M952 196 q34 40 0 68 q-34 -28 0 -68 Z" fill="#ff8a2a"/><path class="cs-flamme" d="M952 222 q18 24 0 40 q-18 -16 0 -40 Z" fill="#ffe27a"/>
+    </g>
+
+    <!-- Tür, durch die Viktor platzt -->
+    <g class="s2-tuer">
+      <path d="M1140 802 V470 Q1218 356 1296 470 V802 Z" fill="#767896" stroke="#a8aacc" stroke-width="3"/>
+      <path d="M1154 802 V478 Q1218 384 1282 478 V802 Z" fill="url(#s2-flur)"/>
+      <path d="M1170 802 L1196 700 H1250 L1272 802 Z" fill="#a3213a" opacity=".75"/>
+      <g class="s2-tuerblatt">
+        <path d="M1154 802 V478 Q1218 384 1282 478 V802 Z" fill="url(#s2-holz)" stroke="#2c1a10" stroke-width="3"/>
+        <path d="M1180 450 V802 M1218 432 V802 M1256 450 V802" stroke="#2c1a10" stroke-width="3"/>
+        <path d="M1154 540 h128 M1154 720 h128" stroke="#2a2838" stroke-width="14"/>
+        <g fill="#8a8aa8"><circle cx="1170" cy="540" r="4"/><circle cx="1218" cy="540" r="4"/><circle cx="1266" cy="540" r="4"/><circle cx="1170" cy="720" r="4"/><circle cx="1218" cy="720" r="4"/><circle cx="1266" cy="720" r="4"/></g>
+        <circle cx="1176" cy="640" r="15" fill="none" stroke="#d9a94e" stroke-width="5"/>
+      </g>
+    </g>
+
+    <!-- Boden -->
+    <rect x="0" y="800" width="1600" height="200" fill="url(#s2-estrich)"/>
+    <path d="M0 800 H1600" stroke="#8486b6" stroke-width="4"/>
+    <path d="M0 842 H1600 M0 902 H1600 M0 976 H1600 M800 800 V842 M560 800 L520 842 M1040 800 L1080 842 M320 800 L240 842 M1280 800 L1360 842 M680 842 L652 902 M920 842 L948 902 M440 842 L368 902 M1160 842 L1232 902 M800 902 V976 M540 902 L470 976 M1060 902 L1130 976 M280 902 L170 976 M1320 902 L1430 976" stroke="#161228" stroke-width="3" fill="none"/>
+    <ellipse cx="772" cy="905" rx="360" ry="70" fill="url(#s2-blau)" opacity=".13"/>
+
+    <!-- Mauseloch -->
+    <g transform="translate(696 0)"><g data-aktion="maus" data-label="Ein Mauseloch" class="s2-mausloch">
+      <path d="M318 802 q0 -50 32 -50 q32 0 32 50 Z" fill="#0a0616" stroke="#8486b6" stroke-width="3"/>
+      <g class="s2-maus">
+        <ellipse cx="350" cy="792" rx="19" ry="13" fill="#b4a8bc"/><circle cx="340" cy="776" r="8" fill="#b4a8bc"/><circle cx="362" cy="776" r="8" fill="#b4a8bc"/><circle cx="340" cy="776" r="4" fill="#f0a8b8"/><circle cx="362" cy="776" r="4" fill="#f0a8b8"/>
+        <circle cx="344" cy="788" r="2.6" fill="#1d1022"/><circle cx="356" cy="788" r="2.6" fill="#1d1022"/><circle cx="350" cy="796" r="3" fill="#f0708a"/>
+        <path d="M344 797 l-18 -2 M344 800 l-16 5 M356 797 l18 -2 M356 800 l16 5" stroke="#e8e0ee" stroke-width="1.2"/>
+      </g>
+    </g></g>
+
+    <!-- ===== Der Hirntauschinator ===== -->
+    <g class="s2-maschine">
+      <ellipse class="s2-maschinenschein" cx="772" cy="420" rx="260" ry="310" fill="url(#s2-gruen)" opacity=".22"/>
+      <!-- Rohre -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M690 320 C620 300 640 140 560 130 L520 80 M860 320 C940 300 910 150 1010 120 L1030 60" stroke="#4e2418" stroke-width="22"/>
+        <path d="M690 320 C620 300 640 140 560 130 L520 80 M860 320 C940 300 910 150 1010 120 L1030 60" stroke="#c0703e" stroke-width="13"/>
+      </g>
+      <!-- Teslaspulen -->
+      <g>
+        <path d="M640 640 V268 M904 640 V268" stroke="url(#s2-eisen)" stroke-width="14"/>
+        <path d="M640 640 V268 M904 640 V268" stroke="#a8a8d0" stroke-width="3"/>
+        <g fill="none" stroke="#d98a4a" stroke-width="7">
+          <path d="M624 330 h32 M626 346 h28 M628 362 h24 M630 378 h20 M888 330 h32 M890 346 h28 M892 362 h24 M894 378 h20"/>
+        </g>
+        <circle class="s2-kugelschein" cx="640" cy="258" r="44" fill="url(#s2-blau)" opacity=".5"/><circle class="s2-kugelschein" cx="904" cy="258" r="44" fill="url(#s2-blau)" opacity=".5"/>
+        <circle cx="640" cy="258" r="20" fill="url(#s2-messing)" stroke="#fff0c4" stroke-width="2"/><circle cx="904" cy="258" r="20" fill="url(#s2-messing)" stroke="#fff0c4" stroke-width="2"/>
+        <circle cx="634" cy="251" r="5" fill="#fff"/><circle cx="898" cy="251" r="5" fill="#fff"/>
+      </g>
+      <!-- Kessel -->
+      <rect x="662" y="298" width="220" height="350" rx="42" fill="url(#s2-kupfer)" stroke="#f7c99a" stroke-width="2.5"/>
+      <g fill="url(#s2-messing)">
+        <rect x="656" y="324" width="232" height="14" rx="5"/><rect x="656" y="424" width="232" height="8" rx="4"/><rect x="656" y="590" width="232" height="16" rx="5"/>
+      </g>
+      <g class="s2-nieten" fill="#fbe6a8"></g>
+      <!-- Hirnkuppel -->
+      <g data-aktion="kuppel" data-label="Das Gehirn in der Kuppel" class="s2-kuppel">
+        <circle class="s2-kuppelschein" cx="772" cy="224" r="108" fill="url(#s2-gruen)"/>
+        <path d="M708 296 V232 C708 150 836 150 836 232 V296 Z" fill="#7ad8c0" fill-opacity=".3" stroke="#dffff0" stroke-width="3"/>
+        <g class="s2-grosshirn">
+          <path d="M730 246 q-18 -22 6 -34 q0 -26 28 -22 q14 -16 34 -2 q28 -4 24 22 q20 14 2 32 q-2 24 -28 18 q-16 16 -34 2 q-28 8 -32 -16 Z" fill="#f7a8c0" stroke="#a8486a" stroke-width="3"/>
+          <path d="M772 190 q-10 18 4 30 q-12 14 -2 34 M742 214 q18 -6 20 12 q-14 4 -16 18 M806 208 q-20 0 -16 18 q18 2 20 22 M752 244 q10 -4 14 6 M796 196 q-4 10 8 12" fill="none" stroke="#a8486a" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <path d="M708 260 L736 244 M836 260 L808 244" stroke="#d9a94e" stroke-width="5"/>
+        <path d="M724 282 V226 C726 196 742 180 760 176" fill="none" stroke="#fff" stroke-width="6" opacity=".55" stroke-linecap="round"/>
+        <rect x="696" y="290" width="152" height="18" rx="7" fill="url(#s2-messing)" stroke="#7a521a" stroke-width="2"/>
+        <path d="M772 164 V140" stroke="#d9a94e" stroke-width="6"/><circle class="s2-spitze" cx="772" cy="134" r="10" fill="#9df0c8"/>
+      </g>
+      <!-- Zeigerinstrumente -->
+      <g data-aktion="zeiger" data-label="Zeigerinstrumente" class="s2-instrumente">
+        <g transform="translate(711 378)">
+          <circle r="31" fill="#f6edd6" stroke="url(#s2-messing)" stroke-width="7"/>
+          <path d="M-20 4 A21 21 0 0 1 20 4" fill="none" stroke="#6a5a7a" stroke-width="3" stroke-dasharray="2 5"/><path d="M12 -16 A21 21 0 0 1 20 4" fill="none" stroke="#c4303c" stroke-width="5"/>
+          <g class="s2-nadel s2-nadel--1"><path d="M0 4 L0 -22" stroke="#1d1022" stroke-width="3.5" stroke-linecap="round"/></g><circle cy="3" r="4" fill="#1d1022"/>
+          <text y="19" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="10" fill="#3a1830">HIRN</text>
+        </g>
+        <g transform="translate(772 369)">
+          <circle r="35" fill="#f6edd6" stroke="url(#s2-messing)" stroke-width="7"/>
+          <path d="M-23 4 A24 24 0 0 1 23 4" fill="none" stroke="#6a5a7a" stroke-width="3" stroke-dasharray="2 5"/><path d="M14 -19 A24 24 0 0 1 23 4" fill="none" stroke="#c4303c" stroke-width="5"/>
+          <g class="s2-nadel s2-nadel--2"><path d="M0 4 L0 -26" stroke="#c4303c" stroke-width="4" stroke-linecap="round"/></g><circle cy="3" r="4.5" fill="#1d1022"/>
+          <text y="21" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="10" fill="#3a1830">WUMMS</text>
+        </g>
+        <g transform="translate(833 378)">
+          <circle r="31" fill="#f6edd6" stroke="url(#s2-messing)" stroke-width="7"/>
+          <path d="M-20 4 A21 21 0 0 1 20 4" fill="none" stroke="#6a5a7a" stroke-width="3" stroke-dasharray="2 5"/><path d="M12 -16 A21 21 0 0 1 20 4" fill="none" stroke="#c4303c" stroke-width="5"/>
+          <g class="s2-nadel s2-nadel--3"><path d="M0 4 L0 -22" stroke="#1d1022" stroke-width="3.5" stroke-linecap="round"/></g><circle cy="3" r="4" fill="#1d1022"/>
+          <text y="19" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="10" fill="#3a1830">KÄSE</text>
+        </g>
+      </g>
+      <!-- Oszillograph -->
+      <rect x="696" y="440" width="152" height="76" rx="12" fill="#0b2a24" stroke="url(#s2-messing)" stroke-width="7"/>
+      <path d="M702 459 h140 M702 478 h140 M702 497 h140 M730 446 v64 M772 446 v64 M814 446 v64" stroke="#1d5a4c" stroke-width="1.5"/>
+      <path class="s2-welle" d="M704 478 H840" fill="none" stroke="#7affc0" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Lämpchen und Schild -->
+      <g class="s2-lampen" stroke="#3a1810" stroke-width="3">
+        <circle cx="712" cy="537" r="9" fill="#ff5a5a"/><circle cx="742" cy="537" r="9" fill="#ffd84a"/><circle cx="772" cy="537" r="9" fill="#7affa0"/><circle cx="802" cy="537" r="9" fill="#5ac8ff"/><circle cx="832" cy="537" r="9" fill="#d88aff"/>
+      </g>
+      <rect x="668" y="556" width="208" height="30" rx="6" fill="#1d1030" stroke="url(#s2-messing)" stroke-width="3"/>
+      <text x="772" y="577" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="17" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#f7dc96">HIRNTAUSCHINATOR</text>
+      <!-- Zahnräder -->
+      <g transform="translate(662 626)"><g class="s2-rad s2-rad--1"></g></g>
+      <g transform="translate(886 520)"><g class="s2-rad s2-rad--2"></g></g>
+      <g transform="translate(900 580)"><g class="s2-rad s2-rad--3"></g></g>
+      <!-- Sockel -->
+      <path d="M660 640 H884 L912 806 H632 Z" fill="#35304e" stroke="#8a84b4" stroke-width="3"/>
+      <path d="M672 672 h60 M670 692 h60 M668 712 h60 M812 672 h60 M814 692 h60 M816 712 h60" stroke="#18142a" stroke-width="9" stroke-linecap="round"/>
+      <g class="s2-sockeldeko">
+        <g fill="none" stroke-linecap="round">
+          <path d="M642 786 C600 836 556 788 516 822 M902 786 C940 850 900 892 838 902" stroke="#14101f" stroke-width="13"/>
+          <path d="M642 786 C600 836 556 788 516 822" stroke="#c4303c" stroke-width="6"/><path d="M902 786 C940 850 900 892 838 902" stroke="#3a8ac4" stroke-width="6"/>
+        </g>
+        <circle cx="772" cy="710" r="40" fill="#1d182e" stroke="#8a84b4" stroke-width="3"/>
+        <g stroke="#d8404a" fill="none" stroke-width="7"><circle cx="772" cy="710" r="29"/><path d="M772 681 V739 M743 710 H801 M752 690 L792 730 M792 690 L752 730" stroke-width="4"/></g>
+        <circle cx="772" cy="710" r="9" fill="url(#s2-messing)"/>
+        <path d="M772 752 L800 798 H744 Z" fill="#f6c845" stroke="#2b1608" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M776 764 L764 783 H772 L767 794 L782 776 H774 Z" fill="#2b1608"/>
+        <g fill="#c4c0ea"><circle cx="668" cy="652" r="3.5"/><circle cx="876" cy="652" r="3.5"/><circle cx="648" cy="796" r="3.5"/><circle cx="896" cy="796" r="3.5"/></g>
+      </g>
+      <g class="s2-boegen" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path class="s2-bogen s2-bogen--1" d="M640 258" stroke="#cfeaff" stroke-width="5"/>
+        <path class="s2-bogen s2-bogen--2" d="M904 258" stroke="#cfeaff" stroke-width="5"/>
+        <path class="s2-bogen s2-bogen--3" d="M640 258" stroke="#a8d4ff" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- Ketten, Netze, Spinne -->
+    <g class="s2-kette cs-wiegen" fill="none" stroke="#9a9cc0" stroke-width="5">
+      <ellipse cx="312" cy="96" rx="8" ry="14"/><ellipse cx="312" cy="118" rx="3" ry="13"/><ellipse cx="312" cy="140" rx="8" ry="14"/><ellipse cx="312" cy="162" rx="3" ry="13"/><ellipse cx="312" cy="184" rx="8" ry="14"/><ellipse cx="312" cy="206" rx="3" ry="13"/><ellipse cx="312" cy="230" rx="8" ry="14"/>
+      <path d="M298 246 q0 30 14 30 q14 0 14 -30" stroke-width="8"/>
+    </g>
+    <g stroke="#dfe4ff" stroke-width="1.4" fill="none" opacity=".45">
+      <path d="M1300 60 L1180 66 M1300 60 L1196 118 M1300 60 L1232 160 M1300 60 L1280 180 M1220 64 q6 22 14 34 q4 18 24 28 q10 18 32 10 M1260 62 q4 12 8 18 q4 10 14 14 q4 8 18 8"/>
+      <path d="M290 62 L420 70 M290 62 L396 126 M290 62 L352 160 M360 66 q-4 16 -12 30 q-6 18 -20 22 q-8 14 -30 6"/>
+    </g>
+    <g data-aktion="spinne" data-label="Eine Spinne" class="s2-spinne">
+      <g class="s2-spinne-faden">
+        <path d="M520 -60 V148" stroke="#dfe4ff" stroke-width="2"/>
+        <path d="M508 156 q-18 -16 -26 2 M508 162 q-20 -4 -24 18 M510 170 q-14 6 -14 24 M532 156 q18 -16 26 2 M532 162 q20 -4 24 18 M530 170 q14 6 14 24" fill="none" stroke="#12101e" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="520" cy="166" rx="17" ry="19" fill="#241c38" stroke="#8a7ac0" stroke-width="2"/>
+        <circle cx="513" cy="174" r="5" fill="#fff"/><circle cx="527" cy="174" r="5" fill="#fff"/><circle cx="514" cy="175" r="2.4" fill="#12101e"/><circle cx="526" cy="175" r="2.4" fill="#12101e"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Figuren und Möbel im Kerker -->
+  <g class="s2-besetzung">
+    <g class="s2-viktor-halter" style="display:none">
+      <g data-figur="viktor" data-id="viktor" data-x="1196" data-y="912" data-s=".94" data-mood="wut" data-arm-l="20" data-arm-r="20"></g>
+    </g>
+
+    <g class="s2-stuhl">
+      <ellipse cx="432" cy="930" rx="130" ry="18" fill="#000" opacity=".32"/>
+      <path d="M336 930 L344 600 Q344 576 366 576 H498 Q520 576 520 600 L528 930 H510 L504 810 H360 L354 930 Z" fill="url(#s2-holz)" stroke="#d9a878" stroke-width="2.5"/>
+      <path d="M362 600 h140 M362 640 h140" stroke="#2c1a10" stroke-width="6"/>
+      <circle cx="344" cy="574" r="14" fill="url(#s2-messing)"/><circle cx="520" cy="574" r="14" fill="url(#s2-messing)"/>
+    </g>
+    <g class="s2-emil2-halter" data-aktion="emil" data-label="Emil">
+      <g data-figur="emil" data-id="emil2" data-x="432" data-y="920" data-s="1" data-mood="sorge" data-arm-l="4" data-arm-r="4"></g>
+    </g>
+    <g class="s2-sitzflaeche">
+      <rect x="350" y="800" width="164" height="30" rx="8" fill="#6a3c22" stroke="#d9a878" stroke-width="2.5"/>
+      <rect x="356" y="828" width="18" height="102" rx="4" fill="url(#s2-holz)"/><rect x="490" y="828" width="18" height="102" rx="4" fill="url(#s2-holz)"/>
+    </g>
+    <g class="s2-knie">
+      <g stroke="rgba(255,240,212,.4)" stroke-width="2.5">
+        <path d="M390 846 L398 902 H422 L420 844 Z M444 844 L442 902 H466 L474 846 Z" fill="#f6d3b4"/>
+        <path d="M388 920 q-2 -24 22 -22 q20 2 20 22 Z M434 920 q0 -20 20 -22 q24 -2 22 22 Z" fill="#2a1c20"/>
+        <path d="M388 800 Q432 790 476 800 L480 826 Q432 838 384 826 Z" fill="#345a3e"/>
+        <ellipse cx="400" cy="835" rx="28" ry="25" fill="#467654"/><ellipse cx="464" cy="835" rx="28" ry="25" fill="#467654"/>
+        <path d="M384 828 q15 -15 32 -6 M448 822 q17 -9 32 6" fill="none" stroke="#6a9c74" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g class="s2-fussfessel"><path d="M392 880 q40 14 80 0 M394 890 q38 14 76 0" fill="none" stroke="#c9a46a" stroke-width="7" stroke-linecap="round"/></g>
+    </g>
+
+    <g class="s2-skelett s2-skelett--emil" transform="translate(432 920) scale(.9)">
+      <g fill="#0c0820">
+        <path d="M-72 -330 L-100 -352 L-70 -366 L-98 -402 L-62 -398 L-74 -448 L-34 -422 L-24 -468 L2 -430 L34 -462 L38 -420 L82 -440 L64 -396 L100 -388 L68 -366 L96 -340 L68 -326 C60 -292 34 -276 0 -276 C-34 -276 -62 -296 -72 -330 Z"/>
+        <path d="M-52 -274 Q0 -292 52 -274 L80 -170 L66 -156 L48 -196 L46 -118 L-46 -118 L-48 -196 L-66 -156 L-80 -170 Z"/>
+      </g>
+      <g fill="#f4fbff">
+        <path d="M-40 -362 C-40 -412 40 -412 40 -362 C40 -340 28 -334 24 -324 L22 -306 H-22 L-24 -324 C-28 -334 -40 -340 -40 -362 Z"/>
+        <ellipse cx="-17" cy="-352" rx="12" ry="14" fill="#0c0820"/><ellipse cx="17" cy="-352" rx="12" ry="14" fill="#0c0820"/>
+        <path d="M0 -336 l-5 10 h10 Z" fill="#0c0820"/>
+      </g>
+      <path d="M-14 -316 v10 M-5 -316 v10 M4 -316 v10 M13 -316 v10" stroke="#0c0820" stroke-width="3"/>
+      <g fill="none" stroke="#f4fbff" stroke-width="8" stroke-linecap="round">
+        <path d="M0 -290 V-132 M-34 -262 Q0 -246 34 -262 M-32 -236 Q0 -220 32 -236 M-30 -210 Q0 -194 30 -210 M-28 -184 Q0 -170 28 -184"/>
+        <path d="M-42 -264 L-62 -216 L-70 -170 M42 -264 L62 -216 L70 -170 M-30 -134 Q0 -112 30 -134"/>
+      </g>
+    </g>
+
+    <!-- Schlauch von Emil zur Maschine -->
+    <g class="s2-schlauch s2-schlauch--a">
+      <path class="s2-rohr-rand" d="M464 522 C520 480 520 400 570 410 C620 420 615 466 668 456"/>
+      <path class="s2-rohr-glas" d="M464 522 C520 480 520 400 570 410 C620 420 615 466 668 456"/>
+      <path class="s2-rohr-glanz" d="M464 522 C520 480 520 400 570 410 C620 420 615 466 668 456"/>
+    </g>
+    <g class="s2-impulse s2-impulse--a"></g>
+
+    <g class="s2-fiona-halter2"><g data-figur="fiona" data-id="fiona2" data-x="612" data-y="922" data-s=".9" data-mood="froh" data-arm-l="10" data-arm-r="34"></g></g>
+
+    <!-- Rattentisch, Käfig und Ratte -->
+    <g class="s2-tisch">
+      <ellipse cx="1046" cy="906" rx="120" ry="14" fill="#000" opacity=".3"/>
+      <path d="M964 748 L956 904 H974 L984 748 Z M1128 748 L1136 904 H1118 L1108 748 Z" fill="url(#s2-holz)"/>
+      <rect x="936" y="730" width="222" height="20" rx="5" fill="url(#s2-holz)" stroke="#d9a878" stroke-width="2.5"/>
+    </g>
+    <g class="s2-kaefig-hinten">
+      <path d="M950 716 V610 Q950 546 1046 540 Q1142 546 1142 610 V716 Z" fill="#0d0a1e" opacity=".45"/>
+      <path d="M972 716 V574 M1002 716 V552 M1032 716 V542 M1062 716 V542 M1092 716 V552 M1120 716 V574" stroke="#4a4a6c" stroke-width="3" fill="none"/>
+      <path d="M956 712 l14 -14 M966 716 l22 -18 M990 716 l14 -12 M1094 716 l22 -14 M1112 716 l18 -18" stroke="#d9b45a" stroke-width="3"/>
+    </g>
+    <g data-aktion="ratte" data-label="Die Ratte" class="s2-ratte" transform="translate(1048 712) scale(.9)">
+      <g class="s2-rattenleib">
+        <g class="s2-r-rucksack"><rect x="-4" y="-104" width="52" height="46" rx="12" fill="#4f7a46" stroke="#e8f0c8" stroke-width="2"/><rect x="0" y="-116" width="44" height="14" rx="7" fill="#b9855a" stroke="#fff0d4" stroke-width="1.5"/></g>
+        <g class="s2-schwanz"><path d="M52 -20 C96 -8 108 -48 90 -66 C76 -80 56 -68 66 -56" fill="none" stroke="#f0a0b0" stroke-width="8" stroke-linecap="round"/></g>
+        <ellipse cx="14" cy="-40" rx="50" ry="37" fill="#a8877a" stroke="#f6d9c4" stroke-width="2.5"/>
+        <ellipse cx="2" cy="-28" rx="29" ry="22" fill="#ecd8c6"/>
+        <ellipse cx="38" cy="-5" rx="19" ry="7" fill="#f0a8b8"/><ellipse cx="6" cy="-4" rx="15" ry="6" fill="#f0a8b8"/>
+        <g class="fig-kopf s2-r-kopf">
+          <circle cx="4" cy="-82" r="19" fill="#8a6a60" stroke="#f6d9c4" stroke-width="2"/><circle cx="4" cy="-82" r="11" fill="#e89aae"/>
+          <path d="M-8 -86 C-48 -92 -68 -62 -94 -48 C-88 -30 -62 -24 -34 -22 C4 -18 22 -74 -8 -86 Z" fill="#b59486" stroke="#f6d9c4" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="-30" cy="-86" r="22" fill="#a8877a" stroke="#f6d9c4" stroke-width="2"/><circle cx="-30" cy="-86" r="13" fill="#f0a8b8"/>
+          <g class="s2-r-augen"><circle cx="-47" cy="-58" r="8" fill="#fff8ee"/><circle cx="-48" cy="-57" r="5.5" fill="#1d1022"/><circle cx="-46" cy="-60" r="2" fill="#fff"/></g>
+          <ellipse cx="-36" cy="-42" rx="9" ry="5" fill="#f08aa0" opacity=".45"/>
+          <g class="s2-r-schnauze">
+            <circle cx="-93" cy="-48" r="7.5" fill="#f0708a"/><circle cx="-96" cy="-50" r="2" fill="#fff" opacity=".8"/>
+            <path d="M-80 -44 l-30 -8 M-80 -40 l-32 3 M-78 -36 l-26 13 M-72 -46 l-4 -22" stroke="#f4eef8" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <path class="s2-r-mund" d="M-82 -34 q10 8 24 4" fill="none" stroke="#4a2438" stroke-width="3" stroke-linecap="round"/>
+          <ellipse class="s2-r-mund-offen" cx="-70" cy="-29" rx="11" ry="9" fill="#4a1226"/>
+          <path d="M-74 -33 h5 v8 h-5 Z M-68 -33 h5 v8 h-5 Z" fill="#fff8e0"/>
+          <g class="s2-r-helm">
+            <path d="M-50 -76 C-52 -112 -6 -116 -4 -84 Q-26 -92 -50 -76 Z" fill="url(#s2-kupfer)" stroke="#fbe0c0" stroke-width="2"/>
+            <path d="M-28 -106 v-14" stroke="#d9a94e" stroke-width="4"/><circle class="s2-r-birne" cx="-28" cy="-123" r="6" fill="#ff7ac4"/>
+          </g>
+          <g class="s2-r-haar">
+            <path d="M-46 -76 L-62 -92 L-42 -92 L-56 -116 L-32 -104 L-32 -130 L-18 -106 L0 -124 L-4 -100 L18 -104 L2 -88 L14 -78 C-4 -92 -28 -92 -46 -76 Z" fill="#f0cc62" stroke="#fff0b0" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <g class="s2-r-karte">
+          <path d="M-66 -34 L-46 -40 L-26 -32 L-6 -40 L-6 -4 L-26 4 L-46 -4 L-66 2 Z" fill="#e9dcb4" stroke="#8a6a3a" stroke-width="2"/>
+          <path d="M-58 -22 q14 12 22 -6 t22 6" fill="none" stroke="#a3213a" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <circle cx="-64" cy="-16" r="7" fill="#f0a8b8"/><circle cx="-8" cy="-20" r="7" fill="#f0a8b8"/>
+        </g>
+        <g class="s2-r-pfoten"><ellipse cx="-30" cy="-6" rx="10" ry="7" fill="#f0a8b8"/><ellipse cx="-14" cy="-4" rx="10" ry="6" fill="#f0a8b8"/></g>
+      </g>
+      <rect x="-100" y="-120" width="210" height="124" fill="transparent"/>
+    </g>
+    <g class="s2-skelett s2-skelett--ratte" transform="translate(1048 712) scale(.9)">
+      <g fill="#0c0820"><ellipse cx="14" cy="-40" rx="52" ry="39"/><path d="M-8 -90 C-48 -96 -68 -64 -98 -48 C-90 -28 -62 -22 -34 -20 C4 -16 26 -78 -8 -90 Z"/><circle cx="-30" cy="-86" r="24"/><circle cx="4" cy="-82" r="21"/></g>
+      <path d="M-40 -74 C-62 -66 -74 -54 -88 -47 C-76 -38 -62 -34 -48 -36 C-28 -38 -18 -68 -40 -74 Z" fill="#f4fbff"/>
+      <circle cx="-47" cy="-57" r="8" fill="#0c0820"/>
+      <g fill="none" stroke="#f4fbff" stroke-width="6" stroke-linecap="round">
+        <path d="M-24 -50 Q14 -84 46 -34 Q70 -4 96 -34 Q104 -64 74 -68"/>
+        <path d="M-4 -60 q-10 22 4 40 M12 -64 q-8 26 6 46 M28 -56 q-4 22 8 36 M36 -30 l6 24 M2 -22 l-8 18"/>
+      </g>
+    </g>
+
+    <!-- Schlauch von der Maschine zur Ratte -->
+    <g class="s2-schlauch s2-schlauch--b">
+      <path class="s2-rohr-rand" d="M878 456 C930 468 930 408 980 410 C1040 412 1040 520 1022 606"/>
+      <path class="s2-rohr-glas" d="M878 456 C930 468 930 408 980 410 C1040 412 1040 520 1022 606"/>
+      <path class="s2-rohr-glanz" d="M878 456 C930 468 930 408 980 410 C1040 412 1040 520 1022 606"/>
+    </g>
+    <g class="s2-impulse s2-impulse--b"></g>
+
+    <g class="s2-kaefig-vorn">
+      <path d="M948 718 V610 Q948 546 1046 538 Q1144 546 1144 610 V718" fill="none" stroke="url(#s2-messing)" stroke-width="8"/>
+      <path d="M966 718 Q958 590 1046 538 M1004 718 Q990 590 1046 538 M1046 718 V690 M1088 718 Q1102 590 1046 538 M1126 718 Q1134 590 1046 538" fill="none" stroke="#e8c06a" stroke-width="3" opacity=".5"/>
+      <path d="M948 622 Q1046 600 1144 622" fill="none" stroke="#e8c06a" stroke-width="4" opacity=".8"/>
+      <circle cx="1046" cy="532" r="11" fill="none" stroke="url(#s2-messing)" stroke-width="5"/>
+      <rect x="940" y="712" width="212" height="20" rx="5" fill="url(#s2-messing)" stroke="#7a521a" stroke-width="2"/>
+      <rect x="1006" y="722" width="80" height="22" rx="4" fill="#f1e4c6" stroke="#6b3a1e" stroke-width="2"/>
+      <text x="1046" y="738" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="13" fill="#3a1830">PROBAND 2</text>
+    </g>
+
+    <g class="s2-felia-halter2"><g data-figur="felia" data-id="felia2" data-x="890" data-y="922" data-s=".9" data-mood="schlau" data-arm-l="30" data-arm-r="8"></g></g>
+
+    <!-- Der Hebel -->
+    <g class="s2-pult">
+      <ellipse cx="772" cy="946" rx="92" ry="12" fill="#000" opacity=".35"/>
+      <path d="M718 828 H826 L842 944 H702 Z" fill="url(#s2-kupfer)" stroke="#f7c99a" stroke-width="2.5"/>
+      <rect x="708" y="814" width="128" height="20" rx="6" fill="url(#s2-messing)" stroke="#7a521a" stroke-width="2"/>
+      <g class="s2-warnschild">
+        <path d="M720 890 h104 l6 46 h-116 Z" fill="#f6c845" stroke="#2b1608" stroke-width="3"/>
+        <text x="772" y="910" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="14" fill="#2b1608">NICHT</text>
+        <text x="772" y="929" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="14" fill="#2b1608">ZIEHEN!</text>
+      </g>
+    </g>
+    <g data-aktion="hebelgriff" data-label="Hebel des Hirntauschinators" class="s2-hebel">
+      <circle class="s2-hebelschein" cx="772" cy="664" r="66" fill="url(#s2-warm)"/>
+      <path class="s2-hebelstange" d="M772 822 L772 664" stroke="#14121f" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path class="s2-hebelglanz" d="M772 822 L772 664" stroke="#b9bcd8" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <circle cx="772" cy="822" r="20" fill="url(#s2-messing)" stroke="#7a521a" stroke-width="3"/>
+      <g class="s2-hebelknauf" transform="translate(772 664)">
+        <circle r="31" fill="#d8283e" stroke="#ffd0d4" stroke-width="4"/>
+        <circle cx="-10" cy="-11" r="8" fill="#fff" opacity=".75"/>
+      </g>
+      <g class="s2-hebelpfeil" fill="#f7dc96" stroke="#3a1830" stroke-width="2.5">
+        <path d="M814 678 h18 v38 h12 l-21 26 l-21 -26 h12 Z"/>
+      </g>
+      <rect class="s2-hebelflaeche" x="718" y="624" width="108" height="214" fill="transparent"/>
+    </g>
+
+    <!-- Vordergrund -->
+    <g class="s2-gepaeck" transform="translate(32 0)">
+      <ellipse cx="330" cy="948" rx="70" ry="10" fill="#000" opacity=".3"/>
+      <rect x="282" y="860" width="92" height="88" rx="22" fill="#4f7a46" stroke="#e8f0c8" stroke-width="2.5"/>
+      <rect x="290" y="838" width="76" height="30" rx="14" fill="#b9855a" stroke="#fff0d4" stroke-width="2.5"/>
+      <rect x="304" y="896" width="50" height="34" rx="8" fill="#3d6236"/>
+      <path d="M306 868 v22 M350 868 v22" stroke="#e0b45a" stroke-width="5"/>
+      <g transform="rotate(-8 396 930)"><rect x="372" y="918" width="52" height="28" rx="6" fill="#3d8ac4" stroke="#fff0d4" stroke-width="2.5"/><rect x="372" y="912" width="52" height="10" rx="4" fill="#5aa8dc"/></g>
+    </g>
+    <g class="s2-sack-boden" style="display:none">
+      <path d="M520 958 q-22 -34 20 -38 q18 -18 38 -2 q40 -6 34 28 q6 20 -34 18 Z" fill="#b8955e" stroke="#f1dcae" stroke-width="2.5"/>
+      <path d="M548 928 q12 14 40 6" stroke="#6b4a2a" stroke-width="4" fill="none"/>
+    </g>
+    <g class="s2-seil-boden" style="display:none" fill="none" stroke="#c9a46a" stroke-width="7" stroke-linecap="round">
+      <path d="M360 944 q30 -22 76 -8 q48 14 24 20 q-30 6 -60 -8 q-20 -10 20 -14 q40 -4 84 12"/>
+    </g>
+    <g class="s2-dunst">
+      <ellipse class="s2-nebel s2-nebel--1" cx="460" cy="975" rx="380" ry="55" fill="url(#s2-gruen)" opacity=".16"/>
+      <ellipse class="s2-nebel s2-nebel--2" cx="1120" cy="980" rx="380" ry="55" fill="url(#s2-gruen)" opacity=".14"/>
+    </g>
+    <g class="s2-tropfen"><path d="M1112 70 q8 12 0 17 q-8 -5 0 -17 Z" fill="#9fd8ff"/></g>
+
+    <!-- Käseregen und Käsetraum -->
+    <g class="s2-kaeseregen"></g>
+    <g class="s2-traum" style="display:none">
+      <g class="s2-traum-innen">
+        <circle cx="648" cy="486" r="10" fill="#fff8ee"/><circle cx="676" cy="450" r="17" fill="#fff8ee"/>
+        <path d="M702 410 q-46 -16 -30 -62 q-12 -52 48 -52 q22 -42 76 -24 q48 -26 78 18 q56 2 46 52 q32 40 -18 66 q-6 40 -62 28 q-34 32 -72 6 q-48 18 -66 -32 Z" fill="#fff8ee" stroke="#d9a94e" stroke-width="4"/>
+        <g class="s2-traumkaese">
+          <path d="M716 410 L868 410 L868 352 L716 380 Z" fill="#f6c845" stroke="#a8761f" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M716 380 L816 322 L868 352 Z" fill="#ffe27a" stroke="#a8761f" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="748" cy="394" r="8" fill="#d9a521"/><circle cx="802" cy="388" r="13" fill="#d9a521"/><circle cx="846" cy="398" r="7" fill="#d9a521"/><circle cx="842" cy="372" r="5" fill="#d9a521"/><ellipse cx="808" cy="344" rx="10" ry="6" fill="#d9a521"/>
+          <path d="M880 330 l10 -10 M884 346 h14 M866 318 l4 -13" stroke="#d9a94e" stroke-width="5" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- Holzlatte und Seile der herabgelassenen Kulisse -->
+  <g class="s2-latte">
+    <rect x="-20" y="1000" width="1640" height="34" fill="url(#s2-holz)" stroke="#d9a878" stroke-width="3"/>
+    <path d="M200 1000 V1034 M600 1000 V1034 M1000 1000 V1034 M1400 1000 V1034" stroke="#2c1a10" stroke-width="5"/>
+  </g>
+</g>
+</svg>

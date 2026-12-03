@@ -1,0 +1,29 @@
+{
+  "id": "s4",
+  "nr": 4,
+  "akt": 1,
+  "raum": "Das Gästezimmer",
+  "titel": "Die Wände haben Ohren",
+  "szenen": "Szenen 9 · 13",
+  "farbe": "#b48ae0",
+  "anleitung": "Fahre mit Zeiger oder Finger über die Bühne: Die Ahnen lassen dich nicht aus den Augen. Der goldene Knopf führt durch Nacht und Morgen.",
+  "teaser": "Ein Bett, größer als das ganze Zimmer im Waisenhaus: Clara und Mia weihen es mit einer Kissenschlacht und den letzten Notfall-Keksen ein, bis sich zwei Porträts an der Wand zu Wort melden. Am Morgen steckt in der Zuckerdose eine Warnung. Und Drusilla macht aus den beiden kurzerhand zwei waschechte Falkensteins.",
+  "drusilla": "Hannelore und Brunhilde hängen seit Generationen an dieser Wand und haben seither keinen einzigen Satz für sich behalten. Wer hier ruhig schlafen will, nimmt besser ein großes Tuch mit.",
+  "zitate": [
+    { "wer": "Hannelore", "text": "Na hören Sie mal, junge Frau. Wir haben unsere Ohren überall!" },
+    { "wer": "Brunhilde", "text": "Die Jugend von heute. Keine Manieren mehr." },
+    { "wer": "Mia", "text": "Alleine das Bett ist größer als unser Zimmer im Waisenhaus." }
+  ],
+  "technik": [
+    { "art": "Technik", "text": "Raum Mitte fährt auf" },
+    { "art": "Licht", "text": "Q27" },
+    { "art": "Licht", "text": "Q28: Die Bilder erwachen" },
+    { "art": "Ton", "text": "In the House of the Inventor" },
+    { "art": "Ton", "text": "Uhrenschlag" },
+    { "art": "Requisite", "text": "Zuckerdose" },
+    { "art": "Requisite", "text": "Zwei Kleider auf Schneiderpuppen" },
+    { "art": "Licht", "text": "Q40: Auftritt Drusilla" },
+    { "art": "Ton", "text": "Echter Falkenstein" },
+    { "art": "Requisite", "text": "Urkunde" }
+  ]
+}

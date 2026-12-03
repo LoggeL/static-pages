@@ -1,0 +1,29 @@
+{
+  "id": "s5",
+  "nr": 5,
+  "akt": 1,
+  "raum": "Viktors Labor",
+  "titel": "3000 Jahre ausgeschlafen",
+  "szenen": "Szenen 7 · 10 · 15 · 17 · 19",
+  "farbe": "#4fd0c0",
+  "anleitung": "Quittiere die Lieferung, öffne den Sarkophag und halte den Defibrillator gedrückt – später darfst du Ihre Hoheit bedienen, bis Viktor der Kragen platzt.",
+  "teaser": "Aus Alexandria trifft ein Sarkophag ein: Viktor von Falkenstein will zur großen Familienfeier auch die Verwandtschaft von vor dreitausend Jahren dabeihaben. Aus einer Tonne voller Warnzeichen springt Motte, es blitzt und knistert – und Prinzessin Iset ist wach. Leider auch äußerst anspruchsvoll: Eselsmilch, Palmwedel, Nackenmassage. Wie lange hält ein Wissenschaftler das aus?",
+  "drusilla": "Dreitausend Jahre Schönheitsschlaf, und das Erste, was sie verlangt, ist Personal. Kein Zweifel: Familie.",
+  "zitate": [
+    { "wer": "Iset", "text": "Wer wagt es, meinen tausendjährigen Schlaf zu stören?" },
+    { "wer": "Viktor", "text": "Das ist der Duft der Geschichte." },
+    { "wer": "Emil", "text": "Käseschulden sind Ehrenschulden." }
+  ],
+  "technik": [
+    { "art": "Technik", "text": "Raum rechts (Labor) öffnen" },
+    { "art": "Licht", "text": "Q30" },
+    { "art": "Ton", "text": "Klingel" },
+    { "art": "Requisite", "text": "Sarkophag auf Sackkarre" },
+    { "art": "Requisite", "text": "Fass" },
+    { "art": "Ton", "text": "Defibrillator" },
+    { "art": "Ton", "text": "Lauf wie ein Ägypter" },
+    { "art": "Requisite", "text": "Palmwedel" },
+    { "art": "Licht", "text": "Q52" },
+    { "art": "Ton", "text": "You can’t hurry love" }
+  ]
+}

@@ -1,0 +1,136 @@
+/* Station 6 · Die Küche */
+#s6 .s6-schild { font-family: var(--f-label); font-weight: 700; fill: #4a1e2a; letter-spacing: 0.04em; }
+#s6 .s6-kreide { font-family: var(--f-hand); font-weight: 700; fill: #f4efe0; }
+#s6 .s6-stick { font-family: var(--f-hand); font-weight: 700; fill: #a3213a; }
+#s6 .s6-zahl { font-family: var(--f-titel); font-weight: 900; fill: #7a1c4a; stroke: #fff6ee; stroke-width: 5px; paint-order: stroke; }
+#s6 .s6-prozent { font-family: var(--f-titel); font-weight: 900; fill: #ffe9a8; stroke: #3a0d22; stroke-width: 7px; paint-order: stroke; }
+#s6 .s6-cuetext { font-family: var(--f-hand); font-weight: 700; fill: #ffe9a8; }
+#s6 .s6-cueklein { font-family: var(--f-label); font-weight: 700; fill: #9df0c8; letter-spacing: 0.12em; }
+#s6 .s6-zzz { font-family: var(--f-hand); font-weight: 700; fill: #e8dcff; animation: s6-zzz 3.4s ease-in-out infinite; }
+
+#s6 .s6-mhm-knopf { min-width: 190px; font-size: 1.15rem; }
+
+/* Schmale Bühne: Untertitel nach oben, damit Tisch, Glas und Gestolper sichtbar bleiben */
+#s6 .blase--untertitel { top: 10px; bottom: auto; padding: 5px 10px 7px; font-size: 0.84rem; line-height: 1.25; }
+#s6 .s6-mhm-knopf.s6-jetzt { animation: s6-druecken 0.7s ease-in-out infinite; }
+
+/* Kreidetafel */
+#s6 .s6-trefferflaeche { fill: #fff; fill-opacity: 0; }
+#s6 .s6-eintrag:hover .s6-trefferflaeche, #s6 .s6-eintrag.s6-dran .s6-trefferflaeche { fill-opacity: 0.14; }
+#s6 .s6-herz { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+#s6 .s6-getroestet .s6-herz { opacity: 1; animation: s6-herzschlag 1.6s ease-in-out infinite; }
+#s6 .s6-getroestet .s6-kringel { opacity: 0; }
+
+/* Ambiente */
+#s6 .s6-pendel { transform-origin: 0 36px; animation: s6-pendel 1.6s ease-in-out infinite alternate; }
+#s6 .s6-kuckuck { opacity: 0; }
+#s6 .s6-ruft .s6-kuckuck, #s6 .s6-kuckuck.s6-ruft { animation: s6-kuckuck 1.5s ease-in-out; }
+#s6 .s6-augenpaar { opacity: 0; animation: s6-spaehen 11s linear infinite; }
+#s6 .s6-augenpaar.s6-weg { display: none; }
+#s6 .s6-wolke { animation: s6-wolke 16s ease-in-out infinite alternate; }
+#s6 .s6-fledermaus { opacity: 0; animation: s6-flug 13s linear infinite; }
+#s6 .s6-fledermaus.s6-los { animation: s6-flug-jetzt 1.8s ease-in-out; }
+#s6 .s6-blubb { transform-box: fill-box; transform-origin: 50% 100%; animation: s6-blubb 1.9s ease-in infinite; }
+#s6 .s6-dampf { opacity: 0; animation: s6-dampf 3s ease-out infinite; }
+#s6 .s6-flackern { animation: s6-flackern 1.3s ease-in-out infinite alternate; }
+#s6 .s6-glutfunken circle { animation: s6-funke 2.2s ease-out infinite; }
+#s6 .s6-glutfunken circle:nth-child(2) { animation-delay: -0.6s; }
+#s6 .s6-glutfunken circle:nth-child(3) { animation-delay: -1.2s; }
+#s6 .s6-glutfunken circle:nth-child(4) { animation-delay: -1.7s; }
+#s6 .s6-baumel { transform-origin: 0 0; animation: s6-baumeln 5.2s ease-in-out infinite; }
+#s6 .s6-topf.s6-angestossen .s6-baumel { animation: s6-schwingen 1.4s ease-out; animation-delay: 0s !important; }
+#s6 .s6-topf.s6-gefallen .s6-baumel { animation: none; }
+#s6 .s6-laib { transform-box: fill-box; transform-origin: 50% 100%; }
+#s6 .s6-laib.s6-wackelt { animation: s6-wackeln 0.6s ease-in-out 2; }
+#s6 .s6-welle { animation: s6-welle 2.4s linear infinite; }
+#s6 .s6-perle { animation: s6-perle 2.8s ease-in infinite; }
+#s6 .s6-glas { transform-box: fill-box; transform-origin: 50% 100%; }
+#s6 .s6-glas.s6-hops { animation: s6-hops 0.6s ease-out; }
+#s6 .s6-glas.s6-nein { animation: s6-nein 0.45s ease-in-out; }
+#s6 .s6-glas.s6-voll { filter: drop-shadow(0 0 16px #ffd86a); }
+
+/* Jacques schneidet */
+#s6 .s6-schneidet .fig-arm--r { transition: none; animation: s6-schnitt 0.46s ease-in-out infinite; }
+#s6 .s6-schneidet .fig-arm--l { animation: s6-halten 1.84s ease-in-out infinite; }
+#s6 .s6-scheiben, #s6 .s6-hopser { opacity: 0.95; }
+#s6 .s6-hopser { opacity: 0; }
+#s6 .s6-am-schneiden .s6-hopser, #s6 .s6-hopser.s6-aktiv { animation: s6-hopser 0.92s linear infinite; }
+#s6 .s6-nickt .fig-kopf { animation: s6-nicken 0.8s ease-in-out; }
+
+/* Mitspieler */
+#s6 .s6-schlurft .fig-leben { animation: s6-schlurfen 0.9s ease-in-out infinite; }
+#s6 .s6-kaut .fig-mund > g { display: none; }
+#s6 .s6-kaut .fig-mund > .m-rede { display: inline; transform-origin: 0 -311px; animation: cs-reden 0.18s ease-in-out infinite alternate; }
+#s6 .s6-traene { animation: s6-traene 1.5s ease-in infinite; }
+#s6 .s6-kreisel { animation: s6-kreisel 1.4s linear infinite; }
+#s6 .s6-torte.s6-wackelt > * { animation: s6-tortenwackeln 0.35s ease-in-out 5; }
+#s6 .s6-tortenhand { opacity: 0; }
+#s6 .s6-torte .s6-tortenhand.s6-winkt { opacity: 1; transform-origin: 40px -178px; animation: s6-winken 0.7s ease-in-out infinite alternate; }
+
+/* Geschenk */
+#s6 .s6-lunte { transform-box: fill-box; transform-origin: 50% 50%; animation: s6-lunte 0.28s linear infinite; }
+#s6 .s6-geschenk.s6-tickt .s6-paket { animation: s6-ticken 0.42s ease-in-out infinite; }
+
+/* Kater und Maus */
+#s6 .s6-atmet { transform-box: fill-box; transform-origin: 50% 100%; animation: s6-atmen 3.2s ease-in-out infinite; }
+#s6 .s6-schwanz { transform-box: fill-box; transform-origin: 100% 0; animation: s6-schwanz 4.4s ease-in-out infinite; }
+#s6 .s6-kater-auf { display: none; }
+#s6 .s6-wach .s6-kater-auf { display: inline; }
+#s6 .s6-wach .s6-kater-zu, #s6 .s6-wach .s6-zzz { display: none; }
+#s6 .s6-kater.s6-sprung { animation: s6-sprung 0.8s ease-out; }
+#s6 .s6-maus { animation: s6-schnuppern 3.8s ease-in-out infinite; }
+#s6 .s6-maus .s6-mauskaese { display: none; }
+#s6 .s6-maus.s6-flitzt { animation: s6-flitzen 2.4s ease-in-out; }
+#s6 .s6-maus.s6-flitzt .s6-mauskaese { display: inline; }
+
+/* Zeichen „Jetzt!“ */
+#s6 .s6-cue { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#s6 .s6-cue.s6-an { opacity: 1; pointer-events: auto; }
+#s6 .s6-cue.s6-an .s6-cue-innen { animation: s6-cuepuls 0.7s ease-in-out infinite; }
+#s6 .s6-ring { stroke-dasharray: 346; stroke-dashoffset: 0; }
+#s6 .s6-cue.s6-laeuft .s6-ring { animation: s6-ring 3.6s linear forwards; }
+#s6 .s6-cue.s6-spaet .s6-ring { stroke: #ff6a8a; }
+
+/* Ohne Bewegung bleibt der Zeitring einfach stehen */
+@media (prefers-reduced-motion: reduce) {
+  #s6 .s6-cue .s6-ring { animation: none !important; }
+}
+
+@keyframes s6-druecken { 50% { filter: brightness(1.2); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55), 0 4px 0 #6a4614, 0 0 0 5px #fff3b0, 0 0 38px 12px rgba(255, 190, 80, 0.75); } }
+@keyframes s6-herzschlag { 12% { transform: scale(1.25); } 24% { transform: scale(1); } 36% { transform: scale(1.15); } 48% { transform: scale(1); } }
+@keyframes s6-zzz { 0% { opacity: 0; transform: translate(0, 8px); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -30px); } }
+@keyframes s6-pendel { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes s6-kuckuck { 0%, 100% { opacity: 0; transform: translateY(6px) scale(0.5); } 15%, 35%, 55%, 75% { opacity: 1; transform: translate(10px, 0) scale(1.5); } 25%, 45%, 65% { opacity: 1; transform: translate(0, 0) scale(1); } }
+@keyframes s6-spaehen { 0%, 62%, 100% { opacity: 0; } 66%, 72% { opacity: 1; } 73% { opacity: 0; } 74%, 82% { opacity: 1; } 86% { opacity: 0; } }
+@keyframes s6-wolke { from { transform: translateX(-16px); } to { transform: translateX(70px); } }
+@keyframes s6-flug { 0%, 70% { opacity: 0; transform: translate(-70px, 20px); } 74% { opacity: 1; } 84% { transform: translate(20px, -40px) scale(0.8); } 94% { opacity: 1; } 98%, 100% { opacity: 0; transform: translate(110px, -20px); } }
+@keyframes s6-flug-jetzt { 0% { opacity: 1; transform: translate(-70px, 40px) scale(0.6); } 50% { transform: translate(14px, -24px) scale(1.9); } 100% { opacity: 1; transform: translate(110px, -60px) scale(0.6); } }
+@keyframes s6-blubb { 0% { transform: scale(0.2); opacity: 1; } 80% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes s6-dampf { 0% { opacity: 0; transform: translateY(14px); } 30% { opacity: 0.45; } 100% { opacity: 0; transform: translateY(-52px); } }
+@keyframes s6-flackern { from { opacity: 0.42; } 40% { opacity: 0.62; } to { opacity: 0.5; } }
+@keyframes s6-funke { 0% { opacity: 1; transform: translate(0, 30px); } 100% { opacity: 0; transform: translate(10px, -54px); } }
+@keyframes s6-baumeln { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes s6-schwingen { 10% { transform: rotate(18deg); } 30% { transform: rotate(-13deg); } 50% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+@keyframes s6-wackeln { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes s6-welle { from { transform: translateX(0); } to { transform: translateX(30px); } }
+@keyframes s6-perle { 0% { opacity: 0; transform: translateY(20px); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-80px); } }
+@keyframes s6-hops { 30% { transform: scale(1.1, 1.12); } 60% { transform: scale(0.96, 0.95); } }
+@keyframes s6-nein { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes s6-schnitt { 0%, 100% { transform: translateY(2px) rotate(11deg); } 50% { transform: translateY(-20px) rotate(3deg); } }
+@keyframes s6-halten { 0%, 70%, 100% { transform: rotate(-10deg); } 82% { transform: rotate(-16deg); } }
+@keyframes s6-hopser { 0% { opacity: 0; transform: translate(-14px, 4px); } 15% { opacity: 1; } 55% { transform: translate(8px, -24px) rotate(40deg); } 100% { opacity: 0; transform: translate(28px, 10px) rotate(90deg); } }
+@keyframes s6-nicken { 25% { transform: translateY(13px) rotate(2deg); } 50% { transform: translateY(0); } 75% { transform: translateY(9px) rotate(-1deg); } }
+@keyframes s6-schlurfen { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-5px); } }
+@keyframes s6-traene { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(86px); } }
+@keyframes s6-kreisel { to { transform: rotate(360deg); } }
+@keyframes s6-tortenwackeln { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes s6-winken { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes s6-lunte { 50% { transform: rotate(40deg) scale(0.7); } }
+@keyframes s6-ticken { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-4px); } }
+@keyframes s6-atmen { 50% { transform: scaleY(1.07); } }
+@keyframes s6-schwanz { 0%, 78%, 100% { transform: rotate(0); } 84% { transform: rotate(7deg); } 90% { transform: rotate(-3deg); } }
+@keyframes s6-sprung { 30% { transform: translateY(-90px) rotate(-8deg); } 60% { transform: translateY(0); } 75% { transform: translateY(-14px); } }
+@keyframes s6-schnuppern { 0%, 60%, 100% { transform: translateX(0); } 66% { transform: translateX(-8px); } 70% { transform: translateX(-4px); } 76% { transform: translateX(-12px); } 88% { transform: translateX(0); } }
+@keyframes s6-flitzen { 0% { transform: translateX(0); } 35% { transform: translateX(-196px); } 45%, 60% { transform: translateX(-188px) translateY(-5px); } 61% { transform: translateX(-188px) scale(-1, 1); } 100% { transform: translateX(0) scale(-1, 1); } }
+@keyframes s6-cuepuls { 50% { transform: scale(1.08); } }
+@keyframes s6-ring { to { stroke-dashoffset: 346; } }

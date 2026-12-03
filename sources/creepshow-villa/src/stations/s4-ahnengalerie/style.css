@@ -1,0 +1,134 @@
+/* ---------- Schrift ---------- */
+#s4 .s4-hand { font-family: var(--f-hand); font-weight: 700; }
+#s4 .s4-schild { font: 700 17px var(--f-label); fill: #3a2008; letter-spacing: 0.03em; }
+#s4 .s4-warn { font-size: 50px; fill: #281a2c; }
+#s4 .s4-warn--gross { font-size: 64px; fill: #96122f; }
+#s4 .s4-satz { font-size: 44px; fill: #281a2c; }
+#s4 .s4-w { font-size: 82px; fill: #281a2c; }
+#s4 .s4-dosentext { font-size: 18px; fill: #6b1238; }
+#s4 .s4-bannertext { font: 900 42px var(--f-titel); fill: #ffeaa8; stroke: #3a0d22; stroke-width: 6px; paint-order: stroke; }
+#s4 .s4-urk-titel { font: 900 38px var(--f-titel); fill: #6b1238; }
+#s4 .s4-urk-klein { font: 700 15px var(--f-label); fill: #4a3426; letter-spacing: 0.06em; }
+#s4 .s4-urk-name { font-size: 54px; fill: #281a2c; }
+#s4 .s4-siegel { font: 900 28px var(--f-titel); fill: #ffd9a8; }
+
+/* ---------- Porträts ---------- */
+#s4 .s4-gefroren .fig-leben,
+#s4 .s4-gefroren .fig-augen { animation: none; }
+#s4 .s4-firnis,
+#s4 .s4-craquele { opacity: 0; transition: opacity 0.9s; pointer-events: none; }
+#s4 .s4-gefroren .s4-firnis { opacity: 0.85; }
+#s4 .s4-gefroren .s4-craquele { opacity: 0.55; }
+#s4 .s4-geist { opacity: 0; transition: opacity 0.7s; mix-blend-mode: screen; }
+#s4 .s4-geist.an { opacity: 0.55; animation: s4-atemlicht 3.4s ease-in-out infinite; }
+#s4 .s4-geist.spricht { opacity: 1; animation: s4-atemlicht 0.7s ease-in-out infinite; }
+@keyframes s4-atemlicht { 50% { opacity: 0.25; } }
+#s4 .s4-bild--h .s4-rahmen { transform-origin: 600px 100px; }
+#s4 .s4-bild--b .s4-rahmen { transform-origin: 990px 100px; }
+#s4 .s4-spricht .s4-rahmen { animation: s4-wackeln 0.9s ease-in-out infinite; }
+@keyframes s4-wackeln { 25% { transform: rotate(0.9deg); } 75% { transform: rotate(-0.9deg); } }
+#s4 .s4-stups .s4-rahmen { animation: s4-stups 0.6s ease-out; }
+@keyframes s4-stups { 20% { transform: rotate(4deg); } 45% { transform: rotate(-3deg); } 70% { transform: rotate(1.5deg); } }
+#s4 .s4-finale .s4-rahmen { animation: s4-schunkeln 1.1s ease-in-out infinite alternate; }
+#s4 .s4-finale .s4-bild--b .s4-rahmen { animation-delay: -1.1s; }
+@keyframes s4-schunkeln { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+
+/* Beim Überfahren glänzt nur der Perlenrand – die Augen bleiben ungestört */
+#s4 .s4-bild.klickbar:hover { filter: none; }
+#s4 .s4-bild.klickbar:hover .s4-perlen { filter: brightness(1.55); }
+
+/* ---------- Tageszeiten ---------- */
+#s4 .s4-nachtschleier { opacity: 0.14; transition: opacity 1.4s; }
+#s4 .s4-schlaf .s4-nachtschleier { opacity: 0.52; }
+#s4 .s4-morgen .s4-nachtschleier { opacity: 0; }
+#s4 .s4-aus:not(.s4-morgen) .s4-nachtschleier { opacity: 0.34; }
+#s4 .s4-aus.s4-schlaf:not(.s4-morgen) .s4-nachtschleier { opacity: 0.62; }
+#s4 .s4-aus .s4-flamme-n,
+#s4 .s4-aus .s4-schein-nacht { display: none; }
+#s4 .s4-morgen .s4-scheine > circle { opacity: 0.25; animation: none; }
+#s4 .s4-himmel-morgen { opacity: 0; transition: opacity 1.6s; }
+#s4 .s4-morgen .s4-himmel-morgen { opacity: 1; }
+#s4 .s4-sonne { transform: translateY(110px); transition: transform 3s ease-out; }
+#s4 .s4-morgen .s4-sonne { transform: none; }
+#s4 .s4-sonnenstrahl { opacity: 0; transition: opacity 2s; }
+#s4 .s4-morgen .s4-sonnenstrahl { opacity: 0.8; mix-blend-mode: screen; }
+#s4 .s4-staub circle { animation: s4-staub 6s ease-in-out infinite alternate; }
+@keyframes s4-staub { to { transform: translate(34px, -46px); opacity: 0.15; } }
+
+/* ---------- Requisiten, die erst später auftreten ---------- */
+#s4 .s4-tablett,
+#s4 .s4-zuckerdose { visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
+#s4 .s4-tee .s4-tablett,
+#s4 .s4-tee .s4-zuckerdose { visibility: visible; opacity: 1; transition: opacity 0.4s; }
+#s4 .s4-tee .s4-buch { display: none; }
+#s4 .s4-puppen { visibility: hidden; opacity: 0; transform: translateX(-170px); transition: transform 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.5s, visibility 0s 1.1s; }
+#s4 .s4-kleiderda .s4-puppen { visibility: visible; opacity: 1; transform: none; transition: transform 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.5s; }
+#s4 .s4-gewand use { transition: opacity 0.3s; }
+#s4 .s4-ohnekleid .s4-gewand use,
+#s4 .s4-ohnekleid .s4-schuehchen { opacity: 0; }
+#s4 .s4-drusilla-huelle { visibility: hidden; opacity: 0; transition: opacity 0.7s, visibility 0s 0.7s; pointer-events: none; }
+#s4 .s4-auftritt .s4-drusilla-huelle { visibility: visible; opacity: 1; transition: opacity 0.7s; }
+#s4 .s4-spotlicht { opacity: 0; transition: opacity 0.8s; }
+#s4 .s4-auftritt .s4-spotlicht { opacity: 1; }
+#s4 .s4-strahlen { transform-origin: 795px 400px; animation: s4-drehen 40s linear infinite; }
+@keyframes s4-drehen { to { transform: rotate(360deg); } }
+#s4 .s4-diener-huelle { display: none; }
+#s4 .s4-dienerda .s4-diener-huelle { display: inline; }
+#s4 .s4-banner { visibility: hidden; opacity: 0; transform: translateY(-90px) scale(0.5); transition: transform 0.7s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.4s, visibility 0s 0.7s; }
+#s4 .s4-bannerda .s4-banner { visibility: visible; opacity: 1; transform: none; transition: transform 0.7s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.4s; }
+#s4 .s4-urkunde-gross { visibility: hidden; opacity: 0; transform: translate(-150px, 340px) scale(0.1) rotate(-40deg); transition: transform 0.7s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.4s, visibility 0s 0.7s; }
+#s4 .s4-urkundeda .s4-urkunde-gross { visibility: visible; opacity: 1; transform: rotate(-3deg); transition: transform 0.7s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.4s; }
+
+/* ---------- Zuckerdose und Zettel ---------- */
+#s4 .s4-zuckerdeckel { transform-origin: 1210px 746px; transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1); }
+#s4 .s4-dose-offen .s4-zuckerdeckel { transform: translate(14px, -30px) rotate(38deg); }
+#s4 .s4-zettelchen { opacity: 0; transform: translateY(16px); transition: 0.35s; }
+#s4 .s4-dose-offen .s4-zettelchen { opacity: 1; transform: none; }
+#s4 .s4-gelesen .s4-zettelchen { opacity: 0; }
+#s4 .s4-zettel { visibility: hidden; opacity: 0; transform: translate(385px, 262px) rotate(-200deg) scale(0.07); transition: transform 0.7s cubic-bezier(0.5, 0, 0.4, 1), opacity 0.2s 0.55s, visibility 0s 0.75s; }
+#s4 .s4-zettel-oben { transform-origin: 0 -67px; transform: scaleY(-0.92); transition: transform 0.3s; }
+#s4 .s4-zettel-unten { transform-origin: 0 65px; transform: scaleY(-0.92); transition: transform 0.3s; }
+#s4 .s4-zettel-mitte { transform: none; }
+#s4 .s4-tinte { opacity: 0; transition: opacity 0.2s; }
+#s4 .s4-zetteloffen .s4-zettel { visibility: visible; opacity: 1; transform: rotate(-2deg); transition: transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.15s; }
+#s4 .s4-zetteloffen .s4-zettel-oben { transform: none; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.65s; }
+#s4 .s4-zetteloffen .s4-zettel-unten { transform: none; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.8s; }
+#s4 .s4-zetteloffen .s4-tinte { opacity: 1; transition: opacity 0.5s 0.95s; }
+#s4 .s4-zetteloffen .s4-zettel-mitte .s4-tinte { transition-delay: 1.2s; }
+#s4 .s4-zetteloffen .s4-zettel-unten .s4-tinte { transition-delay: 1.5s; }
+
+/* ---------- Dauerleben ---------- */
+#s4 .s4-pendel { transform-origin: 1232px 396px; animation: s4-pendel 1s ease-in-out infinite alternate; }
+@keyframes s4-pendel { from { transform: rotate(7deg); } to { transform: rotate(-7deg); } }
+#s4 .s4-uhr-schein { opacity: 0; transition: opacity 0.3s; }
+#s4 .s4-schlaegt .s4-uhr-schein { opacity: 1; }
+#s4 .s4-zeiger-h,
+#s4 .s4-zeiger-m { transition: transform 1.4s ease-in-out; }
+#s4 .s4-spinne { transform: translateY(0); transition: transform 1.1s cubic-bezier(0.3, 1.4, 0.5, 1); }
+#s4 .s4-spinne.s4-hoch { transform: translateY(-104px); }
+#s4 .s4-fledermaus { transform: translate(60px, 300px); animation: s4-fledermaus 11s linear infinite; }
+@keyframes s4-fledermaus {
+  0% { transform: translate(40px, 330px) scale(0.6); }
+  18% { transform: translate(150px, 220px) scale(1); }
+  36% { transform: translate(300px, 300px) scale(0.7); }
+  100% { transform: translate(320px, 300px) scale(0.7); }
+}
+#s4 .s4-schwanz { transform-origin: 20px -8px; animation: s4-schwanz 3.2s ease-in-out infinite alternate; }
+@keyframes s4-schwanz { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+#s4 .s4-katzenaugen { transform-origin: 8px -62px; animation: s4-katze 6s infinite; }
+@keyframes s4-katze { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+#s4 .s4-mausschwanz { transform-origin: 1114px 962px; animation: s4-schweif 1.3s ease-in-out infinite alternate; }
+@keyframes s4-schweif { from { transform: rotate(-8deg); } to { transform: rotate(9deg); } }
+#s4 .s4-dampf path { animation: s4-dampf 2.4s ease-in infinite; }
+@keyframes s4-dampf { from { transform: translateY(8px); opacity: 0; } 35% { opacity: 1; } to { transform: translateY(-18px); opacity: 0; } }
+#s4 .s4-lauern { opacity: 0; animation: s4-lauern 9s infinite; }
+@keyframes s4-lauern { 0%, 56%, 100% { opacity: 0; } 60%, 70% { opacity: 1; } 72% { opacity: 0.1; } 74%, 84% { opacity: 1; } 88% { opacity: 0; } }
+#s4 .s4-falkenauge { transition: fill 0.3s; }
+#s4 .s4-wappen { transition: filter 0.3s; }
+#s4 .s4-wappen.s4-glueht { filter: drop-shadow(0 0 12px #ffe58a) drop-shadow(0 0 4px #fff4c0); }
+#s4 .s4-glueht .s4-falkenauge { fill: #9df0c8; }
+#s4 .s4-monsterleib { transform-origin: 0 0; }
+#s4 .s4-hopst .s4-monsterleib { animation: s4-hopsen 0.42s ease-in-out infinite; }
+@keyframes s4-hopsen { 50% { transform: translateY(-14px) rotate(4deg); } }
+#s4 .s4-deckel { transform-origin: 36px -22px; transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1); }
+#s4 .s4-keks-offen .s4-deckel { transform: translate(20px, 4px) rotate(52deg); }

@@ -1,0 +1,29 @@
+{
+  "id": "s9",
+  "nr": 9,
+  "akt": 2,
+  "raum": "Der Festsaal",
+  "titel": "110 Kerzen und ein Anwalt",
+  "szenen": "Szenen 26 · 27",
+  "farbe": "#f7dc96",
+  "anleitung": "Lass Lucy anklagen, fechte das Duell im richtigen Takt, hör genau auf die Torte – und puste am Ende alle 110 Kerzen aus. (Ein Tipp auf die Bühne blättert im Dialog weiter.)",
+  "teaser": "Graf Thaddäus feiert seinen 110. Geburtstag, die Torte ist höher als jeder Gast, und ausgerechnet jetzt nennt Lucy die neue Enkelin eine Enkeltrickbetrügerin. Nach altem Falkensteiner Brauch entscheiden die Degen. Als schon alles verloren scheint, hat die Torte noch ein Wörtchen mitzureden.",
+  "drusilla": "Wir Falkensteins klären Erbfragen schnell und gründlich: mit Stahl, mit Sahne und mit einem Anwalt, der eigentlich tot war.",
+  "zitate": [
+    { "wer": "Graf Thaddäus", "text": "Deshalb löst es, wie es bei uns im Hause Falkenstein so Brauch ist: Mit einem Duell." },
+    { "wer": "Jacques", "text": "Meine Torte!" },
+    { "wer": "Wilson", "text": "Ich heiße Wilson …" }
+  ],
+  "technik": [
+    { "art": "Ton", "text": "Einspieler „Creepshow“" },
+    { "art": "Licht", "text": "Q74" },
+    { "art": "Requisite", "text": "Torte auf dem Rollwagen" },
+    { "art": "Requisite", "text": "Zwei Degen" },
+    { "art": "Ton", "text": "Einspieler „Kampf“" },
+    { "art": "Licht", "text": "Q77: Adrian aus der Torte" },
+    { "art": "Requisite", "text": "Abstammungsurkunde" },
+    { "art": "Technik", "text": "Kerker links fährt auf" },
+    { "art": "Ton", "text": "Einspieler „Geburtstagsfeier“" },
+    { "art": "Licht", "text": "Q80" }
+  ]
+}

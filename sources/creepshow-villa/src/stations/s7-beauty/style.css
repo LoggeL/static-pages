@@ -1,0 +1,99 @@
+/* Lucys „Beautyraum“ */
+#s7 .regie__knoepfe [data-aktion='kitzeln'] { min-width: 15em; }
+
+/* ---- Kulisse lebt ---- */
+#s7 .s7-neonrand { animation: s7-flackern 6s linear infinite; }
+@keyframes s7-flackern { 0%, 41%, 45%, 48%, 100% { opacity: 1; } 43%, 46% { opacity: 0.25; } }
+#s7 .s7-tropfen { animation: s7-tropfen 3.4s cubic-bezier(0.55, 0, 1, 0.45) infinite; }
+@keyframes s7-tropfen { 0% { transform: translateY(0); opacity: 0; } 6% { opacity: 1; } 40% { transform: translateY(874px); opacity: 1; } 41%, 100% { transform: translateY(874px); opacity: 0; } }
+#s7 .s7-welle { animation: s7-welle 3.4s ease-out infinite; opacity: 0; }
+@keyframes s7-welle { 0%, 40% { transform: scale(0.4); opacity: 0; } 42% { opacity: 0.8; } 75%, 100% { transform: scale(6); opacity: 0; } }
+#s7 .s7-schwanz { transform-box: fill-box; transform-origin: 100% 100%; animation: s7-schwanz 2.6s ease-in-out infinite; }
+@keyframes s7-schwanz { 50% { transform: rotate(-14deg); } }
+#s7 .s7-katzauge { transform-box: fill-box; transform-origin: 50% 50%; animation: s7-blinzel 4.7s infinite; }
+@keyframes s7-blinzel { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+#s7 .s7-beine { animation: s7-beine 9s ease-in-out infinite; }
+@keyframes s7-beine { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(46px); } }
+
+/* ---- Instrumentenwand ---- */
+#s7 .s7-inst__ding { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.25s cubic-bezier(0.34, 1.6, 0.5, 1); }
+#s7 .s7-inst:hover .s7-inst__ding, #s7 .s7-inst:focus-visible .s7-inst__ding { transform: scale(1.09) rotate(-3deg); }
+#s7 .s7-inst__feld { transition: fill 0.25s; stroke: transparent; stroke-width: 4; }
+#s7 .s7-inst.s7-vor .s7-inst__feld { fill: rgba(255, 214, 130, 0.34); stroke: #ffe29a; }
+#s7 .s7-inst.s7-vor .s7-inst__ding { animation: s7-vorstellen 0.9s ease-in-out 2; }
+@keyframes s7-vorstellen { 25% { transform: scale(1.16) rotate(-7deg); } 60% { transform: scale(1.16) rotate(7deg); } }
+#s7 .s7-quetscht .s7-platte { animation: s7-platte 2.6s ease-in-out; }
+@keyframes s7-platte { 30%, 70% { transform: translateY(22px); } }
+#s7 .s7-ente { transform-box: fill-box; transform-origin: 50% 100%; }
+#s7 .s7-quetscht .s7-ente { animation: s7-ente 2.6s ease-in-out; }
+@keyframes s7-ente { 30%, 70% { transform: scale(1.28, 0.55); } 80% { transform: scale(0.86, 1.18); } 90% { transform: scale(1.06, 0.94); } }
+#s7 .s7-kurbel { transform-box: fill-box; transform-origin: 50% 50%; }
+#s7 .s7-quetscht .s7-kurbel { animation: s7-kurbel 0.4s linear 4; }
+@keyframes s7-kurbel { 50% { transform: scaleX(0.1); } }
+
+/* ---- Tafel, Spinne, Maus ---- */
+#s7 .s7-luester { transform-box: fill-box; transform-origin: 50% 0; }
+#s7 .s7-faellt .s7-luester { animation: s7-fall 1.8s cubic-bezier(0.5, 0, 0.8, 0.6); }
+@keyframes s7-fall { 12% { transform: rotate(14deg); } 24% { transform: rotate(-14deg); } 55%, 76% { transform: translateY(112px) rotate(34deg); } }
+#s7 .s7-spinne__faden { transition: transform 0.8s cubic-bezier(0.34, 1.7, 0.5, 1); }
+#s7 .s7-spinne.s7-tief .s7-spinne__faden { transform: translateY(130px); }
+#s7 .s7-maus__tier { transition: transform 0.15s; }
+#s7 .s7-maus.s7-um .s7-maus__tier { transform: scaleX(-1); }
+
+/* ---- Tür ---- */
+#s7 .s7-tuerblatt { transform-origin: 1055px 600px; transition: transform 0.14s ease-in; }
+#s7 .s7-tuerblatt.s7-t-halb { transform: scaleX(0.03); }
+#s7 .s7-tuerblatt.s7-t-schlag { transform: scaleX(-0.9); transition: transform 0.12s linear; }
+#s7 .s7-tuerblatt.s7-t-offen { transform: scaleX(-0.2); transition: transform 0.45s cubic-bezier(0.34, 1.8, 0.5, 1); }
+#s7 .s7-tuerblatt.s7-t-zu { transition: transform 0.4s ease-in-out; }
+#s7 .s7-tuerblatt.cs-hinweis { animation: s7-ruetteln 1.7s ease-in-out infinite, cs-hinweis 1.7s ease-in-out infinite; }
+@keyframes s7-ruetteln { 0%, 70%, 100% { translate: 0 0; } 74%, 82% { translate: -5px 0; } 78%, 86% { translate: 4px 0; } }
+
+#s7 .s7-t-schlag .s7-tuer-front, #s7 .s7-t-offen .s7-tuer-front { display: none; }
+
+/* ---- Fesseln ---- */
+#s7 .s7-gurt { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.35s; }
+#s7 .s7-gurt.s7-ab { opacity: 0; transform: scale(1.5, 1.8); transition: none; }
+#s7 #s7-gurt-m.s7-auf { transform: translate(40px, 150px) rotate(38deg); opacity: 0; transition: transform 0.7s ease-in, opacity 0.3s 0.45s; }
+#s7 #s7-gurt-l.s7-auf { transform: translate(-80px, 90px) rotate(-80deg); opacity: 0; transition: transform 0.6s ease-in, opacity 0.3s 0.35s; }
+#s7 #s7-gurt-r.s7-auf { transform: translate(80px, 90px) rotate(96deg); opacity: 0; transition: transform 0.6s ease-in, opacity 0.3s 0.35s; }
+#s7 .s7-rad { transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+#s7 .s7-gedreht .s7-rad { transform: rotate(400deg); }
+
+/* ---- Kitzeln ---- */
+#s7 .fig.s7-lacht .fig-leben { animation: s7-lachen 0.17s ease-in-out infinite alternate; }
+@keyframes s7-lachen { from { transform: translate(-3px, 1px) rotate(-2.4deg); } to { transform: translate(3px, -5px) rotate(2.4deg); } }
+#s7 #s7-feder { cursor: pointer; }
+#s7 .s7-federwackel { animation: s7-federruhe 2.8s ease-in-out infinite; }
+@keyframes s7-federruhe { 50% { transform: rotate(-6deg); } }
+#s7 .s7-kitzelt .s7-federwackel { animation: s7-feder 0.13s ease-in-out infinite alternate; }
+@keyframes s7-feder { from { transform: rotate(-13deg) translateX(8px); } to { transform: rotate(12deg) translateX(-6px); } }
+#s7 .s7-spule { transform-origin: 0 0; }
+#s7 .s7-nimmt .s7-spule { animation: s7-dreh 1.1s linear infinite; }
+#s7 .s7-nimmt #s7-rec { animation: s7-blink 0.7s steps(2, start) infinite; }
+@keyframes s7-dreh { to { transform: rotate(360deg); } }
+@keyframes s7-blink { to { visibility: hidden; } }
+#s7 .s7-sterne { transform-origin: 0 0; animation: s7-dreh 1.3s linear infinite; }
+
+/* ---- Captain Kuschel & Guillotine ---- */
+#s7 .s7-beil.s7-ruck { animation: s7-ruck 2.4s ease-in-out; }
+@keyframes s7-ruck { 8%, 24% { transform: translateY(9px); } 16%, 32% { transform: translateY(0); } 55%, 70% { transform: translateY(13px); } 62% { transform: translateY(3px); } }
+#s7 .s7-hebel { transform-origin: 1052px 826px; }
+#s7 .s7-hebel.s7-ruck { animation: s7-hebel 0.6s ease-in-out 4 alternate; }
+@keyframes s7-hebel { to { transform: rotate(26deg); } }
+#s7 #s7-laken { transition: transform 0.7s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.35s 0.35s; }
+#s7 #s7-laken.s7-weg { opacity: 0; pointer-events: none; }
+
+/* ---- Schloss-Minispiel ---- */
+#s7 #s7-schloss.klickbar:hover { filter: none; }
+#s7 .s7-stift { transition: transform 0.3s cubic-bezier(0.34, 1.9, 0.5, 1); }
+#s7 .s7-stift.s7-hoch { transform: translateY(-22px); }
+#s7 .s7-lampe { transition: fill 0.3s; }
+#s7 .s7-lampe.s7-an { fill: #9df0c8; }
+#s7 #s7-schloss.s7-daneben { animation: s7-daneben 0.35s ease-in-out; }
+@keyframes s7-daneben { 25% { transform: translateX(-12px); } 75% { transform: translateX(12px); } }
+
+/* ---- Karten und Banner ---- */
+#s7 .s7-uhrzeiger { transform-origin: 0 0; animation: s7-dreh 2.4s linear infinite; }
+#s7 .s7-karte__innen, #s7 .s7-banner__innen { animation: s7-poppen 0.55s cubic-bezier(0.34, 1.6, 0.5, 1) both; }
+@keyframes s7-poppen { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }

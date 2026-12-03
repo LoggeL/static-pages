@@ -1,0 +1,166 @@
+/* ---------- Wald ---------- */
+#s2 .s2-sterne .s2-funkel { animation: s2-funkeln 2.6s ease-in-out infinite; }
+@keyframes s2-funkeln { 50% { opacity: 0.15; } }
+#s2 .s2-wolke--1 { animation: s2-wolken 38s ease-in-out infinite alternate; }
+#s2 .s2-wolke--2 { animation: s2-wolken 29s ease-in-out infinite alternate-reverse; }
+@keyframes s2-wolken { from { transform: translateX(-60px); } to { transform: translateX(120px); } }
+#s2 .s2-mondgesicht { opacity: 0; transition: opacity 0.5s; }
+#s2 .s2-mond.s2-wach .s2-mondgesicht { opacity: 1; }
+#s2 .s2-rauchfaden circle { animation: s2-rauch 5s ease-out infinite; }
+#s2 .s2-rauchfaden circle:nth-child(2) { animation-delay: -1.7s; }
+#s2 .s2-rauchfaden circle:nth-child(3) { animation-delay: -3.4s; }
+@keyframes s2-rauch { 0% { transform: translate(0, 24px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(26px, -50px); opacity: 0; } }
+#s2 .s2-fluegel { transition: transform 1.3s cubic-bezier(0.5, 0, 0.3, 1); }
+#s2 .s2-fluegel--l { transform-origin: 630px 650px; }
+#s2 .s2-fluegel--r { transform-origin: 970px 650px; }
+#s2 .s2-offen .s2-fluegel { transform: scaleX(0.16); }
+#s2 .s2-hoehlenaugen, #s2 .s2-eulenaugen, #s2 .s2-buschaugen { transform-box: fill-box; transform-origin: center; animation: s2-blinzeln 4.7s infinite; }
+#s2 .s2-hoehlenaugen { animation-delay: -2.2s; }
+#s2 .s2-buschaugen { animation-duration: 6.1s; animation-delay: -1s; }
+@keyframes s2-blinzeln { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+#s2 .s2-eule { transform-box: fill-box; transform-origin: 50% 100%; }
+#s2 .s2-eule.s2-wackelt { animation: s2-wackeln 0.28s ease-in-out 4; }
+@keyframes s2-wackeln { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+#s2 .s2-rabenkopf { transform-box: fill-box; transform-origin: 80% 80%; animation: s2-rabe 5.3s ease-in-out infinite; }
+@keyframes s2-rabe { 0%, 60%, 100% { transform: rotate(0); } 68%, 82% { transform: rotate(16deg); } }
+#s2 .s2-glocke-schwung { transform-origin: 1078px 538px; }
+#s2 .s2-glocke.s2-laeutet .s2-glocke-schwung { animation: s2-laeuten 0.3s ease-in-out 5; }
+@keyframes s2-laeuten { 25% { transform: rotate(24deg); } 75% { transform: rotate(-24deg); } }
+#s2 .s2-spuk { transition: opacity 0.7s; }
+#s2 .s2-spuk.s2-da { opacity: 1; }
+#s2 .s2-fledermaus--1 { animation: s2-flug1 17s linear infinite; }
+#s2 .s2-fledermaus--2 { animation: s2-flug2 23s linear infinite; animation-delay: -9s; }
+@keyframes s2-flug1 { 0% { transform: translate(-120px, 300px); } 30% { transform: translate(440px, 170px); } 55% { transform: translate(880px, 280px); } 100% { transform: translate(1720px, 130px); } }
+@keyframes s2-flug2 { 0% { transform: translate(1700px, 360px) scale(0.8); } 50% { transform: translate(760px, 130px) scale(0.8); } 100% { transform: translate(-100px, 250px) scale(0.8); } }
+#s2 .s2-schlag { animation: s2-schlag 0.36s ease-in-out infinite alternate; }
+@keyframes s2-schlag { from { transform: scaleY(1); } to { transform: scaleY(-0.35); } }
+#s2 .s2-nebel--1 { animation: s2-nebel 17s ease-in-out infinite alternate; }
+#s2 .s2-nebel--2 { animation: s2-nebel 23s ease-in-out infinite alternate-reverse; }
+#s2 .s2-nebel--3 { animation: s2-nebel 31s ease-in-out infinite alternate; }
+@keyframes s2-nebel { from { transform: translateX(-90px); } to { transform: translateX(110px); } }
+#s2 .s2-nebelbank, #s2 .s2-dunst { pointer-events: none; }
+#s2 .s2-gluehwuermchen circle { animation: s2-gluehen 5s ease-in-out infinite; }
+@keyframes s2-gluehen { 0%, 100% { transform: translate(0, 0); opacity: 0.2; } 30% { transform: translate(18px, -26px); opacity: 1; } 65% { transform: translate(-14px, -12px); opacity: 0.5; } }
+#s2 .s2-torvorn .s2-fledermaus, #s2 .s2-gluehwuermchen, #s2 .s2-gras { pointer-events: none; }
+
+/* ---------- Seil, Sack, Brille, Apparatur ---------- */
+#s2 .s2-seilschlinge.s2-faellt { animation: s2-schlinge 0.4s ease-out; transform-origin: 0 -220px; }
+@keyframes s2-schlinge { from { transform: scaleX(0.05) translateY(-30px); opacity: 0; } }
+#s2 .s2-seilschlinge.s2-weg { animation: s2-abfallen 0.7s ease-in forwards; }
+@keyframes s2-abfallen { to { transform: translateY(150px) rotate(9deg); opacity: 0; } }
+#s2 .s2-sack-kopf.s2-faellt { animation: s2-sackfall 0.55s cubic-bezier(0.4, 0, 0.6, 1.4); }
+@keyframes s2-sackfall { from { transform: translateY(-190px) rotate(-14deg); opacity: 0; } 20% { opacity: 1; } }
+#s2 .s2-brille-auf.s2-faellt { animation: s2-brille 0.5s cubic-bezier(0.3, 0, 0.4, 1.5); }
+@keyframes s2-brille { from { transform: translateY(-62px); opacity: 0; } }
+#s2 .s2-helmbirne { animation: s2-birne 1.3s ease-in-out infinite; }
+#s2 .s2-helmbirne:nth-of-type(2) { animation-delay: -0.4s; }
+@keyframes s2-birne { 50% { opacity: 0.35; } }
+
+/* ---------- Kerker ---------- */
+#s2 .s2-rohr-rand, #s2 .s2-rohr-glas, #s2 .s2-rohr-glanz { fill: none; stroke-linecap: round; }
+#s2 .s2-rohr-rand { stroke: #c9b070; stroke-width: 24; }
+#s2 .s2-rohr-glas { stroke: #1e3a5c; stroke-width: 18; }
+#s2 .s2-rohr-glanz { stroke: #cfeeff; stroke-width: 3; opacity: 0.55; stroke-dasharray: 26 12; transform: translateY(-4px); }
+#s2 .s2-impulse { pointer-events: none; }
+#s2 .s2-maschine .s2-rad { animation: s2-drehen 9s linear infinite; transform-origin: 0 0; }
+#s2 .s2-maschine .s2-rad--2 { animation-duration: 6s; animation-direction: reverse; }
+#s2 .s2-maschine .s2-rad--3 { animation-duration: 4.5s; }
+@keyframes s2-drehen { to { transform: rotate(360deg); } }
+#s2 .s2-nadel { transform-origin: 0 3px; transform: rotate(-52deg); animation: s2-nadel 2.4s ease-in-out infinite; }
+#s2 .s2-nadel--2 { animation-duration: 3.1s; animation-delay: -1.2s; }
+#s2 .s2-nadel--3 { animation-duration: 1.9s; animation-delay: -0.5s; }
+@keyframes s2-nadel { 0%, 100% { transform: rotate(-52deg); } 30% { transform: rotate(-18deg); } 55% { transform: rotate(-40deg); } 75% { transform: rotate(-8deg); } }
+#s2 .s2-nadel.s2-ausschlag { animation: s2-ausschlag 0.9s ease-out; }
+@keyframes s2-ausschlag { 20% { transform: rotate(64deg); } 40% { transform: rotate(20deg); } 60% { transform: rotate(52deg); } }
+#s2 .s2-lampen circle { animation: s2-birne 1.8s ease-in-out infinite; }
+#s2 .s2-lampen circle:nth-child(2) { animation-delay: -0.35s; }
+#s2 .s2-lampen circle:nth-child(3) { animation-delay: -0.7s; }
+#s2 .s2-lampen circle:nth-child(4) { animation-delay: -1.05s; }
+#s2 .s2-lampen circle:nth-child(5) { animation-delay: -1.4s; }
+#s2 .s2-kuppelschein { opacity: 0.45; animation: s2-puls 3s ease-in-out infinite; }
+@keyframes s2-puls { 50% { opacity: 0.85; } }
+#s2 .s2-grosshirn { transform-box: fill-box; transform-origin: center; animation: s2-hirnpuls 3s ease-in-out infinite; }
+@keyframes s2-hirnpuls { 50% { transform: scale(1.05); } }
+#s2 .s2-kuppel.s2-wackelt .s2-grosshirn { animation: s2-wackeln 0.2s linear 5; }
+#s2 .s2-glashirn { animation: s2-treiben 4.2s ease-in-out infinite; }
+@keyframes s2-treiben { 50% { transform: translateY(7px); } }
+#s2 .s2-glasaugen { animation: s2-treiben 5.5s ease-in-out infinite; }
+#s2 .s2-hirnglas.s2-wackelt { transform-box: fill-box; transform-origin: 50% 100%; animation: s2-wackeln 0.25s ease-in-out 3; }
+#s2 .s2-blase { animation: s2-blubb 2.2s ease-in infinite; }
+#s2 .s2-blase--2 { animation-delay: -0.9s; }
+#s2 .s2-blase--3 { animation-delay: -1.5s; }
+@keyframes s2-blubb { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+#s2 .s2-spinne-faden { transition: transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1); animation: s2-spinne 3.6s ease-in-out infinite; }
+@keyframes s2-spinne { 50% { translate: 0 18px; } }
+#s2 .s2-spinne.s2-unten .s2-spinne-faden { transform: translateY(150px); }
+#s2 .s2-maus { transform: translateY(0); transition: transform 0.5s; animation: s2-mauslugt 7s ease-in-out infinite; }
+@keyframes s2-mauslugt { 0%, 55%, 100% { translate: 0 0; } 62%, 80% { translate: 22px 4px; } }
+#s2 .s2-tropfen { animation: s2-tropfen 3.4s cubic-bezier(0.6, 0, 1, 1) infinite; pointer-events: none; }
+@keyframes s2-tropfen { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 78% { transform: translateY(655px); opacity: 1; } 80%, 100% { transform: translateY(655px); opacity: 0; } }
+#s2 .s2-tuerblatt { transform-origin: 1282px 640px; transition: transform 0.35s cubic-bezier(0.5, 0, 0.3, 1.5); }
+#s2 .s2-tuer-auf .s2-tuerblatt { transform: scaleX(0.1); }
+#s2 .s2-latte { pointer-events: none; }
+
+/* Ratte */
+#s2 .s2-r-schnauze { animation: s2-schnuppern 2.1s ease-in-out infinite; }
+@keyframes s2-schnuppern { 0%, 55%, 100% { transform: translate(0, 0); } 60%, 72% { transform: translate(-2px, -3px); } 66%, 80% { transform: translate(1px, 0); } }
+#s2 .s2-schwanz { transform-origin: 52px -20px; animation: s2-wedeln 2.8s ease-in-out infinite; }
+@keyframes s2-wedeln { 50% { transform: rotate(-9deg); } }
+#s2 .s2-r-augen { transform-box: fill-box; transform-origin: center; animation: s2-blinzeln 3.9s infinite; }
+#s2 .s2-rattenleib { transition: transform 0.18s ease-out; }
+#s2 .s2-ratte.s2-huepft .s2-rattenleib { animation: s2-huepfen 0.45s ease-out; }
+@keyframes s2-huepfen { 40% { transform: translateY(-26px) rotate(5deg); } }
+#s2 .s2-r-mund-offen, #s2 .s2-r-haar, #s2 .s2-r-rucksack, #s2 .s2-r-karte, #s2 .s2-r-seil { display: none; }
+#s2 .s2-ratte.redet .s2-r-mund-offen { display: inline; transform-box: fill-box; transform-origin: 50% 0; animation: s2-reden 0.22s ease-in-out infinite alternate; }
+@keyframes s2-reden { from { transform: scaleY(0.3); } to { transform: scaleY(1.2); } }
+#s2 .s2-r-birne { animation: s2-birne 1.1s ease-in-out infinite; }
+#s2 .s2-hatkarte .s2-r-karte { display: inline; }
+#s2 .s2-hatkarte .s2-r-pfoten { display: none; }
+#s2 .s2-getauscht .s2-r-haar, #s2 .s2-getauscht .s2-r-rucksack { display: inline; }
+#s2 .s2-getauscht .s2-r-helm { display: none; }
+
+/* Hebel */
+#s2 .s2-hebel { cursor: grab; touch-action: none; }
+#s2 .s2-hebel:active { cursor: grabbing; }
+#s2 .s2-hebelschein, #s2 .s2-hebelpfeil { display: none; }
+#s2 .s2-hebel.s2-scharf .s2-hebelschein { display: inline; animation: s2-puls 1.1s ease-in-out infinite; }
+#s2 .s2-hebel.s2-scharf .s2-hebelpfeil { display: inline; animation: s2-pfeil 0.9s ease-in-out infinite; }
+@keyframes s2-pfeil { 50% { transform: translateY(22px); } }
+#s2 .s2-hebel.s2-nein { animation: s2-zittern 0.12s linear 4; }
+@keyframes s2-zittern { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---------- Der große Brutzler ---------- */
+#s2 .s2-boegen { opacity: 0; pointer-events: none; }
+#s2 .s2-zapp .s2-boegen { opacity: 1; }
+#s2 .s2-funkt .s2-boegen { opacity: 0.7; }
+#s2 .s2-zapp .s2-rad { animation-duration: 0.7s; }
+#s2 .s2-zapp .s2-nadel { animation: s2-wild 0.22s linear infinite alternate; }
+@keyframes s2-wild { from { transform: rotate(10deg); } to { transform: rotate(70deg); } }
+#s2 .s2-zapp .s2-lampen circle { animation-duration: 0.28s; }
+#s2 .s2-zapp .s2-kuppelschein { opacity: 1; animation-duration: 0.3s; }
+#s2 .s2-zapp .s2-grosshirn { animation: s2-hirnpuls 0.22s linear infinite; }
+#s2 .s2-zapp .s2-maschine { animation: s2-zittern 0.1s linear infinite; }
+#s2 .s2-zapp .s2-maschinenschein { opacity: 0.7; }
+#s2 .s2-zapp .s2-helmbirne, #s2 .s2-zapp .s2-r-birne { animation-duration: 0.18s; }
+#s2 .s2-zapp .s2-rattenleib { animation: s2-zittern 0.09s linear infinite; }
+#s2 .s2-zapp .s2-schwanz { animation: none; transform: rotate(-34deg); }
+#s2 .s2-skelett { opacity: 0; pointer-events: none; }
+#s2 .s2-zapp .s2-skelett { animation: s2-roentgen 0.72s steps(1, end) infinite; }
+#s2 .s2-zapp .s2-skelett--ratte { animation-delay: -0.36s; }
+@keyframes s2-roentgen { 0% { opacity: 1; } 42%, 100% { opacity: 0; } }
+
+/* ---------- Danach ---------- */
+#s2 .s2-russ, #s2 .s2-schnurr, #s2 .s2-rattenkopfputz, #s2 .s2-nagerohren, #s2 .s2-nagerschwanz { display: none; }
+#s2 .s2-gebrutzelt .s2-russ, #s2 .s2-gebrutzelt .s2-schnurr { display: inline; }
+#s2 .s2-getauscht .s2-schnurr, #s2 .s2-getauscht .s2-rattenkopfputz, #s2 .s2-getauscht .s2-nagerohren, #s2 .s2-getauscht .s2-nagerschwanz { display: inline; }
+#s2 .s2-getauscht .s2-schnurr { stroke-width: 4; opacity: 1; }
+#s2 .s2-getauscht .s2-rattenkopfputz { animation: s2-schnuppern 1.4s ease-in-out infinite; }
+#s2 .s2-traum-innen { transform-origin: 650px 486px; animation: s2-traum 0.55s cubic-bezier(0.3, 0, 0.3, 1.5); }
+@keyframes s2-traum { from { transform: scale(0.1); opacity: 0; } }
+#s2 .s2-traumkaese { animation: s2-treiben 2.4s ease-in-out infinite; }
+#s2 .s2-kaeseregen, #s2 .s2-traum { pointer-events: none; }
+#s2 .s2-sitzt > .fig-boden { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #s2 .s2-zapp .s2-skelett--emil { opacity: 0; }
+}

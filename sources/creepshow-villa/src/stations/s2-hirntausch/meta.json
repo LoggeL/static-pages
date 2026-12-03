@@ -1,0 +1,29 @@
+{
+  "id": "s2",
+  "nr": 2,
+  "akt": 1,
+  "raum": "Das Tor und der Kerker",
+  "titel": "Für die Wissenschaft!",
+  "szenen": "Szenen 3 · 4",
+  "farbe": "#7aa8ff",
+  "anleitung": "Führe Emil vom Tor bis in den Kerker – und zieh dann selbst den Hebel des Hirntauschinators.",
+  "teaser": "Praktikant Emil sucht im gruseligen, tiefen Wald die Hausnummer eins – und findet Felia und Fiona. Ehe er sich versieht, spielt er „Blinde Kuh“ mit Seil und Sack und sitzt im Kerker unter einer höchst verdächtigen Apparatur. Am anderen Ende der Schläuche wartet eine Ratte. Alles nur zum Test, versteht sich.",
+  "drusilla": "Ein Schnupperpraktikum, wie reizend. Mit ein paar Schnurrhaaren schnuppert es sich auch gleich viel gründlicher.",
+  "zitate": [
+    { "wer": "Emil", "text": "Ah, jetzt verstehe ich: Wir spielen eine Runde blinde Kuh!" },
+    { "wer": "Felia", "text": "Dann bleibst du für immer gefangen im Körper eines Nagetiers." },
+    { "wer": "Viktor", "text": "Ja, Sapperlot, das hätte ich mir doch denken können." }
+  ],
+  "technik": [
+    { "art": "Licht", "text": "Q8 – Ankunft an der Villa" },
+    { "art": "Ton", "text": "Atmo Grusel" },
+    { "art": "Ton", "text": "Hausklingel" },
+    { "art": "Requisite", "text": "Landkarte und Brotdose" },
+    { "art": "Requisite", "text": "Seil und Sack" },
+    { "art": "Ton", "text": "„Paint it black“" },
+    { "art": "Technik", "text": "Kerker links öffnet sich" },
+    { "art": "Requisite", "text": "Schutzbrillen" },
+    { "art": "Ton", "text": "Einspieler „Hirntauschinator“" },
+    { "art": "Licht", "text": "Q13 – es brutzelt und blitzt" }
+  ]
+}

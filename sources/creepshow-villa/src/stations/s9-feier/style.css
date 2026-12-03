@@ -1,0 +1,73 @@
+#s9 .s9-weg { display: none; }
+
+/* Schrift auf der Bühne */
+#s9 .s9-schild { font: 700 17px var(--f-label); letter-spacing: 3px; fill: #f7dc96; }
+#s9 .s9-beauty { font: 700 29px var(--f-hand); fill: #a3174a; }
+#s9 .s9-wimpel { font: 700 24px var(--f-label); fill: #3a0d2a; }
+#s9 .s9-topper { font: 900 66px var(--f-titel); fill: url(#s9-g-gold); stroke: #4a2c08; stroke-width: 3px; paint-order: stroke; }
+#s9 .s9-zaehlertext { font: 700 18px var(--f-label); letter-spacing: 1px; fill: #f7dc96; }
+#s9 .s9-ruftext { font: 700 25px var(--f-label); letter-spacing: 2px; fill: #3a0d22; }
+#s9 .s9-urk-klein { font: 700 19px var(--f-label); letter-spacing: 4px; fill: #8a2448; }
+#s9 .s9-urk-titel { font: 700 38px var(--f-titel); fill: #3a1c20; }
+#s9 .s9-urk-text { font: 600 20px var(--f-text); fill: #3a2430; }
+#s9 .s9-urk-name { font: 700 36px var(--f-hand); fill: #8a1238; }
+#s9 .s9-urk-fein { font: italic 400 15px var(--f-text); fill: #4a3240; }
+#s9 .s9-urk-siegel { font: 900 40px var(--f-titel); fill: #fbd0c4; }
+
+/* Kerzen */
+#s9 .s9-flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: cs-flamme .45s ease-in-out infinite alternate; }
+#s9 .s9-kerze.aus .s9-flamme { display: none; }
+#s9 .s9-docht { stroke: #2a1626; stroke-width: 1.6; }
+#s9 .s9-pustet .s9-flamme { animation: s9-biegen .16s ease-in-out infinite alternate; }
+@keyframes s9-biegen { from { transform: skewX(-38deg) scale(1.05, .8); } to { transform: skewX(-52deg) scale(.9, .68); } }
+#s9 .s9-qualm { opacity: 0; animation: s9-qualm 1.8s ease-out forwards; }
+@keyframes s9-qualm { 0% { opacity: .85; transform: translateY(0) scale(.5); } 100% { opacity: 0; transform: translateY(-46px) scale(1.8); } }
+
+/* Stimmung im Saal */
+#s9 .s9-stern { animation: cs-glimmen 2.6s ease-in-out infinite; }
+#s9 .s9-pendeluhr { transform-origin: 1400px 600px; animation: s9-pendeln 2s ease-in-out infinite; }
+@keyframes s9-pendeln { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
+#s9 .s9-eulenauge { animation: s9-schielen 6s steps(1) infinite; }
+@keyframes s9-schielen { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+#s9 #s9-luester-pendel { transform-origin: 800px 0; animation: s9-leuchter 7s ease-in-out infinite; }
+@keyframes s9-leuchter { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(.8deg); } }
+#s9 #s9-luester-pendel.s9-wild { animation: s9-schaukeln 2.6s ease-out 1; }
+@keyframes s9-schaukeln { 0% { transform: rotate(0); } 12% { transform: rotate(13deg); } 30% { transform: rotate(-10deg); } 48% { transform: rotate(7deg); } 64% { transform: rotate(-5deg); } 80% { transform: rotate(2.5deg); } 100% { transform: rotate(0); } }
+#s9 .s9-spinne { animation: s9-abseilen 9s ease-in-out infinite; }
+@keyframes s9-abseilen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(46px); } }
+#s9 .s9-ballon { animation: cs-schweben 5s ease-in-out infinite; }
+#s9 .s9-ballon.s9-geplatzt { display: none; }
+#s9 .s9-glitzer { transform-box: fill-box; transform-origin: center; animation: s9-funkeln 2.2s ease-in-out infinite; }
+@keyframes s9-funkeln { 0%, 100% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+
+/* Torte */
+#s9 .s9-rumpeln { animation: s9-rumpeln 1.4s ease-in-out infinite; }
+@keyframes s9-rumpeln { 0%, 52%, 100% { transform: translate(0, 0) rotate(0); } 56% { transform: translate(-6px, -3px) rotate(-2deg); } 60% { transform: translate(7px, 0) rotate(2.2deg); } 64% { transform: translate(-6px, -5px) rotate(-1.6deg); } 68% { transform: translate(5px, 0) rotate(1.4deg); } 72% { transform: translate(0, 0); } }
+#s9 .s9-beben { animation: cs-zittern .1s linear infinite; }
+#s9 .s9-klecks { transform-box: fill-box; transform-origin: center; animation: s9-platsch .35s cubic-bezier(.2, 1.8, .5, 1) backwards; }
+@keyframes s9-platsch { from { transform: scale(0); } }
+
+/* Duell */
+#s9 #s9-takt { cursor: pointer; }
+#s9 .s9-klinge-glanz { animation: cs-glimmen 1.2s ease-in-out infinite; }
+#s9 .fig-halt.s9-degen { transition: transform .45s cubic-bezier(.34, 1.4, .5, 1); }
+
+/* Party */
+#s9 #s9-strahlen { opacity: 0; transition: opacity .8s; pointer-events: none; mix-blend-mode: screen; }
+#s9 .s9-party #s9-strahlen { opacity: .36; }
+#s9 .s9-strahl { transform-box: fill-box; transform-origin: 50% 0; animation: s9-schwenken 2.8s ease-in-out infinite alternate; }
+#s9 .s9-strahl--2 { animation-duration: 2.1s; animation-delay: -.7s; }
+#s9 .s9-strahl--3 { animation-duration: 2.5s; animation-delay: -1.4s; }
+#s9 .s9-strahl--4 { animation-duration: 1.9s; animation-delay: -.3s; }
+@keyframes s9-schwenken { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+#s9 svg:not(.s9-party) .s9-strahl { animation-play-state: paused; }
+#s9 .fig.tanzt.s9-versetzt .fig-leben { animation-delay: -.35s; }
+#s9 #s9-wind, #s9 #s9-duelschatten, #s9 #s9-scherben { pointer-events: none; }
+#s9 #s9-wind path { stroke-dasharray: 62 40; animation: s9-wehen .4s linear infinite; }
+@keyframes s9-wehen { to { stroke-dashoffset: -204; } }
+#s9 #s9-wunsch, #s9 #s9-drusilla-buehne > ellipse, #s9 #s9-drusilla-buehne > circle { pointer-events: none; }
+#s9 #s9-wunsch { animation: cs-glimmen 2s ease-in-out infinite; }
+
+/* Knöpfe */
+#s9 [data-aktion='pusten'] { min-width: 17em; }
+#s9 [data-aktion='parade'], #s9 [data-aktion='ausfall'] { min-width: 11em; min-height: 54px; touch-action: manipulation; }

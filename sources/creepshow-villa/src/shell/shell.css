@@ -1,0 +1,65 @@
+/* Prolog: Titelbild über den ganzen Bildschirm */
+.prolog { position: relative; height: 100svh; min-height: 560px; overflow: hidden; --akzent: #b48ae0; }
+.prolog .buehne__rahmen { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.prolog .buehne__volant, .prolog .buehne__rampe { display: none; }
+.prolog .buehne__vorhang { transition-duration: 2.4s; transition-delay: 0.35s; }
+.prolog.offen .buehne__vorhang--l { transform: translateX(-102%); }
+.prolog.offen .buehne__vorhang--r { transform: translateX(102%); }
+.prolog__titel { position: absolute; z-index: 4; left: 0; right: 0; top: clamp(18px, 5vh, 60px); padding: 0 16px; text-align: center; pointer-events: none; animation: prolog-auf 1.8s 0.9s both; }
+.prolog__titel > * { pointer-events: auto; }
+.prolog__ueber { margin: 0; font: 700 clamp(0.68rem, 1.6vw, 0.95rem) var(--f-label); letter-spacing: 0.24em; text-transform: uppercase; color: var(--geist); text-shadow: 0 2px 10px #000; }
+.prolog h1 {
+  margin: 0; font: 900 clamp(2.9rem, min(12vw, 17vh), 9.5rem)/1.05 var(--f-titel);
+  background: linear-gradient(180deg, #fffbe6 10%, #f7dc96 45%, #c8872a 72%, #f7dc96 92%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #3a0d22) drop-shadow(0 0 34px rgba(255, 170, 60, 0.45));
+}
+.prolog__unter { margin: 0 0 16px; font: italic 600 clamp(1rem, 2.4vw, 1.5rem) var(--f-text); text-shadow: 0 2px 10px #000, 0 0 20px #000; text-wrap: balance; }
+.prolog__eintreten { display: inline-block; text-decoration: none; line-height: 26px; }
+@keyframes prolog-auf { from { opacity: 0; transform: translateY(26px) scale(0.96); } }
+.pr-flug { animation: pr-flug 14s ease-in-out infinite; }
+@keyframes pr-flug { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(120px, -50px); } 50% { transform: translate(220px, 20px) scale(0.8); } 75% { transform: translate(60px, 60px) scale(1.1); } }
+.pr-fluegel { animation: pr-fluegel 0.34s ease-in-out infinite alternate; }
+@keyframes pr-fluegel { from { transform: scaleY(1); } to { transform: scaleY(-0.35); } }
+.pr-nebel { animation: pr-nebel 18s ease-in-out infinite alternate; }
+.pr-nebel--2 { animation-duration: 24s; animation-direction: alternate-reverse; }
+@keyframes pr-nebel { from { transform: translateX(-120px); } to { transform: translateX(140px); } }
+.pr-wolke { animation: pr-nebel 40s linear infinite alternate; }
+.pr-wolke--2 { animation-duration: 55s; animation-direction: alternate-reverse; }
+
+/* Hausplan */
+.haus__vorrede { max-width: 620px; margin: 8px auto 0; font-style: italic; }
+.haus__tipp { margin: 10px auto 0; font: 700 1.15rem var(--f-hand); color: var(--gold-hell); }
+.haus .buehne__rampe, .haus .buehne__volant { display: none; }
+.hp-name { font: 700 25px var(--f-label); fill: #281a2c; }
+.hp-schatten { opacity: 0.28; transition: opacity 0.35s; }
+.hp-rahmen { stroke: #fff3b0; stroke-width: 6; opacity: 0; transition: opacity 0.25s; }
+.hp-raum { cursor: pointer; outline: none; }
+.hp-raum:hover .hp-schatten, .hp-raum:focus-visible .hp-schatten { opacity: 0; }
+.hp-raum:hover .hp-rahmen, .hp-raum:focus-visible .hp-rahmen { opacity: 1; }
+.hp-rauch circle { animation: hp-rauch 5s ease-out infinite; }
+.hp-rauch circle:nth-child(2) { animation-delay: -1.6s; }
+.hp-rauch circle:nth-child(3) { animation-delay: -3.2s; }
+@keyframes hp-rauch { from { transform: translateY(20px); opacity: 0.8; } to { transform: translateY(-30px); opacity: 0; } }
+.haus__liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; margin: 22px auto 0; padding: 0; list-style: none; }
+.haus__liste a { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px; border: 1px solid rgba(217, 169, 78, 0.6); border-radius: 99px; background: rgba(36, 16, 49, 0.8); color: var(--papier); text-decoration: none; font: 600 0.86rem var(--f-label); }
+.haus__liste a:hover { background: var(--pflaume); }
+.haus__liste b { color: var(--gold-hell); }
+
+/* Pause und Schluss */
+.pa-schild { font-family: var(--f-titel); font-weight: 900; fill: #8a1c40; }
+.pa-zeiger { animation: pa-zeiger 8s linear infinite; }
+@keyframes pa-zeiger { to { transform: rotate(360deg); } }
+.pause a.cs-knopf, .schluss a.cs-knopf { text-decoration: none; line-height: 26px; }
+.pause [data-vonvorn], .schluss [data-vonvorn] { display: none; }
+.schluss .fig .fig-kopf, .schluss .fig .fig-groesse { transition: transform 0.45s ease-in-out; }
+.schluss .fig.verbeugt .fig-kopf { transform: translateY(46px); }
+.fuss { max-width: 760px; margin: 44px auto 0; text-align: center; font-size: 0.98rem; opacity: 0.8; }
+.fuss p { margin: 4px 0; }
+
+@media (max-width: 640px) {
+  .prolog__titel { top: 64px; }
+  .hp-name { font-size: 27px; }
+}
+@media (max-width: 640px) {
+  .prolog .blase--untertitel { bottom: 60px; }
+}

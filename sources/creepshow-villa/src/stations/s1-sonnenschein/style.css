@@ -1,0 +1,172 @@
+/* ---------- Schriften im Bühnenbild ---------- */
+#s1 .s1-welt text { pointer-events: none; }
+#s1 .s1-schildklein { font: 700 24px var(--f-label); letter-spacing: 9px; fill: #8a2438; }
+#s1 .s1-schildgross { font: 700 37px var(--f-titel); fill: #6a1a30; }
+#s1 .s1-ordnung-kopf { font: 700 10.5px var(--f-label); fill: #8a2438; }
+#s1 .s1-ordnung-text { font: 700 16px var(--f-hand); fill: #2a1a30; }
+#s1 .s1-messing { font: 700 16px var(--f-label); letter-spacing: 2px; fill: #3a200e; }
+#s1 .s1-sack { font: 700 20px var(--f-label); fill: #5a3a14; }
+#s1 .s1-klotz { font: 700 26px var(--f-label); }
+#s1 .s1-dosentext { font: 700 18px var(--f-label); fill: #6a0c24; }
+#s1 .s1-z { font-family: var(--f-hand); font-weight: 700; fill: #d8d0ff; animation: s1-zzz 3.2s ease-in-out infinite; }
+#s1 .s1-einer { font: 900 38px var(--f-titel); fill: #5a1a30; }
+#s1 .s1-med-titel { font: 700 30px var(--f-titel); fill: #fff0c0; stroke: #3a1030; stroke-width: 6px; paint-order: stroke; }
+#s1 .s1-urk-titel { font: 700 31px var(--f-titel); fill: #5a1a2a; }
+#s1 .s1-urk-name { font: 700 16px var(--f-label); fill: #3a2418; }
+#s1 .s1-urk-clara-text { font: 900 34px var(--f-titel); fill: #6a0c24; }
+#s1 .s1-urk-siegel { font: 900 26px var(--f-titel); fill: #f7dc96; }
+#s1 .s1-urk-hand { font: 700 24px var(--f-hand); fill: #2a3a6a; }
+#s1 .s1-taler { font: 900 17px var(--f-titel); fill: #8a5a14; }
+
+/* ---------- Tag und Nacht ---------- */
+#s1 .s1-nurnacht, #s1 .s1-nurtag { transition: opacity 2.6s ease, visibility 2.6s; }
+#s1 .s1-nurtag { opacity: 0; visibility: hidden; }
+#s1 .s1-tag .s1-nurtag, #s1 .s1-welt.s1-tag .s1-nurtag { opacity: 1; visibility: visible; }
+#s1 .s1-welt.s1-tag .s1-nurnacht { opacity: 0; visibility: hidden; }
+#s1 .s1-sofort * { transition: none !important; }
+#s1 .s1-vignette { transition: opacity 2.6s; }
+#s1 .s1-welt.s1-tag .s1-vignette { opacity: 0.5; }
+#s1 .s1-morgensonne { transform: translateY(150px); transition: transform 3.6s cubic-bezier(.3,.6,.3,1); }
+#s1 .s1-welt.s1-tag .s1-morgensonne { transform: translateY(0); }
+#s1 .s1-strahlen { transform-origin: 470px 372px; animation: s1-dreh 36s linear infinite; }
+#s1 .s1-regenbogen { opacity: 0; transition: opacity 3s; }
+#s1 .s1-welt.s1-tag .s1-regenbogen { opacity: 0.72; transition-delay: 1.8s; }
+#s1 .s1-huegel { transition: fill 2.6s; }
+#s1 .s1-welt.s1-tag .s1-huegel { fill: #5a9a4a; }
+#s1 .s1-bluete { transform: scale(.2); transform-origin: 370px 458px; transition: transform 1.8s cubic-bezier(.3,1.6,.5,1) 1.2s; }
+#s1 .s1-welt.s1-tag .s1-bluete { transform: scale(1); }
+#s1 .s1-schildstrahlen { transform-origin: 668px 126px; }
+#s1 .s1-welt.s1-tag .s1-schildstrahlen { animation: s1-dreh 14s linear infinite; }
+#s1 .s1-drusilla-halo { animation: s1-puls 3.4s ease-in-out infinite; transition: opacity 1s; }
+#s1 .s1-halo-weg { opacity: 0; animation: none; }
+
+/* ---------- Uhr ---------- */
+#s1 .s1-zeiger { transform-origin: 1170px 206px; transition: transform 3.2s cubic-bezier(.5,0,.3,1); }
+#s1 .s1-zeiger--h { transform: rotate(352deg); }
+#s1 .s1-zeiger--m { transform: rotate(270deg); }
+#s1 .s1-welt.s1-tag .s1-zeiger--h { transform: rotate(570deg); }
+#s1 .s1-welt.s1-tag .s1-zeiger--m { transform: rotate(2880deg); }
+#s1 .s1-uhr.s1-rast .s1-zeiger--m { animation: s1-dreh .35s linear 4; }
+#s1 .s1-uhr.s1-rast .s1-zeiger--h { animation: s1-dreh 1.4s linear 1; }
+#s1 .s1-pendel { transform-origin: 1170px 240px; animation: s1-pendel 1.6s ease-in-out infinite alternate; }
+
+/* ---------- Fenster ---------- */
+#s1 .s1-stern { animation: s1-funkeln 2.6s ease-in-out infinite; }
+#s1 .s1-wolke { animation: s1-ziehen 17s ease-in-out infinite alternate; }
+#s1 .s1-wolke--2 { animation-duration: 12s; animation-direction: alternate-reverse; }
+#s1 .s1-voegel { animation: s1-flattern 6s ease-in-out infinite alternate; }
+#s1 .s1-regen { animation: s1-regen .5s linear infinite; }
+#s1 .s1-mondgesicht { opacity: 0; transition: opacity .25s; }
+#s1 .s1-wink .s1-mondgesicht { opacity: 1; }
+#s1 .s1-eulenaugen { transform-origin: 382px 357px; animation: s1-eulenblinzeln 4.6s infinite; }
+#s1 .s1-eule.s1-huhu { animation: s1-huhu .5s ease-in-out 3; }
+#s1 .s1-fensterblitz { opacity: 0; }
+#s1 .s1-fensterblitz.s1-zuckt { animation: s1-zuckt .7s steps(1) 1; }
+#s1 .s1-hahn.s1-kraeht { animation: s1-kraeht .4s ease-in-out 4; }
+
+/* ---------- Tür ---------- */
+#s1 .s1-tuer { transform-origin: 1256px 524px; transition: transform .9s cubic-bezier(.55,0,.25,1); }
+#s1 .s1-tuer.s1-offen { transform: skewY(7deg) scaleX(.2); }
+#s1 .s1-schatten-schniebli { opacity: 0; transform: translateX(40px); transition: opacity .8s, transform 1.2s; }
+#s1 .s1-lauert .s1-schatten-schniebli { opacity: 1; transform: translateX(0); }
+
+/* ---------- Schild ---------- */
+#s1 .s1-schild { transform-origin: 780px 0; animation: s1-schaukeln 7s ease-in-out infinite; }
+#s1 .s1-schild.s1-wackelt { animation: s1-wackeln 2.4s ease-out 1; }
+
+/* ---------- Schattenspiel, Monster, Medaillon, Urkunde ---------- */
+#s1 .s1-schattenspiel { opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; }
+#s1 .s1-schattenspiel.s1-an { opacity: .88; visibility: visible; }
+#s1 .s1-m { animation: s1-fechten 1.1s ease-in-out infinite alternate; }
+#s1 .s1-m2 { animation-delay: -.45s; }
+#s1 .s1-m3 { animation-delay: -.8s; animation-name: s1-fechten-r; }
+#s1 .s1-schattenspiel.s1-marsch .s1-m { animation: s1-marsch .5s ease-in-out infinite alternate; }
+#s1 .s1-schattenspiel.s1-marsch g[fill] { animation: s1-hinaus 4.2s linear 1 both; }
+
+#s1 .s1-monster { opacity: 0; visibility: hidden; transform: translateY(190px) scale(.25); transition: transform .7s cubic-bezier(.3,1.5,.5,1), opacity .3s, visibility .7s; }
+#s1 .s1-monster.s1-auf { opacity: .96; visibility: visible; transform: translateY(-14px) scale(1.06); animation: s1-monster 1s ease-in-out .7s infinite alternate; }
+#s1 .s1-monster.s1-platzt { opacity: 0; visibility: visible; transform: translateY(-40px) scale(1.6); animation: none; transition: transform .3s, opacity .3s; }
+
+#s1 .s1-medaillon { opacity: 0; visibility: hidden; transform: scale(.3); transition: transform .6s cubic-bezier(.3,1.4,.5,1), opacity .4s, visibility .6s; }
+#s1 .s1-medaillon.s1-an { opacity: 1; visibility: visible; transform: scale(1); }
+#s1 .s1-medaillonschein { opacity: .2; transition: opacity .4s; }
+#s1 .s1-medaillon.s1-voll .s1-medaillonschein { opacity: 1; }
+#s1 .s1-hand--l { transform: translate(-48px, 0); transition: transform .12s linear; }
+#s1 .s1-hand--r { transform: translate(48px, 0); transition: transform .12s linear; }
+
+#s1 .s1-urkunde { opacity: 0; visibility: hidden; transform: scale(.7, .06); transition: transform .7s cubic-bezier(.3,1.3,.5,1), opacity .35s, visibility .7s; }
+#s1 .s1-urkunde.s1-an { opacity: 1; visibility: visible; transform: scale(1); }
+#s1 .s1-urk-clara { animation: s1-leuchten 1.2s ease-in-out infinite; }
+
+/* ---------- Kleinkram ---------- */
+#s1 .s1-weg { display: none; }
+#s1 .s1-verfolger { opacity: 0; transition: opacity .9s; }
+#s1 .s1-verfolger.s1-an { opacity: 1; }
+#s1 .s1-keks-glanz { transform-box: fill-box; transform-origin: center; animation: s1-glitzern 3.8s ease-in-out infinite; }
+#s1 .s1-keks[data-keks='2'] .s1-keks-glanz { animation-delay: -.8s; }
+#s1 .s1-keks[data-keks='3'] .s1-keks-glanz { animation-delay: -1.6s; }
+#s1 .s1-keks[data-keks='4'] .s1-keks-glanz { animation-delay: -2.4s; }
+#s1 .s1-keks[data-keks='5'] .s1-keks-glanz { animation-delay: -3.1s; }
+#s1 .s1-doseform.s1-hopst { animation: s1-hopsen .45s ease-out 1; }
+#s1 .s1-flammegruppe { transition: opacity .25s; }
+#s1 .s1-aus .s1-flammegruppe { opacity: 0; }
+#s1 .s1-schein { transition: opacity .8s; }
+#s1 .s1-schein.s1-aus { opacity: 0; }
+#s1 .s1-taenzerin { transform-origin: 716px 750px; }
+#s1 .s1-spielt .s1-taenzerin { animation: s1-pirouette 1.1s linear infinite; }
+#s1 .s1-kurbel { transform-origin: 740px 774px; }
+#s1 .s1-spielt .s1-kurbel { animation: s1-dreh .8s linear infinite; }
+#s1 .s1-maus.s1-rennt { animation: s1-rennt 3.6s ease-in-out 1; }
+#s1 .s1-lochaugen { opacity: 0; animation: s1-loch 9s infinite; }
+#s1 .s1-spinne { transition: transform 1.1s cubic-bezier(.4,1.6,.5,1); animation: s1-baumeln 5s ease-in-out infinite; transform-origin: 0 -420px; }
+#s1 .s1-spinne.s1-runter { transform: translateY(190px); animation: none; }
+#s1 .s1-fledermaus { opacity: 0; transform: translate(-100px, 200px); }
+#s1 .s1-fledermaus.s1-fliegt { animation: s1-flug 4.4s linear 1; }
+#s1 .s1-staub { animation: s1-staub 6s ease-in-out infinite; }
+#s1 .s1-tropfen { animation: s1-fallen 2.6s cubic-bezier(.55,0,1,.6) infinite; }
+#s1 .s1-ring { transform-box: fill-box; transform-origin: center; animation: s1-ring 2.6s ease-out infinite; }
+#s1 .s1-schlaefer { transform-box: fill-box; transform-origin: 50% 100%; animation: s1-atmen 3.8s ease-in-out infinite; }
+#s1 .s1-schrankaugen { transform-origin: 1450px 520px; animation: s1-eulenblinzeln 6.5s infinite; }
+#s1 .s1-pantoffel.s1-hopst, #s1 .s1-kloetze.s1-hopst { animation: s1-hopsen .5s ease-out 2; }
+#s1 .s1-rolle { transform-box: fill-box; transform-origin: center; }
+#s1 .s1-rollt .s1-rolle { animation: s1-dreh .5s linear infinite reverse; }
+#s1 .s1-bettteil.s1-holpert { animation: s1-holpern .3s linear infinite; }
+#s1 .s1-buchform { transform-box: fill-box; transform-origin: 50% 100%; }
+#s1 .s1-buch.s1-blaettert .s1-buchform { animation: s1-hopsen .45s ease-out 3; }
+#s1 .s1-muenze { pointer-events: none; }
+#s1 .regie .cs-knopf[hidden] { display: none; }
+#s1 .cs-knopf.s1-ueberspringen { background: linear-gradient(180deg, #3d1c4e, #241031); color: var(--gold-hell); box-shadow: inset 0 0 0 3px rgba(11, 6, 18, 0.6), 0 4px 0 #12081a; opacity: .85; }
+
+/* ---------- Bewegungen ---------- */
+@keyframes s1-dreh { to { transform: rotate(360deg); } }
+@keyframes s1-pendel { from { transform: rotate(9deg); } to { transform: rotate(-9deg); } }
+@keyframes s1-funkeln { 50% { opacity: .2; } }
+@keyframes s1-ziehen { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+@keyframes s1-flattern { from { transform: translate(-16px, 6px); } to { transform: translate(30px, -12px); } }
+@keyframes s1-regen { from { transform: translate(26px, -80px); } to { transform: translate(0, 0); } }
+@keyframes s1-eulenblinzeln { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes s1-huhu { 50% { transform: translateY(-9px); } }
+@keyframes s1-zuckt { 0% { opacity: 1; } 15% { opacity: 0; } 30% { opacity: 1; } 55% { opacity: 0; } 70% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes s1-kraeht { 50% { transform: translateY(-14px); } }
+@keyframes s1-schaukeln { 0%, 100% { transform: rotate(-.5deg); } 50% { transform: rotate(.7deg); } }
+@keyframes s1-wackeln { 0% { transform: rotate(0); } 12% { transform: rotate(7deg); } 30% { transform: rotate(-5.5deg); } 48% { transform: rotate(3.6deg); } 66% { transform: rotate(-2.2deg); } 82% { transform: rotate(1deg); } 100% { transform: rotate(0); } }
+@keyframes s1-fechten { from { transform: translate(-10px, 0); } to { transform: translate(16px, -10px); } }
+@keyframes s1-fechten-r { from { transform: translate(10px, 0); } to { transform: translate(-16px, -10px); } }
+@keyframes s1-marsch { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+@keyframes s1-hinaus { from { transform: translateX(200px); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(-230px); opacity: 0; } }
+@keyframes s1-monster { from { transform: translateY(-14px) scale(1.06) rotate(-3deg); } to { transform: translateY(-34px) scale(1.1) rotate(3deg); } }
+@keyframes s1-leuchten { 50% { filter: drop-shadow(0 0 10px #ffcf5a); } }
+@keyframes s1-glitzern { 0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 82% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+@keyframes s1-hopsen { 35% { transform: translateY(-14px); } 70% { transform: translateY(2px); } }
+@keyframes s1-pirouette { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes s1-rennt { 0% { transform: translate(0, 0); } 42% { transform: translate(-230px, 6px); } 46% { transform: translate(-236px, 6px) scale(-1, 1); } 88% { transform: translate(170px, -2px) scale(-1, 1); } 94% { transform: translate(176px, -2px); } 100% { transform: translate(0, 0); } }
+@keyframes s1-loch { 0%, 60%, 80%, 100% { opacity: 0; } 62%, 70%, 73%, 78% { opacity: 1; } 71.5% { opacity: 0; } }
+@keyframes s1-baumeln { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(.8deg); } }
+@keyframes s1-flug { 0% { opacity: 1; transform: translate(-60px, 260px) scale(.7); } 25% { transform: translate(380px, 120px) scale(1.1) rotate(8deg); } 50% { transform: translate(800px, 250px) scale(.9) rotate(-8deg); } 75% { transform: translate(1220px, 110px) scale(1.2) rotate(6deg); } 100% { opacity: 1; transform: translate(1680px, 220px) scale(.8); } }
+@keyframes s1-staub { 0%, 100% { transform: translate(0, 0); opacity: .25; } 50% { transform: translate(14px, -30px); opacity: .95; } }
+@keyframes s1-fallen { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 62% { transform: translateY(808px); opacity: 1; } 63%, 100% { transform: translateY(808px); opacity: 0; } }
+@keyframes s1-ring { 0%, 60% { opacity: 0; transform: scale(.2); } 64% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes s1-atmen { 50% { transform: scaleY(1.06); } }
+@keyframes s1-zzz { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@keyframes s1-puls { 50% { opacity: .45; } }
+@keyframes s1-holpern { 50% { transform: translateY(-3px); } }
