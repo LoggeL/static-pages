@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Creepshow · Die Villa Falkenstein](https://loggel.github.io/static-pages/creepshow-villa/)**: an interactive German paper theatre about the 2026 summer play of Kolpingtheater Ramsen, with nine playable key scenes. All art is hand-written SVG, all sound is synthesised in the browser. Source and build script: `sources/creepshow-villa/`.
+
 - **[Sozialpädagogik RLP · Interaktive Lernplattform](https://loggel.github.io/static-pages/sozialpaedagogik-lernen/)**: German study material for the social pedagogy modules in Rheinland-Pfalz. The lessons explain pedagogical concepts through examples from childcare, after-school care, and youth services, with practice cases, flashcards, quizzes, and references. The state curriculum provides the topic outline. App source: `sources/sozialpaedagogik-lernen/`.
 
 - **[Kindenheim 3D · Pfälzer Traktor-Welt](https://loggel.github.io/static-pages/kindenheim-3d/)**: an interactive 3D digital twin and playable tractor-driving game for Kindenheim (Rheinland-Pfalz, Germany), built from official 2026 LVermGeo RLP DGM1 LiDAR terrain, DOP20 orthophoto imagery, 5 handcrafted Blender 5.2 PBR landmarks (Evangelische Martinskirche, Rathaus, Weingut Kreutzenberger, Winzerhof &amp; Agri-Halle), 1,093 village buildings calibrated street-by-street across all 22 village streets (1,098 buildings total incl. 70 DOP20-verified infills, 290 smooth terrain-sloping stone walls/hedges/gates/cypresses &amp; drivable Kinderbach bridge), 69 aerial-matched GPU-instanced agricultural fields with breeze-sway animation (wheat, stubble, corn, sugar beets, sunflowers, meadows, wildflower strips, hedgerows, vineyard rose posts, straw stacks, Hochsitze &amp; Wegekreuze), Web Audio diesel engine, 6-checkpoint *Pfälzer Weinlese-Tour*, and a 78-shot Reality-vs.-3D benchmark suite with live perceptual diff heatmap. Editable source &amp; Blender scripts live in `sources/kindenheim-3d/`; static production bundle is published in `public/kindenheim-3d/` and `docs/kindenheim-3d/`.
@@ -86,6 +88,7 @@ The editable source for the Creepshow rehearsal planner lives in
 ## Live site
 
 - Gallery: <https://loggel.github.io/static-pages/>
+- Creepshow · Die Villa Falkenstein: <https://loggel.github.io/static-pages/creepshow-villa/>
 - Sozialpädagogik RLP Interaktive Lernplattform: <https://loggel.github.io/static-pages/sozialpaedagogik-lernen/>
 - VW Golf VII 3D-Zahnriemen-Werkstatt: <https://loggel.github.io/static-pages/golf7-zahnriemen-3d/>
 - VW Golf VII 1.6 TDI 3D Keilriemenwechsel: <https://loggel.github.io/static-pages/golf7-keilriemen-3d/>
