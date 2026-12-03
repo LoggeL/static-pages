@@ -184,7 +184,8 @@ function bauZubehoer(ctx) {
   gruppe(kopf, NASE);
   gruppe(kopf, HELM);
   // Im Kerker sitzt Emil ohne Rucksack
-  e2.querySelectorAll('.fig-ruecken > rect, path[stroke="#35552f"]').forEach(n => zeig(n, false));
+  e2.querySelectorAll('.fig-ruecken > rect, path[stroke="#35552f"], .fig-muetze').forEach(n => zeig(n, false));
+  ctx.el('emil1').querySelectorAll('.fig-muetze').forEach(n => zeig(n, false));
   ['fiona2', 'felia2', 'viktor'].forEach(id => gruppe(ctx.el(id).querySelector('.fig-kopf'), BRILLE));
 }
 
@@ -198,6 +199,7 @@ function brille(ctx, id, an, faellt) {
   const f = ctx.el(id), g = f.querySelector('.s2-brille-auf');
   zeig(g, an);
   g.classList.toggle('s2-faellt', !!faellt);
+  f.querySelectorAll('.fig-kopfbrille').forEach(n => zeig(n, !an));
   if (id === 'viktor') f.querySelectorAll('.fig-kopf > circle[cy="-396"], .fig-kopf > circle[cy="-402"], .fig-kopf > rect[y="-400"]').forEach(n => zeig(n, !an));
 }
 function seile(ctx, id, anzahl) {

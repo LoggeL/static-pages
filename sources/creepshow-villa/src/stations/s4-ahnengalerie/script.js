@@ -134,11 +134,6 @@ function augenBauen(ctx) {
         z.pupillen.push({ el, wer, ex: p.x + Number(el.dataset.seite) * p.s, ey: p.y - 343 * p.s, max: art === 'schmal' ? 4.6 : 5.4, cx: 0, cy: 0 }));
     });
   });
-  const turm = ctx.el('brunhilde').querySelector('.fig-kopf');
-  const frisur = neu('g', {}, turm);
-  frisur.innerHTML = '<path d="M-40-428q14-26 36-14q10 8-2 16q-10 4-10-5M40-436q-6-30-30-26q-16 6-8 16q9 8 14-2M-6-476q16-20 32-6M-46-408q22-20 46-8t46 0" fill="none" stroke="#5e5866" stroke-width="3.5" stroke-linecap="round"/>' +
-    [[-48, -402], [-33, -409], [-17, -411], [0, -409], [17, -411], [33, -409], [48, -402]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#fbf4e6" stroke="#a8967a" stroke-width="1.2"/>`).join('') +
-    '<circle cx="0" cy="-421" r="9" fill="#1f6a7a" stroke="#d9c28a" stroke-width="3.5"/>';
   ctx.$$('.s4-mini-pupille').forEach(el =>
     z.pupillen.push({ el, wer: 'mini', ex: Number(el.dataset.ex), ey: Number(el.dataset.ey), max: 2.6, cx: 0, cy: 0 }));
 }
