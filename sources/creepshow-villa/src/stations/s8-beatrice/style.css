@@ -1,0 +1,146 @@
+/* Station VIII – Das Pflanzenlabor */
+#s8 .s8-titel { font-family: var(--f-titel); font-weight: 900; letter-spacing: 0.04em; }
+#s8 .s8-versal { font-family: var(--f-label); font-weight: 700; letter-spacing: 0.1em; }
+#s8 .s8-hand { font-family: var(--f-hand); font-weight: 700; }
+#s8 .s8-latein { font-family: var(--f-text); font-style: italic; font-weight: 600; }
+#s8 svg text { user-select: none; pointer-events: none; }
+
+/* ---------- Szenenwechsel ---------- */
+#s8 .s8-nur-lab, #s8 .s8-nur-traum, #s8 .s8-nur-lucy, #s8 #s8-lupe { transition: opacity 0.6s, visibility 0s; }
+#s8 svg:is([data-phase='traum'], [data-phase='wach'], [data-phase='flur']) .s8-nur-lab,
+#s8 svg:not([data-phase='traum'], [data-phase='wach']) .s8-nur-traum,
+#s8 svg:not([data-lucy]) .s8-nur-lucy,
+#s8 svg:not([data-phase='labor']) #s8-lupe { opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; }
+#s8 svg[data-phase='flur'] .s8-nur-traum { transition-delay: 0.7s, 1.3s; }
+#s8 .s8-schleier { transition: opacity 1.4s, visibility 0s; }
+#s8 svg[data-phase='wach'] .s8-schleier { opacity: 0.35; }
+#s8 svg[data-phase='wach'] .s8-schlafzeichen { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+#s8 svg[data-frei] #s8-miahang, #s8 svg:not([data-frei]) .s8-mia-frei { visibility: hidden; }
+
+/* Prospekt (Eingangshalle) fährt von oben herein */
+#s8 #s8-flur { transform: translateY(-1060px); visibility: hidden; transition: transform 1.1s cubic-bezier(0.6, 0, 0.3, 1), visibility 0s 1.1s; }
+#s8 svg[data-phase='flur'] #s8-flur { transform: translateY(0); visibility: visible; transition: transform 1.1s cubic-bezier(0.6, 0, 0.3, 1), visibility 0s; }
+#s8 #s8-urkunde { transform: translate(730px, 690px); opacity: 0; transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.3s; }
+#s8 #s8-urkunde.s8-da { opacity: 1; }
+#s8 #s8-urkunde.s8-weg { transform: translate(738px, 560px) rotate(8deg); }
+#s8 #s8-urkunde.s8-lugt { transform: translate(796px, 604px) rotate(24deg); opacity: 1; }
+#s8 #s8-bild { transform-origin: 730px 372px; transition: transform 0.5s cubic-bezier(0.3, 2, 0.5, 1); }
+#s8 #s8-bild.s8-schief { transform: rotate(5deg); }
+#s8 #s8-bild.s8-lockt { animation: s8-lockt 1.5s ease-in-out infinite; }
+@keyframes s8-lockt { 50% { filter: drop-shadow(0 0 18px #ffe58a); } }
+#s8 .s8-pendel { transform-origin: 0 -408px; animation: s8-pendel 2s ease-in-out infinite alternate; }
+@keyframes s8-pendel { from { transform: rotate(7deg); } to { transform: rotate(-7deg); } }
+
+/* Handy: Spielt die Szene unten (Bett, befreite Mia), wandern die Untertitel nach oben */
+#s8 .buehne__rahmen:has(svg:is([data-phase='traum'], [data-phase='wach'], [data-frei])) .blase--untertitel { top: 8%; bottom: auto; }
+
+/* ---------- Beatrice ---------- */
+#s8 #s8-kopf, #s8 #s8-stiel, #s8 [data-aktion='topf'] { cursor: pointer; }
+#s8 #s8-kopf.klickbar:hover, #s8 #s8-stiel.klickbar:hover { filter: none; }
+#s8 .s8-blatt { transform-origin: 0 0; animation: s8-blatt 5s ease-in-out infinite; }
+@keyframes s8-blatt { 50% { transform: rotate(4.5deg) scale(1.03); } }
+#s8 .s8-tentakel { animation: s8-tentakel 4.2s ease-in-out infinite; }
+@keyframes s8-tentakel { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg) scale(1.04, 0.96); } }
+
+#s8 .s8-lid { transform: translateY(-13px); transition: transform 0.18s; }
+#s8 .s8-lidwinkel { transition: transform 0.2s; }
+#s8 .s8-auge-froh, #s8 .s8-auge-zu, #s8 .s8-traene { display: none; }
+#s8 .s8-iris { transition: transform 0.25s; }
+#s8 .s8-kopf[data-laune='hungrig'] .s8-lid { transform: translateY(-19px); }
+#s8 .s8-kopf[data-laune='hungrig'] .s8-lidwinkel--A { transform: rotate(14deg); }
+#s8 .s8-kopf[data-laune='hungrig'] .s8-lidwinkel--B { transform: rotate(-14deg); }
+#s8 .s8-kopf[data-laune='hungrig'] .s8-iris { transform: scale(1.35, 1.1); }
+#s8 .s8-kopf[data-laune='staunen'] .s8-lid { transform: translateY(-34px); }
+#s8 .s8-kopf[data-laune='staunen'] .s8-iris { transform: scale(0.65, 0.5); }
+#s8 .s8-kopf[data-laune='ekel'] .s8-lid { transform: translateY(2px); }
+#s8 .s8-kopf[data-laune='ekel'] .s8-lidwinkel--A { transform: rotate(-12deg); }
+#s8 .s8-kopf[data-laune='ekel'] .s8-lidwinkel--B { transform: rotate(12deg); }
+#s8 .s8-kopf[data-laune='traurig'] .s8-lid { transform: translateY(-2px); }
+#s8 .s8-kopf[data-laune='traurig'] .s8-lidwinkel--A { transform: rotate(-20deg); }
+#s8 .s8-kopf[data-laune='traurig'] .s8-lidwinkel--B { transform: rotate(20deg); }
+#s8 .s8-kopf[data-laune='traurig'] .s8-traene { display: inline; animation: s8-traene 1.6s ease-in infinite; }
+@keyframes s8-traene { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+#s8 .s8-kopf[data-laune='froh'] .s8-auge-froh { display: inline; }
+#s8 .s8-kopf[data-laune='schlaf'] .s8-auge-zu { display: inline; }
+
+#s8 .s8-schlecker { transform-origin: 160px 20px; transform: scale(0); transition: transform 0.25s; }
+#s8 .s8-kopf.s8-schleckt .s8-schlecker { transform: scale(1); animation: s8-schlecken 0.5s ease-in-out infinite alternate; }
+@keyframes s8-schlecken { from { transform: scale(0.9) rotate(8deg); } to { transform: scale(1.08) rotate(-14deg); } }
+
+#s8 .s8-junior-o, #s8 .s8-junior-u { transform-origin: 0 -42px; }
+#s8 .s8-junior-kopf { transform-origin: 0 -22px; animation: s8-junior 3.4s ease-in-out infinite; }
+@keyframes s8-junior { 50% { transform: rotate(9deg); } }
+#s8 .s8-zwickt .s8-junior-o { animation: s8-zwick-o 0.22s ease-in-out 4; }
+@keyframes s8-zwick-o { 50% { transform: translateY(-16px) rotate(-12deg); } }
+
+/* ---------- Seil, Messer, Lupe ---------- */
+#s8 .s8-saege { cursor: pointer; }
+#s8 .s8-saege.s8-saegt { animation: s8-saege 0.16s ease-in-out 4 alternate; }
+@keyframes s8-saege { from { transform: translateX(-18px); } to { transform: translateX(14px); } }
+#s8 .s8-blitzer { transform-origin: 668px 704px; animation: s8-blitzer 3.2s ease-in-out infinite; }
+@keyframes s8-blitzer { 0%, 70%, 100% { transform: scale(0); } 82% { transform: scale(1.2) rotate(40deg); } }
+#s8 #s8-kern { transition: stroke-width 0.25s; }
+#s8 .s8-duenn #s8-kern { animation: s8-bibbern 0.09s linear infinite; }
+@keyframes s8-bibbern { 25% { transform: translateX(-2.5px); } 75% { transform: translateX(2.5px); } }
+
+#s8 #s8-lupe { cursor: pointer; }
+#s8 #s8-lupe.klickbar:hover { filter: brightness(1.08); }
+#s8 .s8-leiter { animation: s8-leiter 1s linear infinite; }
+@keyframes s8-leiter { to { stroke-dashoffset: -18; } }
+#s8 .s8-faser-ab { display: none; }
+#s8 .s8-faser.s8-ab .s8-faser-ganz { display: none; }
+#s8 .s8-faser.s8-ab .s8-faser-ab { display: inline; }
+#s8 .s8-faser.s8-ab .s8-ende-o { animation: s8-reiss-o 0.45s cubic-bezier(0.3, 2.2, 0.5, 1) both; }
+#s8 .s8-faser.s8-ab .s8-ende-u { animation: s8-reiss-u 0.45s cubic-bezier(0.3, 2.2, 0.5, 1) both; }
+@keyframes s8-reiss-o { from { transform: translateY(18px); } to { transform: translateY(-8px); } }
+@keyframes s8-reiss-u { from { transform: translateY(-18px); } to { transform: translateY(10px); } }
+#s8 .s8-letzte .s8-lupe-seil { animation: s8-bibbern 0.1s linear infinite; }
+#s8 .s8-lupe-messer { transform: translateX(-34px); }
+#s8 .s8-lupe-messer.s8-saegt { animation: s8-lupensaege 0.16s ease-in-out 4 alternate; }
+@keyframes s8-lupensaege { from { transform: translateX(-30px); } to { transform: translateX(62px); } }
+
+#s8 #s8-puls { opacity: 0; transition: opacity 0.5s; }
+#s8 .s8-puls-flaeche.s8-pocht { animation: s8-pocht 0.5s ease-out; }
+@keyframes s8-pocht { 0% { opacity: 1; } 18% { opacity: 0.25; } 36% { opacity: 1; } 100% { opacity: 0.45; } }
+
+/* ---------- Leckerlis und Kleinkram ---------- */
+#s8 .s8-lecker, #s8 [data-aktion='junior'], #s8 #s8-wedel, #s8 [data-aktion='hirn'], #s8 [data-aktion='tafel'] { cursor: pointer; }
+#s8 .s8-lecker-bild { transition: transform 0.2s cubic-bezier(0.3, 2, 0.5, 1), opacity 0.2s; }
+#s8 .s8-lecker:hover .s8-lecker-bild { transform: translateY(-9px) rotate(-6deg) scale(1.12); }
+#s8 .s8-lecker.s8-leer .s8-lecker-bild { opacity: 0; transform: scale(0.2); }
+#s8 #s8-wedel.s8-leer { visibility: hidden; }
+#s8 #s8-klecks { transform: translate(1038px, 250px); opacity: 0; }
+#s8 #s8-klecks.s8-da { opacity: 1; animation: s8-rutschen 5.5s ease-in forwards; }
+@keyframes s8-rutschen { 0% { transform: translate(1038px, 250px) scale(1.35, 0.75); } 8% { transform: translate(1038px, 252px) scale(1); } 80% { opacity: 1; } 100% { transform: translate(1038px, 520px) scale(0.95, 1.15); opacity: 0; } }
+
+#s8 #s8-maeuschen { cursor: pointer; transition: transform 0.7s cubic-bezier(0.6, 0, 0.4, 1), opacity 0.3s 0.4s; }
+#s8 #s8-maeuschen.s8-weg { transform: translate(-70px, -52px) scale(0.8); transform-origin: 350px 954px; opacity: 0; }
+#s8 .s8-spinne { transition: transform 0.6s cubic-bezier(0.3, 1.8, 0.5, 1); animation: s8-spinne 6s ease-in-out infinite; cursor: pointer; }
+@keyframes s8-spinne { 50% { transform: translateY(26px); } }
+#s8 .s8-spinne.s8-hoch { animation: none; transform: translateY(-105px); }
+#s8 .s8-hirn { animation: s8-hirn 3s ease-in-out infinite; }
+@keyframes s8-hirn { 50% { transform: translateY(-5px); } }
+#s8 .s8-zappelt .s8-hirn { animation: s8-zappel 0.18s linear infinite; }
+@keyframes s8-zappel { 25% { transform: translate(-4px, -9px) rotate(0.6deg); } 75% { transform: translate(4px, -3px) rotate(-0.6deg); } }
+
+/* ---------- Stimmung ---------- */
+#s8 .s8-blubb { animation: s8-blubb 2.4s ease-in infinite; }
+@keyframes s8-blubb { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+#s8 .s8-fliessen { animation: s8-fliessen 1.2s linear infinite; }
+@keyframes s8-fliessen { to { stroke-dashoffset: -40; } }
+#s8 .s8-regen { animation: s8-regen 1.1s linear infinite; }
+@keyframes s8-regen { from { transform: translate(0, 0); } to { transform: translate(-225px, 700px); } }
+#s8 .s8-wolke { animation: s8-wolke 26s ease-in-out infinite alternate; }
+#s8 .s8-wolke--2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+@keyframes s8-wolke { from { transform: translateX(-40px); } to { transform: translateX(110px); } }
+#s8 .s8-fledermaus { animation: s8-fledermaus 13s linear infinite; }
+@keyframes s8-fledermaus { 0% { transform: translate(1130px, 330px); } 20% { transform: translate(960px, 280px) scale(0.9, 0.55); } 24% { transform: translate(920px, 292px); } 45% { transform: translate(720px, 190px) scale(0.8, 0.5); } 60%, 100% { transform: translate(590px, 240px) scale(0.7); } }
+#s8 .s8-lampe { animation: s8-lampe 6s ease-in-out infinite; }
+@keyframes s8-lampe { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+#s8 .s8-ranke { animation: s8-ranke 7s ease-in-out infinite; }
+@keyframes s8-ranke { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
+#s8 .s8-spore { animation: s8-spore 8s ease-in-out infinite; pointer-events: none; }
+@keyframes s8-spore { 0% { transform: translate(0, 40px); opacity: 0; } 25% { opacity: 1; } 75% { opacity: 0.8; } 100% { transform: translate(26px, -110px); opacity: 0; } }
+#s8 .s8-nebel { pointer-events: none; }
+#s8 .s8-z { animation: s8-z 3s ease-in-out infinite; }
+@keyframes s8-z { 0% { transform: translate(0, 14px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translate(14px, -26px); opacity: 0; } }

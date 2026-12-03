@@ -1,0 +1,68 @@
+#s3 .s3-schildchen { font: 700 11px var(--f-label); fill: #2b1330; letter-spacing: 0.06em; }
+#s3 .s3-band { font: 700 14px var(--f-label); fill: #5a1030; letter-spacing: 0.1em; }
+#s3 .s3-meter-titel { font: 700 12.5px var(--f-label); fill: #2a1626; letter-spacing: 0.08em; }
+#s3 .s3-meter-wort { font: 700 23px var(--f-hand); fill: #f7dc96; }
+#s3 .s3-herz-titel { font: 700 27px var(--f-titel); fill: #f7dc96; }
+#s3 .s3-herz-urteil { font: 700 24px var(--f-hand); fill: #d9fff0; }
+#s3 .s3-verdacht-titel { font: 700 16px var(--f-label); fill: #f7dc96; letter-spacing: 0.1em; }
+#s3 .s3-kille { font: 700 42px var(--f-hand); fill: #ffd2ea; stroke: #6b1238; stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; }
+#s3 .s3-note { font: 700 52px var(--f-hand); fill: #9df0c8; stroke: #12261f; stroke-width: 6px; paint-order: stroke; }
+
+/* Figuren in Bilderrahmen stehen still */
+#s3 .s3-bild .fig-leben { animation: none; }
+#s3 .s3-bild .fig-boden { display: none; }
+#s3 .s3-bild .s3-hoerner { transition: opacity 0.2s; }
+
+#s3 .s3-fig { transition: opacity 0.6s; }
+#s3 .s3-fig.s3-fort { opacity: 0; pointer-events: none; }
+
+#s3 .s3-meter, #s3 .s3-herz, #s3 .s3-verdacht { transition: opacity 0.35s, visibility 0.35s; }
+#s3 .s3-weg { opacity: 0; visibility: hidden; }
+#s3 .s3-meter.s3-heiss .s3-meter-innen { animation: s3-wackeln 0.12s linear infinite; }
+@keyframes s3-wackeln { 25% { transform: translate(-3px, 1px) rotate(-1.5deg); } 75% { transform: translate(3px, -1px) rotate(1.5deg); } }
+
+#s3 .s3-dunkel { transition: opacity 0.5s; }
+#s3 .s3-halo { transition: opacity 0.4s; }
+
+/* Kronleuchter */
+#s3 .s3-pendel { animation: s3-pendel 2.9s ease-in-out infinite alternate; }
+@keyframes s3-pendel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+#s3 .s3-zappelt .s3-pendel { animation-duration: 0.19s; }
+#s3 .s3-funkel { animation: s3-funkel 2.7s ease-in-out infinite; transform: scale(0); }
+@keyframes s3-funkel { 0%, 62%, 100% { transform: scale(0) rotate(0); opacity: 0; } 80% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
+#s3 .s3-glut { animation: cs-glimmen 2.2s ease-in-out infinite; }
+#s3 .s3-erloschen .s3-licht { display: none; }
+#s3 .s3-erloschen .s3-funkel { display: none; }
+#s3 .s3-erloschen .s3-pendel { animation-duration: 5s; }
+#s3 .s3-heil-nur { transition: opacity 0.2s; }
+#s3 .s3-erloschen .s3-heil-nur { opacity: 0; }
+
+/* Falke, Fenster, Pflanze */
+#s3 .s3-fluegel { transform-origin: 0 0; }
+#s3 .s3-flattert .s3-fluegel--l { animation: s3-flap-l 0.22s ease-in-out 6 alternate; }
+#s3 .s3-flattert .s3-fluegel--r { animation: s3-flap-r 0.22s ease-in-out 6 alternate; }
+@keyframes s3-flap-l { to { transform: rotate(-34deg); } }
+@keyframes s3-flap-r { to { transform: rotate(34deg); } }
+#s3 .s3-fledermaus { animation: s3-flug 13s linear infinite; }
+#s3 .s3-fledermaus--2 { animation: s3-flug2 9s linear -4s infinite; }
+@keyframes s3-flug {
+  0% { transform: translate(610px, 250px); } 25% { transform: translate(720px, 205px) scale(0.8); }
+  50% { transform: translate(830px, 285px); } 75% { transform: translate(930px, 215px) scale(1.15); } 100% { transform: translate(1000px, 260px); }
+}
+@keyframes s3-flug2 {
+  0% { transform: translate(980px, 360px); } 35% { transform: translate(850px, 320px) scale(0.75); }
+  70% { transform: translate(730px, 385px); } 100% { transform: translate(610px, 310px); }
+}
+#s3 .s3-wolke { animation: s3-wolke 19s ease-in-out infinite alternate; }
+@keyframes s3-wolke { from { transform: translateX(-70px); } to { transform: translateX(120px); } }
+#s3 .s3-palme { transform-origin: 0 -150px; animation: s3-palme 6s ease-in-out infinite alternate; }
+@keyframes s3-palme { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+#s3 .s3-maus { animation: s3-schnuppern 3.4s ease-in-out infinite; }
+@keyframes s3-schnuppern { 0%, 70%, 100% { transform: translate(0, 0); } 75% { transform: translate(-6px, -2px); } 80% { transform: translate(-2px, 0); } 85% { transform: translate(-7px, -2px); } }
+
+/* Halteknopf */
+#s3 .s3-halteknopf { min-height: 58px; padding-inline: 30px; font-size: 0.98rem; }
+#s3 .s3-halteknopf.s3-gedrueckt { transform: translateY(4px) scale(0.98); filter: saturate(1.4) brightness(1.1); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 40px rgba(255, 90, 150, 0.8); }
+
+#s3 .s3-liegt .fig-boden { display: none; }
+#s3 .s3-luster:hover, #s3 [data-aktion='fenster']:hover { filter: none; }

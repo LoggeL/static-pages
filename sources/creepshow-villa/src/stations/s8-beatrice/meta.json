@@ -1,0 +1,28 @@
+{
+  "id": "s8",
+  "nr": 8,
+  "akt": 2,
+  "raum": "Das Pflanzenlabor",
+  "titel": "Das große grüne Monster",
+  "szenen": "Szenen 13 · 16 · 21 · 25",
+  "farbe": "#6fd66a",
+  "anleitung": "Weck Mia aus ihrem Alptraum, versteck die Urkunde – und schneide dann Faser für Faser das Seil an. Beatrice nimmt auch Leckerlis.",
+  "teaser": "Immer wieder träumt Mia von einem riesigen grünen Monster, das sie fressen will. Als sie Claras Abstammungsurkunde hinter einem Bild versteckt, schnappen Felia und Fiona zu, denn Lucy will das „kleine Anhängsel“ verschwinden sehen. Kurz darauf baumelt Mia im Labor über Beatrice, und Fiona greift zum Messer.",
+  "drusilla": "Niemand kann sagen, ich hätte die Kleine nicht gewarnt. Wer in diesem Haus einer Zimmerpflanze einen Vornamen gibt, hat meist schon den Speiseplan gemacht.",
+  "zitate": [
+    { "wer": "Mia", "text": "Meine Alpträume, alles war wahr. Das grüne Monster!" },
+    { "wer": "Fiona", "text": "Das ist eine Kannibalia Fressaria. Wir haben sie liebevoll ‚Beatrice‘ getauft." },
+    { "wer": "Lucy", "text": "Planänderung: Sie hat etwas sehr Wertvolles. Ihr könnt sie leider nicht verfüttern." }
+  ],
+  "technik": [
+    { "art": "Licht", "text": "Q39" },
+    { "art": "Ton", "text": "Uhrenschlag" },
+    { "art": "Requisite", "text": "Urkunde" },
+    { "art": "Licht", "text": "Q57 · Q58" },
+    { "art": "Requisite", "text": "Seil" },
+    { "art": "Technik", "text": "Raum Rechts (Labor) öffnen" },
+    { "art": "Ton", "text": "Einspieler „Dentist“" },
+    { "art": "Requisite", "text": "Messer" },
+    { "art": "Licht", "text": "Q69 · Q70" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "s3",
+  "nr": 3,
+  "akt": 1,
+  "raum": "Die Eingangshalle",
+  "titel": "Ein Unfall unter Kristall",
+  "szenen": "Szenen 5 · 6 · 8",
+  "farbe": "#f0c04a",
+  "anleitung": "Lass Lucy ans Seil, halte den Knopf gedrückt, solange Wilson es aushält, massiere im Takt – und bring den Anwalt vor dem Grafen zum Tanzen.",
+  "teaser": "In der großen Halle der Villa schließt der fast 110-jährige Graf Thaddäus seine neu entdeckte Enkelin Clara in die Arme. Lucy, bisher Alleinerbin, ist weniger gerührt und löst das Seil des Kronleuchters. Wilson fängt es gerade noch – doch dann: Kille, kille, kille. Getroffen wird ausgerechnet der Anwalt.",
+  "drusilla": "In diesem Haus passieren Unfälle mit bemerkenswerter Pünktlichkeit. Man könnte die Standuhr danach stellen – wenn nicht auch sie schon einem zum Opfer gefallen wäre.",
+  "zitate": [
+    { "wer": "Lucy", "text": "Wilson, würdet ihr bitte den Kronleuchter loslassen?" },
+    { "wer": "Wilson", "text": "Ihr seid doch irre! Und das will bei dieser Familie etwas heißen." },
+    { "wer": "Lucy", "text": "Ich, … ich meine, wir tanzen?" }
+  ],
+  "technik": [
+    { "art": "Licht", "text": "Q16 · Der Graf auf der Treppe" },
+    { "art": "Ton", "text": "Material Girl" },
+    { "art": "Ton", "text": "Blitz und Donner" },
+    { "art": "Ton", "text": "Auto" },
+    { "art": "Requisite", "text": "Aktenkoffer & Gepäck" },
+    { "art": "Licht", "text": "Q25 · Kille, kille, kille" },
+    { "art": "Ton", "text": "It’s a Hard Knock Life" },
+    { "art": "Licht", "text": "Q26" },
+    { "art": "Technik", "text": "Kronleuchter hochziehen" }
+  ]
+}

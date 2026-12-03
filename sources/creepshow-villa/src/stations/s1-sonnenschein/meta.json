@@ -1,0 +1,29 @@
+{
+  "id": "s1",
+  "nr": 1,
+  "akt": 1,
+  "raum": "Waisenhaus „Haus Sonnenschein“",
+  "titel": "Zwei Betten und ein Versprechen",
+  "szenen": "Szenen 1 · 2",
+  "farbe": "#e9a23b",
+  "anleitung": "Zieh die Spieluhr auf und spiel dich durch sechs Bilder: lauschen, fechten, schwören, die Sonne aufgehen lassen. Und irgendwo sind fünf Kekse versteckt.",
+  "teaser": "Nachts im Waisenhaus: Mia hat Kekse stibitzt, Herr Schniebli poltert, und Clara verspricht, ihre kleine Freundin niemals zurückzulassen. Während die beiden von Musketieren träumen, macht der Direktor im Nebenzimmer ein glänzendes Geschäft. Am Morgen steht ein Anwalt mit einer Abstammungsurkunde vor dem Bett.",
+  "drusilla": "Ein Haus mit so viel Sonne im Namen muss irgendwo Schatten haben. Ich habe nachgesehen: Er sitzt in der Direktion und raucht Zigarre.",
+  "zitate": [
+    { "wer": "Mia", "text": "Das ist eine Beleidigung, ich fordere dich zum Duell." },
+    { "wer": "Clara", "text": "Ich lass dich hier nicht zurück." },
+    { "wer": "Herr Schniebli", "text": "Für das Wohl der Kinder natürlich!" }
+  ],
+  "technik": [
+    { "art": "Ton", "text": "Spieluhr, dann Donner und Blitz" },
+    { "art": "Requisite", "text": "Mias Keksdose" },
+    { "art": "Licht", "text": "Q2 · Kekse und Buch" },
+    { "art": "Requisite", "text": "Schnieblis Zigarre" },
+    { "art": "Technik", "text": "Schild „Haus Sonnenschein“" },
+    { "art": "Licht", "text": "Q4 · Verfolger, Blitz und Donner" },
+    { "art": "Licht", "text": "Q6 · Der Morgen" },
+    { "art": "Ton", "text": "Vogelgezwitscher" },
+    { "art": "Requisite", "text": "Aktenkoffer mit Urkunde" },
+    { "art": "Ton", "text": "„It’s a Hard Knock Life“" }
+  ]
+}

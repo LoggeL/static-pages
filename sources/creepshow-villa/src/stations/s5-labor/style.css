@@ -1,0 +1,80 @@
+/* Station V: Viktors Labor */
+
+/* Figuren */
+#s5 .s5-liegt .fig-boden { opacity: 0; }
+#s5 .s5-starr .fig-leben { animation: none; }
+#s5 .fig.s5-wirbel > .fig-flip { animation: s5-wirbel 0.32s linear infinite; }
+@keyframes s5-wirbel { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.08); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-0.08); } 100% { transform: scaleX(1); } }
+
+/* Sarkophagdeckel schwingt um die linke Kante */
+#s5 .s5-deckel { transform-origin: -100px -230px; }
+
+/* Blubbern, Schweben, Blicken */
+#s5 .s5-blubb { opacity: 0; animation: s5-blubb 2s linear infinite; }
+@keyframes s5-blubb { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.95; } 85% { opacity: 0.7; } 100% { transform: translateY(var(--hub, -60px)); opacity: 0; } }
+#s5 .s5-schwebt { animation: s5-schwebt 3.4s ease-in-out infinite; }
+@keyframes s5-schwebt { 50% { transform: translateY(-6px); } }
+#s5 .s5-blick { animation: s5-blick 6.4s ease-in-out infinite; }
+@keyframes s5-blick { 0%, 18% { transform: translate(-5px, 1px); } 24%, 46% { transform: translate(5px, -2px); } 52%, 70% { transform: translate(1px, 5px); } 76%, 100% { transform: translate(-5px, 1px); } }
+
+/* Fenster */
+#s5 .s5-wolke { animation: s5-wolke 19s ease-in-out infinite alternate; }
+#s5 .s5-wolke--2 { animation-duration: 27s; animation-direction: alternate-reverse; }
+@keyframes s5-wolke { from { transform: translateX(-26px); } to { transform: translateX(150px); } }
+#s5 .s5-flatter { transform-box: fill-box; transform-origin: center; animation: s5-flatter 3.1s ease-in-out infinite; }
+@keyframes s5-flatter { 0%, 100% { transform: translate(0, 0) scale(1, 1); } 20% { transform: translate(14px, -10px) scale(1, 0.6); } 40% { transform: translate(28px, 2px) scale(1, 1); } 60% { transform: translate(8px, 12px) scale(1, 0.6); } 80% { transform: translate(-12px, 2px) scale(1, 1); } }
+
+/* Kulisse */
+#s5 .s5-pendel { transform-origin: 1068px 40px; animation: s5-pendel 7s ease-in-out infinite; }
+@keyframes s5-pendel { 0%, 100% { transform: rotate(-0.9deg); } 50% { transform: rotate(0.9deg); } }
+#s5 .s5-baumelt { transform-origin: 262px 372px; animation: s5-pendel 5.5s ease-in-out infinite; }
+#s5 .s5-spinne { animation: s5-spinne 6s ease-in-out infinite; }
+@keyframes s5-spinne { 50% { transform: translateY(34px); } }
+#s5 .s5-spinne.s5-faellt { animation: s5-faellt 1.6s cubic-bezier(0.3, 0, 0.4, 1) 1; }
+@keyframes s5-faellt { 0% { transform: translateY(0); } 40% { transform: translateY(170px); } 55% { transform: translateY(130px); } 70% { transform: translateY(156px); } 100% { transform: translateY(0); } }
+#s5 .s5-sekunde { animation: s5-dreh 60s steps(60) infinite; }
+@keyframes s5-dreh { to { transform: rotate(360deg); } }
+#s5 .s5-dampf { animation: s5-dampf 2.8s ease-in-out infinite; }
+@keyframes s5-dampf { 0% { transform: translateY(14px); opacity: 0.3; } 50% { opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
+
+/* Pflanze, Krokodil */
+#s5 .s5-pflanzenkopf { transform-origin: 1090px 466px; animation: s5-pflanze 4.4s ease-in-out infinite; }
+@keyframes s5-pflanze { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+#s5 .s5-kiefer { transform-origin: 1052px 438px; }
+#s5 .s5-kiefer--oben { animation: s5-gaehnen 5.2s ease-in-out infinite; }
+@keyframes s5-gaehnen { 0%, 60%, 100% { transform: rotate(0); } 74% { transform: rotate(-17deg); } 84% { transform: rotate(-15deg); } 87% { transform: rotate(1deg); } }
+#s5 .s5-schnappt .s5-pflanzenkopf { animation: s5-biss 0.8s ease-in-out 1; }
+@keyframes s5-biss { 20% { transform: rotate(-18deg) scale(1.05); } 45% { transform: rotate(14deg) scale(1.35); } 70% { transform: rotate(-6deg) scale(1.1); } }
+#s5 .s5-schnappt .s5-kiefer--oben { animation: s5-schnapp 0.8s linear 1; }
+@keyframes s5-schnapp { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-34deg); } 45% { transform: rotate(2deg); } 62% { transform: rotate(-24deg); } 76% { transform: rotate(2deg); } }
+
+/* Motte lugt aus der Tonne */
+#s5 .s5-spaeher { animation: s5-spaehen 5.8s ease-in-out infinite; }
+@keyframes s5-spaehen { 0%, 52%, 100% { transform: translateY(0); } 60%, 74% { transform: translateY(46px); } 82% { transform: translateY(0); } }
+
+/* Maus */
+#s5 .s5-zurueck > * { transform: scaleX(-1); }
+
+/* Herzmonitor */
+#s5 .s5-puls { animation: s5-puls 1.15s linear infinite; }
+@keyframes s5-puls { from { transform: translateX(0); } to { transform: translateX(73px); } }
+
+/* Anzeigen */
+#s5 .s5-lampe { animation: cs-glimmen 1.4s ease-in-out infinite; }
+#s5 #s5-lampe1 { animation-delay: -0.45s; }
+#s5 #s5-lampe2 { animation-delay: -0.9s; }
+#s5 .s5-bannerrein { transform-origin: 800px 181px; animation: s5-banner 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes s5-banner { from { transform: scale(0.3) rotate(-4deg); opacity: 0; } }
+#s5 .s5-platte { animation: s5-dreh 1.8s linear infinite; }
+#s5 .s5-note { animation: s5-schwebt 0.8s ease-in-out infinite; }
+
+/* Wind vom Palmwedel, Esel, Herz */
+#s5 .s5-windlinien path { stroke-dasharray: 26 34; animation: s5-wind 0.5s linear infinite; }
+@keyframes s5-wind { to { stroke-dashoffset: -60; } }
+#s5 .s5-ohr { transform-origin: -20px -76px; animation: s5-ohr 1.3s ease-in-out infinite; }
+#s5 .s5-ohr--2 { transform-origin: 22px -74px; animation-delay: -0.5s; }
+@keyframes s5-ohr { 50% { transform: rotate(9deg); } }
+#s5 .s5-herzpuls { transform-origin: 800px 520px; animation: s5-herz 1.1s ease-in-out infinite; }
+@keyframes s5-herz { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.06); } 28% { transform: scale(0.99); } }
+
+#s5 #s5-pyramiden { pointer-events: none; }

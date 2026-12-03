@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="pa-samt" x1="0" x2="1" spreadMethod="repeat" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#3f0a22"/><stop offset=".5" stop-color="#8e1c48"/><stop offset="1" stop-color="#3f0a22"/></linearGradient>
+  <radialGradient id="pa-spot" cx=".5" cy=".38" r=".55"><stop offset="0" stop-color="#ffe6a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="1000" fill="#2a0718"/>
+<g fill="url(#pa-samt)"><rect width="200" height="780"/><rect x="200" width="200" height="780"/><rect x="400" width="200" height="780"/><rect x="600" width="200" height="780"/><rect x="800" width="200" height="780"/><rect x="1000" width="200" height="780"/><rect x="1200" width="200" height="780"/><rect x="1400" width="200" height="780"/></g>
+<path d="M0 760 Q100 800 200 760 T400 760 T600 760 T800 760 T1000 760 T1200 760 T1400 760 T1600 760" fill="none" stroke="#d9a94e" stroke-width="12"/>
+<rect y="778" width="1600" height="222" fill="#3a2114"/>
+<path d="M0 820 H1600 M0 876 H1600 M0 944 H1600" stroke="#241208" stroke-width="4"/>
+<rect width="1600" height="1000" fill="url(#pa-spot)"/>
+<g class="cs-wiegen">
+  <path d="M640 40 L668 190 M960 40 L932 190" stroke="#d9a94e" stroke-width="5"/>
+  <rect x="560" y="188" width="480" height="170" rx="22" fill="#f1e4c6" stroke="#d9a94e" stroke-width="10"/>
+  <rect x="580" y="208" width="440" height="130" rx="12" fill="none" stroke="#8a2448" stroke-width="3"/>
+  <text x="800" y="306" text-anchor="middle" font-size="104" class="pa-schild">PAUSE</text>
+</g>
+<g transform="translate(800 470)">
+  <circle r="58" fill="#f1e4c6" stroke="#d9a94e" stroke-width="9"/>
+  <path d="M0 -44 v8 M0 36 v8 M-44 0 h8 M36 0 h8" stroke="#281a2c" stroke-width="4"/>
+  <path d="M0 0 L0 -34" stroke="#281a2c" stroke-width="5" stroke-linecap="round" class="pa-zeiger"/>
+  <path d="M0 0 L22 8" stroke="#281a2c" stroke-width="7" stroke-linecap="round"/>
+  <circle r="5" fill="#a3213a"/>
+</g>
+<g data-figur="drusilla" data-id="drusilla" data-x="420" data-y="880" data-s="0.95" data-mood="froh" data-arm-r="72" data-halt-r="tablett"></g>
+<g data-figur="jacques" data-id="jacques" data-x="1118" data-y="890" data-s="0.95" data-mood="neutral"></g>
+<g data-id="buffet">
+  <path d="M580 752 H1020 L1052 920 H548 Z" fill="#f4ead8"/>
+  <path d="M580 752 H1020" stroke="#c9a46a" stroke-width="10"/>
+  <path d="M552 900 q30 34 62 0 t62 0 t62 0 t62 0 t62 0 t62 0 t62 0 t66 0" fill="none" stroke="#a3213a" stroke-width="8"/>
+  <g fill="none" stroke="#a8682a" stroke-width="13" stroke-linecap="round"><path d="M640 742 C600 700 640 672 668 708 C696 672 736 700 696 742 C680 752 656 730 650 716 M696 742 C656 752 656 740 686 716"/></g>
+  <path d="M760 744 L860 744 L860 694 L760 724 Z" fill="#f6c845" stroke="#a8781c" stroke-width="4"/><circle cx="808" cy="728" r="9" fill="#d9a521"/><circle cx="838" cy="714" r="6" fill="#d9a521"/><circle cx="786" cy="736" r="5" fill="#d9a521"/>
+  <g fill="#c8f0ff" stroke="#fff" stroke-width="3" opacity=".9"><path d="M900 680 h34 l-6 38 q-11 8 -22 0 Z M950 680 h34 l-6 38 q-11 8 -22 0 Z"/><path d="M917 722 v22 M967 722 v22 M902 746 h30 M952 746 h30" fill="none"/></g>
+</g>
+<g data-id="emil-gruppe"><g data-figur="emil" data-id="emil" data-x="1420" data-y="900" data-s="0.9" data-mood="schlau" data-flip></g></g>
+</svg>

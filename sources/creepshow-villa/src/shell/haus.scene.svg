@@ -1,0 +1,121 @@
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="hp-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2a"/><stop offset="1" stop-color="#4a2258"/></linearGradient>
+  <radialGradient id="hp-schein"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
+  <pattern id="hp-tapete" width="34" height="46" patternUnits="userSpaceOnUse"><path d="M17 6 q9 12 0 22 q-9 -10 0 -22 Z M0 32 q6 7 0 14 M34 32 q-6 7 0 14" fill="#fff" opacity=".07"/></pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#hp-himmel)"/>
+<circle cx="622.8" cy="7.4" r="1.4" fill="#fdf3d8" opacity="0.6"/><circle cx="1282.1" cy="492.3" r="0.9" fill="#fdf3d8" opacity="0.6"/><circle cx="914.8" cy="380.6" r="1" fill="#fdf3d8" opacity="0.4"/><circle cx="646.5" cy="26.9" r="1.2" fill="#fdf3d8" opacity="0.7"/><circle cx="297.5" cy="581.4" r="2.2" fill="#fdf3d8" opacity="0.6"/><circle cx="253.3" cy="252.6" r="1.9" fill="#fdf3d8" opacity="0.5"/><circle cx="698.3" cy="185.1" r="1.4" fill="#fdf3d8" opacity="0.4"/><circle cx="11.3" cy="131.9" r="1.8" fill="#fdf3d8" opacity="0.7"/><circle cx="50.2" cy="564.2" r="0.9" fill="#fdf3d8" opacity="0.4"/><circle cx="1158.7" cy="410" r="1.9" fill="#fdf3d8" opacity="0.6"/><circle cx="1504.4" cy="35.4" r="1.2" fill="#fdf3d8" opacity="0.4"/><circle cx="586.5" cy="196.1" r="1.1" fill="#fdf3d8" opacity="0.3"/><circle cx="246.6" cy="306.1" r="2.4" fill="#fdf3d8" opacity="0.4"/><circle cx="825" cy="377.4" r="1" fill="#fdf3d8" opacity="0.9"/><circle cx="1080" cy="433.7" r="2.3" fill="#fdf3d8" opacity="0.7"/><circle cx="235.7" cy="231.3" r="1.5" fill="#fdf3d8" opacity="0.5"/><circle cx="238.2" cy="243.2" r="2.1" fill="#fdf3d8" opacity="0.7"/><circle cx="1085.3" cy="487.8" r="2.2" fill="#fdf3d8" opacity="0.6"/><circle cx="5" cy="206.1" r="2.3" fill="#fdf3d8" opacity="0.7"/><circle cx="1178.8" cy="498.7" r="1.4" fill="#fdf3d8" opacity="0.8"/><circle cx="577.3" cy="322.1" r="0.8" fill="#fdf3d8" opacity="0.6"/><circle cx="3.4" cy="308.7" r="1.6" fill="#fdf3d8" opacity="0.5"/><circle cx="248.2" cy="298.6" r="1.1" fill="#fdf3d8" opacity="0.6"/><circle cx="161.4" cy="14" r="2" fill="#fdf3d8" opacity="0.6"/><circle cx="1291.7" cy="514.3" r="1.9" fill="#fdf3d8" opacity="0.7"/><circle cx="1334.9" cy="231.9" r="2.3" fill="#fdf3d8" opacity="0.5"/><circle cx="598.1" cy="17.9" r="0.9" fill="#fdf3d8" opacity="0.4"/><circle cx="48.2" cy="346.5" r="1.9" fill="#fdf3d8" opacity="0.4"/><circle cx="10.1" cy="24.9" r="1.9" fill="#fdf3d8" opacity="0.9"/><circle cx="1418.3" cy="491.5" r="2.3" fill="#fdf3d8" opacity="0.7"/><circle cx="885.9" cy="371.8" r="0.9" fill="#fdf3d8" opacity="0.5"/><circle cx="757.4" cy="315.3" r="1.6" fill="#fdf3d8" opacity="0.7"/><circle cx="1026.5" cy="302.2" r="2" fill="#fdf3d8" opacity="0.5"/><circle cx="1368.2" cy="8.6" r="0.9" fill="#fdf3d8" opacity="0.7"/><circle cx="1568.9" cy="121.7" r="0.8" fill="#fdf3d8" opacity="0.4"/><circle cx="62.6" cy="267.5" r="1.9" fill="#fdf3d8" opacity="0.7"/><circle cx="657.9" cy="509.4" r="0.9" fill="#fdf3d8" opacity="0.8"/><circle cx="1393.2" cy="265.4" r="1.3" fill="#fdf3d8" opacity="0.4"/><circle cx="1020.3" cy="54.7" r="1.3" fill="#fdf3d8" opacity="0.7"/><circle cx="129.1" cy="338.5" r="2.3" fill="#fdf3d8" opacity="0.3"/><circle cx="1454.3" cy="146.6" r="1.8" fill="#fdf3d8" opacity="0.3"/><circle cx="1430.9" cy="374" r="1.2" fill="#fdf3d8" opacity="0.7"/><circle cx="560.5" cy="310.2" r="1.5" fill="#fdf3d8" opacity="0.9"/><circle cx="1313.1" cy="574.7" r="2.2" fill="#fdf3d8" opacity="0.3"/><circle cx="429.4" cy="301.6" r="1.7" fill="#fdf3d8" opacity="0.4"/><circle cx="933.3" cy="144.8" r="1.4" fill="#fdf3d8" opacity="0.7"/><circle cx="1344.8" cy="212" r="1" fill="#fdf3d8" opacity="0.4"/><circle cx="381.1" cy="29.5" r="2.3" fill="#fdf3d8" opacity="0.7"/><circle cx="1051.5" cy="500.2" r="0.9" fill="#fdf3d8" opacity="0.7"/><circle cx="1398.8" cy="79.4" r="1.5" fill="#fdf3d8" opacity="0.5"/><circle cx="1238.5" cy="396.9" r="2.3" fill="#fdf3d8" opacity="0.3"/><circle cx="213.1" cy="515.7" r="2.1" fill="#fdf3d8" opacity="0.7"/><circle cx="181" cy="300.7" r="1.5" fill="#fdf3d8" opacity="0.7"/><circle cx="1038.4" cy="158.4" r="0.9" fill="#fdf3d8" opacity="0.4"/><circle cx="681.2" cy="562" r="1.9" fill="#fdf3d8" opacity="0.8"/><circle cx="1459.3" cy="512.8" r="2" fill="#fdf3d8" opacity="0.5"/><circle cx="1093.2" cy="451" r="2" fill="#fdf3d8" opacity="0.6"/><circle cx="1024.4" cy="421.6" r="1.7" fill="#fdf3d8" opacity="0.4"/><circle cx="1411.6" cy="437.3" r="1.1" fill="#fdf3d8" opacity="0.5"/><circle cx="225.1" cy="511.2" r="1.1" fill="#fdf3d8" opacity="0.5"/><circle cx="1393.2" cy="420.9" r="2" fill="#fdf3d8" opacity="0.4"/><circle cx="1074.3" cy="485.5" r="0.8" fill="#fdf3d8" opacity="0.7"/><circle cx="642" cy="109.1" r="0.8" fill="#fdf3d8" opacity="0.4"/><circle cx="735.6" cy="591.3" r="1.8" fill="#fdf3d8" opacity="0.7"/><circle cx="56" cy="251.8" r="1.1" fill="#fdf3d8" opacity="0.9"/><circle cx="157.4" cy="141" r="1.8" fill="#fdf3d8" opacity="0.5"/><circle cx="1515.1" cy="95.5" r="1.2" fill="#fdf3d8" opacity="0.8"/><circle cx="656.8" cy="591.2" r="1.2" fill="#fdf3d8" opacity="0.3"/><circle cx="1312.3" cy="253.3" r="1.4" fill="#fdf3d8" opacity="0.8"/><circle cx="1007.7" cy="426.1" r="1.9" fill="#fdf3d8" opacity="0.5"/><circle cx="1423.4" cy="438" r="0.8" fill="#fdf3d8" opacity="0.6"/><circle cx="78.5" cy="286.4" r="1.4" fill="#fdf3d8" opacity="0.7"/><circle cx="783.4" cy="8.3" r="2.3" fill="#fdf3d8" opacity="0.8"/><circle cx="1235.8" cy="307.8" r="1.7" fill="#fdf3d8" opacity="0.6"/><circle cx="1096.3" cy="497.3" r="1.3" fill="#fdf3d8" opacity="0.7"/><circle cx="1509" cy="424.2" r="2" fill="#fdf3d8" opacity="0.8"/><circle cx="1121.6" cy="518.5" r="1" fill="#fdf3d8" opacity="0.6"/><circle cx="653.6" cy="564.5" r="1.1" fill="#fdf3d8" opacity="0.7"/><circle cx="505.4" cy="316.1" r="1.5" fill="#fdf3d8" opacity="0.3"/><circle cx="1063.3" cy="40.1" r="1.5" fill="#fdf3d8" opacity="0.4"/><circle cx="71.4" cy="110.3" r="1.7" fill="#fdf3d8" opacity="0.7"/><circle cx="1333.4" cy="123.3" r="0.9" fill="#fdf3d8" opacity="0.5"/><circle cx="97.1" cy="538.5" r="2.1" fill="#fdf3d8" opacity="0.6"/><circle cx="1509.6" cy="585.3" r="2.2" fill="#fdf3d8" opacity="0.4"/><circle cx="1175.6" cy="307.4" r="2.4" fill="#fdf3d8" opacity="0.5"/><circle cx="1368.9" cy="91.3" r="2.4" fill="#fdf3d8" opacity="0.5"/><circle cx="792" cy="22.5" r="1.2" fill="#fdf3d8" opacity="0.6"/><circle cx="1187.7" cy="518.4" r="1.4" fill="#fdf3d8" opacity="0.6"/><circle cx="1284.3" cy="298.4" r="2.4" fill="#fdf3d8" opacity="0.7"/><circle cx="731" cy="299.8" r="1.4" fill="#fdf3d8" opacity="0.5"/>
+<circle cx="380" cy="190" r="120" fill="url(#hp-schein)"/><circle cx="380" cy="190" r="56" fill="#f6ecc4"/><circle cx="406" cy="176" r="48" fill="#241042"/>
+<path d="M0 870 Q300 800 600 872 Q1000 840 1600 800 V1000 H0 Z" fill="#180c28"/>
+<g transform="translate(150 890) scale(0.95 0.95)" fill="none" stroke="#0a0511" stroke-linecap="round">
+  <path d="M0 0 C10 -90 -30 -160 6 -260 C24 -310 10 -350 30 -400" stroke-width="34"/>
+  <path d="M-2 -180 C-60 -220 -70 -280 -130 -290 M-68 -258 C-80 -300 -66 -330 -86 -360 M8 -262 C60 -290 80 -350 150 -350 M80 -325 C96 -370 130 -380 138 -420 M22 -380 C-20 -420 -24 -460 -70 -470 M28 -396 C50 -440 40 -470 70 -510" stroke-width="13"/>
+  <path d="M-128 -290 l-36 14 M-128 -290 l-16 -34 M150 -350 l40 8 M150 -350 l26 -32 M-70 -470 l-34 4 M70 -510 l30 -14 M70 -510 l-8 -34" stroke-width="5"/></g><g transform="translate(1450 880) scale(-1.05 1.05)" fill="none" stroke="#0a0511" stroke-linecap="round">
+  <path d="M0 0 C10 -90 -30 -160 6 -260 C24 -310 10 -350 30 -400" stroke-width="34"/>
+  <path d="M-2 -180 C-60 -220 -70 -280 -130 -290 M-68 -258 C-80 -300 -66 -330 -86 -360 M8 -262 C60 -290 80 -350 150 -350 M80 -325 C96 -370 130 -380 138 -420 M22 -380 C-20 -420 -24 -460 -70 -470 M28 -396 C50 -440 40 -470 70 -510" stroke-width="13"/>
+  <path d="M-128 -290 l-36 14 M-128 -290 l-16 -34 M150 -350 l40 8 M150 -350 l26 -32 M-70 -470 l-34 4 M70 -510 l30 -14 M70 -510 l-8 -34" stroke-width="5"/></g>
+<rect y="870" width="1600" height="130" fill="#150a22"/>
+<path d="M516 290 L690 84 L760 160 L899 70 L1040 160 L1110 84 L1282 290 Z" fill="#33204e" stroke="#d9a94e" stroke-width="6" stroke-linejoin="round"/>
+<path d="M560 268 H1238" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/><path d="M578 244 H1220" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/><path d="M596 220 H1202" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/><path d="M614 196 H1184" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/><path d="M632 172 H1166" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/><path d="M650 148 H1148" stroke="#1d1030" stroke-width="3" stroke-dasharray="26 8"/>
+<circle cx="899" cy="190" r="52" fill="#1a0e2c" stroke="#d9a94e" stroke-width="7"/><path d="M899 176 c-9 -14 -26 -14 -40 -6 c16 3 20 12 33 18 l7 28 7 -28 c13 -6 17 -15 33 -18 c-14 -8 -31 -8 -40 6 Z" fill="#f7dc96"/><circle cx="899" cy="170" r="7" fill="#f7dc96"/>
+<rect x="1180" y="90" width="42" height="130" fill="#4a2a3a"/><rect x="1172" y="80" width="58" height="18" fill="#2a1420"/>
+<g class="hp-rauch" fill="#cdb8e8" opacity=".35"><circle cx="1204" cy="62" r="16"/><circle cx="1218" cy="38" r="21"/><circle cx="1244" cy="14" r="26"/></g>
+<rect x="528" y="284" width="742" height="716" fill="#241430"/>
+<a href="#s4" class="hp-raum" aria-label="Station IV: Gästezimmer">
+  <rect x="528" y="290" width="370" height="170" fill="#4a2a62"/>
+  <rect x="528" y="290" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="528" y="438" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(528 290)"><rect x="70" y="100" width="170" height="58" rx="8" fill="#7a2448"/><rect x="70" y="92" width="48" height="26" rx="10" fill="#f1e4c6"/><path d="M66 70 v96 M244 92 v74" stroke="#5a3418" stroke-width="10"/>
+  <g stroke="#d9a94e" stroke-width="6" fill="#241334"><rect x="272" y="62" width="40" height="52" rx="3"/><rect x="328" y="62" width="40" height="52" rx="3"/></g><circle cx="292" cy="82" r="10" fill="#e9c4ac"/><circle cx="348" cy="82" r="10" fill="#e9c4ac"/><circle cx="289" cy="80" r="2"/><circle cx="296" cy="80" r="2"/><circle cx="345" cy="80" r="2"/><circle cx="352" cy="80" r="2"/><circle cx="40" cy="112" r="30" fill="url(#hp-schein)"/><rect x="36" y="122" width="8" height="26" fill="#f4ead0"/><path class="cs-flamme" d="M40 104 q9 12 0 18 q-9 -6 0 -18 Z" fill="#ffb347"/></g>
+  <rect class="hp-schatten" x="528" y="290" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="531" y="293" width="364" height="164" fill="none"/>
+  <g transform="translate(713 298)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">IV · Gästezimmer</text></g>
+</a>
+<a href="#s5" class="hp-raum" aria-label="Station V: Labor">
+  <rect x="900" y="290" width="370" height="170" fill="#1f4a4a"/>
+  <rect x="900" y="290" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="900" y="438" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(900 290)"><path d="M70 166 L92 118 V92 h18 v26 L132 166 Z" fill="#6fe0c0" opacity=".85" stroke="#e9fff8" stroke-width="3"/><path d="M150 166 a26 26 0 1 1 30 -46 v-30 h14 v30 a26 26 0 1 1 -44 46 Z" fill="#b48ae0" opacity=".85"/>
+  <circle class="cs-glimmen" cx="104" cy="80" r="6" fill="#bff5e4"/><circle class="cs-glimmen" cx="112" cy="62" r="4" fill="#bff5e4" style="animation-delay:-1s"/>
+  <path d="M262 168 C250 130 262 70 296 64 C330 70 342 130 330 168 Z" fill="#d9a94e" stroke="#6a4614" stroke-width="4"/><path d="M296 80 v76 M276 104 h40" stroke="#2a8f9c" stroke-width="6"/><path d="M220 66 l16 28 -12 2 18 32" stroke="#fff27a" stroke-width="5" fill="none" class="cs-glimmen"/></g>
+  <rect class="hp-schatten" x="900" y="290" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="903" y="293" width="364" height="164" fill="none"/>
+  <g transform="translate(1085 298)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">V · Labor</text></g>
+</a>
+<a href="#s3" class="hp-raum" aria-label="Station III: Eingangshalle">
+  <rect x="528" y="462" width="370" height="170" fill="#6a2038"/>
+  <rect x="528" y="462" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="528" y="610" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(528 462)"><path d="M190 48 v22" stroke="#d9a94e" stroke-width="3"/><g class="cs-wiegen"><path d="M142 90 q48 34 96 0 M160 84 q30 20 60 0" stroke="#f7dc96" stroke-width="5" fill="none"/><path d="M190 70 v36" stroke="#f7dc96" stroke-width="5"/><path d="M142 88 l5 10 -5 10 -5 -10 Z" fill="#dff4ff"/><path class="cs-flamme" d="M142 68 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><path d="M166 100 l5 10 -5 10 -5 -10 Z" fill="#dff4ff"/><path class="cs-flamme" d="M166 76 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><path d="M190 108 l5 10 -5 10 -5 -10 Z" fill="#dff4ff"/><path class="cs-flamme" d="M190 64 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><path d="M214 100 l5 10 -5 10 -5 -10 Z" fill="#dff4ff"/><path class="cs-flamme" d="M214 76 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><path d="M238 88 l5 10 -5 10 -5 -10 Z" fill="#dff4ff"/><path class="cs-flamme" d="M238 68 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/></g>
+  <path d="M60 168 h70 v-18 h-14 v-18 h-14 v-18 h-14 v-18 h-28 Z" fill="#8a2448" stroke="#d9a94e" stroke-width="3"/><g stroke="#d9a94e" stroke-width="5" fill="#241334"><rect x="288" y="70" width="46" height="58"/></g><circle cx="311" cy="94" r="11" fill="#e9c4ac"/></g>
+  <rect class="hp-schatten" x="528" y="462" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="531" y="465" width="364" height="164" fill="none"/>
+  <g transform="translate(713 470)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">III · Eingangshalle</text></g>
+</a>
+<a href="#s9" class="hp-raum" aria-label="Station IX: Festsaal">
+  <rect x="900" y="462" width="370" height="170" fill="#7a5420"/>
+  <rect x="900" y="462" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="900" y="610" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(900 462)"><g transform="translate(190 168)"><rect x="-70" y="-30" width="140" height="30" rx="6" fill="#f6d9e4"/><rect x="-52" y="-58" width="104" height="30" rx="6" fill="#fbeaf0"/><rect x="-34" y="-84" width="68" height="28" rx="6" fill="#f6d9e4"/><path d="M-70 -22 q12 12 23 0 t23 0 t23 0 t23 0 t23 0 t25 0" stroke="#c0386a" stroke-width="5" fill="none"/><rect x="-25" y="-98" width="6" height="15" fill="#7ab8ff"/><path class="cs-flamme" d="M-22 -112 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><rect x="-3" y="-98" width="6" height="15" fill="#7ab8ff"/><path class="cs-flamme" d="M0 -112 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/><rect x="19" y="-98" width="6" height="15" fill="#7ab8ff"/><path class="cs-flamme" d="M22 -112 q6 8 0 13 q-6 -5 0 -13Z" fill="#ffb347"/></g>
+  <path d="M20 56 Q100 96 190 56 Q280 96 360 56" stroke="#d9a94e" stroke-width="3" fill="none"/><path d="M42 70 h16 l-8 18 Z" fill="#e0467a"/><path d="M92 76 h16 l-8 18 Z" fill="#9df0c8"/><path d="M142 69 h16 l-8 18 Z" fill="#f7dc96"/><path d="M222 69 h16 l-8 18 Z" fill="#e0467a"/><path d="M272 76 h16 l-8 18 Z" fill="#9df0c8"/><path d="M322 70 h16 l-8 18 Z" fill="#f7dc96"/></g>
+  <rect class="hp-schatten" x="900" y="462" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="903" y="465" width="364" height="164" fill="none"/>
+  <g transform="translate(1085 470)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">IX · Festsaal</text></g>
+</a>
+<a href="#s6" class="hp-raum" aria-label="Station VI: Küche">
+  <rect x="528" y="634" width="370" height="170" fill="#8a4a2a"/>
+  <rect x="528" y="634" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="528" y="782" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(528 634)"><rect x="40" y="76" width="112" height="92" fill="#6a3a2a"/><path d="M58 168 v-48 q38 -34 76 0 v48 Z" fill="#241014"/><path class="cs-flamme" d="M96 124 q28 24 0 44 q-28 -20 0 -44 Z" fill="#ff8a2a"/>
+  <path d="M200 58 h150" stroke="#3a2418" stroke-width="6"/><path d="M222 58 v16" stroke="#3a2418" stroke-width="3"/><path d="M204 76 h36 l-5 28 h-26 Z" fill="#c4743a" stroke="#f7c08a" stroke-width="2"/><path d="M272 58 v16" stroke="#3a2418" stroke-width="3"/><path d="M254 76 h36 l-5 28 h-26 Z" fill="#c4743a" stroke="#f7c08a" stroke-width="2"/><path d="M322 58 v16" stroke="#3a2418" stroke-width="3"/><path d="M304 76 h36 l-5 28 h-26 Z" fill="#c4743a" stroke="#f7c08a" stroke-width="2"/>
+  <rect x="196" y="136" width="150" height="14" fill="#8a5a34"/><path d="M206 150 v20 M336 150 v20" stroke="#6a4020" stroke-width="9"/><path d="M214 136 l70 0 0 -28 -70 18 Z" fill="#f6c845"/><circle cx="262" cy="124" r="5" fill="#d9a521"/><circle cx="240" cy="130" r="3" fill="#d9a521"/></g>
+  <rect class="hp-schatten" x="528" y="634" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="531" y="637" width="364" height="164" fill="none"/>
+  <g transform="translate(713 642)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">VI · Küche</text></g>
+</a>
+<a href="#s8" class="hp-raum" aria-label="Station VIII: Pflanzenlabor">
+  <rect x="900" y="634" width="370" height="170" fill="#1f4a2a"/>
+  <rect x="900" y="634" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="900" y="782" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(900 634)"><path d="M158 168 h66 l-9 -34 h-48 Z" fill="#a8553a"/><path d="M191 136 C170 110 210 100 190 78" stroke="#3f9a3a" stroke-width="12" fill="none"/><g class="cs-schweben"><path d="M190 86 C150 90 140 62 160 52 C176 66 214 66 232 50 C250 66 232 92 190 86 Z" fill="#6fd66a" stroke="#2a6a2a" stroke-width="3"/><path d="M162 58 l8 14 8 -9 9 11 8 -11 9 11 8 -11 9 9 8 -14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="178" cy="78" r="3"/><circle cx="212" cy="78" r="3"/></g>
+  <path d="M96 168 C80 128 104 112 90 92 M292 168 C310 130 284 118 300 96" stroke="#2f7a3a" stroke-width="8" fill="none"/><ellipse cx="90" cy="100" rx="17" ry="9" fill="#4fb05a"/><ellipse cx="102" cy="136" rx="17" ry="9" fill="#4fb05a"/><ellipse cx="300" cy="104" rx="17" ry="9" fill="#4fb05a"/><ellipse cx="290" cy="140" rx="17" ry="9" fill="#4fb05a"/>
+  <path d="M338 52 v38" stroke="#c9a46a" stroke-width="4"/><circle cx="338" cy="100" r="11" fill="#f0c3a0"/><path d="M328 112 h20 l6 26 h-32 Z" fill="#2f6f7c"/></g>
+  <rect class="hp-schatten" x="900" y="634" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="903" y="637" width="364" height="164" fill="none"/>
+  <g transform="translate(1085 642)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">VIII · Pflanzenlabor</text></g>
+</a>
+<a href="#s2" class="hp-raum" aria-label="Station II: Kerker">
+  <rect x="528" y="806" width="370" height="170" fill="#27304e"/>
+  <rect x="528" y="806" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="528" y="954" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(528 806)"><circle cx="36" cy="108" r="30" fill="url(#hp-schein)"/><rect x="32" y="118" width="8" height="26" fill="#f4ead0"/><path class="cs-flamme" d="M36 100 q9 12 0 18 q-9 -6 0 -18 Z" fill="#ffb347"/><rect x="96" y="100" width="48" height="62" fill="#5a4030"/><path d="M100 162 v8 M140 162 v8" stroke="#3a2418" stroke-width="8"/><circle cx="120" cy="90" r="18" fill="#f0c3a0"/><path d="M96 82 q24 -34 48 0 Z" fill="#9aa4b4"/><path d="M130 66 C170 30 230 60 258 108" stroke="#7aa8ff" stroke-width="6" fill="none"/><circle class="cs-glimmen" cx="190" cy="52" r="7" fill="#cfe0ff"/>
+  <rect x="236" y="108" width="70" height="52" fill="none" stroke="#9aa4b4" stroke-width="4"/><path d="M250 108 v52 M270 108 v52 M290 108 v52" stroke="#9aa4b4" stroke-width="2"/><ellipse cx="270" cy="148" rx="22" ry="11" fill="#b8aab8"/><circle cx="290" cy="142" r="8" fill="#b8aab8"/><path d="M248 150 q-18 6 -24 -8" stroke="#e8a8b8" stroke-width="3" fill="none"/>
+  <path d="M342 168 V96 l24 -22" stroke="#8a5a34" stroke-width="8" fill="none"/><circle cx="366" cy="74" r="9" fill="#e0467a"/></g>
+  <rect class="hp-schatten" x="528" y="806" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="531" y="809" width="364" height="164" fill="none"/>
+  <g transform="translate(713 814)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">II · Kerker</text></g>
+</a>
+<a href="#s7" class="hp-raum" aria-label="Station VII: Beautyraum">
+  <rect x="900" y="806" width="370" height="170" fill="#4e1c36"/>
+  <rect x="900" y="806" width="370" height="170" fill="url(#hp-tapete)"/>
+  <rect x="900" y="954" width="370" height="22" fill="#3a2418"/>
+  <g transform="translate(900 806)"><rect x="76" y="76" width="64" height="86" rx="10" fill="#6a2438"/><path d="M68 120 h80 M84 162 v8 M132 162 v8" stroke="#3a1420" stroke-width="11"/>
+  <g class="cs-wiegen"><path d="M206 150 C176 120 190 76 220 56 C236 92 232 128 206 150 Z" fill="#f4b8d6"/><path d="M204 164 L218 66" stroke="#a85a86" stroke-width="3"/></g>
+  <path d="M270 62 v60 M306 62 v50 M342 62 v66" stroke="#9aa4b4" stroke-width="5"/><circle cx="270" cy="128" r="9" fill="none" stroke="#9aa4b4" stroke-width="5"/><path d="M296 112 l10 16 10 -16 M328 128 h28 v14 h-28 Z" stroke="#9aa4b4" stroke-width="5" fill="none"/><circle cx="40" cy="110" r="30" fill="url(#hp-schein)"/><rect x="36" y="120" width="8" height="26" fill="#f4ead0"/><path class="cs-flamme" d="M40 102 q9 12 0 18 q-9 -6 0 -18 Z" fill="#ffb347"/></g>
+  <rect class="hp-schatten" x="900" y="806" width="370" height="170" fill="#0a0414"/>
+  <rect class="hp-rahmen" x="903" y="809" width="364" height="164" fill="none"/>
+  <g transform="translate(1085 814)"><rect x="-171" y="0" width="342" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text y="29" text-anchor="middle" class="hp-name">VII · Beautyraum</text></g>
+</a>
+<g stroke="#d9a94e" stroke-width="6" fill="none"><rect x="525" y="287" width="748" height="692"/><path d="M525 461 H1273 M525 633 H1273 M525 805 H1273 M899 290 V976"/></g>
+<a href="#s1" class="hp-raum" aria-label="Station I: Waisenhaus">
+  <path d="M318 668 L418 576 L518 668 Z" fill="#5a2a34" stroke="#241018" stroke-width="5"/><rect x="332" y="666" width="172" height="204" fill="#7a5a48"/><rect x="332" y="666" width="172" height="204" fill="url(#hp-tapete)"/>
+  <circle cx="418" cy="626" r="17" fill="url(#hp-schein)"/><circle cx="418" cy="628" r="12" fill="#ffd27a"/>
+  <g fill="#ffd27a" stroke="#2a1810" stroke-width="5"><rect x="352" y="716" width="46" height="44"/><rect x="438" y="716" width="46" height="44"/></g><path d="M375 716 v44 M461 716 v44 M352 738 h46 M438 738 h46" stroke="#2a1810" stroke-width="3"/>
+  <path d="M394 870 v-66 q24 -26 48 0 v66 Z" fill="#3a2014"/>
+  <rect class="hp-schatten" x="332" y="666" width="172" height="204" fill="#0a0414"/><rect class="hp-rahmen" x="335" y="669" width="166" height="198" fill="none"/>
+  <rect x="322" y="660" width="192" height="40" rx="8" fill="#f1e4c6" stroke="#8a6420" stroke-width="2"/><text x="418" y="689" text-anchor="middle" class="hp-name">I · Waisenhaus</text>
+</a>
+<path d="M504 842 q12 -6 24 0" stroke="#d9a94e" stroke-width="5" fill="none" stroke-dasharray="4 6"/>
+<g data-figur="drusilla" data-id="drusilla" data-x="420" data-y="540" data-s="0.52" data-mood="froh" data-arm-r="96" data-halt-r="kerze"></g>
+</svg>

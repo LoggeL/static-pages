@@ -1,0 +1,29 @@
+{
+  "id": "s7",
+  "nr": 7,
+  "akt": 2,
+  "raum": "Lucys „Beautyraum“ im Keller",
+  "titel": "Wer schön sein will, muss leiden",
+  "szenen": "Szenen 12 · 18 · 20 · 22 · 24",
+  "farbe": "#e0467a",
+  "anleitung": "Lass dir die Instrumente zeigen, bitte Clara in den Stuhl und halte die Feder gedrückt, bis das Geständnis auf Band ist – danach wird es turbulent.",
+  "teaser": "Lucy lädt zum „Beautynachmittag“ – und ihr Beautyzimmer sieht verdächtig nach Kerker aus. Clara spielt zum Schein mit, denn Wilson hat sich mit einem Aufnahmegerät hereingeschlichen. Als Lucy zum Äußersten greift, zur Feder, scheint der Triumph nah … bis sich eine Tür öffnet. Und dann ist da noch ein Tischchen mit Laken, unter dem Captain Kuschel um seine Ohren bangt.",
+  "drusilla": "Ich habe in diesem Keller schon manches erlebt. Aber dass man einen Butler mit einem Plüschhasen zum Reden bringt, das war selbst mir neu.",
+  "zitate": [
+    { "wer": "Lucy", "text": "Wer schön sein will, muss leiden." },
+    { "wer": "Clara", "text": "Eher fest oder sanft?" },
+    { "wer": "Wilson", "text": "Oh, tatsächlich, ich bin ja gar nicht gefesselt. Lustig nicht?" }
+  ],
+  "technik": [
+    { "art": "Technik", "text": "Raum Links (Kerker) öffnen" },
+    { "art": "Licht", "text": "Q60" },
+    { "art": "Ton", "text": "„Dentist“" },
+    { "art": "Requisite", "text": "Puder, Pinsel und Feder" },
+    { "art": "Requisite", "text": "Aufzeichnungsgerät" },
+    { "art": "Ton", "text": "KO Sound Tür" },
+    { "art": "Licht", "text": "Q61" },
+    { "art": "Requisite", "text": "Miniguillotine, Laken, Captain Kuschel" },
+    { "art": "Licht", "text": "Q66" },
+    { "art": "Requisite", "text": "Haarklammer" }
+  ]
+}
