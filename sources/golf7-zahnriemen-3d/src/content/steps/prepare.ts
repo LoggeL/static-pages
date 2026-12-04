@@ -1,0 +1,206 @@
+/** Preparation, lifting, underside, wheel and liner, draining coolant and engine oil. */
+import type { Step } from '../../core/types';
+import {
+  CHECK,
+  FROM_SKODA,
+  confirm,
+  fitNew,
+  fx,
+  install,
+  liftTo,
+  numbered,
+  quiz,
+  remove,
+  torque,
+  use,
+} from '../helpers';
+
+export const PREPARE_STEPS: Step[] = [
+  {
+    id: 'check',
+    phase: 'vorbereitung',
+    title: 'Auftrag, Fahrzeug und Teile prüfen',
+    summary: 'Motorcode prüfen, Neuteile bereitlegen und festlegen, was alles getauscht wird.',
+    why: 'Vom EA288 gibt es viele Varianten. Erst wenn Motorcode und Teile zusammenpassen, wird zerlegt – sonst steht das Auto offen auf der Bühne.',
+    warnings: [
+      'Nur bei vollständig kaltem Motor arbeiten: Ein warmer Motor verfälscht die Riemenspannung.',
+      'Der Motor ist kein Freiläufer. Falsche Steuerzeiten bedeuten, dass Kolben auf Ventile treffen.',
+    ],
+    specs: [
+      { label: 'Motorkennbuchstaben', value: 'CLHA (am Fahrzeugdatenträger nachsehen)' },
+      { label: 'Zahnriemen', value: '145 Zähne, 25 mm breit (Katalogangabe)' },
+      { label: 'Wechselintervall', value: `ca. 210.000 km laut Zulieferer – maßgeblich ist der Serviceplan nach FIN (${CHECK})` },
+    ],
+    sources: ['repx', 'vwAt', 'ssp', 'conti81'],
+    lift: 'down',
+    tasks: [
+      confirm('check.code', 'Motorkennbuchstaben CLHA am Datenträger prüfen'),
+      confirm('check.parts', 'Neuteile vollständig bereitlegen', 'hand', {
+        hint: 'Riemensatz mit Spann- und Umlenkrollen, Wasserpumpe, Keilrippenriemen, alle Einwegschrauben, Kühlmittel, Motoröl und Filter. Für die Ölseite: Ölpumpenriemen, vorderer Dichtflansch, Pumpenschrauben, Dichtring, Passhülsen, Ablassschraube und Dichtmittel.',
+      }),
+      quiz(
+        'check.oilBeltQuiz',
+        'Auftrag klären: Ölpumpenriemen',
+        'Der Ölpumpenriemen läuft beim CLHA im Ölbad. Muss er beim Zahnriemenwechsel mitgetauscht werden?',
+        [
+          'Nein. VW sieht ihn als wartungsfrei an – ihn mitzutauschen ist vorbeugend und freiwillig',
+          'Ja, er gehört zwingend zu jedem Wechsel des Nockenwellen-Zahnriemens',
+          'Er darf grundsätzlich nicht getauscht werden, nur zusammen mit dem ganzen Motor',
+        ],
+        0,
+        'Ein Wechselintervall für den Ölpumpenriemen wurde nicht gefunden. In diesem Auftrag wird er vorbeugend erneuert. Dann gehören aber ein neuer vorderer Dichtflansch, neue Pumpenschrauben und frisches Dichtmittel dazu.',
+      ),
+    ],
+  },
+  {
+    id: 'secure',
+    phase: 'vorbereitung',
+    title: 'Fahrzeug sichern, Motorraum öffnen',
+    summary: 'Fahrzeug stromlos und gegen Wegrollen sichern, Motorabdeckung abnehmen, Kühlsystem öffnen.',
+    why: 'Der Motor wird später von Hand gedreht und darf dabei auf keinen Fall anspringen. Der offene Behälterdeckel hilft beim Ablassen.',
+    warnings: [
+      'Kühlmitteldeckel nur bei kaltem Motor öffnen – heiß steht das System unter Druck.',
+      'Motorabdeckung gleichmäßig von den Zapfen ziehen, nicht ruckartig oder einseitig.',
+    ],
+    specs: [{ label: 'Batterie abklemmen', value: 'Empfehlung aus der Werkzeuganleitung – VW-Vorgabe nicht bekannt' }],
+    sources: ['gk', 'laser', 'own'],
+    lift: 'down',
+    tasks: [
+      use('secure.ignition', 'Leerlauf, Handbremse an, Zündung aus', 'hand', 'car.ignition', {
+        // the engine stopped somewhere – not at TDC (everything is still hidden under covers)
+        then: [fx('crankAngle', 180, 0)],
+      }),
+      remove('secure.hood', 'Motorhaube öffnen', 'hand', 'car.hood'),
+      install('secure.fender', 'Kotflügelschoner auflegen', 'hand', 'workshop.fenderCover'),
+      remove('secure.battery', 'Minusklemme der Batterie abklemmen', 'spanner', 'car.batteryClamp'),
+      remove('secure.engineCover', 'Motorabdeckung abziehen', 'hand', 'car.engineCover'),
+      remove('secure.coolantCap', 'Ausgleichsbehälter öffnen (Motor kalt)', 'hand', 'car.coolantCap'),
+    ],
+  },
+  {
+    id: 'wheelLoosen',
+    phase: 'ablassen',
+    title: 'Radschrauben anlösen und anheben',
+    summary: 'Radschrauben vorn rechts am Boden anlösen, dann auf Radhöhe fahren.',
+    why: 'Am angehobenen Auto dreht sich das Rad mit. Gelöst wird deshalb, solange es noch auf dem Boden steht.',
+    warnings: ['Tragarme nur an den vorgesehenen Aufnahmepunkten ansetzen und den Sitz nach dem ersten Anheben prüfen.'],
+    sources: ['vwSpec'],
+    lift: 'down',
+    tasks: [
+      use('wheelLoosen.bolts', 'Radschrauben vorn rechts anlösen', 'ratchet', numbered('car.wheelBolt', 5), {
+        hint: 'Nur etwa eine halbe Umdrehung lösen – noch nicht herausdrehen.',
+      }),
+      liftTo('wheelLoosen.lift', 'Bühne auf Radhöhe fahren', 'mid', 'Am Bedienpult der Hebebühne.'),
+    ],
+  },
+  {
+    id: 'wheelOff',
+    phase: 'ablassen',
+    title: 'Rad und Radhausschale ausbauen',
+    summary: 'Rad vorn rechts abnehmen und die Radhausschale herausnehmen.',
+    why: 'Der Steuertrieb sitzt rechts am Motor. Durch den Radkasten kommst du an Keilrippenriemen, Dämpfer und unteren Riemenschutz.',
+    specs: [{ label: 'Radhausschale (Einbau)', value: '2 Nm' }],
+    sources: ['pmm', 'skodaRlf', 'vwSpec'],
+    lift: 'mid',
+    tasks: [
+      remove('wheelOff.bolts', 'Radschrauben herausdrehen', 'impact', numbered('car.wheelBolt', 5)),
+      remove('wheelOff.wheel', 'Rad abnehmen', 'hand', 'car.wheelFR'),
+      remove('wheelOff.screws', 'Schrauben der Radhausschale lösen', 'torx', numbered('car.linerScrew', 6)),
+      remove('wheelOff.liner', 'Radhausschale herausnehmen', 'hand', 'car.liner'),
+      liftTo('wheelOff.lift', 'Bühne ganz hochfahren', 'up'),
+    ],
+  },
+  {
+    id: 'coolantDrain',
+    phase: 'ablassen',
+    title: 'Unterschutz abbauen, Kühlmittel ablassen',
+    summary: 'Geräuschdämpfung abnehmen und das Kühlmittel am unteren Kühlerschlauch ablassen.',
+    why: 'Ohne Ablassen läuft beim Ausbau der Wasserpumpe der Motorblock über Riemenräder und Ölseite aus.',
+    warnings: [
+      'Altes Kühlmittel getrennt auffangen, nicht wiederverwenden, fachgerecht entsorgen.',
+      'Kühlmittel ist giftig und macht den Hallenboden rutschig.',
+    ],
+    specs: [
+      { label: 'Ladeluft-Kühlkreis', value: `laut Pumpenhersteller zusätzlich ablassen; Anschlüsse je nach Ausführung (${CHECK})` },
+    ],
+    sources: ['gk', 'vwSpec'],
+    lift: 'up',
+    tasks: [
+      remove('coolantDrain.screws', 'Schrauben der unteren Abdeckung lösen', 'torx', numbered('bottom.undertrayScrew', 6)),
+      remove('coolantDrain.undertray', 'Untere Motorabdeckung abnehmen', 'hand', 'bottom.undertray'),
+      install('coolantDrain.pan', 'Auffangbehälter für Kühlmittel unterstellen', 'hand', 'workshop.coolantPan'),
+      remove('coolantDrain.clip', 'Halteklammer am unteren Kühlerschlauch anheben', 'hand', 'car.coolantHoseClip'),
+      remove('coolantDrain.hose', 'Unteren Kühlerschlauch abziehen', 'hand', 'car.coolantHose'),
+      use('coolantDrain.flow', 'Kühlmittel ablaufen lassen', 'hand', 'workshop.coolantPan', {
+        interaction: { type: 'hold', seconds: 5, label: 'Kühlmittel läuft ab', flow: 'coolantFlow' },
+        then: [fx('coolantPanFill', 0.72)],
+      }),
+      remove('coolantDrain.panAway', 'Behälter wegstellen und leeren', 'hand', 'workshop.coolantPan', {
+        then: [fx('coolantPanFill', 0)],
+      }),
+    ],
+  },
+  {
+    id: 'oilDrain',
+    phase: 'ablassen',
+    title: 'Motoröl ablassen',
+    summary: 'Einfülldeckel öffnen, alte Ablassschraube heraus, Öl vollständig ablaufen lassen.',
+    why: 'Für den Ölpumpenriemen muss die Ölwanne ab. Je früher das Öl abläuft, desto weniger tropft später nach.',
+    warnings: [
+      'Die alte Ablassschraube wird nicht wiederverwendet – ihr Dichtring ist fest integriert.',
+      'Der Motor bleibt für den Riementrieb kalt. Das Öl läuft dadurch langsamer: Zeit lassen.',
+    ],
+    specs: [
+      { label: 'Ablassschraube', value: 'neu, 30 Nm beim Einbau (Škoda-Leitfaden)' },
+      { label: 'Kunststoff-Ablassschraube', value: `je nach Ausführung mit Spezialwerkzeug T10549 und anderen Vorgaben (${CHECK})` },
+    ],
+    sources: ['skodaRlf', 'secondary'],
+    lift: 'up',
+    tasks: [
+      remove('oilDrain.fillCap', 'Öleinfülldeckel öffnen', 'hand', 'timing.oilFillCap'),
+      install('oilDrain.pan', 'Ölauffangwanne unterstellen', 'hand', 'workshop.oilDrainPan'),
+      remove('oilDrain.plug', 'Ölablassschraube herausdrehen', 'ratchet', 'bottom.drainPlug'),
+      use('oilDrain.flow', 'Altöl ablaufen lassen', 'hand', 'workshop.oilDrainPan', {
+        interaction: { type: 'hold', seconds: 6, label: 'Altöl läuft ab', flow: 'oilFlow' },
+        then: [fx('oilPanFill', 0.75)],
+      }),
+      install('oilDrain.fillCapBack', 'Einfülldeckel gegen Schmutz wieder auflegen', 'hand', 'timing.oilFillCap'),
+    ],
+  },
+  {
+    id: 'oilFilter',
+    phase: 'ablassen',
+    title: 'Ölfiltereinsatz erneuern',
+    summary: 'Filtergehäuse entleeren, neuen Einsatz mit neuen O-Ringen einbauen.',
+    why: 'Im alten Filter bleiben Altöl und Abrieb. Beides soll nicht in die frische Füllung.',
+    warnings: [
+      'O-Ringe immer erneuern und den großen mit Motoröl benetzen.',
+      'Den Filterdeckel nicht überdrehen – sonst reißt er.',
+    ],
+    specs: [
+      { label: 'Filterdeckel', value: '25 Nm' },
+      { label: 'Ablassschraube im Deckel', value: '5 Nm' },
+      FROM_SKODA,
+    ],
+    sources: ['skodaRlf'],
+    lift: 'up',
+    tasks: [
+      remove('oilFilter.drainScrew', 'Kleine Ablassschraube im Filterdeckel lösen', 'ratchet', 'bottom.filterDrainScrew'),
+      use('oilFilter.flow', 'Filtergehäuse leerlaufen lassen', 'hand', 'workshop.oilDrainPan', {
+        interaction: { type: 'hold', seconds: 3, label: 'Filtergehäuse läuft leer', flow: 'oilFlow' },
+        then: [fx('oilPanFill', 0.82)],
+      }),
+      remove('oilFilter.cap', 'Filterdeckel abschrauben', 'ratchet', 'bottom.filterCap'),
+      remove('oilFilter.element', 'Alten Filtereinsatz entnehmen', 'hand', 'bottom.filterElement'),
+      remove('oilFilter.orings', 'Alte O-Ringe abnehmen', 'hand', 'bottom.filterORing'),
+      fitNew('oilFilter.newElement', 'Neuen Filtereinsatz einsetzen', 'hand', 'bottom.filterElement'),
+      fitNew('oilFilter.newOrings', 'Neue O-Ringe aufziehen und einölen', 'hand', 'bottom.filterORing'),
+      install('oilFilter.capOn', 'Filterdeckel von Hand ansetzen', 'hand', 'bottom.filterCap'),
+      torque('oilFilter.capTorque', 'Filterdeckel mit 25 Nm anziehen', 'bottom.filterCap', 25),
+      install('oilFilter.drainScrewOn', 'Ablassschraube in den Deckel drehen', 'hand', 'bottom.filterDrainScrew'),
+      torque('oilFilter.drainScrewTorque', 'Ablassschraube mit 5 Nm anziehen', 'bottom.filterDrainScrew', 5),
+      remove('oilFilter.panAway', 'Ölauffangwanne zur Seite rollen', 'hand', 'workshop.oilDrainPan'),
+      liftTo('oilFilter.lift', 'Bühne ablassen', 'down', 'Ohne Rad bleibt das Auto auf den Tragarmen – nur so weit, dass du gut in den Motorraum kommst.'),
+    ],
+  },
+];

@@ -1,0 +1,259 @@
+/**
+ * Static surroundings of the engine bay. Everything stays outside ENGINE_BAY_KEEPOUT, and nothing
+ * stands above the timing drive on the right (-X) side.
+ */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { range } from './math';
+import type { CarMaterials } from './materials';
+import { topY } from './shape';
+import { add, Batch, canvasTexture, place, rod, tubeGeo, vec } from './util';
+
+export const BATTERY = {
+  min: vec(0.31, 0.665, 0.915),
+  max: vec(0.57, 0.855, 1.09),
+  negative: vec(0.53, 0.871, 0.955),
+  positive: vec(0.35, 0.871, 0.955),
+} as const;
+
+export const STRUT = { x: 0.662, y: 0.828, z: 0.868, r: 0.082 } as const;
+
+const rbox = (w: number, h: number, d: number, r: number): THREE.BufferGeometry => new RoundedBoxGeometry(w, h, d, 1, r);
+const cyl = (r0: number, r1: number, h: number, n = 24): THREE.BufferGeometry => new THREE.CylinderGeometry(r0, r1, h, n);
+
+/** Solid of revolution about the vertical axis; points are [radius, y]. */
+function turned(points: [number, number][], n = 32): THREE.BufferGeometry {
+  return new THREE.LatheGeometry(
+    points.map(([r, y]) => new THREE.Vector2(r, y)),
+    n,
+  );
+}
+
+function strutTower(batch: Batch, m: CarMaterials, s: 1 | -1): void {
+  const x = s * STRUT.x;
+  const { y, z, r } = STRUT;
+  batch.add(
+    m.innerPaint,
+    turned([
+      [r + 0.028, -0.2],
+      [r + 0.012, -0.07],
+      [r + 0.004, -0.025],
+      [r - 0.008, -0.008],
+      [r - 0.03, 0.0],
+      [0.036, 0.002],
+      [0.033, -0.008],
+      [0.001, -0.008],
+    ]).translate(x, y, z),
+  );
+  batch.add(m.rubber, turned([[0.031, -0.008], [0.027, 0.012], [0.001, 0.014]]).translate(x, y, z));
+  batch.add(m.darkSteel, cyl(0.009, 0.009, 0.014, 10).translate(x, y + 0.018, z));
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + (s > 0 ? 0.5 : 2.6);
+    const bx = x + Math.cos(a) * 0.055;
+    const bz = z + Math.sin(a) * 0.055;
+    batch.add(m.zinc, cyl(0.011, 0.011, 0.002, 16).translate(bx, y + 0.002, bz), cyl(0.0068, 0.0068, 0.012, 6).translate(bx, y + 0.008, bz));
+  }
+}
+
+function radiatorTexture(): THREE.CanvasTexture {
+  return canvasTexture(512, 256, (c, w, h) => {
+    c.fillStyle = '#25282d';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#4a5058';
+    for (let y = 4; y < h; y += 9) c.fillRect(0, y, w, 3);
+    c.fillStyle = '#17191d';
+    for (let x = 0; x < w; x += 6) c.fillRect(x, 0, 2, h);
+  });
+}
+
+function frontEnd(root: THREE.Group, batch: Batch, m: CarMaterials): void {
+  // slam panel with the hood latch
+  batch.add(m.bayBlack, place(rbox(1.2, 0.045, 0.06, 0.012), 0, 0.715, 1.955));
+  for (const s of [1, -1]) {
+    batch.add(m.bayBlack, tubeGeo([vec(s * 0.58, 0.715, 1.955), vec(s * 0.69, 0.75, 1.88), vec(s * 0.755, 0.79, 1.74)], 0.022, 10, 8));
+    batch.add(m.bayBlack, place(rbox(0.045, 0.34, 0.045, 0.01), s * 0.5, 0.54, 1.96));
+  }
+  batch.add(m.steel, place(rbox(0.1, 0.03, 0.045, 0.008), 0, 0.748, 1.955));
+  batch.add(m.darkSteel, new THREE.TorusGeometry(0.013, 0.004, 8, 16).translate(0, 0.766, 1.962));
+  // closing panel between slam panel and bumper skin
+  batch.add(m.bayBlack, place(new THREE.BoxGeometry(0.86, 0.008, 0.09), 0, 0.69, 2.015, 0.12));
+  // front rails and crash bar
+  for (const s of [1, -1]) {
+    batch.add(m.innerPaint, place(rbox(0.09, 0.11, 0.3, 0.012), s * 0.535, 0.46, 1.865));
+    batch.add(m.darkSteel, place(rbox(0.11, 0.1, 0.07, 0.01), s * 0.53, 0.49, 2.035));
+  }
+  batch.add(m.darkSteel, tubeGeo([vec(-0.62, 0.5, 2.005), vec(-0.36, 0.5, 2.085), vec(0.36, 0.5, 2.085), vec(0.62, 0.5, 2.005)], 0.036, 40, 10));
+
+  // radiator with side tanks, condenser and fan shroud
+  const core = new THREE.MeshStandardMaterial({ map: radiatorTexture(), roughness: 0.6, metalness: 0.5 });
+  add(root, new THREE.BoxGeometry(0.74, 0.37, 0.028).translate(-0.04, 0.5, 1.862), core, 'radiator');
+  for (const x of [-0.435, 0.355]) batch.add(m.blackPlastic, rbox(0.055, 0.4, 0.05, 0.012).translate(x, 0.5, 1.862));
+  add(root, new THREE.BoxGeometry(0.72, 0.34, 0.016).translate(-0.04, 0.495, 1.9), core, 'condenser');
+  batch.add(m.blackPlastic, place(rbox(0.72, 0.36, 0.018, 0.008), -0.04, 0.5, 1.838));
+  for (const [x, r] of [
+    [-0.18, 0.15],
+    [0.17, 0.12],
+  ]) {
+    batch.add(m.blackPlastic, new THREE.TorusGeometry(r, 0.012, 8, 40).translate(x, 0.5, 1.82));
+    batch.add(m.blackPlastic, cyl(0.045, 0.045, 0.04, 20).rotateX(Math.PI / 2).translate(x, 0.5, 1.81));
+    for (let i = 0; i < 7; i++) {
+      const blade = new THREE.BoxGeometry(r - 0.045, 0.045, 0.004);
+      blade.rotateX(0.5).translate((r - 0.045) / 2 + 0.04, 0, 0);
+      blade.rotateZ((i / 7) * Math.PI * 2).translate(x, 0.5, 1.815);
+      batch.add(m.greyPlastic, blade);
+    }
+  }
+  // upper radiator hose on the gearbox side
+  batch.add(m.hose, tubeGeo([vec(0.34, 0.665, 1.845), vec(0.36, 0.72, 1.79), vec(0.34, 0.75, 1.73), vec(0.3, 0.74, 1.712)], 0.024, 30, 12));
+  for (const p of [vec(0.345, 0.69, 1.822), vec(0.315, 0.745, 1.718)]) batch.add(m.zinc, new THREE.TorusGeometry(0.025, 0.0035, 8, 20).rotateX(1).translate(p.x, p.y, p.z));
+  // spigot for the lower hose at the right radiator tank
+  batch.add(m.blackPlastic, rod(vec(-0.418, 0.325, 1.86), vec(-0.41, 0.325, 1.792), 0.02));
+
+  // headlight housings seen from behind
+  for (const s of [1, -1]) {
+    batch.add(m.blackPlastic, place(rbox(0.2, 0.1, 0.075, 0.025), s * 0.56, 0.71, 1.885));
+    batch.add(m.blackPlastic, place(rbox(0.11, 0.095, 0.07, 0.025), s * 0.675, 0.715, 1.835, 0, s * 0.55, 0));
+    batch.add(m.greyPlastic, cyl(0.032, 0.032, 0.025, 20).rotateX(Math.PI / 2).translate(s * 0.55, 0.71, 1.842));
+    batch.add(m.hose, tubeGeo([vec(s * 0.55, 0.71, 1.83), vec(s * 0.6, 0.64, 1.8), vec(s * 0.7, 0.62, 1.76)], 0.006, 12, 5));
+  }
+}
+
+function firewall(batch: Batch, m: CarMaterials): void {
+  batch.add(m.bayBlack, place(new THREE.BoxGeometry(1.42, 0.62, 0.016), 0, 0.615, 0.795));
+  batch.add(m.innerPaint, place(rbox(1.44, 0.035, 0.07, 0.012), 0, 0.918, 0.815));
+  // heat insulation and pressed ribs
+  batch.add(m.greyPlastic, place(rbox(0.7, 0.36, 0.014, 0.006), -0.06, 0.52, 0.81));
+  for (const y of [0.74, 0.78]) batch.add(m.bayBlack, place(rbox(1.36, 0.014, 0.012, 0.005), 0, y, 0.806));
+  for (const [x, y] of [
+    [-0.58, 0.62],
+    [-0.4, 0.8],
+    [0.1, 0.72],
+    [0.56, 0.6],
+  ]) {
+    batch.add(m.rubber, new THREE.TorusGeometry(0.026, 0.008, 8, 20).translate(x, y, 0.808));
+  }
+  // plenum cover below the windscreen
+  batch.add(m.blackPlastic, place(rbox(1.38, 0.012, 0.075, 0.004), 0, 0.944, 0.832, 0.12));
+}
+
+function innerFenders(batch: Batch, m: CarMaterials): void {
+  for (const s of [1, -1]) {
+    // upper longitudinal under the fender edge with its bolt points
+    const rail: THREE.Vector3[] = range(0.84, 1.72, 0.11).map((z) => vec(s * 0.789, topY(0.789, z) - 0.058, z));
+    batch.add(m.innerPaint, tubeGeo(rail, 0.02, 24, 8));
+    for (const z of [1.02, 1.24, 1.46, 1.66]) {
+      const y = topY(0.789, z) - 0.036;
+      batch.add(m.zinc, cyl(0.011, 0.011, 0.003, 14).translate(s * 0.789, y, z), cyl(0.006, 0.006, 0.01, 6).translate(s * 0.789, y + 0.005, z));
+    }
+    // seal strip along the rail
+    batch.add(m.rubber, tubeGeo(rail.map((p) => p.clone().add(vec(s * 0.022, 0.012, 0))), 0.007, 24, 5));
+    // wheel house between firewall and strut tower
+    batch.add(m.innerPaint, place(new THREE.BoxGeometry(0.014, 0.17, 0.17), s * 0.74, 0.79, 0.88));
+  }
+  // on the gearbox side a closed wall down to the wheel well
+  batch.add(m.innerPaint, place(new THREE.BoxGeometry(0.012, 0.15, 0.78), 0.742, 0.76, 1.27));
+  batch.add(m.innerPaint, place(new THREE.BoxGeometry(0.012, 0.3, 0.2), 0.7, 0.56, 1.78));
+}
+
+function battery(root: THREE.Group, batch: Batch, m: CarMaterials): void {
+  const { min, max } = BATTERY;
+  const w = max.x - min.x;
+  const h = max.y - min.y;
+  const d = max.z - min.z;
+  const cx = (min.x + max.x) / 2;
+  const cz = (min.z + max.z) / 2;
+  batch.add(m.batteryCase, rbox(w, h, d, 0.012).translate(cx, min.y + h / 2, cz));
+  batch.add(m.batteryTop, rbox(w - 0.012, 0.016, d - 0.012, 0.005).translate(cx, max.y + 0.004, cz));
+  // ribs, cell caps, handle
+  for (let i = 0; i < 7; i++) batch.add(m.batteryCase, new THREE.BoxGeometry(0.008, h - 0.03, 0.004).translate(min.x + 0.022 + i * 0.036, min.y + h / 2, max.z));
+  for (let i = 0; i < 6; i++) batch.add(m.batteryCase, cyl(0.012, 0.012, 0.006, 18).translate(min.x + 0.035 + i * 0.038, max.y + 0.014, cz + 0.056));
+  batch.add(m.blackPlastic, tubeGeo([vec(min.x + 0.03, max.y + 0.006, cz + 0.078), vec(cx, max.y + 0.018, cz + 0.08), vec(max.x - 0.03, max.y + 0.006, cz + 0.078)], 0.005, 16, 6));
+  // posts
+  for (const p of [BATTERY.negative, BATTERY.positive]) {
+    batch.add(m.zinc, cyl(0.0085, 0.0095, 0.028, 16).translate(p.x, p.y + 0.006, p.z));
+    batch.add(m.batteryCase, cyl(0.018, 0.018, 0.006, 20).translate(p.x, max.y + 0.014, p.z));
+  }
+  // positive terminal under its red cover with the cable to the fuse box
+  const p = BATTERY.positive;
+  batch.add(m.redPlastic, rbox(0.065, 0.036, 0.055, 0.014).translate(p.x, p.y + 0.016, p.z));
+  batch.add(m.redPlastic, tubeGeo([vec(p.x + 0.02, p.y + 0.02, p.z + 0.02), vec(0.42, 0.92, 1.05), vec(0.56, 0.9, 1.12), vec(0.65, 0.83, 1.14)], 0.011, 24, 8));
+  // ground point on the body
+  batch.add(m.zinc, cyl(0.013, 0.013, 0.008, 12).rotateZ(Math.PI / 2).translate(0.6, 0.76, 0.915));
+  // tray
+  batch.add(m.bayBlack, rbox(w + 0.03, 0.03, d + 0.02, 0.008).translate(cx, min.y - 0.012, cz));
+  batch.add(m.bayBlack, new THREE.BoxGeometry(0.2, 0.2, 0.012).translate(cx, min.y - 0.12, min.z + 0.02));
+
+  const label = canvasTexture(256, 160, (c, cw, ch) => {
+    c.fillStyle = '#d9dde2';
+    c.fillRect(0, 0, cw, ch);
+    c.fillStyle = '#1b3f8a';
+    c.fillRect(0, 0, cw, 46);
+    c.fillStyle = '#ffffff';
+    c.font = '800 30px Arial, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('EFB START-STOP', cw / 2, 34);
+    c.fillStyle = '#17191d';
+    c.font = '800 44px Arial, sans-serif';
+    c.fillText('12 V  68 Ah', cw / 2, 100);
+    c.font = '600 24px Arial, sans-serif';
+    c.fillText('380 A (EN)', cw / 2, 138);
+  });
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.08), new THREE.MeshStandardMaterial({ map: label, roughness: 0.5 }));
+  plate.rotation.x = -Math.PI / 2;
+  plate.position.set(cx, max.y + 0.0128, cz - 0.002);
+  root.add(plate);
+}
+
+function leftSide(batch: Batch, m: CarMaterials): void {
+  // brake booster, master cylinder and fluid reservoir
+  batch.add(m.blackPlastic, turned([[0.001, 0], [0.07, 0], [0.098, 0.018], [0.1, 0.045], [0.001, 0.048]]).rotateX(Math.PI / 2).translate(0.2, 0.8, 0.8));
+  batch.add(m.aluminium, cyl(0.022, 0.022, 0.07, 18).rotateX(Math.PI / 2).translate(0.2, 0.815, 0.875));
+  batch.add(m.tankPlastic, rbox(0.075, 0.048, 0.062, 0.016).translate(0.2, 0.868, 0.872));
+  batch.add(m.yellowPlastic, cyl(0.02, 0.022, 0.016, 20).translate(0.2, 0.899, 0.872));
+  batch.add(m.darkSteel, tubeGeo([vec(0.22, 0.81, 0.9), vec(0.3, 0.78, 0.9), vec(0.36, 0.62, 0.86), vec(0.44, 0.56, 0.82)], 0.004, 24, 5));
+  // fuse box
+  batch.add(m.blackPlastic, rbox(0.12, 0.1, 0.2, 0.022).translate(0.665, 0.78, 1.14));
+  batch.add(m.greyPlastic, rbox(0.105, 0.012, 0.18, 0.005).translate(0.665, 0.835, 1.14));
+  // engine control unit
+  batch.add(m.aluminium, rbox(0.045, 0.14, 0.17, 0.008).translate(0.7, 0.66, 1.0));
+  for (let i = 0; i < 5; i++) batch.add(m.aluminium, new THREE.BoxGeometry(0.012, 0.12, 0.006).translate(0.672, 0.66, 0.94 + i * 0.03));
+  // air filter box with intake from the front
+  batch.add(m.blackPlastic, rbox(0.21, 0.17, 0.32, 0.045).translate(0.6, 0.65, 1.4));
+  batch.add(m.greyPlastic, rbox(0.19, 0.012, 0.28, 0.005).translate(0.6, 0.738, 1.4));
+  for (const z of [1.29, 1.51]) batch.add(m.zinc, rbox(0.016, 0.03, 0.018, 0.003).translate(0.495, 0.72, z));
+  batch.add(m.blackPlastic, tubeGeo([vec(0.6, 0.7, 1.55), vec(0.58, 0.745, 1.7), vec(0.47, 0.755, 1.84), vec(0.28, 0.74, 1.94)], 0.036, 36, 12));
+  batch.add(m.hose, tubeGeo([vec(0.53, 0.7, 1.29), vec(0.5, 0.72, 1.18), vec(0.47, 0.69, 1.08), vec(0.46, 0.62, 1.0)], 0.032, 30, 10));
+  for (const z of [1.62, 1.8]) batch.add(m.zinc, new THREE.TorusGeometry(0.037, 0.004, 8, 24).rotateX(0.35).translate(z < 1.7 ? 0.594 : 0.51, z < 1.7 ? 0.725 : 0.753, z));
+}
+
+function looms(batch: Batch, m: CarMaterials): void {
+  // main harness along the firewall with branches
+  const main = [vec(-0.55, 0.88, 0.815), vec(-0.28, 0.9, 0.822), vec(0.05, 0.875, 0.818), vec(0.34, 0.9, 0.825), vec(0.62, 0.87, 0.835), vec(0.68, 0.84, 1.03)];
+  batch.add(m.blackTrim, tubeGeo(main, 0.014, 60, 8));
+  batch.add(m.blackTrim, tubeGeo([vec(0.34, 0.9, 0.825), vec(0.4, 0.8, 0.86), vec(0.44, 0.68, 0.9), vec(0.46, 0.5, 1.02)], 0.011, 24, 6));
+  batch.add(m.blackTrim, tubeGeo([vec(0.68, 0.84, 1.03), vec(0.72, 0.8, 1.35), vec(0.7, 0.76, 1.66), vec(0.62, 0.7, 1.84)], 0.01, 36, 6));
+  batch.add(m.blackTrim, tubeGeo([vec(-0.28, 0.9, 0.822), vec(-0.26, 0.8, 0.87), vec(-0.24, 0.72, 0.96), vec(-0.2, 0.7, 1.08)], 0.01, 24, 6));
+  for (const p of [vec(-0.42, 0.89, 0.819), vec(0.2, 0.888, 0.822), vec(0.5, 0.884, 0.83)]) batch.add(m.greyPlastic, rbox(0.045, 0.034, 0.034, 0.008).translate(p.x, p.y, p.z));
+  // vacuum and breather pipes
+  batch.add(m.hose, tubeGeo([vec(0.3, 0.82, 0.815), vec(0.0, 0.8, 0.84), vec(-0.2, 0.76, 0.9), vec(-0.25, 0.72, 1.07)], 0.009, 30, 8));
+  // coolant pipes to the heater
+  for (const x of [-0.12, -0.04]) batch.add(m.hose, tubeGeo([vec(x, 0.66, 0.81), vec(x + 0.01, 0.65, 0.93), vec(x + 0.05, 0.62, 1.09)], 0.018, 20, 10));
+}
+
+export function buildBay(m: CarMaterials): THREE.Group {
+  const root = new THREE.Group();
+  root.name = 'car.bay';
+  const batch = new Batch();
+  firewall(batch, m);
+  innerFenders(batch, m);
+  strutTower(batch, m, 1);
+  strutTower(batch, m, -1);
+  battery(root, batch, m);
+  leftSide(batch, m);
+  looms(batch, m);
+  frontEnd(root, batch, m);
+  // washer reservoir hidden under the right headlight, its filler tube is a part of its own
+  batch.add(m.tankPlastic, rbox(0.12, 0.13, 0.12, 0.03).translate(-0.69, 0.52, 1.815));
+  batch.into(root, 'car.bay');
+  return root;
+}
