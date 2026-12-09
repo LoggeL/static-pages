@@ -1,5 +1,7 @@
 import {icon, sketch} from './symbole.js';
-import {steps, chapters, prompts, studio, sources, live, slideLabels} from './inhalt.js';
+import {shots,slideShot} from './aufnahmen.js';
+import {preview,showViewer,hideViewer,viewerOpen,toggleZoom,zoomVisible} from './ansicht.js';
+import {steps, research, chapters, prompts, studio, sources, live, slideLabels} from './inhalt.js';
 import {topics} from './material.js';
 import {player, transcript, setStep, initSound, audioAction} from './ton.js';
 
@@ -11,12 +13,15 @@ const urlFor = (index,frame=0) => '#'+steps[index].id+(frame?'/'+(frame+1):'');
 const external = (url,text,cls='text-link') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text} ${icon('external')}</a>`;
 const copy = (key,label='Kopieren')=>`<button class="copy" data-copy="${key}">${icon('copy')} ${label}</button>`;
 const tip = (text,symbol='bulb')=>`<p class="tip">${icon(symbol)}<span>${text}</span></p>`;
-const prompt = key=>`<div class="prompt"><div><strong>${key==='frage'?'Frage für den Chat':'Dein Auftrag'}</strong>${copy(key)}</div><p>${esc(prompts[key])}</p></div>`;
+const prompt = key=>`<div class="prompt"><div><strong>${key==='frage'?'Frage für den Chat':key==='recherche'?'Recherchefrage':'Dein Auftrag'}</strong>${copy(key)}</div><p>${esc(prompts[key])}</p></div>`;
 const legal = ()=>`<div class="legal">${sources.map(([name,url])=>external(url,name)).join('')}</div>`;
 const voiceActions=['voice','play','speech-play','script','replay'];
 let index=0, frame=0, slide=0, topic=-1, device=null, quiz=null, solved=false, lastFocus, timer;
 let ownCase='', format='podcast', doneChecks=new Set(), ownTitle='';
-const page = () => steps[index].pages?.[frame];
+let researching=false;
+const currentLesson=()=>researching?research:steps[index];
+const page=()=>currentLesson().pages?.[frame];
+const frameURL=f=>researching?'#recherche'+(f?'/'+(f+1):''):urlFor(index,f);
 
 function notify(text) {
   clearTimeout(timer);
@@ -32,18 +37,39 @@ function displayModal(title,content,cls='') {
   modal.scrollTop=0;
 }
 function closeModal(){if(modal.open) modal.close();}
-modal.addEventListener('close',()=>{lastFocus?.focus?.({preventScroll:true}); modal.innerHTML='';});
+modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  if(location.hash==='#uebungsfall')history.replaceState(null,'','#quellen');
+  lastFocus?.focus?.({preventScroll:true});
+  modal.innerHTML='';
+});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
 function overview(){
   displayModal('Alle Schritte',`<div class="overview">${steps.map((s,i)=>`<a href="#${s.id}" ${index===i?'aria-current="step"':''}><span>${i?pad(i):icon('mark')}</span>${s.name}${icon('next')}</a>`).join('')}</div>`);
 }
-function share(){
-  displayModal('Mit der Gruppe teilen',`<p>Scanne den QR-Code mit der Handykamera, um diese Anleitung zu öffnen.</p><img class="qr" src="./bilder/kurs.svg" width="270" height="270" alt="QR-Code zur Startseite dieses Kurses"><div class="row">${copy('share','Kurslink kopieren')}${external(live,'Öffnen')}</div>`,'share-modal');
+const codes={
+  share:{file:'kurs.svg',label:'Öffne diese Seite',title:'Öffne diese Seite',detail:'Scanne den Code mit der Handykamera, um die Anleitung zu öffnen.',url:live},
+  notebooklm:{file:'notebooklm.svg',label:'NotebookLM',title:'NotebookLM öffnen',detail:'Scanne den Code, um NotebookLM im Browser zu öffnen. Melde dich dort mit deinem Google-Konto an.',url:studio},
+  uebungsfall:{file:'uebungsfall.svg',label:'Übungsfall',title:'Übungsfall aufs Handy laden',detail:'Scanne den Code, um den Fall „Praxisanleitung im Frühdienst“ zu lesen, zu kopieren oder als Textdatei zu speichern.',url:live+'#uebungsfall'}
+};
+function qrButton(key) {
+  const {file,label}=codes[key];
+  return `<button data-do="${key}" class="qr-tile" aria-label="QR-Code vergrößern · ${label}" aria-haspopup="dialog">
+    <img alt="" src="./bilder/${file}" width="112" height="112">
+    <span><strong>${label}</strong><small>${icon('expand')} QR-Code vergrößern</small></span>
+  </button>`;
 }
+function share(key){
+  const {file,label,title,detail,url}=codes[key];
+  displayModal(title,`<p>${detail}</p><img class="qr" src="./bilder/${file}" width="400" height="400" alt="QR-Code · ${label}"><div class="row">${copy(key,key==='share'?'Kurslink kopieren':'Link kopieren')}${key==='uebungsfall'?'<button class="text-link" data-do="case">Fall lesen</button>':external(url,'Öffnen')}</div>`,'share-modal');
+}
+const researchLink=()=>`<a class="research-link" href="#recherche">${icon('research')}<span><small>Alternative zu den Links</small>Mit Deep Research suchen</span>${icon('next')}</a>`;
+
 function references(){
   displayModal('Quellen & Hinweise',`<h3>Das Beispiel aus dem Frühdienst</h3><p>Die Ausgangssituation ist erfunden. Die Rechnung beruht auf der praktischen Ausbildungszeit je Einsatz. Das vorgeschlagene Gespräch ist ein Beispiel. Prüft rechtliche Aussagen und regionale Vorgaben vor dem Einsatz im Kurs.</p>${legal()}
   <h3>Die Webansicht von Google</h3><p>Die Aufnahmen zeigen die deutsche Browseroberfläche am 9. Dezember 2026. NotebookLM öffnet sich hier als Gemini Notebook. In der App, bei anderen Konten oder nach einem Update können Funktionen anders heißen oder fehlen.</p>
   <div class="legal">${external('https://support.google.com/gemininotebook/answer/16212820?hl=de','Google-Hilfe zur Audio-Zusammenfassung')}${external('https://support.google.com/gemininotebook/answer/16757456?hl=de','Google-Hilfe zu Präsentationen')}</div>
+  <div class="legal">${external('https://support.google.com/gemininotebook/answer/16215270?co=GENIE.Platform%3DDESKTOP&hl=de','Google-Hilfe zu Quellen und Deep Research')}</div>
   <h3>Was du hörst und siehst</h3><p>Hörprobe und Folien stammen aus dem Beispiel-Notebook. Die Erzählstimme ist mit Gemini 3.8 Flash TTS erzeugt. Alle Aufnahmen sind als Lernbeispiele gedacht. Die vier Themenkarten verlinken die jeweiligen Originalquellen.</p>
   <h3>Datenschutz</h3><p>Deine eigenen Texte bleiben auf dieser Seite im Arbeitsspeicher. Erst wenn du sie in NotebookLM einfügst, gibst du sie an Google weiter. Nutze erfundene Fälle und freigegebenes Material. Lass Namen, Patientendaten, interne Dienstpläne und Akten weg.</p>
   <p class="credits">Schriften <a href="./fonts/dm-sans-LICENSE.txt">DM Sans</a>, <a href="./fonts/bricolage-grotesque-LICENSE.txt">Bricolage Grotesque</a> und <a href="./fonts/caveat-LICENSE.txt">Caveat</a> · <a href="../">Static Pages</a></p>`);
@@ -56,7 +82,7 @@ function home(){
       <div class="eyebrow"><span class="pulse">${icon('mark')}</span> Praxisanleitung mit NotebookLM</div>
       <h1 id="headline">Dein erster<br><span class="ink">Lernpodcast<span class="period">.</span><svg class="underline" viewBox="0 0 420 24" preserveAspectRatio="none" aria-hidden="true"><path d="M5 18Q145 -3 413 10Q239 6 95 19" fill="none" stroke="currentColor" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
       <p>Die Anleitung im Frühdienst fällt aus. Was jetzt? Mach aus diesem Fall einen Podcast und passende Folien für deine Gruppe.</p>
-      <div class="start-row"><a href="#oeffnen" class="primary large">Anleitung starten ${icon('next')}</a><span>${icon('layers')} 8 Schritte</span></div>
+      <div class="start-row"><div class="entry-actions"><a href="#oeffnen" class="primary large">Anleitung starten ${icon('next')}</a><button class="text-link" data-do="start-fullscreen">${icon('expand')} Im Vollbild starten</button></div>${qrButton('share')}</div>
     </div>
     <div class="art">
       <div class="dots"></div>${spark}
@@ -79,14 +105,14 @@ function progress(){
   </div>`;
 }
 
-const prevURL=()=>frame?urlFor(index,frame-1):urlFor(index-1,(steps[index-1].pages?.length||1)-1);
-const nextURL=()=>frame+1<steps[index].pages.length?urlFor(index,frame+1):urlFor((index+1)%steps.length);
+const prevURL=()=>frame?frameURL(frame-1):researching?'#quellen':urlFor(index-1,(steps[index-1].pages?.length||1)-1);
+const nextURL=()=>frame+1<currentLesson().pages.length?frameURL(frame+1):urlFor((index+1)%steps.length);
 function controls() {
-  const sub=steps[index].pages.length>1;
+  const sub=currentLesson().pages.length>1;
   const label=index===8?'Zum Start':index===7 && frame===2?'Zu den Themenkarten':'Weiter';
   return `<div class="controls">
     <a class="back" href="${prevURL()}">${icon('back')} Zurück</a>
-    ${sub?`<div class="frames">${steps[index].pages.map((p,i)=>`<a aria-label="Bild ${i+1} · ${p.title}" href="${urlFor(index,i)}" ${i===frame?'aria-current="true"':''}></a>`).join('')}</div>`:''}
+    ${sub?`<div class="frames">${currentLesson().pages.map((p,i)=>`<a aria-label="Bild ${i+1} · ${p.title}" href="${frameURL(i)}" ${i===frame?'aria-current="true"':''}></a>`).join('')}</div>`:''}
     <a class="primary" href="${nextURL()}">${label} ${index===8?icon('replay'):icon('next')}</a></div>`;
 }
 function quizBody(){
@@ -97,11 +123,15 @@ function quizBody(){
 }
 function extra(p){
   switch(p.more){
-    case 'open':return `<div class="intro-open"><div class="row"><a class="primary action" href="${studio}" target="_blank" rel="noopener noreferrer">NotebookLM öffnen ${icon('external')}</a></div><p>Melde dich bei <strong>Gemini Notebook</strong> mit deinem Google-Konto an. Schon angemeldet? Dann geh direkt weiter.</p></div>`;
-    case 'create':return `<p>Wähle <strong>Neues Notebook</strong>. Landest du gleich in einem leeren Notebook, kannst du es direkt benennen.</p>${tip('Klicke zum Üben auf die orange Markierung im Bild. In einem zweiten Tab kannst du die Schritte direkt nachmachen.','cursor')}`;
+    case 'open':return `<div class="intro-open"><div class="qr-row">${qrButton('notebooklm')}<a class="primary action" href="${studio}" target="_blank" rel="noopener noreferrer">NotebookLM öffnen ${icon('external')}</a></div><p>Melde dich bei <strong>Gemini Notebook</strong> mit deinem Google-Konto an. Schon angemeldet? Dann geh direkt weiter.</p></div>`;
+    case 'create':return `<p>Wähle <strong>Neues Notebook</strong>. Landest du gleich in einem leeren Notebook, kannst du es direkt benennen.</p>${tip('Die Lupe zeigt dir das Detail. Mit „Vollbild“ kannst du die ganze Anleitung groß durchklicken.','cursor')}`;
     case 'title':return `<div class="mini-quote">Praxisanleitung im Frühdienst ${copy('title','Titel kopieren')}</div>`;
-    case 'download':return `<div class="row"><a class="primary action" href="./Fruehdienst.txt" download>${icon('download')} Übungsfall laden</a><button class="text-link" data-do="case">Text lesen</button></div>${tip('Für eigene Fälle nutze erfundene Situationen oder freigegebene Unterlagen. Keine Patientendaten hochladen.','lock')}`;
-    case 'links':return `<div class="prompt"><strong>Quellen zum Übungsfall</strong>${legal()}${copy('links','3 Links kopieren')}</div>`;
+    case 'download':return `<div class="qr-row">${qrButton('uebungsfall')}<div class="case-buttons"><a class="primary action" href="./Fruehdienst.txt" download>${icon('download')} Übungsfall laden</a><button class="text-link" data-do="case">Text lesen oder kopieren</button></div></div>${tip('Nutze nur freigegebene Unterlagen ohne Patientendaten.','lock')}${researchLink()}`;
+    case 'links':return `<div class="prompt"><strong>Quellen zum Übungsfall</strong>${legal()}${copy('links','3 Links kopieren')}</div>${researchLink()}`;
+    case 'research':return `<a href="#quellen/2" class="text-link">${icon('link')} Lieber die drei Links einfügen</a>`;
+    case 'auftrag':return prompt('recherche');
+    case 'check-sources':return `<div class="prompt"><strong>Vergleiche mit den amtlichen Texten</strong>${legal()}</div>`;
+    case 'import':return `<a class="text-link" href="#quellen/2">${icon('link')} Fehlende Links ergänzen</a>`;
     case 'paste':return `<div class="row">${copy('links','3 Links kopieren')}</div>${tip('Am Handy länger ins Feld drücken und „Einfügen“ wählen. Am PC geht das mit Strg + V, am Mac mit ⌘ + V.')}`;
     case 'quiz':return quizBody();
     case 'proof':return `<div class="math"><strong>400 × 10 % = 40</strong><span>40 Stunden nötig, 38 geschafft. Es fehlen 2.</span></div>${legal()}${tip('Die Praxisanleitung soll geplant und strukturiert erfolgen. Bloßes Mitlaufen erfüllt diese Anforderung für sich genommen nicht.')}`;
@@ -112,53 +142,61 @@ function extra(p){
   }
 }
 
-function picture(p,large=false) {
-  const [file,x,y,w,h]=p.mobile && (device??matchMedia('(max-width: 650px)').matches) ? p.mobile : [p.file,...p.rect];
-  const rect=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
-  const markerPos=(x+w>89?'leftpin':'rightpin')+(y<9?' pin-low':'');
-  const play=p.more==='listen';
-  const box=`<span class="target ${markerPos}" style="${rect}"><span class="pin">${icon('cursor')}</span></span>`;
-  return `<div class="shot ${large?'zoomed':''}">
-    <img src="./bilder/${file}" alt="${esc(p.alt)}" ${large?'':'data-do="zoom"'} draggable="false">
-    ${large?box:play?`<button data-do="play" class="target ${markerPos}" style="${rect}" aria-label="Hörprobe über die Markierung abspielen oder pausieren"><span class="pin">${icon('cursor')}</span></button>`:`<a href="${nextURL()}" class="target ${markerPos}" style="${rect}" aria-label="${p.action} · weiter in der Anleitung"><span class="pin">${icon('cursor')}</span></a>`}
-    </div>`;
-}
-function slideImage(large=false){
-  return `<div class="slide-pic ${solved&&slide===3?'flagged':''}"><img src="./bilder/folie-${slide+1}.webp" width="1150" height="642" alt="${slideLabels[slide]}" ${large?'':'data-do="zoom"'}></div>`;
+const deviceQuery=matchMedia('(max-width: 650px)');
+const isMobile=()=>device??deviceQuery.matches;
+const downloadPicture={shot:'speichern',action:'Herunterladen',title:'Folge speichern',alt:'Im Dreipunktmenü der Audio-Zusammenfassung steht Herunterladen unter Umbenennen.',text:'Öffne in der Zeile deiner Folge das Dreipunktmenü und wähle <strong>Herunterladen</strong>. In unserem Test war es eine M4A-Datei. Nutze für die Abgabe nur eure interne Kursplattform.'};
+let saving=false;
+function currentImage(p) {
+  if(p.more==='slides')return {...slideShot(slide+1),alt:slideLabels[slide],flagged:solved&&slide===3};
+  const [pc,phone]=shots[p.shot];
+  return {...(phone && isMobile()?phone:pc),alt:p.alt};
 }
 function slideNav(){
   return `<div class="slide-nav"><button data-do="slide-prev" class="circle" aria-label="Vorige Folie" ${slide===0?'disabled':''}>${icon('back')}</button><span>Folie ${slide+1} von 4</span><button data-do="slide-next" class="circle" aria-label="Nächste Folie" ${slide===3?'disabled':''}>${icon('next')}</button></div>`;
 }
 function media(p){
-  const showMobile=device??matchMedia('(max-width: 650px)').matches;
-  const slides=p.more==='slides';
+  const slides=p.more==='slides', phone=!!shots[p.shot]?.[1];
+  const label=slides?'Beispielfolien':phone?`<button data-do="device" class="device" aria-label="Zur ${isMobile()?'PC-':'Handy'}ansicht wechseln">${icon(isMobile()?'phone':'screen')} ${isMobile()?'Handyansicht':'PC-Ansicht'} ${icon('down')}</button>`:icon('screen')+' Webansicht';
   return `<figure class="media palette-${Math.floor((index-1)/2)}">
-    <div class="framebar"><span>${slides?'Beispielfolien':p.mobile?`<button data-do="device" class="device" aria-label="Zur ${showMobile?'PC-':'Handy'}ansicht wechseln">${icon(showMobile?'phone':'screen')} ${showMobile?'Handyansicht':'PC-Ansicht'} ${icon('down')}</button>`:`${icon('screen')} Webansicht`}</span>
-    <button class="zoom" data-do="zoom" aria-label="Bild vergrößern">${icon('expand')} <span>Vergrößern</span></button></div>
-    <div class="photo">${slides?slideImage():picture(p)}</div>
-    <figcaption>${slides?slideNav():p.more==='listen'?`<button data-do="play" class="click-hint">${icon('headphone')} Hörprobe starten / pausieren</button>`:`<a href="${nextURL()}" class="click-hint">${icon('cursor')} ${p.action}</a>`}</figcaption>
+    <div class="framebar"><span>${label}</span>
+    <button class="zoom" data-do="fullscreen" aria-label="Vollbild öffnen">${icon('expand')} Vollbild</button></div>
+    <div class="photo">${preview(currentImage(p),p.action)}</div>
+    <figcaption>${slides?slideNav():`<button data-do="detail" class="click-hint">${icon('zoom')} ${p.action} <span>· Zoom</span></button>`}</figcaption>
   </figure>`;
 }
-function zoom(){
-  const p=page();
-  displayModal(p.more==='slides'?'Recht auf Praxisanleitung':p.action, p.more==='slides'?slideImage(true)+slideNav():`<div class="zoom-scroll">${picture(p,true)}</div><p class="zoom-note">Auf kleinen Bildschirmen kannst du den Ausschnitt verschieben.</p>`,'wide');
-  const scroller = modal.querySelector('.zoom-scroll');
-  if (scroller) {
-    const target = scroller.querySelector('.target');
-    const center = () => {
-      const area = scroller.getBoundingClientRect(), box = target.getBoundingClientRect();
-      scroller.scrollBy({left:box.x + box.width/2 - area.x - area.width/2, top:box.y + box.height/2 - area.y - area.height/2, behavior:'instant'});
-    };
-    const img = scroller.querySelector('img');
-    if (img.complete) center(); else img.addEventListener('load',center,{once:true});
-  }
+function viewerNavigate(dir){
+  if(saving){hideViewer();return;}
+  if(page().more==='slides' && slide+dir>=0 && slide+dir<4){changeSlide(dir);return;}
+  history.pushState(null,'',dir<0?prevURL():nextURL());
+  route({keepViewer:true});
+}
+function screen({detail=false,fullscreen=false,download=false}={}) {
+  saving=download;
+  const p=saving?downloadPicture:page();
+  const slides=p.more==='slides', num=currentLesson().pages.length;
+  const withQR=p.more==='open'?'notebooklm':p.more==='download'?'uebungsfall':'';
+  const key={auftrag:'recherche',quiz:'frage',links:'links',paste:'links',podcast:'podcast',folien:'folien'}[p.more];
+  const copyLabel=key==='links'?'Links kopieren':key==='frage'||key==='recherche'?'Frage kopieren':'Auftrag kopieren';
+  const actions=(key?`<button class="lens-qr" data-copy="${key}" aria-label="${copyLabel}">${icon('copy')}<span>${copyLabel}</span></button>`:'')
+    +(withQR?`<button data-do="${withQR}" class="lens-qr" aria-label="QR-Code für ${withQR==='notebooklm'?'NotebookLM':'den Übungsfall'}">${icon('qr')}<span>${withQR==='notebooklm'?'NotebookLM':'Übungsfall'}</span></button>`:'')
+    +(p.more==='listen'?`<button class="lens-qr" data-do="play" aria-label="Hörprobe abspielen oder pausieren">${icon('headphone')}<span>Hörprobe</span></button>`:'')
+    +(p.more==='download'||p.more==='links'?`<a class="lens-qr" href="#recherche" aria-label="Mit Deep Research suchen">${icon('research')}<span>Deep Research</span></a>`:'')
+    +`<button class="lens-sound" data-do="voice" aria-pressed="${$('#voice').getAttribute('aria-pressed')}" aria-label="Erzählstimme im Vollbild">${icon($('#voice').getAttribute('aria-pressed')==='true'?'voice':'mute')}</button>`;
+  const label=slides?'Folie '+(slide+1)+' von 4':researching?'Deep Research · '+(frame+1)+'/'+num:
+    'Schritt '+index+' von 8'+(num>1?' · Bild '+(frame+1)+'/'+num:'');
+  const previous=`<button data-do="view-back" class="lens-back" aria-label="${saving?'Zur Anleitung':'Vorheriges Bild'}">${icon('back')}<span>Zurück</span></button>`;
+  const next=`<button data-do="view-next" class="lens-next" aria-label="${saving?'Zur Anleitung':'Weiter'}"><span>${saving?'Fertig':slides && slide===3?'Themen':'Weiter'}</span>${icon('next')}</button>`;
+  const caption=slides?(slide===3?'Findest du die erfundene Beschriftung auf der letzten Folie?':'Tippe auf die Folie, um sie zu vergrößern.'):
+    p.more==='open'?'Scanne den QR-Code für NotebookLM oder öffne <strong>notebooklm.google.com</strong>. Klicke auf die orange Lupe, um den Anmeldeknopf zu sehen.':
+    p.more==='download'?'Lade dein Material hoch oder arbeite mit dem Übungsfall. Öffne ihn über den QR-Code oben. Verwende nur freigegebene Unterlagen ohne Patientendaten.':p.text;
+  showViewer({image:currentImage(p),title:slides?'Recht auf Praxisanleitung':p.action,context:label,caption,previous,next,actions,detail,fullscreen});
 }
 
 function lesson(){
-  const p=page(), length=steps[index].pages.length;
+  const p=page(), length=currentLesson().pages.length;
   return `${progress()}<section class="lesson">
     <div class="lesson-copy">
-    <div class="eyebrow">${steps[index].name} ${length>1?`<span>·</span> ${frame+1}/${length}`:''}</div>
+    <div class="eyebrow">${currentLesson().name} ${length>1?`<span>·</span> ${frame+1}/${length}`:''}</div>
     <h1>${p.title}</h1>
     <p>${p.text}</p>
     <div class="extra">${extra(p)}</div>${p.hint?tip(p.hint):''}
@@ -217,27 +255,34 @@ function updateCustom(){
 }
 function parseRoute(){
   const [id,part]=location.hash.slice(1).split('/');
-  const i=Math.max(0,steps.findIndex(s=>s.id===id));
+  const optional=id===research.id;
+  const i=(optional||id==='uebungsfall')?3:Math.max(0,steps.findIndex(s=>s.id===id));
   const n=Number(part)-1;
-  const f=Number.isInteger(n)&&n>=0&&n<steps[i].pages?.length?n:0;
+  const length=(optional?research:steps[i]).pages?.length||0;
+  const f=Number.isInteger(n)&&n>=0&&n<length?n:0;
   const selected=i===8?(part==='eigen'?4:Number.isInteger(n)&&n>=0&&n<4?n:-1):-1;
-  return [i,f,selected];
+  return [i,f,selected,optional];
 }
-function route({initial=false}={}) {
+function route({initial=false,keepViewer=false}={}) {
   closeModal();
-  const [i,f,selected]=parseRoute();
+  const [i,f,selected,optional]=parseRoute();
+  const stay=keepViewer&&viewerOpen()&&i>0&&i<8;
+  if(!stay)hideViewer();
+  researching=optional;
   const switching=i===8 && topic!==selected;
   if(switching) {doneChecks=new Set();format='podcast';}
   if(index!==i||f!==frame) {slide=0; solved=false;}
   index=i; frame=f; topic=selected;
-  document.title=(index?steps[index].name:'Dein erster Lernpodcast')+' · Lernstudio';
+  document.title=(index?currentLesson().name:'Dein erster Lernpodcast')+' · Lernstudio';
   $('#overview').classList.toggle('active',index!==8);
   $('#themenlink').classList.toggle('active',index===8);
   main.className='wrap '+(index===0?'start-page':index===8?'topic-page':'teach-page');
   main.innerHTML=index===0?home():index===8?groups():lesson();
   if(index===8)updateCustom();
-  setStep(index);
-  if(!initial)main.focus({preventScroll:true});
+  setStep(index,researching?'recherche':undefined);
+  if(stay)screen();
+  if(location.hash==='#uebungsfall')readCase(true);
+  if(!initial&&!stay)main.focus({preventScroll:true});
   if(switching && selected>=0 && !initial){
     const target=matchMedia('(max-width:760px)').matches?$('#workshop'):$('.group-tabs');
     target.scrollIntoView({block:'start'});
@@ -246,20 +291,21 @@ function route({initial=false}={}) {
 function updatePicture(){
   if(!$('.view'))return;
   $('.view').innerHTML=media(page());
+  if(viewerOpen())screen({download:saving,detail:zoomVisible()});
 }
 function changeSlide(by){
   slide=Math.max(0,Math.min(3,slide+by));
-  if(modal.open)zoom();
+
   updatePicture();
   $('.extra').innerHTML=extra(page());
-  const parent=modal.open?modal:main;
-  const selector=by>0 && slide<3 || slide===0?'slide-next':'slide-prev';
-  parent.querySelector('[data-do="'+selector+'"]')?.focus({preventScroll:true});
+  if(viewerOpen())return;
+  const selector=(by>0 && slide<3) || slide===0?'slide-next':'slide-prev';
+  main.querySelector('[data-do="'+selector+'"]')?.focus({preventScroll:true});
 }
 async function clipboard(key,el) {
   let text=prompts[key];
   if(key==='title')text='Praxisanleitung im Frühdienst';
-  if(key==='share')text=live;
+  if(Object.hasOwn(codes,key))text=codes[key].url;
   if(key==='custom')text=groupPrompt();
   if(key==='sources')text=topics[topic].links.map(l=>l.url).join('\n');
   if(key==='fall')text=$('#casetext').textContent;
@@ -275,12 +321,13 @@ async function clipboard(key,el) {
     $('#manual').select();
   }
 }
-async function readCase(){
+async function readCase(fromCode=false){
   try{
     const r=await fetch('./Fruehdienst.txt');
     if(!r.ok)throw Error();
     const text=await r.text();
-    displayModal('Übungsfall',`<div class="row">${copy('fall','Fall kopieren')}<a href="./Fruehdienst.txt" download class="text-link">Datei laden ${icon('download')}</a></div><p id="casetext">${esc(text)}</p>`);
+    if(fromCode && location.hash!=='#uebungsfall')return;
+    displayModal('Übungsfall',`<div class="row">${copy('fall','Fall kopieren')}<a href="./Fruehdienst.txt" download class="text-link">Datei herunterladen ${icon('download')}</a></div><p id="casetext">${esc(text)}</p>`);
   }catch{notify('Öffne den Fall über „Übungsfall laden“.');}
 }
 document.addEventListener('click',e=>{
@@ -292,7 +339,7 @@ document.addEventListener('click',e=>{
     const hash=el.getAttribute('href');
     if(location.hash===hash){closeModal(); window.scrollTo(0,0);return;}
     history.pushState(null,'',hash);
-    route();
+    route({keepViewer:el.closest('#viewer')!==null});
     return;
   }
   if(el.dataset.copy){clipboard(el.dataset.copy,el);return;}
@@ -304,16 +351,34 @@ document.addEventListener('click',e=>{
   }
   if(el.dataset.format){format=el.dataset.format; updateCustom();return;}
   const a=el.dataset.do;
-  if(voiceActions.includes(a)){audioAction(a);return;}
+  if(voiceActions.includes(a)){
+    audioAction(a);
+    if(a==='voice' && viewerOpen()){
+      const button=$('.lens-sound'), state=$('#voice').getAttribute('aria-pressed');
+      button.setAttribute('aria-pressed',state);
+      button.innerHTML=icon(state==='true'?'voice':'mute');
+    }
+    return;
+  }
   switch(a){
     case 'overview':overview();break;
-    case 'share':share();break;
+    case 'share':case 'uebungsfall':case 'notebooklm':share(a);break;
     case 'close':closeModal();break;
     case 'case':readCase();break;
-    case 'download-info':displayModal('Folge speichern','<p>Öffne in der Zeile deiner Folge das Dreipunktmenü. Wähle <strong>Herunterladen</strong> und speichere die Datei auf deinem Gerät. In unserem Test war es eine M4A-Datei. Nutze für die Abgabe nur eure interne Kursplattform.</p><img class="menu-shot" src="./bilder/menue.webp" alt="Menü der Folge. Herunterladen steht unter Umbenennen.">');break;
+    case 'download-info':screen({download:true});break;
+    case 'start-fullscreen':
+      history.pushState(null,'','#oeffnen');
+      route();
+      screen({fullscreen:true});
+      break;
+    case 'fullscreen':screen({fullscreen:true});break;
+    case 'detail':screen({detail:true});break;
+    case 'close-viewer':hideViewer();break;
+    case 'toggle-zoom':toggleZoom();break;
+    case 'view-back':viewerNavigate(-1);break;
+    case 'view-next':viewerNavigate(1);break;
     case 'references':references();break;
-    case 'zoom':zoom();break;
-    case 'device':device=!(device??matchMedia('(max-width:650px)').matches);updatePicture();$('.device').focus({preventScroll:true});break;
+    case 'device':device=!isMobile();updatePicture();$('.device').focus({preventScroll:true});break;
     case 'slide-prev':changeSlide(-1);break;
     case 'slide-next':changeSlide(1);break;
     case 'reveal':solved=!solved;updatePicture();$('.extra').innerHTML=extra(page());$('[data-do="reveal"]').focus({preventScroll:true});break;
@@ -332,14 +397,15 @@ document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat)return;
   const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
   if(!dir)return;
-  if(page()?.more==='slides'&&(modal.open||e.target.closest('.slide-nav'))){e.preventDefault();changeSlide(dir);return;}
+  if(viewerOpen()&&!modal.open){e.preventDefault();viewerNavigate(dir);return;}
+  if(page()?.more==='slides'&&!modal.open&&e.target.closest('.slide-nav')){e.preventDefault();changeSlide(dir);return;}
   if(modal.open||index===8||(!index&&dir<0))return;
   e.preventDefault();
   history.pushState(null,'',dir<0?prevURL():nextURL());
   route();
 });
 window.addEventListener('hashchange',()=>{if(location.hash!=='#inhalt')route();});
-matchMedia('(max-width: 650px)').addEventListener('change',()=>{device=null;updatePicture();});
+deviceQuery.addEventListener('change',()=>{device=null;updatePicture();});
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 initSound(notify);
 route({initial:true});

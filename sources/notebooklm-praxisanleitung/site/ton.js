@@ -10,7 +10,7 @@ const button = document.querySelector('#voice');
 const pad = n => String(n).padStart(2,'0');
 const time = v => Math.floor(v/60) + ':' + pad(Math.floor(v%60));
 let active = false;
-let current = 0;
+let current = 0, voiceKey = '00';
 let message;
 let pausedForSample = false;
 
@@ -69,11 +69,11 @@ async function start(audio) {
 function speak() {
   if(!active) return;
   sample.pause();
-  const key=pad(current);
+  const key=voiceKey;
   strip.innerHTML=`<div class="wrap narrator">
     <button data-do="speech-play" aria-label="Erzählstimme abspielen">${icon('play')}</button>
     <button data-do="replay" aria-label="Diesen Schritt erneut vorlesen" title="Noch einmal hören">${icon('replay')}</button>
-    <span>${current ? 'Schritt '+current : 'Einstieg'}</span>
+    <span>${key==='recherche'?'Recherche':current ? 'Schritt '+current : 'Einstieg'}</span>
     <progress max="1" value="0" aria-label="Fortschritt der Erzählstimme"></progress><time>0:00</time>
     <button class="read" data-do="script" aria-expanded="false">Mitlesen ${icon('down')}</button>
   </div><p class="wrap" hidden>${speech[key]}</p>`;
@@ -108,10 +108,11 @@ export function audioAction(action) {
     strip.querySelector('.read').setAttribute('aria-expanded',String(!body.hidden));
   }
 }
-export function setStep(index) {
+export function setStep(index, key=pad(index)) {
   sample.pause();
   if(sample.src) sample.currentTime=0;
-  if(index!==current) {
+  if(key!==voiceKey) {
+    voiceKey=key;
     narration.pause();
     current=index;
     speak();
