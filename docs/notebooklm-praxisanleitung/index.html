@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="In acht Schritten vom Pflegefall zum eigenen Lernpodcast mit NotebookLM. Mit echten Klickbildern, Hörprobe, Folien und vier Themenkarten für die Praxisanleitung.">
+  <title>Dein erster Lernpodcast · Praxisanleitung mit NotebookLM</title>
+  <link rel="icon" type="image/svg+xml" href="./bilder/signet.svg">
+  <link rel="preload" as="font" href="./fonts/bricolage-grotesque.woff2" crossorigin>
+  <link rel="preload" as="font" href="./fonts/dm-sans.woff2" crossorigin>
+  <link rel="stylesheet" href="./stil.css">
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="#start" aria-label="Lernstudio, zur Startseite">
+        <img src="./bilder/signet.svg" alt="" width="42" height="42">
+        <span>Lernstudio</span>
+      </a>
+      <nav aria-label="Kurs">
+        <button data-do="overview" id="overview">Anleitung</button>
+        <a href="#themen" id="themenlink">Themenkarten</a>
+      </nav>
+      <div class="tools">
+        <button class="share" data-do="share" aria-label="QR-Code und Link zum Kurs" title="Kurs teilen"><span data-icon="qr"></span></button>
+        <button class="voice" data-do="voice" aria-pressed="false" aria-label="Erzählstimme" id="voice">
+          <span data-icon="mute"></span><span class="voice-label">Stimme aus</span><i class="toggle" aria-hidden="true"></i>
+        </button>
+        <button class="menu" data-do="overview" aria-label="Schritte und Themen"><span data-icon="menu"></span></button>
+      </div>
+    </div>
+  </header>
+  <section id="speech" hidden aria-label="Erzählstimme"></section>
+  <main id="inhalt" tabindex="-1" class="wrap">
+    <noscript>Für die Klickanleitung brauchst du JavaScript. Den <a href="./Fruehdienst.txt">Fall aus dem Frühdienst</a> kannst du auch direkt herunterladen und auf <a href="https://notebooklm.google.com/?hl=de">NotebookLM</a> als Quelle verwenden.</noscript>
+  </main>
+  <footer class="wrap">
+    <span>Praxisanleitung <i>·</i> Lernen mit NotebookLM</span>
+    <div><button data-do="references">Quellen &amp; Hinweise</button><button data-do="share">Kurs teilen <span data-icon="share"></span></button></div>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./kurs.js"></script>
+</body>
+</html>

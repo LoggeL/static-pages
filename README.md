@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Dein erster Lernpodcast · NotebookLM für die Praxisanleitung](https://loggel.github.io/static-pages/notebooklm-praxisanleitung/)** is an eight-step German guide for nursing educators. Click through real screenshots, check a fictional early-shift case against the sources, listen to a podcast excerpt, and inspect four generated slides. Includes optional narration and four group assignments. Source and tests in `sources/notebooklm-praxisanleitung/`.
+
 - **[Creepshow · Die Villa Falkenstein](https://loggel.github.io/static-pages/creepshow-villa/)**: an interactive German paper theatre about the 2026 summer play of Kolpingtheater Ramsen, with nine playable key scenes. All art is hand-written SVG, all sound is synthesised in the browser. Source and build script: `sources/creepshow-villa/`.
 
 - **[Sozialpädagogik RLP · Interaktive Lernplattform](https://loggel.github.io/static-pages/sozialpaedagogik-lernen/)**: German study material for the social pedagogy modules in Rheinland-Pfalz. The lessons explain pedagogical concepts through examples from childcare, after-school care, and youth services, with practice cases, flashcards, quizzes, and references. The state curriculum provides the topic outline. App source: `sources/sozialpaedagogik-lernen/`.
@@ -88,6 +90,7 @@ The editable source for the Creepshow rehearsal planner lives in
 ## Live site
 
 - Gallery: <https://loggel.github.io/static-pages/>
+- Dein erster Lernpodcast: <https://loggel.github.io/static-pages/notebooklm-praxisanleitung/>
 - Creepshow · Die Villa Falkenstein: <https://loggel.github.io/static-pages/creepshow-villa/>
 - Sozialpädagogik RLP Interaktive Lernplattform: <https://loggel.github.io/static-pages/sozialpaedagogik-lernen/>
 - VW Golf VII 3D-Zahnriemen-Werkstatt: <https://loggel.github.io/static-pages/golf7-zahnriemen-3d/>
