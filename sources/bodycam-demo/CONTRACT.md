@@ -1,118 +1,201 @@
-# UNIT 27 · Bodycam-Tech-Demo — Vertrag zwischen den Bausteinen
+# Bodycam Demo – Schnittstellen
 
-Spielbare Browser-Demo (Three.js, WebGL2) im Stil des Spiels „Bodycam“ (UE5, fotorealistisch, Brustkamera-Optik).
-Ziel: **maximaler Realismus**. Der Bodycam-Look (Fisheye, Bewegungsunschärfe, Sensorrauschen, Kompression, überschärftes Bild,
-geclippter Ton) ist Teil des Realismus, ersetzt aber keine guten Assets.
+Vereinbarungen zwischen Engine, Assets, Ton und Gegner-KI. Was beim Bauen anders wurde, steht unten unter
+„Abweichungen“.
 
-Szene: Nacht, ca. 23 Uhr, Herbst, Nieselregen/Nebel. Ein heruntergekommenes, verlassenes einstöckiges US-Vorstadthaus
-(Holz-/Vinyl-Fassade, Veranda). Davor eine Straße mit Streifenwagen, Blaulicht/Rotlicht flackert durch die Fenster.
-Der Spieler (Polizist, Karabiner mit Holo-Visier und Waffenlicht) räumt das Haus. 2–3 bewaffnete Verdächtige im Haus.
-Ende: alle Verdächtigen neutralisiert → „Gebäude gesichert“-Abspann (Integration).
+## 0. Ziel
 
-## Pfade
+Ein Browserspiel (three.js 0.187, WebGL2, statisch auf GitHub Pages), das sich so nah wie möglich wie das Spiel
+„Bodycam“ anfühlt: Brustkamera mit Weitwinkel, fotorealistische verfallene Räume, freies Waffenzielen, Trägheit,
+laute übersteuerte Mikrofon-Akustik, schnelle tödliche Gegner, Panik und Adrenalin. Messwerte zum Look, Gehen,
+Rückstoß, Nachladen und Ton stehen in `research/STYLE.md` (zuerst lesen).
 
-| Was | Wo |
+**Alles ist eigene Arbeit oder CC0.** Keine Assets, Logos, Namen oder Figuren aus „Bodycam“ oder anderen Spielen,
+keine YouTube-Rips.
+
+## 1. Pfade
+
+| Bereich | Schreibt nach |
 |---|---|
-| Deploy (statisch, wird von Vite 1:1 nach `docs/` kopiert) | `public/bodycam-demo/` |
-| Quellen, Generator-Skripte, Doku | `sources/bodycam-demo/` |
-| Blender-Skripte | `sources/bodycam-demo/blender/*.py` (headless: `blender -b -P script.py -- args`) |
-| Zwischenstände (.blend, Roh-PNGs, Videos, Frames, Previews) | `$WORK/…` – **nie** ins Repo |
-| Lokaler Server (läuft bereits) | `http://127.0.0.1:8941/` = `public/` → Demo unter `http://127.0.0.1:8941/bodycam-demo/` |
-| Screenshot-Tool (Headless Chromium, WebGL über Metal) | `node $WORK/tools/shot.mjs <url> <out.png> [--wait ms] [--w 1600 --h 900] [--keys "KeyW:1500,KeyF"] [--eval "js"]` (gibt Konsole + Fehler aus) |
-| Referenz-Frames (Recherche) | `$WORK/ref/frames/` |
+| LEVEL | `sources/bodycam-demo/blender/level/`, `public/bodycam-demo/assets/level/`, `assets/CREDITS-level.md` |
+| VIEWMODEL | `sources/bodycam-demo/blender/viewmodel/`, `public/bodycam-demo/assets/models/viewmodel.glb`, `assets/textures/muzzle_*.webp`, `assets/CREDITS-viewmodel.md` |
+| ENEMY-MODEL | `sources/bodycam-demo/blender/enemy/`, `public/bodycam-demo/assets/models/enemy.glb`, `assets/CREDITS-enemy.md` |
+| AUDIO | `sources/bodycam-demo/src/audio/`, `sources/bodycam-demo/audio/`, `public/bodycam-demo/assets/audio/`, `assets/CREDITS-audio.md` |
+| ENEMY-AI | `sources/bodycam-demo/src/enemy/`, `sources/bodycam-demo/dev/enemy/` |
+| ENGINE | alles Übrige: `src/{core,render,world,player,weapon,ui}`, `src/main.js`, `index.html`, `styles.css`, `tools/` |
 
-`$WORK = /Users/logge/Documents/Projects/bodycam-work` (Zwischenstände, außerhalb des Repos; bis 14.10. lag das unter /private/tmp/…/scratchpad/bodycam)
+Größenbudget `public/bodycam-demo/` ≤ 80 MB: Level ≤ 45 MB (inkl. Lightmaps), viewmodel.glb ≤ 8 MB,
+enemy.glb ≤ 6 MB, Audio ≤ 12 MB, FX ≤ 3 MB.
 
-**Plattenplatz ist knapp (~9 GB frei).** Videos nur ≤720p und nur Abschnitte laden (`--download-sections`), nach Auswertung löschen.
-Keine riesigen Blend-Dateien horten. Gesamtbudget Deploy-Ordner ≤ 120 MB (ohne `audio/`).
+## 2. Konventionen
 
-## Konventionen
+- three.js-Koordinaten: **Y oben, Meter**. Blender (x, y, z) → three (x, z, −y). JSON-Werte immer in three-Koordinaten.
+- **yaw** in JSON: Blickrichtung = (−sin yaw, 0, −cos yaw), Radiant (wie `camera.rotation.y`).
+- GLB: Principled-Materialien nur mit Bildtexturen (keine prozeduralen Knoten), Texturen als WebP, Normalmaps OpenGL,
+  Draco erlaubt (Engine nutzt DRACOLoader).
 
-- Einheiten: Meter. glTF ist Y-up. Blender ist Z-up; der glTF-Exporter wandelt um (Blender +Y → glTF −Z, Blender +Z → glTF +Y).
-- **Alles, was der Spieler hält/trägt (Waffe, Arme, Körper): Vorwärts = Blender +Y** (= glTF −Z = Three.js-Kamerablickrichtung).
-- **NPCs und Props: Vorderseite = Blender −Y** (= glTF +Z), Ursprung am Boden mittig.
-- Türen: 0,90 × 2,05 m, Deckenhöhe 2,60 m, Augenhöhe Spieler 1,72 m, Bodycam (Brust) ca. 1,38 m (Recherche kann das präzisieren).
-- Three.js **0.170.0** per Importmap von `https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js` und `.../examples/jsm/`.
-  Zusätzlich erlaubt: `three-mesh-bvh@0.8.3` (jsDelivr, ESM). Sonst keine Abhängigkeiten, kein Build-Schritt.
-- UI-Texte Deutsch. Code-Kommentare knapp, Deutsch oder Englisch.
-- Keine echten Marken/Logos (kein „AXON“, kein „Glock“, kein „Ford“ auf Assets). Generische Namen, z. B. Overlay „BWC-4 X60A1972“.
-- Nicht committen. Keine Dateien anderer Bausteine ändern (Ausnahme: Integration).
+## 4. LEVEL → ENGINE
 
-## Texturen (Baustein TEXTURES)
+Dateien: `assets/level/level.glb`, `assets/level/level.json`, `assets/level/lm_day_<n>.webp`, `lm_night_<n>.webp`,
+`sky_day.webp`, `sky_night.webp` (equirect, LDR, 2048×1024).
 
-`public/bodycam-demo/textures/<id>/albedo.jpg` (sRGB), `normal.jpg` (OpenGL, +Y), `orm.jpg` (R=AO, G=Roughness, B=Metalness), Kantenlänge 1024 oder 2048, nahtlos kachelbar.
-`public/bodycam-demo/textures/index.json`: `{ "<id>": { "tileMeters": 2.0, "size": 2048, "maps": ["albedo","normal","orm"] } }`.
-Decals (RGBA, PNG oder WebP mit Alpha): `public/bodycam-demo/textures/decals/<id>.png`, im selben index unter `"decals"`.
+Knotennamen in `level.glb`:
+- `vis_*` statische Sichtgeometrie, UV0 = Kacheltextur, **UV1 = Lightmap**, `extras.lm` = Lightmap-Index (0, 1, …).
+  Pro Material und Raum zusammenfassen (Ziel ≤ 200 Draw Calls).
+- `decal_*` Graffiti/Schmutz als alpha-geblendete Flächen mit 3 mm Abstand, ebenfalls `extras.lm` + UV1.
+- `door_*` bewegliche Türblätter: Ursprung am Scharnier unten, Blatt entlang lokal +X (`width`), Höhe +Y.
+  extras `{width, height, thickness, swing: 1|-1, startAngle, surface}` (swing = Vorzeichen der bevorzugten Drehung
+  um +Y, startAngle in rad um +Y). Keine Lightmap (Licht aus Probes).
+- `col_<surface>_*` unsichtbare Kollision (Boxen/konvex), surface ∈ wood, concrete, plaster, tile, metal, glass, dirt,
+  grass, gravel, fabric. Deckt alles Begehbare und Massive ab (Böden, Wände, Möbel, Außenzaun als Wand). Kollision
+  dient auch für Einschläge und Sichtlinien.
+- `glass_*` Fensterscheiben (eigene Quads; zusätzlich `col_glass_*` mit gleichem Suffix, damit sie zerbrechen können).
 
-Pflicht-IDs: `concrete_floor`, `asphalt_wet`, `grass_dead`, `dirt_mud`, `wood_floor_worn`, `carpet_stained`, `tile_floor_dirty`,
-`tile_wall_white`, `wallpaper_peeling`, `plaster_painted_dirty`, `plaster_damaged`, `ceiling_stained`, `wood_door_painted`,
-`siding_vinyl_dirty`, `roof_shingles`, `wood_trim_painted`, `metal_rusty`, `fabric_sofa_dirty`, `mattress_stained`, `cardboard`,
-`laminate_counter`, `cabinet_wood`, `brick_red`, `wood_planks_raw`.
-Decals: `water_stain`, `grime_corner`, `graffiti_1`, `graffiti_2`, `bullet_hole_concrete`, `bullet_hole_wood`, `bullet_hole_plaster`,
-`bullet_hole_metal`, `blood_splatter`, `papers_scattered`, `mold_patch`, `footprints_mud`.
+Lightmaps: Cycles-Bake „Diffuse, direct + indirect, ohne Color“ = V. Gespeichert wird **sRGB(V / scale)**
+(8-bit WebP, hohe Qualität, entrauscht, Margin ≥ 4 px). Die Engine rechnet `lightMapIntensity = π · scale`.
 
-## Material-Konvention für Umgebung und Props
+`level.json`:
+```json
+{
+  "lightmaps": { "day": [{"file": "lm_day_0.webp", "scale": 4}], "night": [{"file": "lm_night_0.webp", "scale": 2}] },
+  "sky": { "day": "sky_day.webp", "night": "sky_night.webp" },
+  "sun": { "day": {"dir": [x,y,z], "color": [r,g,b], "intensity": 3}, "night": {"dir": [x,y,z], "color": [r,g,b], "intensity": 0.2} },
+  "spawnPlayer": { "pos": [x,y,z], "yaw": 0 },
+  "spawnEnemies": [ {"pos": [x,y,z], "yaw": 0, "room": "kitchen"} ],
+  "cover": [ {"pos": [x,y,z], "normal": [x,0,z], "low": true} ],
+  "patrols": [ [[x,y,z], [x,y,z]] ],
+  "probes": [ {"pos": [x,y,z], "room": "hall"} ],
+  "lamps": [ {"pos": [x,y,z], "color": [r,g,b], "intensity": 1, "day": false, "night": true} ],
+  "rooms": [ {"name": "hall", "min": [x,y,z], "max": [x,y,z], "indoor": true, "reverb": "small|room|hall|outdoor"} ],
+  "bounds": { "min": [x,y,z], "max": [x,y,z] }
+}
+```
+`pos` bei Spawns/Cover/Patrols = Fußpunkt auf dem Boden. `cover.normal` zeigt vom Deckungsobjekt weg zum Kauernden.
+`low: true` = Deckung nur geduckt. Mindestens 14 Gegner-Spawns, 24 Deckungen, 4 Patrouillen, 1 Probe je Raum
+(Höhe ~1,5 m) plus Außen-Probes. Türöffnungen ≥ 0,95 m breit und ≥ 2,1 m hoch, Flure ≥ 1,3 m (die Engine baut
+das Navigationsraster mit 0,25 m Zellen und 0,3 m Radius aus der Kollision). Boden innen y = 0, Stufen ≤ 0,25 m.
+Spawn des Spielers außen vor dem Gebäude.
 
-Umgebungs- und Prop-GLBs **betten keine gekachelten Texturen ein**. Materialien heißen `M_<textureId>` (z. B. `M_wood_floor_worn`)
-und bekommen einen passenden `baseColorFactor` als Fallback. UVs (TEXCOORD_0) in **Weltmetern** (1 UV-Einheit = 1 m, z. B. Cube-Projection);
-die Engine setzt `repeat = 1 / tileMeters`. Unikate (Bildschirm, Poster, Etiketten) dürfen eingebettete Texturen haben, Material dann `MU_<name>`.
-Glas: `M_glass`, `M_glass_dirty`. Emissiv: `ME_<name>` (z. B. `ME_bulb_warm`), emissive Farbe/Stärke im glTF.
+## 5. VIEWMODEL → ENGINE (`assets/models/viewmodel.glb`)
 
-Oberflächen-Tags (Schritte, Einschläge, Decals): Blender Custom Property `surface` am Objekt (glTF-Export mit „Custom Properties“ → `extras.surface`):
-`concrete | wood | carpet | tile | metal | plaster | glass | dirt | grass | asphalt | fabric | cardboard | flesh`.
+- `rifle_root` am Ursprung, **Mündung zeigt −Z**, oben +Y, rechts +X; Ursprung oben am Pistolengriff. Karabiner im
+  AR-15-Stil, ~0,84 m, Rotpunktvisier mit Fensterrahmen, Handschutz mit Waffenlampe, eigenes Design, keine Markennamen.
+- Kinder: `rifle_muzzle`, `rifle_sight` (Augpunkt fürs Zielen: Kamera genau dorthin, Blick −Z, zeigt mittig durch das
+  Visier; ~0,13 m hinter der Optik), `rifle_mag` (eigenes Mesh, Ursprung am Magazinschacht, wird beim Nachladen entlang
+  lokal −Y herausgezogen), `rifle_charging` (Ladehebel, bewegt sich +Z), `rifle_bolt` (optional),
+  `rifle_ejection`, `rifle_light`, `rifle_hand_R`, `rifle_hand_L`, `rifle_mag_grab` (Ziel der linken Hand am Magazin bei
+  eingesetztem Magazin), `rifle_dot` (kleines emissives Mesh/Empty an der Stelle des roten Punkts).
+- `pistol_root` ebenfalls am Ursprung, gleiche Namen mit `pistol_`-Präfix plus `pistol_slide` (bewegt sich +Z).
+- `casing_rifle`, `casing_pistol` (Hülsen am Ursprung, Längsachse Z).
+- **Arme:** Armature `arms_rig`, geriggte Meshes (taktische Handschuhe + Jackenärmel, matt, abgenutzt). Knochen je Seite
+  `upperarm_R`, `forearm_R`, `hand_R`, `thumb_01_R`…`thumb_03_R`, `index_*`, `middle_*`, `ring_*`, `pinky_*` (analog `_L`).
+  Oberarm 0,30 m, Unterarm 0,27 m. Die Engine macht Zwei-Knochen-IK von der Schulter zum Handziel.
+- Posen als Animationsclips (1 Frame, Fingerrotationen): `grip_trigger_R`, `grip_handguard_L`, `grip_mag_L`,
+  `grip_charge_L`, `grip_pistol_R`, `grip_pistol_support_L`, `relaxed_L`, `relaxed_R`.
+- **Hand-Anker:** Die Welttransformation von `*_hand_R/L` bzw. `*_mag_grab` ist **exakt die gewünschte
+  Welttransformation des Knochens `hand_R/L`** (Position und Orientierung), sodass die Hand mit der passenden Pose
+  sauber greift. Das mit Renderings belegen.
+- FX: `assets/textures/muzzle_0.webp`…`muzzle_3.webp` (512², Mündungsfeuer von vorn/schräg auf Schwarz, für additive
+  Sprites) und `muzzle_side_0.webp`, `muzzle_side_1.webp`.
 
-## Modelle
+## 6. ENEMY-MODEL → ENEMY-AI/ENGINE (`assets/models/enemy.glb`)
 
-| Datei | Baustein | Inhalt |
-|---|---|---|
-| `models/carbine.glb` | WEAPON | Karabiner (AR-15/M4-Bauart, 14,5"), Holo-Visier, Waffenlicht, Winkelgriff, Riemenansatz. Eigene gebackene PBR-Texturen eingebettet. |
-| `models/officer.glb` | CHARACTER | Polizist, voll geriggt (Uniformhemd dunkelblau, Plattenträger mit Magazintaschen + Funkgerät, Handschuhe, Hose, Stiefel). |
-| `models/officer_fp.glb` | ANIM | First-Person-Rig: Arme + Oberkörper/Beine des Spielers + Karabiner, mit Animationen (s. u.). |
-| `models/suspect.glb` | NPC | Verdächtiger (Hoodie, Jeans, Sneaker, Maske/Mütze), geriggt, mit Pistole, Animationen. |
-| `models/props/*.glb` | PROPS-* | Einzelne Props, Ursprung am Boden mittig, Vorderseite Blender −Y. Katalog `models/props/catalog.json`. |
-| `models/house.glb` | ASSEMBLY | Fertig zusammengesetzte Szene inkl. Props, mit Lightmaps. |
-| `models/house_collision.glb` | ASSEMBLY | Vereinfachte Kollisionsgeometrie (ein oder wenige Meshes, `extras.surface` je Mesh). |
-| `data/level.json` | ASSEMBLY | Spawn, NPCs, Räume (AABB + Hallprofil), Türen, dynamische Lichter, Lightmap-Zuordnung. |
+- Armature `enemy_rig`, Knochen exakt: `root`, `hips`, `spine`, `chest`, `neck`, `head`,
+  `shoulder_L`, `upperarm_L`, `forearm_L`, `hand_L`, `thigh_L`, `shin_L`, `foot_L`, `toe_L` (und `_R`).
+  Hierarchie: root→hips→spine→chest→neck→head; chest→shoulder→upperarm→forearm→hand; hips→thigh→shin→foot→toe.
+- Ruhepose: aufrecht, Arme A-Pose (~40° abgespreizt), **Gesicht Richtung +Z**, Füße auf y = 0, Größe 1,82 m,
+  Hände schon locker um einen Griff gekrümmt (keine Fingerknochen nötig).
+- Geriggte Meshes mit Materialien `mat_outfit`, `mat_gear`, `mat_skin`, `mat_boots` (ggf. weitere). Originelles Design:
+  bewaffnete Milizionäre mit Sturmhaube, Helm oder Mütze, Plattenträger mit Taschen, Cargohose, Stiefel, Handschuhe.
+  ≤ 25k Dreiecke gesamt, Texturen ≤ 1024².
+- Getrennter Knoten `enemy_rifle` (nicht geriggt, AK-artig, Ursprung am Griff, **Mündung −Z**, oben +Y) mit Kindern
+  `enemy_rifle_muzzle`, `enemy_rifle_hand_R`, `enemy_rifle_hand_L`; die Anker-Welttransformation = gewünschte
+  Welttransformation von `hand_R`/`hand_L`.
 
-### Waffen-Knoten (`carbine.glb`, Pflichtnamen)
-Ursprung = Pistolengriff-Mitte (Griffstück, Höhe Abzugsfinger). Lauf zeigt Blender +Y.
-Bewegliche Teile als eigene Objekte: `W_Mag`, `W_Bolt` (Verschlussträger, fährt beim Schuss zurück), `W_ChargingHandle`, `W_Trigger`,
-`W_Selector`, `W_BoltCatch`, `W_DustCover`. Empties: `W_Muzzle` (Mündung, +Y), `W_Ejection` (Auswurföffnung, X+ = Auswurfrichtung),
-`W_SightEye` (Punkt hinter dem Holo-Visier auf der Visierlinie, wo das Auge beim Zielen ist), `W_LightEmitter` (Lampenfront, +Y),
-`W_Grip_R` (Hand-Ziel rechts), `W_Grip_L` (Hand-Ziel links am Winkelgriff/Handschutz), `W_MagWell`.
-Dazu `models/casing_556.glb` (Hülse) und `models/mag_spare.glb` (einzelnes Magazin).
+## 7. AUDIO → ENGINE
 
-### First-Person (`officer_fp.glb`)
-Wurzel `FP_Root` (im Kamera-Raum der Bodycam auszurichten), Empty `FP_Camera` = Position/Orientierung der Bodycam (Brust).
-Die Waffe hängt an einem Waffen-Bone/Empty `FP_WeaponSocket`; alle `W_*`-Knoten bleiben mit Namen erhalten.
-Animations-Clips (exakte Namen): `Idle`, `Walk`, `Sprint`, `Fire`, `FireADS`, `Reload`, `ReloadEmpty`, `Inspect`, `Draw`, `ADS_In`, `ADS_Idle`, `ADS_Out`,
-`LowReady`, `LightToggle`. Feinbewegung (Atmung, Sway, Rückstoß-Zufall, Bob) kommt zusätzlich prozedural aus der Engine.
-In `data/fp_anim.json`: Event-Zeitstempel je Clip (z. B. `Reload.magOut`, `Reload.magIn`, `ReloadEmpty.boltRelease`, `Fire.shot`) für Sounds.
+`src/audio/engine.js` exportiert `class AudioEngine`, nur Web Audio, ohne three-Abhängigkeit (Vektoren sind `{x,y,z}`).
+Assets unter `assets/audio/` mit `sounds.json`. Alle Methoden müssen vor `load()` bzw. ohne Dateien gefahrlos sein
+(synthetischer Ersatz).
 
-### NPC (`suspect.glb`)
-Clips: `Idle`, `IdleNervous`, `Walk`, `Run`, `AimPistol`, `FirePistol`, `HitReact`, `DeathForward`, `DeathBackward`, `Crouch`.
-Empties: `S_Muzzle` (Pistolenmündung), `S_Head`. Pistole als Kind der rechten Hand.
+```js
+const audio = new AudioEngine({ baseUrl: './assets/audio/' });
+await audio.resume();                  // aus einer Nutzergeste
+await audio.load(p => {});             // p: 0..1
+audio.setListener(pos, forward, up);   // jedes Frame
+audio.setOcclusion(fn);                // fn(sourcePos) -> 0..1 (1 = Wand dazwischen), von der Engine
+audio.setEnvironment('small'|'room'|'hall'|'outdoor');   // Raum des Hörers
+audio.gunshot({ weapon: 'rifle'|'pistol'|'enemy', pos: null /* eigene Waffe */ | {x,y,z}, env: 'room' });
+audio.bulletCrack(pos);                // Überschallknall/Zischen eines nahen Fehlschusses
+audio.impact(pos, surface);            // surfaces wie im Level, plus 'flesh'
+audio.casing(pos, surface, 'rifle'|'pistol');
+audio.footstep(pos /* null = selbst */, surface, intensity /* 0..1 */, gait /* 'sneak'|'walk'|'sprint'|'land' */);
+audio.foley(name, pos /* oder null */); // 'mag_out','mag_in','mag_stow','mag_drop','bolt_release','charging',
+   // 'slide_back','slide_release','ads_in','ads_out','weapon_raise','weapon_switch','dry_fire','fire_mode',
+   // 'light_click','door_open','door_creak','door_slam','door_kick','door_hit','cloth','gear','glass_break','body_fall'
+audio.voice(pos, type, speakerId);     // 'alert','combat','contact','reload','pain','death','search'
+audio.playerHurt(amount01, dirPos);
+audio.playerDeath();
+audio.tinnitus(amount01);              // Nahschuss/Treffer: 4,08-kHz-Pfeifen, dumpfes Hören, klingt langsam ab
+audio.setPlayerState({ exertion, health, stress, crouched, holdingBreath }); // treibt Atem + Herzschlag (0..1)
+audio.ambience('day'|'night');
+audio.update(dt);
+audio.setMasterVolume(v); audio.suspend(); audio.stopAll();
+```
 
-## Sounds (Baustein SOUNDS) — liegen in `public/bodycam-demo/audio/`
+## 8. ENEMY-AI ↔ ENGINE
 
-Die 198 Clips werden mit der Demo unter `docs/bodycam-demo/audio/` veröffentlicht.
+`src/enemy/manager.js` exportiert `class EnemyManager` (three erlaubt, `import * as THREE from 'three'`).
 
-OGG (Opus) oder MP3, 48 kHz, normalisiert, ohne Stille am Anfang. Manifest (wird committet): `public/bodycam-demo/data/sounds.json`
-`{ "<name>": { "files": ["audio/x_1.ogg", ...], "gain": 0.8, "desc": "...", "source": "YouTube-URL + Zeitstempel" } }`.
-Pflichtnamen (mehrere Varianten pro Name, wo sinnvoll): `rifle_shot_indoor`, `rifle_shot_outdoor`, `rifle_tail_indoor`, `rifle_tail_outdoor`,
-`rifle_mech`, `pistol_shot_indoor` (NPC), `pistol_shot_distant`, `dry_fire`, `mag_out`, `mag_in`, `mag_drop`, `bolt_release`, `charging_handle`,
-`selector`, `light_click`, `casing_concrete`, `casing_wood`, `step_concrete`, `step_wood`, `step_carpet`, `step_tile`, `step_grass`, `step_asphalt`,
-`gear_rattle`, `cloth_move`, `breath_calm`, `breath_heavy`, `door_open_creak`, `door_kick`, `door_close`, `impact_wood`, `impact_plaster`,
-`impact_concrete`, `impact_metal`, `impact_glass`, `impact_flesh`, `glass_break`, `bullet_whiz`, `radio_chatter`, `radio_squelch`,
-`ambient_night_suburb`, `ambient_rain_light`, `ambient_house_room_tone`, `siren_distant`, `dog_bark_distant`, `police_lightbar_hum`,
-`suspect_shout` (ohne verständliche Wörter/Namen), `officer_shout_police` („Police! Show me your hands!“), `body_fall`, `ear_ringing`.
+```js
+const manager = new EnemyManager({ scene, world, events, assets: { enemyGltf }, difficulty: 'normal'|'hard' });
+manager.spawn([{pos:[x,y,z], yaw, room}], { patrols: level.patrols });
+manager.update(dt, player);
+// player: { position: Vector3 /*Füße*/, eye: Vector3, velocity: Vector3, crouched, alive, lightOn }
+manager.hitscan(origin, dir, maxDist) // -> {enemy, zone:'head'|'torso'|'arm'|'leg', point, normal, distance} | null
+manager.damage(hit, amount /* Rumpf ~ 34-45 je Gewehrtreffer, Leben 100 */, dir)
+manager.aliveCount; manager.total;
+manager.capsules() // [{a:Vector3, b:Vector3, radius}] für Kontaktschatten (auch Leichen), neu je Frame
+manager.blockers() // lebende Gegner als [{x, z, radius}] für Spielerkollision
+manager.materials  // alle THREE-Materialien der Gegner (die Engine setzt envMap)
+manager.updateProbes?(fn) // fn(position) -> envMap; je Gegner anwenden
+manager.dispose()
+```
 
-## Engine-Schnittstellen (ES-Module unter `public/bodycam-demo/js/`)
+`world` stellt die Engine bereit (für Tests in `dev/enemy/` selbst nachbauen):
+```js
+world.raycast(origin, dirNormalized, maxDist)  // -> {point, normal, distance, surface, doorId?} | null (Wände + Türen)
+world.lineOfSight(a, b)                        // -> true, wenn frei
+world.collideCapsule(feetPos, radius, height)  // verschiebt feetPos aus Wänden; -> {onGround}
+world.collideSphere(center, radius)            // verschiebt center; -> Normalenvektor | null
+world.groundHeight(x, z, fromY = 2.0)          // -> y | null
+world.doors   // [{center: Vector3, isOpen(): boolean, open(fromPos, speed)}]
+world.level   // level.json
+```
+Ereignisse über `events.emit(name, payload)` / `events.on(name, fn)`:
+- Manager sendet `enemy:shot {origin, dir /* inkl. Streuung */, enemy}`, `enemy:voice {pos, type, id}`,
+  `enemy:footstep {pos, surface, running}`, `enemy:death {enemy, pos}`, `enemy:bodyfall {pos, surface}`,
+  `enemy:reload {pos}`.
+- Manager hört `player:shot {origin, dir}`, `player:footstep {pos, loudness /*0..1*/}`,
+  `bullet:impact {point, normal}` (Unterdrückung), `door:moved {pos, loudness}`.
+Die Engine allein berechnet Ballistik der Gegnerschüsse (Treffer am Spieler, Fehlschuss-Knall, Einschläge).
 
-- `js/postfx/bodycam.js` (POSTFX): `export function createBodycamPost(renderer, scene, camera, opts) → { render(dt, state), setSize(w, h), setQuality('low'|'medium'|'high'), overlay }`
-  `state = { time, angularVelocity: Vector3 (rad/s, Kameraraum), linearVelocity: Vector3, shake: 0..1, muzzleFlash: 0..1, damage: 0..1, exposureHint, flashlightOn }`.
-  Verantwortlich für: Tonemapping/Grading, Auto-Exposure, Bloom, Fisheye/Linsenverzerrung, CA, Motion Blur, Rauschen, Überschärfung,
-  Kompressionsartefakte, Rolling Shutter, Vignette, Bodycam-Overlay (Zeitstempel/Gerätekennung), Schadens-/Blendeffekte.
-- `js/audio/engine.js` (AUDIO-ENGINE): `export async function createAudio({ manifestUrl, baseUrl }) → { unlock(), play(name, opts), gunshot({ weapon:'rifle'|'pistol', position, indoor, roomId, distance }), footstep(surface, speed), setListener(position, quaternion), setRoom(roomId, profile), setMasterVolume(v), update(dt) }`.
-  Bodycam-Mikro-Kette am Master (hartes Limiting/Clipping bei Schüssen, Pumpen, leichtes Rauschen, Bandbegrenzung). Fallback-Synthese, falls Dateien fehlen (404) — die Demo muss ohne `audio/` laufen.
-- Engine (ENGINE): `js/main.js` als Einstieg, Module unter `js/core/`, `js/player/`, `js/weapon/`, `js/ai/`, `js/fx/`, `js/world/`.
+## Abweichungen
+
+- AUDIO: Stereobreite der Welt 0,82 statt Mono-Summe (STYLE 8), damit die HRTF-Ortung erhalten bleibt; nur die Ambiente-Schleifen sind auf rund 20 % begrenzt.
+- AUDIO: Gegnerschüsse laufen wie eigene Schüsse am Kompressor vorbei (sonst höchstens etwa -10 dBFS).
+- AUDIO: zusätzlich `foley("radio", null)` (Funk-Squelch, synthetisch). `ambience()` kennt nur `day`/`night`; der Raumton läuft automatisch mit.
+- AUDIO: `casing()` wird beim ersten Aufschlag der Hülse erwartet, nicht beim Auswurf.
+- LEVEL: `sun.<mood>.dir` ist die normierte Richtung von der Szene **zur** Lichtquelle.
+- LEVEL: `door_*`: Knotenrotation = `startAngle` = absolute Startlage um +Y (so liest es `world/doors.js`). Nur geschlossene oder angelehnte Türen sind bewegliche Knoten (8 Stück); weit offene Blätter sind statische `vis_`-Geometrie mit Lightmap und Kollision.
+- LEVEL: Zur Einhaltung der Draw Calls sind Kleinteile je Material und Lightmap-Atlas raumübergreifend zusammengefasst (`vis_a<n>_<material>`, `decal_a<n>_decals`); große Flächen bleiben `vis_<raum>_<material>`.
+- LEVEL: `lamps[]` hat ein zusätzliches Feld `node` (Name des leuchtenden Birnenmeshs oder `null`); `intensity` = Blender-Watt / 4π.
+- LEVEL: `rooms[]` der Innenräume reichen 8,5 cm in die Wände (bis zur Wandmitte), damit Türdurchgänge und geschlossene Türblätter zum Innenraum zählen (Probe, Raumhall) und nicht zum Hof.
+- ENEMY-AI: `world.raycast` meldet Türtreffer als `door` (Objekt), nicht als `doorId`; der Gegner-Code versteht beides.
+- ENEMY-AI: Gegner schieben halb offene Türen über das vierte Argument von `world.collideCapsule(…, pushVel)` weg.
+- ENEMY-AI: Erweiterungen der API (alle optional): Konstruktor `seed`, `night`; `manager.setLighting(mode)`, `manager.enemies`; Ereignis `enemy:weapondrop`; Manager hört `player:reload` (alternativ `player.reloading`). `hitscan` trifft auch Leichen (stößt sie an); `damage` liefert `{killed, health, zone}`, bei Leichen `{killed:false, dead:true}`.
+- VIEWMODEL: Hände/Arme sind prozedural gebaut (MakeHuman-Basismesh nicht verwendet); keine fremden Texturen oder Bilder.
+- VIEWMODEL: Das Handgelenk ist als Kugelgelenk gebaut (Handschuh starr zur Hand, Bündchen starr zum Unterarm); jede Zwei-Knochen-IK passt, die `hand_*` exakt auf den Anker dreht. Referenz (optional): `blender/viewmodel/armik.js`. Armmeshes brauchen `frustumCulled = false`.
+- VIEWMODEL: `pistol_sight` liegt 0,43 m hinter dem Griffursprung (`rifle_sight` wie vorgesehen 0,13 m hinter dem Visier).
+- VIEWMODEL: zusätzliche Knoten `rifle_trigger`, `pistol_trigger`, `rifle_glass`, `pistol_glass`, `pistol_dot`, `pistol_charging` (Kind von `pistol_slide`), `rifle_charge_grab` (Kind von `rifle_charging`), `pistol_charge_grab` (Kind von `pistol_slide`), `rifle_boltcatch_grab`. `pistol_mag` ist um die Griffachse geneigt: entlang seines lokalen -Y herausziehen.
+- VIEWMODEL: Seitliche Mündungsfeuer (`muzzle_side_*`) haben die Mündung bei u = 0,12, v = 0,5, Flamme nach rechts.

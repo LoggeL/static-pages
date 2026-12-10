@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>audio smoke</title><body><script type="module">
+import { AudioEngine } from '/sources/bodycam-demo/src/audio/engine.js';
+const sr = 48000;
+const errors = [];
+try {
+  // 1) alles vor resume()/load() muss gefahrlos sein
+  const a0 = new AudioEngine({ baseUrl: '/nirgends/' });
+  a0.setListener({x:0,y:0,z:0},{x:0,y:0,z:-1},{x:0,y:1,z:0}); a0.setOcclusion(()=>1); a0.setEnvironment('hall');
+  a0.gunshot(); a0.bulletCrack({x:1,y:1,z:1}); a0.impact({x:1,y:0,z:0},'metal'); a0.casing({x:1,y:0,z:0},'wood','rifle');
+  a0.footstep(null,'wood',0.5,'walk'); a0.foley('mag_in'); a0.voice({x:2,y:0,z:0},'alert',1); a0.playerHurt(0.5); a0.playerDeath();
+  a0.tinnitus(1); a0.setPlayerState({exertion:1}); a0.ambience('day'); a0.update(0.016); a0.setMasterVolume(0.5); a0.suspend(); a0.stopAll();
+  // 2) offline alles einmal abspielen (synthetischer Ersatz)
+  const ctx = new OfflineAudioContext(2, sr * 6, sr);
+  const a = new AudioEngine({ context: ctx, baseUrl: '/nirgends/', seed: 1 });
+  await a.resume();
+  await a.load(() => {});
+  a.setListener({x:0,y:1.4,z:0},{x:0,y:0,z:-1},{x:0,y:1,z:0});
+  a.setEnvironment('room'); a.ambience('night');
+  const calls = [
+    () => a.gunshot({weapon:'rifle'}), () => a.gunshot({weapon:'pistol'}), () => a.gunshot({weapon:'enemy', pos:{x:3,y:1,z:-4}, env:'outdoor'}),
+    () => a.bulletCrack({x:1,y:1.4,z:0}),
+    ...['wood','concrete','plaster','tile','metal','glass','dirt','grass','gravel','fabric','flesh'].flatMap((s)=>[
+      () => a.impact({x:1,y:0,z:-2}, s), () => a.casing({x:0.5,y:0,z:0}, s, 'rifle'), () => a.footstep(null, s, 0.6, 'walk'), () => a.footstep({x:2,y:0,z:-2}, s, 1, 'land')]),
+    ...['mag_out','mag_in','mag_stow','mag_drop','bolt_release','charging','slide_back','slide_release','ads_in','ads_out','weapon_raise','weapon_switch','dry_fire','fire_mode','light_click','door_open','door_creak','door_slam','door_kick','door_hit','cloth','gear','glass_break','body_fall'].map((n)=>()=>a.foley(n)),
+    ...['alert','combat','contact','reload','pain','death','search'].map((t,i)=>()=>a.voice({x:i-3,y:1.6,z:-5}, t, i)),
+    () => a.playerHurt(0.6, {x:5,y:1,z:0}), () => a.tinnitus(0.8), () => a.setPlayerState({exertion:0.9, stress:0.9, health:0.3}), () => a.playerDeath(),
+    () => a.setPlayerState({health:1}), () => a.setEnvironment('small'), () => a.setEnvironment('outdoor'),
+  ];
+  let i = 0;
+  const step = 5.0 / calls.length;
+  const times = new Set();
+  for (let k = 0; k < calls.length; k++) {
+    const t = Math.round(((0.05 + k * step) * sr) / 128) * 128 / sr;
+    if (times.has(t)) { continue; }
+    times.add(t);
+    const from = k, to = k + 1;
+    ctx.suspend(t).then(() => { try { for (let j = from; j < to; j++) calls[j](); a.update(step); } catch (e) { errors.push(`${j}: ${e.stack}`); } ctx.resume(); });
+  }
+  const buf = await ctx.startRendering();
+  let peak = 0, rms = 0, nan = 0;
+  for (let c = 0; c < 2; c++) for (const v of buf.getChannelData(c)) { if (!Number.isFinite(v)) nan++; else { peak = Math.max(peak, Math.abs(v)); rms += v*v; } }
+  window.__result = { errors, calls: calls.length, peakDb: 20*Math.log10(peak), rmsDb: 10*Math.log10(rms/(2*buf.length)), nan };
+} catch (e) { window.__result = { errors: [...errors, e.stack || String(e)] }; }
+window.__ready = true;
+</script>

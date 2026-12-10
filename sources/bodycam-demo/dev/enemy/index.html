@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enemy-AI Testseite</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #222; font: 13px ui-monospace, monospace; color: #eee; }
+  canvas { display: block; }
+  #info { position: fixed; left: 8px; bottom: 6px; white-space: pre; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  .tag { position: fixed; text-shadow: 0 1px 2px #000; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/sources/bodycam-demo/node_modules/three/build/three.module.js",
+  "three/addons/": "/sources/bodycam-demo/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="info"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

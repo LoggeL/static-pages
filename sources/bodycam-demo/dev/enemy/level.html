@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Enemy-AI im echten Level</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #222; font: 13px ui-monospace, monospace; color: #eee; }
+  canvas { display: block; }
+  .tag { position: fixed; text-shadow: 0 1px 2px #000; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/sources/bodycam-demo/node_modules/three/build/three.module.js",
+  "three/addons/": "/sources/bodycam-demo/node_modules/three/examples/jsm/",
+  "three/examples/": "/sources/bodycam-demo/node_modules/three/examples/",
+  "three-mesh-bvh": "/sources/bodycam-demo/node_modules/three-mesh-bvh/build/index.module.js"
+} }
+</script>
+</head>
+<body>
+<script type="module" src="./level.js"></script>
+</body>
+</html>

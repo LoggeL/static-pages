@@ -2,111 +2,99 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <title>Bodycam-Tech-Demo</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=bad11b6b7ac8">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-        "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/+esm",
-        "./js/app/audio-source.js": "./js/app/audio-source.js?v=7132eba5babe",
-        "./js/app/config.js": "./js/app/config.js?v=94bfd68d9b82",
-        "./js/app/events.js": "./js/app/events.js?v=4f6e3f3d6fbd",
-        "./js/app/fallbacks.js": "./js/app/fallbacks.js?v=9a3abfb87271",
-        "./js/app/player-health.js": "./js/app/player-health.js?v=a46ed101491a",
-        "./js/app/quality.js": "./js/app/quality.js?v=b3f41e53abe2",
-        "./js/app/runtime.js": "./js/app/runtime.js?v=bba78a04782c",
-        "./js/app/settings.js": "./js/app/settings.js?v=c325d09432e1",
-        "./js/app/strings.js": "./js/app/strings.js?v=4415142283ff",
-        "./js/app/touch.js": "./js/app/touch.js?v=c36aed3d140f",
-        "./js/app/ui.js": "./js/app/ui.js?v=78b0592f02e6",
-        "./js/audio/engine.js": "./js/audio/engine.js?v=7886f6e08495",
-        "./js/audio/events.js": "./js/audio/events.js?v=b9398754f7bd",
-        "./js/audio/impulse.js": "./js/audio/impulse.js?v=b07b6056d1c2",
-        "./js/audio/loading.js": "./js/audio/loading.js?v=7737febad0e9",
-        "./js/audio/mix-config.js": "./js/audio/mix-config.js?v=75dd84ae9421",
-        "./js/audio/synthesis.js": "./js/audio/synthesis.js?v=81260f1e5406",
-        "./js/core/input.js": "./js/core/input.js?v=84ca92dcebf0",
-        "./js/core/loaders.js": "./js/core/loaders.js?v=e9d97f106aaf",
-        "./js/fp/animation.js": "./js/fp/animation.js?v=f54cdc09baf9",
-        "./js/fp/arms-config.js": "./js/fp/arms-config.js?v=c1a6dd6f178f",
-        "./js/fp/arms.js": "./js/fp/arms.js?v=2220f60eca4b",
-        "./js/fp/ik.js": "./js/fp/ik.js?v=6e0c45d6f9d2",
-        "./js/fp/reload.js": "./js/fp/reload.js?v=2459aeee8751",
-        "./js/main.js": "./js/main.js?v=86f2f7a2dcd6",
-        "./js/npc/animation.js": "./js/npc/animation.js?v=4f8003db343c",
-        "./js/npc/behavior-config.js": "./js/npc/behavior-config.js?v=3160f5e86a25",
-        "./js/npc/behavior.js": "./js/npc/behavior.js?v=7dd18c1d0b0e",
-        "./js/npc/costume.js": "./js/npc/costume.js?v=93a32fb6e9bd",
-        "./js/npc/debug.js": "./js/npc/debug.js?v=df48dcd8e655",
-        "./js/npc/hit-zones.js": "./js/npc/hit-zones.js?v=933340b42154",
-        "./js/npc/index.js": "./js/npc/index.js?v=ce59bc7e1fa0",
-        "./js/npc/model.js": "./js/npc/model.js?v=96a2765d0cd8",
-        "./js/npc/navigation.js": "./js/npc/navigation.js?v=02fb6be2c134",
-        "./js/npc/npc-config.js": "./js/npc/npc-config.js?v=ea15540eabba",
-        "./js/npc/npc.js": "./js/npc/npc.js?v=31be978e16fc",
-        "./js/npc/perception.js": "./js/npc/perception.js?v=0a72ec448c64",
-        "./js/npc/procedural-clips.js": "./js/npc/procedural-clips.js?v=9c59426a5b20",
-        "./js/npc/shooting.js": "./js/npc/shooting.js?v=cc446de1e634",
-        "./js/npc/state-machine.js": "./js/npc/state-machine.js?v=b6a7b2e2d385",
-        "./js/player/bob.js": "./js/player/bob.js?v=d5ca81df9e39",
-        "./js/player/collision.js": "./js/player/collision.js?v=b2c381967772",
-        "./js/player/config.js": "./js/player/config.js?v=cf92c958aa05",
-        "./js/player/index.js": "./js/player/index.js?v=c29ebf0aa827",
-        "./js/player/physics.js": "./js/player/physics.js?v=d91ec99b3bec",
-        "./js/player/player.js": "./js/player/player.js?v=8f060701a80b",
-        "./js/postfx/bodycam.js": "./js/postfx/bodycam.js?v=8080669d611c",
-        "./js/postfx/overlay.js": "./js/postfx/overlay.js?v=ee58345ac772",
-        "./js/postfx/params.js": "./js/postfx/params.js?v=7c0c80cfee33",
-        "./js/postfx/shaders.js": "./js/postfx/shaders.js?v=91af7ab2e67c",
-        "./js/postfx/timing.js": "./js/postfx/timing.js?v=30544fb9d0ac",
-        "./js/weapon/config.js": "./js/weapon/config.js?v=a433961098ee",
-        "./js/weapon/effects-config.js": "./js/weapon/effects-config.js?v=78b5b292045b",
-        "./js/weapon/effects.js": "./js/weapon/effects.js?v=2f7bec47a650",
-        "./js/weapon/events.js": "./js/weapon/events.js?v=994c56006490",
-        "./js/weapon/index.js": "./js/weapon/index.js?v=26a102d545f9",
-        "./js/weapon/poses.js": "./js/weapon/poses.js?v=572d5b4a3576",
-        "./js/weapon/recoil.js": "./js/weapon/recoil.js?v=10b7af6690ff",
-        "./js/weapon/state.js": "./js/weapon/state.js?v=db6dd9265ce3",
-        "./js/weapon/sway.js": "./js/weapon/sway.js?v=a6c2993773db",
-        "./js/weapon/weapon.js": "./js/weapon/weapon.js?v=7e6e1adc3592",
-        "./js/world/available-props.js": "./js/world/available-props.js?v=b29653347502",
-        "./js/world/baked-level.js": "./js/world/baked-level.js?v=0a4abb2c8b78",
-        "./js/world/colliders.js": "./js/world/colliders.js?v=33f30f1104a7",
-        "./js/world/coordinates.js": "./js/world/coordinates.js?v=d0fed5f905ad",
-        "./js/world/decals.js": "./js/world/decals.js?v=0edd111670c9",
-        "./js/world/doors.js": "./js/world/doors.js?v=6bb3805d79e1",
-        "./js/world/fflate.module.js": "./js/world/fflate.module.js?v=209a4412eb48",
-        "./js/world/index.js": "./js/world/index.js?v=092438a03914",
-        "./js/world/lighting-config.js": "./js/world/lighting-config.js?v=4fbf42aa2797",
-        "./js/world/lighting.js": "./js/world/lighting.js?v=8845e069ccb7",
-        "./js/world/lightmaps.js": "./js/world/lightmaps.js?v=a6608cf166cd",
-        "./js/world/load-guards.js": "./js/world/load-guards.js?v=4e987e521940",
-        "./js/world/materials.js": "./js/world/materials.js?v=059e5d4793e2",
-        "./js/world/police-car.js": "./js/world/police-car.js?v=8a3518b99e71",
-        "./js/world/rgbm.js": "./js/world/rgbm.js?v=fade402c6ecb",
-        "./js/world/site-patches.js": "./js/world/site-patches.js?v=2ac84cc0f456",
-        "./js/world/source-light-mask.js": "./js/world/source-light-mask.js?v=5d0e5595aaab",
-        "./js/world/surfaces.js": "./js/world/surfaces.js?v=f497acf5324e",
-        "./js/world/viewmodel-light.js": "./js/world/viewmodel-light.js?v=5a28ebdd15bc",
-        "./js/world/world.js": "./js/world/world.js?v=6f921d4384a7"
-      },
-      "scopes": {
-        "https://cdn.jsdelivr.net/npm/": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-        }
-      }
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Bodycam Demo – Einsatz im Haus</title>
+  <meta name="description" content="Fotorealistischer Bodycam-Shooter im Browser. Inoffizielle Fan-Tech-Demo.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111'/><circle cx='16' cy='16' r='8' fill='%23d6261c'/></svg>">
+  <link rel="stylesheet" href="styles.css?v=dee7ba0d04">
 </head>
 <body>
-  <canvas id="view" tabindex="0"></canvas>
-  <main id="ui"></main>
-  <script type="module" src="./js/main.js?v=86f2f7a2dcd6"></script>
+  <canvas id="game"></canvas>
+
+  <div id="touch" hidden>
+    <div data-stick><i></i></div>
+    <button data-act="fire" class="fire" aria-label="Feuer"></button>
+    <button data-act="ads" data-toggle class="ads">ZIELEN</button>
+    <button data-act="reload" class="reload">LADEN</button>
+    <button data-act="interact" class="use">TÜR</button>
+    <button data-act="crouch" class="crouch">DUCKEN</button>
+    <button data-act="swap" class="swap">WAFFE</button>
+    <button data-act="light" class="lamp">LAMPE</button>
+    <button id="touch-pause" class="pause" aria-label="Pause">II</button>
+  </div>
+
+  <section id="loading" class="screen">
+    <div class="rec"><i></i>BODYCAM DEMO</div>
+    <p id="load-text">Kamera wird gestartet …</p>
+    <div class="bar"><i id="load-bar"></i></div>
+  </section>
+
+  <section id="menu" class="screen" hidden>
+    <header>
+      <div class="rec"><i></i>REC · EINHEIT 7</div>
+      <h1>BODYCAM<small>DEMO</small></h1>
+      <p>Ein verlassenes Haus. Bewaffnete drinnen. Keine Verstärkung, keine Anzeigen, ein paar Treffer reichen.</p>
+    </header>
+    <div class="choices">
+      <fieldset>
+        <legend>Tageszeit</legend>
+        <label><input type="radio" name="mode" value="day" checked><span>Tag<em>Fensterlicht, Staub, lange Flure</em></span></label>
+        <label><input type="radio" name="mode" value="night"><span>Nacht<em>Fast alles schwarz. Taschenlampe: L</em></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Gegner</legend>
+        <label><input type="radio" name="difficulty" value="normal" checked><span>Normal<em>7 Bewaffnete</em></span></label>
+        <label><input type="radio" name="difficulty" value="hard"><span>Hart<em>11 Bewaffnete, tödlich</em></span></label>
+      </fieldset>
+    </div>
+    <button id="start" class="primary">Einsatz starten</button>
+    <p class="note">Am besten mit Kopfhörern, Maus und Tastatur.</p>
+    <details>
+      <summary>Steuerung</summary>
+      <dl>
+        <dt>W A S D</dt><dd>Bewegen</dd><dt>Umschalt</dt><dd>Rennen</dd><dt>C</dt><dd>Ducken</dd><dt>Q / E</dt><dd>Um die Ecke lehnen</dd>
+        <dt>Linke Maus</dt><dd>Feuern</dd><dt>Rechte Maus</dt><dd>Zielen</dd><dt>Leertaste</dt><dd>Atem anhalten beim Zielen</dd>
+        <dt>R</dt><dd>Nachladen</dd><dt>T</dt><dd>Magazin prüfen</dd><dt>B</dt><dd>Einzel-/Dauerfeuer</dd><dt>1 / 2 / Mausrad</dt><dd>Waffe wechseln</dd>
+        <dt>F</dt><dd>Tür öffnen (beim Rennen: eintreten)</dd><dt>L</dt><dd>Waffenlampe</dd><dt>Esc</dt><dd>Pause</dd>
+      </dl>
+    </details>
+    <details>
+      <summary>Einstellungen</summary>
+      <div class="settings">
+        <label>Mausempfindlichkeit <output></output><input type="range" data-set="sensitivity" min="0.2" max="3" step="0.05"></label>
+        <label>Empfindlichkeit beim Zielen <output></output><input type="range" data-set="adsSensitivity" min="0.2" max="1.5" step="0.05"></label>
+        <label>Lautstärke <output></output><input type="range" data-set="volume" min="0" max="1" step="0.05"></label>
+        <label>Bildwinkel horizontal <output></output><input type="range" data-set="fovH" min="90" max="125" step="1"></label>
+        <label>Grafik <select data-set="quality"><option value="auto">Automatisch</option><option value="high">Hoch</option><option value="medium">Mittel</option><option value="low">Niedrig</option></select></label>
+        <label class="check"><input type="checkbox" data-set="mask"> Linsenrand der Bodycam</label>
+        <label class="check"><input type="checkbox" data-set="blur"> Bewegungsunschärfe</label>
+        <label class="check"><input type="checkbox" data-set="invertY"> Maus vertikal umkehren</label>
+      </div>
+    </details>
+    <footer>Inoffizielle Fan-Tech-Demo, nicht mit Reissad Studio oder dem Spiel „Bodycam“ verbunden. Alle Inhalte eigen oder CC0 (<a href="assets/CREDITS.md">Quellen</a>).</footer>
+  </section>
+
+  <section id="pause" class="screen dim" hidden>
+    <div class="rec"><i></i>AUFNAHME ANGEHALTEN</div>
+    <button id="resume" class="primary">Weiter</button>
+    <button id="restart">Einsatz neu starten</button>
+    <button id="quit">Hauptmenü</button>
+  </section>
+
+  <section id="end" class="screen dim" hidden>
+    <h2 id="end-title"></h2>
+    <p id="end-sub"></p>
+    <dl id="end-stats"></dl>
+    <button id="again" class="primary">Noch ein Einsatz</button>
+    <button id="end-quit">Hauptmenü</button>
+  </section>
+
+  <section id="error" class="screen" hidden>
+    <h2>Start nicht möglich</h2>
+    <p id="error-text"></p>
+    <button id="retry-low">Mit niedriger Grafik neu laden</button>
+  </section>
+
+  <script type="module" src="game.js?v=9ab516aa4b"></script>
 </body>
 </html>
