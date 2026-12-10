@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MONDFLUT · Prüfstand Szene und Effekte</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+      #bar { position: fixed; left: 6px; bottom: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+      #bar[hidden] { display: none; }
+      #bar button { pointer-events: auto; font: 11px system-ui, sans-serif; color: #eafffb; background: #1c1a48cc; border: 1px solid #ffffff30; border-radius: 6px; padding: 3px 7px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <canvas id="fx"></canvas>
+    <div id="bar"></div>
+    <script type="module" src="./scene.js"></script>
+  </body>
+</html>

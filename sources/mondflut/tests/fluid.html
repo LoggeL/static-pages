@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid-Sichtprüfung</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070b1f; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  #info { position: fixed; left: 10px; top: 8px; color: #cfe; font: 12px/1.5 ui-monospace, monospace; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+// Maus = Mond. Links: anziehen, rechts: abstoßen. F: gefrieren, T: tauen, W: Wasser, K: Körper, R: neu,
+// B: Ansicht Fläche/Punkte. Für automatisierte Prüfung: window.lab.
+import { Terrain, MAT, polar, radiusOf } from '../src/sim/terrain.js';
+import { FluidSim, TUNING } from '../src/sim/fluid.js';
+import { CX, CY, DT, WORLD, SKY_R } from '../src/config.js';
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const info = document.getElementById('info');
+const params = new URLSearchParams(location.search);
+for (const [k, v] of params) if (k in TUNING) TUNING[k] = Number(v);
+
+let terrain, sim, bodies, ground;
+const moon = { x: CX, y: CY - 70, vx: 0, vy: 0, force: 0, radius: 20 };
+let blob = true;
+let paused = false;
+
+function reset() {
+  terrain = new Terrain();
+  terrain.setPlanet((a) => 44 + 6 * Math.cos(3 * a) + 1.2 * Math.sin(11 * a),
+    (a, depth) => (depth > 3 ? MAT.ROCK : MAT.SOIL));
+  // steiler Turm und Überhang, um Kleben zu prüfen
+  const p0 = polar(-Math.PI / 2, 42);
+  const p1 = polar(-Math.PI / 2, 60);
+  terrain.addCapsule(p0.x, p0.y, p1.x, p1.y, 2.2);
+  sim = new FluidSim(terrain);
+  sim.fill((x, y) => radiusOf(x, y) < 49);
+  bodies = [];
+  ground = null;
+}
+
+function paintGround() {
+  const s = 3;
+  const g = document.createElement('canvas');
+  g.width = g.height = WORLD * s;
+  const gx = g.getContext('2d');
+  const img = gx.createImageData(g.width, g.height);
+  for (let y = 0; y < g.height; y++) {
+    for (let x = 0; x < g.width; x++) {
+      const wx = (x + 0.5) / s;
+      const wy = (y + 0.5) / s;
+      const d = terrain.dist(wx, wy);
+      if (d >= 0) continue;
+      const rock = terrain.material(wx, wy) === MAT.ROCK;
+      const k = (y * g.width + x) * 4;
+      const edge = d > -0.8 ? 40 : 0;
+      img.data[k] = (rock ? 78 : 104) + edge;
+      img.data[k + 1] = (rock ? 72 : 76) + edge * 2;
+      img.data[k + 2] = (rock ? 110 : 90) + edge;
+      img.data[k + 3] = 255;
+    }
+  }
+  gx.putImageData(img, 0, 0);
+  return g;
+}
+
+const layer = document.createElement('canvas');
+const lctx = layer.getContext('2d', { willReadFrequently: true });
+const dot = document.createElement('canvas');
+dot.width = dot.height = 32;
+{
+  const d = dot.getContext('2d');
+  const grad = d.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0.27)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  d.fillStyle = grad;
+  d.fillRect(0, 0, 32, 32);
+}
+
+const view = { scale: 4, ox: 0, oy: 0, w: 0, h: 0 };
+function resize() {
+  view.w = innerWidth;
+  view.h = innerHeight;
+  canvas.width = view.w;
+  canvas.height = view.h;
+  view.scale = Math.min(view.w, view.h) / 150;
+  view.ox = view.w / 2 - CX * view.scale;
+  view.oy = view.h / 2 - CY * view.scale;
+}
+addEventListener('resize', resize);
+
+let stepMs = 0;
+function draw() {
+  const { scale, ox, oy } = view;
+  ctx.fillStyle = '#070b1f';
+  ctx.fillRect(0, 0, view.w, view.h);
+  if (!ground) ground = paintGround();
+  ctx.drawImage(ground, ox, oy, WORLD * scale, WORLD * scale);
+
+  if (blob) {
+    // grobe Metaball-Ansicht: weiche Punkte addieren, dann Schwelle
+    const q = Math.min(4, scale);
+    const size = Math.round(WORLD * q);
+    if (layer.width !== size) layer.width = layer.height = size;
+    lctx.clearRect(0, 0, size, size);
+    const rad = 0.85 * q;
+    for (let p = 0; p < sim.count; p++) {
+      if (sim.state[p]) continue;
+      lctx.drawImage(dot, sim.x[p] * q - rad, sim.y[p] * q - rad, rad * 2, rad * 2);
+    }
+    const img = lctx.getImageData(0, 0, size, size);
+    const d = img.data;
+    for (let k = 3; k < d.length; k += 4) {
+      const a = d[k];
+      if (a < 60) { d[k] = 0; continue; }
+      const edge = a < 120;
+      const depth = Math.min(1, (a - 120) / 135);
+      d[k - 3] = edge ? 200 : 70 - 52 * depth;
+      d[k - 2] = edge ? 255 : 215 - 130 * depth;
+      d[k - 1] = edge ? 245 : 215 - 60 * depth;
+      d[k] = 235;
+    }
+    lctx.putImageData(img, 0, 0);
+    ctx.drawImage(layer, ox, oy, WORLD * scale, WORLD * scale);
+  }
+  const s = Math.max(1.4, scale * 0.42);
+  for (let p = 0; p < sim.count; p++) {
+    const ice = sim.state[p];
+    if (blob && !ice) continue;
+    const v = Math.hypot(sim.vx[p], sim.vy[p]);
+    ctx.fillStyle = ice ? '#e8f4ff' : v > 30 ? '#eafffb' : v > 12 ? '#8ff3ea' : '#35b9c9';
+    ctx.fillRect(sim.x[p] * scale + ox - s / 2, sim.y[p] * scale + oy - s / 2, s, s);
+  }
+  for (const b of bodies) {
+    ctx.beginPath();
+    ctx.arc(b.x * scale + ox, b.y * scale + oy, b.r * scale, 0, 7);
+    ctx.fillStyle = b.density < 1 ? '#ffd37a' : '#c9655a';
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#3b2a7a';
+  ctx.beginPath();
+  ctx.arc(CX * scale + ox, CY * scale + oy, SKY_R * scale, 0, 7);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(moon.x * scale + ox, moon.y * scale + oy, 3 * scale, 0, 7);
+  ctx.fillStyle = '#fff2cf';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(moon.x * scale + ox, moon.y * scale + oy, moon.radius * scale, 0, 7);
+  ctx.strokeStyle = moon.force > 0 ? '#7ff' : moon.force < 0 ? '#f97' : '#445';
+  ctx.stroke();
+
+  info.textContent = `Partikel ${sim.count}   step ${stepMs.toFixed(2)} ms   E ${sim.stats.energy.toFixed(2)}   schnell ${sim.stats.fast}\n`
+    + 'links ziehen · rechts stoßen · F frieren · T tauen · W Wasser · K Körper · B Ansicht · R neu';
+}
+
+function tick() {
+  sim.setMoon(moon);
+  const t0 = performance.now();
+  sim.step(DT);
+  stepMs += (performance.now() - t0 - stepMs) * 0.05;
+  sim.coupleBodies(bodies, DT);
+}
+
+const mouse = { x: CX, y: CY - 70, buttons: 0 };
+const toWorld = (e) => ({ x: (e.clientX - view.ox) / view.scale, y: (e.clientY - view.oy) / view.scale });
+canvas.addEventListener('pointermove', (e) => Object.assign(mouse, toWorld(e)));
+canvas.addEventListener('pointerdown', (e) => {
+  Object.assign(mouse, toWorld(e));
+  mouse.buttons = e.buttons;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointerup', (e) => { mouse.buttons = e.buttons; });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'f') sim.freeze(mouse.x, mouse.y, 5);
+  if (k === 't') sim.melt(mouse.x, mouse.y, 6);
+  if (k === 'w') sim.addWater(mouse.x, mouse.y, moon.vx, moon.vy, 200, 3);
+  if (k === 'k') bodies.push({ x: mouse.x, y: mouse.y, vx: 0, vy: 0, r: 2.4, density: bodies.length % 3 === 2 ? 2 : 0.4, moonPull: 0.5 });
+  if (k === 'b') blob = !blob;
+  if (k === 'r') reset();
+});
+
+let scripted = false;
+function frame() {
+  if (!scripted && !paused) {
+    const px = moon.x;
+    const py = moon.y;
+    moon.x = mouse.x;
+    moon.y = mouse.y;
+    moon.vx = (moon.x - px) / DT;
+    moon.vy = (moon.y - py) / DT;
+    moon.force = mouse.buttons & 1 ? 1 : mouse.buttons & 2 ? -1 : 0;
+    tick();
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+
+// Skriptsteuerung: lab.run(sekunden, t => ({angle, r, force})) rechnet synchron und zeichnet einmal.
+window.lab = {
+  get sim() { return sim; },
+  get terrain() { return terrain; },
+  get bodies() { return bodies; },
+  moon,
+  polar,
+  reset() { reset(); draw(); },
+  blob(v) { blob = v; draw(); },
+  run(seconds, path) {
+    scripted = true;
+    const steps = Math.round(seconds * 60);
+    const t0 = performance.now();
+    for (let i = 0; i < steps; i++) {
+      if (path) {
+        const s = path((i + 1) * DT);
+        const p = s.x !== undefined ? s : polar(s.angle, s.r);
+        moon.vx = (p.x - moon.x) / DT;
+        moon.vy = (p.y - moon.y) / DT;
+        if (i === 0) moon.vx = moon.vy = 0;
+        moon.x = p.x;
+        moon.y = p.y;
+        moon.force = s.force;
+      }
+      tick();
+    }
+    draw();
+    return { msPerStep: +((performance.now() - t0) / Math.max(1, steps)).toFixed(2), count: sim.count };
+  },
+  live() { scripted = false; },
+  draw,
+};
+
+reset();
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

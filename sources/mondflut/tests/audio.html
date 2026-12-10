@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONDFLUT – Audiotest</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0b1030; color: #eafffb; font: 14px/1.5 system-ui, sans-serif; }
+  h2 { margin: 18px 0 6px; font-size: 16px; }
+  button { margin: 2px; padding: 6px 10px; border: 1px solid #58e6d9; border-radius: 8px; background: #14205a; color: inherit; font: inherit; cursor: pointer; }
+  button.on { background: #1d6f78; }
+  label { display: inline-block; margin-right: 18px; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 1px 10px 1px 0; text-align: left; }
+  .fail { color: #ff9a8a; }
+  #meter { display: block; width: 320px; height: 60px; margin-top: 6px; background: #070b1f; }
+</style>
+</head>
+<body>
+<h1>Audiotest</h1>
+
+<h2>Hören</h2>
+<div>
+  <button id="unlock">Ton einschalten</button>
+  <button id="mute">Stumm</button>
+  <span id="live">noch nicht freigeschaltet</span>
+</div>
+<canvas id="meter" width="320" height="60"></canvas>
+<p>
+  <label>energy <input id="energy" type="range" min="0" max="300" value="1"></label>
+  <label>fast <input id="fast" type="range" min="0" max="2000" value="0"></label>
+  <label><input id="playing" type="checkbox" checked> playing</label>
+</p>
+<div id="music"></div>
+<div id="tools"></div>
+<div id="events"></div>
+
+<h2>Messen (OfflineAudioContext)</h2>
+<button id="measure">Messung starten</button> <span id="status"></span>
+<table id="checks"></table>
+<h2>Pegel (dBFS) und Bänder &lt;250 / &lt;2k / &lt;6k / darüber in %</h2>
+<table id="rows"></table>
+
+<script type="module">
+  import { createAudio } from '../src/audio.js';
+  import { measureAll, EVENT_NAMES, TOOL_CASES } from './audio.measure.js';
+
+  const $ = (id) => document.getElementById(id);
+  const audio = createAudio();
+  const held = { tool: 'tide', action: 0 };
+  let analyser = null;
+  let peakSeen = 0;
+  window.__audio = audio;
+
+  function button(parent, text, onClick) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    if (onClick) b.addEventListener('click', onClick);
+    $(parent).append(b);
+    return b;
+  }
+  const unlock = () => {
+    audio.unlock();
+    if (!analyser && audio.debug) {
+      analyser = audio.debug.ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      audio.debug.output.connect(analyser);
+    }
+  };
+  $('unlock').addEventListener('click', unlock);
+  $('mute').addEventListener('click', () => {
+    audio.setMuted(!audio.muted);
+    $('mute').classList.toggle('on', audio.muted);
+  });
+  for (const mode of ['menu', 'level', 'boss', 'off']) button('music', `Musik ${mode}`, () => { unlock(); audio.music(mode); });
+  for (const [tool, action] of TOOL_CASES) {
+    const b = button('tools', `${tool} ${action > 0 ? '+1' : '-1'} (halten)`);
+    b.addEventListener('pointerdown', () => { unlock(); Object.assign(held, { tool, action }); });
+    for (const type of ['pointerup', 'pointerleave']) b.addEventListener(type, () => { held.action = 0; });
+  }
+  for (const name of EVENT_NAMES) button('events', name, () => { unlock(); audio.event(name, { x: 60 + Math.random() * 80, y: 50, speed: 30 }); });
+
+  let last = performance.now();
+  let rain = 0;
+  const wave = new Float32Array(2048);
+  const meter = $('meter').getContext('2d');
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    rain -= dt;
+    if (held.action === -1 && held.tool === 'cloud' && rain <= 0) { audio.event('rain', { x: 100 }); rain = 0.2; }
+    audio.update({
+      energy: +$('energy').value, fast: +$('fast').value, tool: held.tool,
+      action: held.action, power: held.action ? 1 : 0, playing: $('playing').checked,
+    }, dt);
+    if (analyser) {
+      analyser.getFloatTimeDomainData(wave);
+      let peak = 0;
+      meter.clearRect(0, 0, 320, 60);
+      meter.beginPath();
+      for (let i = 0; i < wave.length; i++) {
+        peak = Math.max(peak, Math.abs(wave[i]));
+        meter.lineTo((i / wave.length) * 320, 30 - wave[i] * 60);
+      }
+      meter.strokeStyle = '#58e6d9';
+      meter.stroke();
+      peakSeen = Math.max(peakSeen, peak);
+      const s = audio.debug.stats();
+      $('live').textContent = `${audio.debug.ctx.state}, Spitze ${peak.toFixed(3)} (max ${peakSeen.toFixed(3)}), ${s.voices} Stimmen, ${s.liveNodes} Knoten, Musik ${s.mode}`;
+      window.__live = { state: audio.debug.ctx.state, peak, peakSeen, ...s };
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function tr(table, cells, cls) {
+    const row = table.insertRow();
+    if (cls) row.className = cls;
+    for (const cell of cells) row.insertCell().textContent = cell;
+  }
+  async function measure() {
+    $('status').textContent = 'läuft …';
+    $('checks').textContent = '';
+    $('rows').textContent = '';
+    window.__audioResults = null;
+    try {
+      const result = await measureAll((r) => tr($('rows'), [r.name, `RMS ${r.rmsDb}`, `Spitze ${r.peakDb}`, r.bands ? r.bands.join(' / ') : '']));
+      for (const c of result.checks) tr($('checks'), [c.ok ? 'ok' : 'FEHLER', c.name, c.detail], c.ok ? '' : 'fail');
+      const failed = result.checks.filter((c) => !c.ok).length;
+      $('status').textContent = `${result.checks.length - failed} von ${result.checks.length} Prüfungen bestanden`;
+      window.__audioResults = result;
+    } catch (error) {
+      $('status').textContent = `Abbruch: ${error.message}`;
+      window.__audioResults = { error: String(error.stack || error) };
+    }
+  }
+  $('measure').addEventListener('click', measure);
+  measure();
+</script>
+</body>
+</html>

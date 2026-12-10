@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[MONDFLUT · Du bist der Mond](https://loggel.github.io/static-pages/mondflut/)**: a German water-physics game in which you play the moon. Your gravity pulls the sea of tiny planets: gather water orbs, sling them, carry rain as a cloud and freeze dams across eight worlds and a sandbox. A 2D MLS-MPM particle fluid with two-way floating bodies, WebGL2 water rendering and synthesised sound, in vanilla JavaScript without a build step. Source: `sources/mondflut/`.
+
 - **[Dein erster Lernpodcast · NotebookLM für die Praxisanleitung](https://loggel.github.io/static-pages/notebooklm-praxisanleitung/)** is an eight-step German guide for nursing educators. Click through real screenshots, check a fictional early-shift case against the sources, listen to a podcast excerpt, and inspect four generated slides. Includes optional narration and four group assignments. Source and tests in `sources/notebooklm-praxisanleitung/`.
 
 - **[Creepshow · Die Villa Falkenstein](https://loggel.github.io/static-pages/creepshow-villa/)**: an interactive German paper theatre about the 2026 summer play of Kolpingtheater Ramsen, with nine playable key scenes. All art is hand-written SVG, all sound is synthesised in the browser. Source and build script: `sources/creepshow-villa/`.

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MONDFLUT – Test Wasser-Renderer</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #info { position: fixed; left: 8px; top: 8px; font: 12px/1.45 ui-monospace, monospace; color: #cfe; background: #0008;
+      padding: 6px 9px; border-radius: 6px; white-space: pre; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="info"></div>
+  <!--
+    Parameter: ?sim=mock|real  ?bg=simple|scene  ?zoom=1  ?cx=100&cy=100  ?dpr=1.5  ?float=0 (8-Bit-Ersatzweg)
+               ?pause=1 (Zeit anhalten)  ?pull=1 (Mond zieht dauerhaft)  ?info=0  ?parts=sea,ball
+    Maus bewegt den Mond, linke Taste zieht, rechte stößt ab.
+  -->
+  <script type="module" src="./water.page.js"></script>
+</body>
+</html>

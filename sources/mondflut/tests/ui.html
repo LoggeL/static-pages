@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mondflut · UI-Test</title>
+</head>
+<body>
+  <!--
+    Testseite für src/ui. Zustände per URL: ?state=title|levels|intro|hud|pause|win|lose|toast|sandbox|test
+    Weitere Schalter: &level=0..7  &touch=1  &guides=0  &still=1 (ohne Animationen)
+  -->
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="ui"></div>
+  <script type="module">
+    // Cache umgehen, damit Änderungen sofort sichtbar sind.
+    const bust = `?v=${Date.now()}`;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `../styles.css${bust}`;
+    link.onload = () => import(`./ui.harness.js${bust}`);
+    document.head.append(link);
+  </script>
+</body>
+</html>

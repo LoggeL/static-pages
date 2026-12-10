@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MONDFLUT · Level-Karten</title>
+    <style>
+      body { margin: 0; padding: 12px; background: #05070f; color: #eafffb; font: 14px system-ui, sans-serif; }
+      main { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      figure { margin: 0; }
+      canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+      figcaption { padding: 4px 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- Alle Karten mit Gelände, Wasserfüllung und Wesen. ?level=3 zeigt nur eine, groß. Ohne Audio. -->
+    <main id="maps"></main>
+    <script type="module">
+      import { LEVELS, SANDBOX } from '../src/game/levels.js';
+      import { polar } from '../src/sim/terrain.js';
+      import { buildLevel, rasterize, specR } from './levels.render.mjs';
+
+      const only = Number(new URLSearchParams(location.search).get('level')) || 0;
+      const main = document.getElementById('maps');
+      if (only) main.style.gridTemplateColumns = 'minmax(0, 900px)';
+      const view = { scale: 5, from: 26, to: 174 };
+
+      [...LEVELS, SANDBOX].forEach((level, i) => {
+        if (only && only !== i + 1) return;
+        const built = buildLevel(level);
+        const image = rasterize(built, view);
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext('2d');
+        ctx.putImageData(new ImageData(image.data, image.width, image.height), 0, 0);
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillStyle = '#fff';
+        for (const spec of built.specs) {
+          if (spec.type === 'wyrm' || spec.type === 'harbor') continue;
+          const p = polar(spec.angle, specR(built, spec));
+          const x = (p.x - view.from) * view.scale;
+          const y = (p.y - view.from) * view.scale - 6;
+          ctx.strokeText(spec.type, x, y);
+          ctx.fillText(spec.type, x, y);
+        }
+        const caption = document.createElement('figcaption');
+        caption.textContent = `${i < LEVELS.length ? i + 1 : 'S'} · ${level.name} · ${built.count} Wasser · ${level.tools.join(', ')}`;
+        figure.append(canvas, caption);
+        main.append(figure);
+      });
+    </script>
+  </body>
+</html>
