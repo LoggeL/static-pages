@@ -75,7 +75,7 @@ footer {
 .header-meta a { transition: color 0.2s ease; }
 .header-meta a:hover { color: var(--cyan); }
 
-.hero { min-height: 760px; display: flex; flex-direction: column; justify-content: center; padding: 8rem 0 5rem; border-bottom: 1px solid var(--line); }
+.hero { container-type: inline-size; min-height: 760px; display: flex; flex-direction: column; justify-content: center; padding: 8rem 0 5rem; border-bottom: 1px solid var(--line); }
 .eyebrow { margin: 0 0 1.8rem; color: var(--muted); font: 650 0.65rem/1 var(--mono); letter-spacing: 0.16em; }
 .eyebrow span { color: var(--cyan); }
 .hero h1 { margin: 0; font-size: clamp(4.8rem, 10vw, 10.7rem); line-height: 0.78; letter-spacing: -0.085em; text-transform: uppercase; }
@@ -122,7 +122,8 @@ footer { min-height: 100px; display: flex; align-items: center; justify-content:
 
 @media (max-width: 900px) {
   .hero { min-height: 680px; }
-  .hero h1 { font-size: clamp(4.1rem, 14.5vw, 8rem); }
+  /* "UNREASONABLE" is 7.42em wide, so 13cqi keeps it inside the column */
+  .hero h1 { font-size: min(13cqi, 8rem); }
   .project-card__content { grid-template-columns: 1fr; gap: 1.7rem; }
   .project-card__content ul { flex-direction: row; flex-wrap: wrap; }
 }
@@ -132,7 +133,7 @@ footer { min-height: 100px; display: flex; align-items: center; justify-content:
   .site-header { min-height: 74px; }
   .header-meta span { display: none; }
   .hero { min-height: 680px; padding-block: 7rem 3.5rem; }
-  .hero h1 { font-size: clamp(3.25rem, 16.2vw, 5.8rem); line-height: 0.82; }
+  .hero h1 { line-height: 0.82; }
   .hero__bottom { grid-template-columns: 1fr; gap: 2.5rem; margin-top: 3rem; }
   .hero__count { order: -1; }
   .collection { padding-block: 6rem; }
