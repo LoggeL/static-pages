@@ -64,24 +64,31 @@ async function boot() {
     pipeline.resize(w, h);
     game?.resize(w, h);
   }
+  // quadratisch, damit der Regler nach Gehör gleichmäßig wirkt (50 % ≈ halb so laut)
+  const loudness = () => settings.volume ** 2;
   function applySettings() {
     pipeline.matFinal.uniforms.uMask.value = settings.mask ? 1 : 0;
     pipeline.blurEnabled = settings.blur;
-    audio.setMasterVolume(settings.volume);
+    audio.setMasterVolume(loudness());
     if (pipeline.quality !== undefined) pipeline.setQuality(quality());
     resize();
   }
 
-  // Menü-Felder
-  for (const el of document.querySelectorAll("[data-set]")) {
+  // Menü-Felder; die Lautstärke steht im Haupt- und im Pausenmenü, beide laufen synchron
+  const fields = [...document.querySelectorAll("[data-set]")];
+  const sync = (el) => {
     const key = el.dataset.set;
     if (el.type === "checkbox") el.checked = !!settings[key]; else el.value = settings[key];
     const out = el.parentElement.querySelector("output");
-    const label = () => out && (out.textContent = key === "fovH" ? `${el.value}°` : Number(el.value).toFixed(2));
-    label();
+    if (out) out.textContent = key === "fovH" ? `${el.value}°` : key === "volume" ? `${Math.round(el.value * 100)}%` : Number(el.value).toFixed(2);
+  };
+  for (const el of fields) {
+    const key = el.dataset.set;
+    sync(el);
     el.addEventListener("input", () => {
       settings[key] = el.type === "checkbox" ? el.checked : el.type === "range" ? +el.value : el.value;
-      label(); save(); applySettings();
+      fields.filter((f) => f.dataset.set === key).forEach(sync);
+      save(); applySettings();
     });
   }
   for (const name of ["mode", "difficulty"]) {
@@ -117,7 +124,7 @@ async function boot() {
       const lock = params.has("auto") ? null : input.requestLock();
       await loadGame(settings.mode);
       await Promise.race([audioLoaded, new Promise((r) => setTimeout(r, 6000))]);
-      audio.setMasterVolume(settings.volume);
+      audio.setMasterVolume(loudness());
       show(null);
       paused = false;
       game.start();

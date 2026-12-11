@@ -36,6 +36,10 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 button.primary { background: var(--ink); color: #0a0b0b; border-color: var(--ink); font-size: 20px; padding: 16px 40px; }
 button.primary:hover { background: #fff; }
 .note { font-size: 14px; color: var(--dim); }
+/* Lautstärke: direkt sichtbar im Hauptmenü und in der Pause */
+.volume { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; width: min(320px, 100%); text-align: left; font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+.volume input { grid-column: 1 / -1; width: 100%; accent-color: var(--red); cursor: pointer; }
+.volume output { letter-spacing: 0; }
 
 details { max-width: 620px; width: 100%; border-top: 1px solid var(--line); padding-top: 12px; }
 summary { cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
