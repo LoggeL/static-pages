@@ -4,6 +4,7 @@ import { DIFFICULTY, ENEMY, ZONE_DAMAGE } from './config.js';
 import { createTemplate } from './template.js';
 import { Agent } from './agent.js';
 import { NavGrid } from './nav.js';
+import { assignHiding } from './hiding.js';
 import { Squad } from './squad.js';
 import { look, hear } from './perception.js';
 import { loadCover } from './tactics.js';
@@ -31,7 +32,9 @@ export class EnemyManager {
     this._capsulePool = [];
     this.envMaps = new WeakMap();
 
-    const rng = makeRng(seed ?? (Math.random() * 0xffffffff) >>> 0);
+    const runSeed = seed ?? (Math.random() * 0xffffffff) >>> 0;
+    const rng = makeRng(runSeed);
+    this.hideRng = makeRng(runSeed ^ 0x48494445);
     const env = this.env = {
       world, rng, time: 0, agents: this.enemies, root: this.root, nav: null, cover: [], pathBudget: 2,
       diff: DIFFICULTY[difficulty] || DIFFICULTY.normal,
@@ -126,6 +129,7 @@ export class EnemyManager {
       best.brain.routeIdx = bi;
       best.brain.wait = this.env.rng.range(0, 2);
     }
+    assignHiding(this.env, this.enemies.slice(first), this.hideRng, this.env.diff === DIFFICULTY.hard);
     this.syncProbes();
   }
 
@@ -390,6 +394,10 @@ export class EnemyManager {
       for (const m of a.materials) {
         if (!m.envMap !== !map) m.needsUpdate = true;
         m.envMap = map;
+        // Für bewegliche Figuren dieselbe indirekte Beleuchtung wie für die eigenen Arme.
+        if (map && this.world.level?.lightmaps?.[this.world.mode]) {
+          m.envMapIntensity = this.world.mode === 'night' ? 1.2 : 2.1;
+        }
       }
     }
   }

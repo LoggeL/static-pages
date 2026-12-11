@@ -13,6 +13,30 @@ const MAX_P = 700;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3();
 const Z = new THREE.Vector3(0, 0, 1);
 
+// Gemeinsame Projektion für den hellen Kern und den kühleren Streuring.
+// So gilt dieselbe Verdeckung für beide, auch an schmalen Türspalten.
+const BEAM_ANGLE = 0.62, BEAM_POWER = 20.8;
+function beamProfile() {
+  const size = 128, data = new Uint8Array(size * size * 4);
+  const scale = 2 * Math.tan(BEAM_ANGLE) / size;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const r = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) * scale;
+    const cos = 1 / Math.sqrt(1 + r * r);
+    const core = 19 * THREE.MathUtils.smoothstep(cos, Math.cos(0.30), Math.cos(0.114));
+    // Helligkeit des ursprünglichen Streulichts in rund drei Metern Entfernung.
+    const rim = 1.8 * THREE.MathUtils.smoothstep(cos, Math.cos(BEAM_ANGLE), Math.cos(0.062));
+    const i = 4 * (y * size + x), k = 255 / BEAM_POWER;
+    data[i] = Math.round(k * (core + rim * 0.82));
+    data[i + 1] = Math.round(k * (core + rim * 0.86));
+    data[i + 2] = Math.round(k * (core + rim));
+    data[i + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, size, size);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 class Particles {
   constructor(scene, map, blending, lit) {
     const g = new THREE.InstancedBufferGeometry();
@@ -131,15 +155,16 @@ export class Effects {
       return { mesh: m, t: 0 };
     });
 
-    // Waffenlampe: harter Kern plus schwacher Streuring
-    this.spot = new THREE.SpotLight(0xf3f6ff, 0, 38, 0.3, 0.62, 1.55);
-    this.spill = new THREE.SpotLight(0xdfe6ff, 0, 16, 0.62, 0.9, 1.8);
-    for (const s of [this.spot, this.spill]) { this.group.add(s, s.target); }
+    this.spot = new THREE.SpotLight(0xf3f6ff, 0, 38, BEAM_ANGLE, 0.08, 1.55);
+    this.spot.map = beamProfile();
+    this.spot.addEventListener("dispose", () => this.spot.map.dispose());
+    this.group.add(this.spot, this.spot.target);
     this.spot.castShadow = true;
+    this.spot.shadow.autoUpdate = false;
     this.spot.shadow.mapSize.set(1024, 1024);
     this.spot.shadow.camera.near = 0.1;
-    this.spot.shadow.bias = -0.0004;
-    this.spot.shadow.normalBias = 0.02;
+    this.spot.shadow.bias = -0.00012;
+    this.spot.shadow.normalBias = 0.012;
 
     this.buildMotes();
   }
@@ -295,7 +320,7 @@ export class Effects {
   }
   trimBodies() { while (this.bodies.length > 70) this.group.remove(this.bodies.shift().mesh); }
 
-  update(dt, { world, camera, flashlight, ambient, env }) {
+  update(dt, { world, camera, flashlight, ambient, env, quality }) {
     this.dust.uniforms.uLight.value = ambient;
     this.dust.update(dt);
     this.glow.update(dt);
@@ -360,16 +385,18 @@ export class Effects {
     for (const f of this.enemyFlash) { f.t -= dt; if (f.t <= 0) f.sprite.visible = false; }
     for (const t of this.tracers) { t.t -= dt; if (t.t <= 0) t.mesh.visible = false; }
 
-    // Waffenlampe
-    const on = flashlight?.on;
-    this.spot.intensity = on ? 19 : 0;
-    this.spill.intensity = on ? 2.4 : 0;
+    // Licht und Shader bleiben bestehen. Nur bei eingeschalteter Lampe einen Tiefenpass anfordern.
+    const on = !!flashlight?.on;
+    this.spot.intensity = on ? BEAM_POWER * (flashlight.gain ?? 1) : 0;
+    this.spot.shadow.needsUpdate = on;
     if (on) {
-      for (const s of [this.spot, this.spill]) {
-        s.position.copy(flashlight.pos);
-        s.target.position.copy(flashlight.pos).add(flashlight.dir);
-        s.target.updateMatrixWorld();
-      }
+      const low = quality ? quality.probes <= 64 : world.lowShadows;
+      const size = low ? 512 : 1024;
+      world.setLowShadows(low);
+      this.spot.shadow.mapSize.set(size, size);
+      this.spot.position.copy(flashlight.pos);
+      this.spot.target.position.copy(flashlight.pos).add(flashlight.dir);
+      this.spot.target.updateMatrixWorld();
     }
     const u = this.moteUniforms;
     u.uTime.value += dt;

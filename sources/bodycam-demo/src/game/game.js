@@ -1,6 +1,9 @@
 // Ablauf eines Einsatzes: verbindet Welt, Spieler, Waffen, Gegner, Effekte, Ton und Bild.
 import * as THREE from "three";
 import { Events } from "../core/events.js";
+import { Weather } from "../fx/weather.js";
+import { CaseFile } from "./evidence.js";
+import { decorateHouse } from "../world/keepsakes.js";
 import { World } from "../world/world.js";
 import { Player } from "../player/player.js";
 import { Weapons } from "../weapon/weapons.js";
@@ -11,6 +14,7 @@ import { SPECS } from "../weapon/timelines.js";
 import { clamp, clamp01, damp, lerp, rand, DEG } from "../core/math.js";
 
 const PEN = { wood: 0.24, plaster: 0.2, fabric: 0.45, glass: 0.1, tile: 0.06, concrete: 0.05, metal: 0.015, dirt: 0.04, grass: 0.04, gravel: 0.04 };
+const DOOR_HINT = "F  OPEN DOOR";
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion();
 
 /** kürzester Abstand zwischen Strahl (bis maxT) und Strecke a-b */
@@ -53,6 +57,7 @@ export class Game {
   /** Gibt alles auf der Grafikkarte frei, bevor das Haus für die andere Tageszeit neu geladen wird. */
   dispose() {
     this.manager?.dispose();
+    this.weather?.dispose();
     this.effects.clear();
     const seen = new Set();
     const free = (o) => { if (o && !seen.has(o)) { seen.add(o); o.dispose?.(); } };
@@ -72,16 +77,18 @@ export class Game {
     this.world?.dispose();
   }
 
-  async load(mode) {
+  async load(mode, onPrepare) {
     this.mode = mode;
     this.world = new World(this.scene, this.events, this.renderer);
     const probe = this.pipeline.quality.probes;
     const [, , enemyGltf] = await Promise.all([
-      this.world.load(this.assets, mode, probe),
+      this.world.load(this.assets, mode, probe, onPrepare),
       this.viewmodel.load(this.assets),
       this.assets.gltf("models/enemy.glb").catch((e) => { console.warn("enemy.glb fehlt", e); return null; }),
     ]);
     this.enemyGltf = enemyGltf;
+    this.clues = decorateHouse(this.world, this.renderer);
+    this.weather = new Weather(this.scene, this.world, mode);
     this.audio.setOcclusion((pos) => (this.world.lineOfSight(this.camera.position, _v.set(pos.x, pos.y, pos.z)) ? 0 : 1));
     const au = this.pipeline.matAdapt.uniforms;
     if (mode === "night") { au.uKey.value = 0.085; au.uMin.value = -3.2; au.uMax.value = 3.4; }
@@ -89,32 +96,44 @@ export class Game {
     this.state = "ready";
   }
 
-  start() {
+  start(retry = false) {
     const level = this.world.level;
     this.player.settings = this.settings;
     this.player.reset(level.spawnPlayer.pos, level.spawnPlayer.yaw ?? 0);
-    this.weapons.reset();
-    this.weapons.light = false;
+    this.readLight = 1;
+    this.evidence = this.settings.mission === "evidence" && this.clues.length ? new CaseFile(this.clues) : null;
+    this.quiet = !!this.evidence && this.settings.difficulty === "quiet";
     this.effects.clear();
     this.manager?.dispose();
+    for (const door of this.world.doors) door.reset();
+    if (!retry || !this.layout) {
+      this.layout = { spawns: this.quiet ? [] : this.pickSpawns(), seed: (Math.random() * 0xffffffff) >>> 0 };
+    }
+    this.weapons.reset(this.layout.seed);
+    this.weather.reset(this.layout.seed);
+    this.viewmodel.nod = 0;
     this.manager = new EnemyManager({
+      seed: this.layout.seed,
       scene: this.scene, world: this.world, events: this.events,
       assets: { enemyGltf: this.enemyGltf }, difficulty: this.settings.difficulty,
     });
-    this.manager.spawn(this.pickSpawns(), { patrols: level.patrols });
+    this.manager.spawn(this.layout.spawns, { patrols: level.patrols });
     this.manager.updateProbes?.((p) => this.world.probeFor(p));
-    for (const door of this.world.doors) { door.angle = 0; door.velocity = 0; door.latched = true; door.apply(); }
     this.world.panes.forEach((p, i) => { p.broken = false; p.mesh.visible = true; this.world.collision.brokenPanes.delete(i); });
-    this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0, total: this.manager.total };
+    this.stats = { evidence: this.evidence?.captures, shots: 0, hits: 0, kills: 0, heads: 0, time: 0, total: this.manager.total };
     this.time = 0;
     this.endTimer = 0;
     this.state = "play";
     this.probeTimer = 0;
     this.pipeline.cut();
     this.pipeline.lens.clear();
+    this.osd.startRecording(this.mode);
+    this.doorExplained = false;
+    this.cleared = null;
     this.osd.setMessage("CAM CONNECTED", "#52ff6b", 1.7, 30);
     this.introLine = 0;
     this.audio.stopAll?.();
+    this.audio.setWeather(this.weather.intensity);
     this.audio.ambience(this.mode);
     this.audio.foley("radio", null);
     this.warmUp(level.spawnPlayer);
@@ -182,6 +201,18 @@ export class Game {
       const hit = this.world.groundHit(this.player.position.x, this.player.position.z, this.player.position.y + 0.4);
       this.audio.footstep(null, hit?.surface ?? "concrete", loudness, gait);
       if (Math.random() < (gait === "sprint" ? 0.9 : 0.4)) this.audio.foley(Math.random() < 0.5 ? "gear" : "cloth", null);
+    });
+    ev.on("player:startle", ({ strain, variant }) => {
+      this.audio.play(variant ? "breath_panic_in" : "gasp", { db: -6, group: "startle" });
+      this.audio.play("cloth", { db: -2, delay: 0.06 });
+      if (!this.settings.stabilized) {
+        this.player.flinchPitch.impulse(-0.4 * strain);
+        this.player.flinchRoll.impulse((variant ? 0.35 : -0.35) * strain);
+      }
+    });
+    ev.on("player:recover", () => {
+      this.audio.play("cloth", { db: -2 });
+      this.audio.play("breath_heavy_out", { db: -8, delay: 0.13, group: "startle" });
     });
     ev.on("player:land", () => this.audio.footstep(null, "concrete", 1, "land"));
     ev.on("player:bodyfall", ({ position }) => this.audio.foley("body_fall", position));
@@ -348,7 +379,7 @@ export class Game {
     this.trace(origin, dir, 1, "player");
   }
 
-  interact() {
+  nearbyDoor() {
     const forward = _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
     let best = null, score = Infinity;
     for (const door of this.world.doors) {
@@ -361,12 +392,19 @@ export class Game {
       const s = d - facing;
       if (s < score) { score = s; best = door; }
     }
+    return best;
+  }
+
+  interact() {
+    const best = this.nearbyDoor();
     if (!best) return;
+    this.doorExplained = true;
+    if (this.osd.hint?.text === DOOR_HINT) this.osd.setHint(null);
     if (this.player.sprinting || this.input.isDown("sprint")) {
       best.open(this.player.position, 8, 1);
       this.player.flinchPitch.impulse(1.4);
       this.player.drop.impulse(-0.5);
-    } else if (Math.abs(best.angle) > 0.5) best.close();
+    } else if (best.shouldClose()) best.close();
     else best.open(this.player.position, 2.7);
   }
 
@@ -380,9 +418,13 @@ export class Game {
       const [dx, dy] = input.consumeLook();
       p.look(dx, dy, dt);
     } else input.consumeLook();
-    if (this.state === "play") this.stats.time += dt;
+    if (this.state === "play" && !this.cleared) this.stats.time += dt;
 
-    this.weapons.update(dt, input, p);
+    if (!this.quiet) this.weapons.update(dt, input, p);
+    else if (p.alive && input.wasPressed("light")) {
+      this.weapons.light = !this.weapons.light;
+      this.audio.foley("light_click", null);
+    }
     if (input.wasPressed("interact") && p.alive) this.interact();
     // Schießen und Zielen brechen den Sprint ab
     if (input.isDown("fire") || input.isDown("ads")) this.sprintBlock = 0.35;
@@ -391,7 +433,7 @@ export class Game {
     if (this.sprintBlock > 0) input.held.delete("sprint");
     p.update(dt, input, this.world, this.manager.blockers());
     if (sprintHeld) input.held.add("sprint");
-    this.world.update(dt);
+    this.world.update(dt, this.manager.enemies, p);
     if (p.alive) this.camera.rotateX(this.viewmodel.nod);
 
     const light = this.weapons.light && p.alive;
@@ -409,13 +451,28 @@ export class Game {
     }
 
     this.updateCameraFov();
-    this.viewmodel.update(dt, { player: p, state: this.weapons, world: this.world });
+    if (!this.quiet) this.viewmodel.update(dt, { player: p, state: this.weapons, world: this.world });
+    const rain = this.weather.update(dt, this.camera);
+    this.audio.setWeather(rain);
 
     let flashlight = { on: false };
-    if (light) {
+    if (light && this.quiet) {
+      const dir = this.camera.getWorldDirection(new THREE.Vector3());
+      const pos = this.camera.position.clone().addScaledVector(dir, 0.06);
+      flashlight = { on: true, pos, dir };
+    } else if (light) {
       const pts = this.viewmodel.worldPoints(this.camera);
       flashlight = { on: true, pos: pts.light, dir: pts.forward };
     }
+    if (this.evidence && light) {
+      // Schaltet bei Nahaufnahmen auf Leselicht, damit das helle Papier Zeichnung behält.
+      const clue = this.clues.find(c => c.room === this.room?.name);
+      const distance = clue ? _v.subVectors(clue.point, this.camera.position).length() : 5;
+      const alignment = clue ? this.camera.getWorldDirection(_w).dot(_v) / Math.max(distance, 0.001) : 0;
+      const gain = Math.min(1, Math.max(0.008, 0.028 * distance ** 1.7 + Math.max(0, distance - 2.6) * 0.53));
+      const focus = clamp01((alignment - 0.61) / 0.23);
+      flashlight.gain = this.readLight = damp(this.readLight, lerp(1, gain, focus), 10, dt);
+    } else this.readLight = 1;
     if (this.mode === "night") {
       // Mit Lampe belichtet die Kamera auf den Kegel: darin bleibt Zeichnung, daneben wird es schwarz
       const au = this.pipeline.matAdapt.uniforms;
@@ -423,6 +480,7 @@ export class Game {
     }
     const indoor = this.room?.indoor ? 1 : 0;
     this.effects.update(dt, {
+      quality: this.pipeline.quality,
       world: this.world, camera: this.camera, flashlight,
       ambient: this.mode === "night" ? 0.08 : indoor ? 0.45 : 1,
       env: this.mode === "night" ? 0.006 : indoor ? 0.07 : 0.03,
@@ -444,30 +502,45 @@ export class Game {
     fu.uStress.value = clamp01(p.stress * 0.55 + low * (0.45 + beat * 0.35));
     fu.uSat.value = 0.54 - low * 0.25;
     fu.uDeath.value = p.deathBlend;
-    fu.uYawVel.value = p.alive ? (p.viewRate?.yaw ?? 0) : 0;
+    fu.uYawVel.value = p.alive && !this.settings.stabilized ? (p.viewRate?.yaw ?? 0) : 0;
     fu.uWarm.value = damp(fu.uWarm.value, indoor ? 1 : 0.4, 3, dt);
-    this.fade = this.time < 0.25 ? 0 : clamp01((this.time - 0.25) / 0.8);
+    this.fade = clamp01((this.time - 0.2) / 0.35);
 
     // Funk zu Beginn
     if (this.state !== "play") this.introLine = 3;
     if (this.introLine === 0 && this.time > 1.8) {
       this.introLine = 1;
-      this.osd.setSubtitle(`DISPATCH: ARMED SUSPECTS REPORTED IN THE HOUSE.`, 3.4);
+      this.osd.setSubtitle(this.evidence ? "DISPATCH: LIVING ROOM, LEFT OF THE ENTRANCE. CHECK THE FIREPLACE." : "DISPATCH: ARMED SUSPECTS REPORTED IN THE HOUSE.", 3.4);
       this.audio.foley("radio", null);
     }
     if (this.introLine === 1 && this.time > 5.4) {
       this.introLine = 2;
-      this.osd.setSubtitle("DISPATCH: SECURE THE BUILDING. NO BACKUP.", 3.4);
+      this.osd.setSubtitle(this.evidence ? this.evidence.brief(this.input.touch) : "DISPATCH: SECURE THE BUILDING. NO BACKUP.", 3.4);
     }
-    if (this.introLine === 2 && this.time > 9.6 && this.state === "play") {
-      this.introLine = 3;
-      if (this.state === "play" && !input.touch) this.osd.setHint("F DOOR - T CHECK MAG - L LIGHT", 4);
+    if (!input.touch && !this.cleared && this.state === "play" && (!this.doorExplained || this.osd.hint?.text === DOOR_HINT)) {
+      const door = this.nearbyDoor();
+      if (door && !door.shouldClose() && !this.doorExplained && !this.osd.hint) {
+        this.doorExplained = true;
+        this.osd.setHint(DOOR_HINT, 3);
+      } else if ((!door || door.shouldClose()) && this.osd.hint?.text === DOOR_HINT) this.osd.setHint(null);
     }
 
     // Ende
-    if (this.state === "play" && this.manager.aliveCount === 0) {
+    if (this.evidence && this.state === "play" && !this.cleared) this.evidence.update(this, dt);
+    if (this.state === "play" && (this.evidence ? this.evidence.returned : this.manager.aliveCount === 0)) {
+      if (!this.cleared) {
+        // Das Ergebnis steht am Ziel fest. Die Kamera läuft während des Funks weiter.
+        this.cleared = { ...this.stats };
+        this.introLine = 3;
+        this.osd.setHint(null);
+        this.osd.setSubtitle(this.evidence ? "DISPATCH: BOTH FRAMES RECEIVED. YOU'RE CLEAR." : "DISPATCH: COPY THAT. BUILDING SECURED.", 4);
+        this.audio.foley("radio", null);
+        if (this.evidence) {
+          this.finish(true);
+          return;
+        }
+      }
       this.endTimer += dt;
-      if (this.endTimer > 0.1 && !this.cleared) { this.cleared = true; this.osd.setSubtitle("DISPATCH: COPY THAT. BUILDING SECURED.", 4); this.audio.foley("radio", null); }
       if (this.endTimer > 4.2) this.finish(true);
     }
     if (this.state === "dead") {
@@ -483,8 +556,7 @@ export class Game {
   finish(won) {
     if (this.state === "ended") return;
     this.state = "ended";
-    this.cleared = false;
-    this.onEnd?.(won, this.stats);
+    this.onEnd?.(won, (won && this.cleared) || this.stats);
   }
 
   updateCameraFov() {
@@ -511,10 +583,13 @@ export class Game {
   render(dt) {
     if (this.state === "loading" || this.state === "ready") return;
     this.pipeline.matFinal.uniforms.uFade.value = this.fade ?? 1;
+    // Beim Einrahmen sinken die Arme aus dem Bild. Die Weltkamera bleibt fest.
+    this.viewmodel.camera.rotation.x = (1 - (this.evidence?.foreground ?? 1)) * 0.85;
     this.pipeline.render({
-      scene: this.scene, camera: this.camera, vmScene: this.viewmodel.scene, vmCamera: this.viewmodel.camera,
+      scene: this.scene, camera: this.camera, vmScene: this.quiet ? null : this.viewmodel.scene, vmCamera: this.viewmodel.camera,
       dt, time: this.time,
     });
+    if (this.evidence?.pending && this.state === "play") this.evidence.record(this);
   }
 }
 

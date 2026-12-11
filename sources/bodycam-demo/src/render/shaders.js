@@ -9,6 +9,7 @@ export const COMPOSITE = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D tWorld, tViewmodel;
+uniform float uForeground;
 uniform mat3 uDeltaRot;      // aktuelle Blickrichtung -> vorige
 uniform vec2 uTan;           // tan(halber Bildwinkel) x/y
 uniform float uShutter;      // Belichtungszeit / Frame-Zeit
@@ -36,7 +37,7 @@ void main() {
     }
     col /= float(uSamples);
   }
-  vec4 vm = texture2D(tViewmodel, vUv);
+  vec4 vm = texture2D(tViewmodel, vUv) * uForeground;
   gl_FragColor = vec4(col * (1.0 - vm.a) + vm.rgb, 1.0);
 }
 `;
@@ -165,8 +166,7 @@ vec3 toSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 
 // Quelle mit tonnenförmiger Verzeichnung: d in [-1,1] auf der Breite
 vec2 lensUv(vec2 uv, float scaleK) {
   vec2 d = uv * 2.0 - 1.0;
-  float aspect = uRes.x / uRes.y;
-  vec2 p = vec2(d.x, d.y / aspect);
+  vec2 p = d * uRes / max(uRes.x, uRes.y);
   float r2 = dot(p, p);
   float f = (1.0 + uK1 * scaleK * r2 + uK2 * scaleK * r2 * r2) / (1.0 + uK1 + uK2);
   return d * f * 0.5 + 0.5;
@@ -206,7 +206,8 @@ void main() {
 
   // Chromatische Aberration (radial, am Rand ~1,5 px)
   vec2 cd = (s - 0.5);
-  float rn2 = dot(cd * vec2(2.0, 2.0 / aspect), cd * vec2(2.0, 2.0 / aspect));
+  vec2 radial = 2.0 * cd * uRes / max(uRes.x, uRes.y);
+  float rn2 = dot(radial, radial);
   float ca = uCA * rn2 + uDamage * 0.004;
   vec3 col;
   col.r = sceneAt(0.5 + cd * (1.0 + 0.0016 * ca)).r;
@@ -298,15 +299,16 @@ void main() {
 
   // Einblendung der Aufnahme-Daten, wie die Linse gewölbt und mit Farbsaum
   vec2 ou = vUv * 2.0 - 1.0;
-  float or2 = ou.x * ou.x + ou.y * ou.y / (aspect * aspect);
+  vec2 stampPos = ou * uRes / max(uRes.x, uRes.y);
+  float or2 = dot(stampPos, stampPos);
   ou *= 1.0 + 0.045 * (or2 - 0.8);
   ou = ou * 0.5 + 0.5;
-  vec2 oca = vec2(0.75 / uRes.x, 0.0);
+  vec2 oca = vec2(min(0.75, min(uRes.x, uRes.y) / 1200.0) / uRes.x, 0.0);
   vec4 o = texture2D(tOsd, ou);
   vec4 oR = texture2D(tOsd, ou + oca), oB = texture2D(tOsd, ou - oca);
   vec3 ocol = vec3(oR.r * oR.a, o.g * o.a, oB.b * oB.a);
   float oa = max(o.a, max(oR.a, oB.a) * 0.6);
-  srgb = srgb * (1.0 - oa * uFade) + ocol * uFade;
+  srgb = (srgb * (1.0 - oa) + ocol) * uFade;
 
   gl_FragColor = vec4(srgb + (hash(px + uTime) - 0.5) / 255.0, 1.0);
 }

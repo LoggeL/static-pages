@@ -36,6 +36,7 @@ export class Player {
     this.lean = 0;
     this.leanTarget = 0;
     this.phase = 0;
+    this.breathPhase = 0;
     this.moveBlend = 0;
     this.speed = 0;
     this.sprinting = false;
@@ -170,7 +171,8 @@ export class Player {
     this.viewRate = { yaw: (this.viewYaw - prevYaw) / Math.max(dt, 1e-4), pitch: (this.viewPitch - prevPitch) / Math.max(dt, 1e-4) };
 
     const sprint = clamp01((this.speed - 2) / 2);
-    const amp = this.moveBlend * lerp(1, 0.45, this.ads) * (this.crouched ? 0.75 : 1);
+    const motion = this.settings.stabilized ? 0.2 : 1;
+    const amp = motion * this.moveBlend * lerp(1, 0.45, this.ads) * (this.crouched ? 0.75 : 1);
     const p = this.phase * Math.PI * 2;
     const half = this.phase * Math.PI;
     const bobPitch = Math.sin(p + 0.6) * lerp(1.05, 2.1, sprint) * DEG * amp;
@@ -184,19 +186,19 @@ export class Player {
     const breathRate = 0.24 + exert * 0.45 + this.stress * 0.2;
     this.breathPhase = (this.breathPhase ?? 0) + dt * breathRate;
     const hold = this.holdBreath;
-    const breath = Math.sin(this.breathPhase * Math.PI * 2) * (0.22 + exert * 0.75 + this.stress * 0.25) * DEG * (1 - hold * 0.9);
+    const breath = motion * Math.sin(this.breathPhase * Math.PI * 2) * (0.22 + exert * 0.75 + this.stress * 0.25) * DEG * (1 - hold * 0.9);
     const tremor = (0.05 + this.stress * 0.22 + (this.health < 50 ? 0.12 : 0)) * DEG * (1 - hold * 0.6);
     const shakeX = fbm1(t * 9.3, 3) * tremor + fbm1(t * 1.1, 8) * 0.28 * DEG;
     const shakeY = fbm1(t * 8.7, 5) * tremor + fbm1(t * 0.9, 11) * 0.22 * DEG;
-    const run = sprint * this.moveBlend;
+    const run = motion * sprint * this.moveBlend;
 
     this.flinchPitch.update(dt); this.flinchYaw.update(dt); this.flinchRoll.update(dt); this.drop.update(dt);
 
     const strafe = this.velocity.x * Math.cos(this.yaw) - this.velocity.z * Math.sin(this.yaw);
     _e.set(
-      this.viewPitch + bobPitch + breath * 0.6 + shakeY + this.flinchPitch.x + fbm1(t * 6, 21) * run * 0.8 * DEG,
-      this.viewYaw + bobYaw + shakeX + this.flinchYaw.x + fbm1(t * 5, 31) * run * 0.8 * DEG,
-      bobRoll - this.lean * 11 * DEG - strafe * 0.006 + this.flinchRoll.x + fbm1(t * 0.7, 41) * 0.5 * DEG - this.viewRate.yaw * 0.006,
+      this.viewPitch + bobPitch + breath * 0.6 + motion * shakeY + this.flinchPitch.x + fbm1(t * 6, 21) * run * 0.8 * DEG,
+      this.viewYaw + bobYaw + motion * shakeX + this.flinchYaw.x + fbm1(t * 5, 31) * run * 0.8 * DEG,
+      bobRoll - this.lean * 11 * DEG + this.flinchRoll.x + motion * (-strafe * 0.006 + fbm1(t * 0.7, 41) * 0.5 * DEG - this.viewRate.yaw * 0.006),
     );
     this.camera.quaternion.setFromEuler(_e);
 
@@ -206,7 +208,7 @@ export class Player {
     const fwd = 0.1;
     this.camera.position.set(
       this.position.x + cos * side - sin * fwd,
-      this.position.y + this.height + bobY + breath * 0.08 + this.drop.x * 0.35 - Math.abs(this.lean) * 0.05,
+      this.position.y + this.height + bobY + breath * 0.08 + motion * this.drop.x * 0.35 - Math.abs(this.lean) * 0.05,
       this.position.z - sin * side - cos * fwd,
     );
     this.eye.copy(this.camera.position);

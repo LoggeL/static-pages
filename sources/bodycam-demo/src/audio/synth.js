@@ -1,5 +1,4 @@
-// Prozeduraler Ersatzklang, Raum-Impulsantworten und Grundrauschen.
-// Wird nur benutzt, wenn für eine Kategorie keine Datei geladen ist (vor load() oder ohne assets/audio).
+// Wetter und Straßenverkehr, prozeduraler Ersatzklang, Raum-Impulsantworten und Grundrauschen.
 
 const TAU = Math.PI * 2;
 
@@ -13,9 +12,9 @@ export function mulberry32(seed) {
   };
 }
 
-function toBuffer(ctx, channels) {
+function toBuffer(ctx, channels, sampleRate = ctx.sampleRate) {
   const len = channels[0].length;
-  const buf = ctx.createBuffer(channels.length, len, ctx.sampleRate);
+  const buf = ctx.createBuffer(channels.length, len, sampleRate);
   channels.forEach((data, c) => buf.getChannelData(c).set(data));
   return buf;
 }
@@ -288,6 +287,14 @@ function synthOne(name, v, sr, rnd) {
   if (name === 'creak') {
     return normalize(mix(click(sr, rnd, 420 * j, 0, 0.03), click(sr, rnd, 330 * j, 0.11 + rnd() * 0.1, 0.02)), 0.89);
   }
+  if (name === 'rain_tap') {
+    // Ein paar Tropfen treffen Blech oder Glas, die meisten bleiben im Rauschen.
+    const f = (580 + 270 * v) * j;
+    return normalize(burst(sr, rnd, {
+      dur: 0.12, attack: 0.0006, tau: 0.004, hp: 650, lp: 7100, noise: 0.55,
+      modes: [[f, 0.17, 0.016], [f * 2.67, 0.085, 0.01]],
+    }), 0.89);
+  }
   if (name === 'distant') {
     return normalize(burst(sr, rnd, { dur: 1.4, attack: 0.008, tau: 0.28, lp: 450, hp: 40 }), 0.89);
   }
@@ -300,16 +307,53 @@ function synthOne(name, v, sr, rnd) {
   return normalize(mix(...parts), 0.89);
 }
 
-// Nahtlose Schleife (Wind/Raumton) für den Fall ohne Dateien.
+// Vorbeifahrt: Reifenrauschen, tiefer Motor und Tonhöhenwechsel am nächsten Punkt.
+function passBy(sr, rnd, heavy) {
+  const n = Math.round(sr * (heavy ? 8.3 : 6.4));
+  const x = new Float32Array(n);
+  const base = (heavy ? 78 : 121) + rnd() * 12;
+  for (let i = 0; i < n; i++) x[i] = rnd() * 2 - 1;
+  lowpass(x, heavy ? 1150 : 2100, sr);
+  highpass(x, 100, sr);
+  let phase = 0, rumble = 0;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, d = (u - 0.5) * 5.4;
+    const distance = Math.sqrt(1 + d * d);
+    phase += (TAU * base / sr) * (1 - 0.046 * d / distance + 0.007 * Math.sin(17 * u));
+    rumble += (rnd() * 2 - 1 - rumble) * 0.095;
+    const engine = Math.sin(phase) + 0.42 * Math.sin(2 * phase) + 0.19 * Math.sin(3 * phase);
+    const fade = Math.sin(Math.PI * u);
+    x[i] = (x[i] + rumble * 1.4 + (heavy ? 0.16 : 0.087) * engine) * fade * fade / distance;
+  }
+  return normalize(x, 0.89);
+}
+
+// Nahtlose Schleifen. Wind und Regen laufen gegeneinander versetzt.
 function synthLoop(name, sr, rnd) {
-  const L = 4;
+  const rain = name === 'amb_rain', wind = name === 'amb_wind';
+  const L = rain ? 6.83 : wind ? 5.37 : 4;
   const n = Math.floor(L * sr);
   const pad = Math.floor(0.25 * sr);
   const xf = Math.floor(0.5 * sr);
   const raw = new Float32Array(n + xf);
   for (let i = 0; i < raw.length; i++) raw[i] = rnd() * 2 - 1;
-  lowpass(raw, name === 'amb_room' ? 260 : name === 'amb_night' ? 420 : 600, sr);
-  highpass(raw, 40, sr);
+  lowpass(raw, rain ? 1750 : wind ? 750 : name === 'amb_room' ? 260 : name === 'amb_night' ? 420 : 600, sr);
+  highpass(raw, rain ? 150 : 40, sr);
+  if (wind) lowpass(raw, 250, sr);
+  if (rain) {
+    // Vereinzelte kleine Spritzer vor dem Überblenden einrechnen.
+    for (let j = 0; j < L * 73; j++) {
+      const start = Math.floor(rnd() * raw.length);
+      const len = Math.floor((0.004 + 0.019 * rnd()) * sr);
+      const gain = 0.18 + rnd() ** 3 * 1.5;
+      const pitch = TAU * (460 + 1700 * rnd()) / sr;
+      for (let i = 0; i < len && start + i < raw.length; i++) {
+        const splash = rnd() * 2 - 1 + 0.24 * Math.sin(i * pitch * (1 + i / len * 0.17));
+        raw[start + i] += splash * gain * (1 - i / len) ** 2;
+      }
+    }
+    lowpass(raw, 4600, sr);
+  }
   const body = raw.slice(0, n);
   for (let i = 0; i < xf; i++) {
     const u = i / xf;
@@ -333,10 +377,16 @@ function synthLoop(name, sr, rnd) {
 }
 
 export function synthEntry(ctx, name, rnd, count = 4) {
-  const sr = ctx.sampleRate;
+  if (name === 'traffic') {
+    // Die Straße liegt jenseits des Zauns. Hohe Frequenzen werden ohnehin gedämpft.
+    const sr = Math.min(ctx.sampleRate, 16000);
+    const buffers = [false, true].map((heavy) => toBuffer(ctx, [passBy(sr, rnd, heavy)], sr));
+    return { buffers, offsets: [0, 0], synth: true };
+  }
+  const sr = name === 'amb_rain' || name === 'amb_wind' ? Math.min(ctx.sampleRate, 24000) : ctx.sampleRate;
   if (name.startsWith('amb_')) {
     const l = synthLoop(name, sr, rnd);
-    return { buffers: [toBuffer(ctx, [l.data])], offsets: [0], loop: { start: l.loopStart, length: l.loopLength }, synth: true };
+    return { buffers: [toBuffer(ctx, [l.data], sr)], offsets: [0], loop: { start: l.loopStart, length: l.loopLength }, synth: true };
   }
   const buffers = [];
   for (let v = 0; v < count; v++) buffers.push(toBuffer(ctx, [synthOne(name, v, sr, rnd)]));

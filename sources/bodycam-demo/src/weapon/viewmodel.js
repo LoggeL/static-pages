@@ -1,6 +1,7 @@
 // Waffe und Arme im Kameraraum: Haltung, Trägheit, Rückstoß, Nachladen, Mündungsfeuer.
 import * as THREE from "three";
 import { Arm, HandPoses } from "./arms.js";
+import { armExpression } from "../player/armExpression.js";
 import { TIMELINES } from "./timelines.js";
 import { Spring, clamp, clamp01, damp, lerp, smoother, smooth, rand, fbm1, DEG } from "../core/math.js";
 import { placeholderViewmodel } from "./placeholder.js";
@@ -408,6 +409,7 @@ export class Viewmodel {
 
     this.armR.setStance?.(w.name);
     this.armL.setStance?.(w.name);
+    armExpression(action, this.armL, this.armR, magMode === "hand" ? null : left);
     this.armR.solve(right);
     this.armL.solve(left);
     this.poses.apply(w.name === "rifle" ? "grip_trigger_R" : "grip_pistol_R");

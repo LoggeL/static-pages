@@ -47,7 +47,7 @@ export class Animator {
     this.eye = V(); // Welt
     this.feet = [0, 1].map(i => ({
       side: SIDE[i], planted: true, pos: V(), yaw: 0, from: V(), to: V(), fromYaw: 0, toYaw: 0,
-      t: 0, dur: 0.3, lift: 0.08, pitch: 0, ankle: V(), curPos: V(), curYaw: 0,
+      t: 0, dur: 0.3, lift: 0.08, runLift: 0, pitch: 0, fromPitch: 0, ankle: V(), curPos: V(), curYaw: 0,
     }));
     this.lastSwung = 1;
     this.sinceLand = 1;
@@ -89,6 +89,7 @@ export class Animator {
       this.stanceTarget(i, pos, heading, null, 0, 0, 0, f.pos);
       f.pos.y = world?.groundHeight(f.pos.x, f.pos.z, pos.y + 0.6) ?? pos.y;
       f.yaw = f.curYaw = heading + f.side * 0.15;
+      f.pitch = f.fromPitch = 0;
       f.planted = true;
       f.curPos.copy(f.pos);
     }
@@ -154,10 +155,13 @@ export class Animator {
     f.from.copy(f.pos);
     f.to.copy(f.pos);
     f.fromYaw = f.yaw;
+    f.fromPitch = f.pitch;
     f.toYaw = f.yaw;
     f.t = 0;
     f.dur = dur;
     f.lift = lift;
+    // Ein Wechsel zwischen Gehen und Laufen darf die Flugbahn nicht mitten im Schritt wechseln.
+    f.runLift = this.speed > 2.4 ? Math.min((this.speed - 2) * 0.13, 0.24) : 0;
     this.lastSwung = i;
   }
 
@@ -174,7 +178,6 @@ export class Animator {
       ? clamp(0.47 - (speed - 2.4) * 0.03, 0.4, 0.47)
       : clamp((0.47 - speed * 0.07 + crouch * 0.05) * (1 - 0.42 * side), 0.19, 0.46);
     const ds = running ? 0 : clamp((0.1 - speed * 0.03) * (1 - 0.7 * side), 0.012, 0.1);
-    const half = running ? 0.08 : (swingDur + 2 * ds) * 0.5 * (1 - 0.25 * side);
     const feet = this.feet;
     this.sinceLand += dt;
 
@@ -224,6 +227,7 @@ export class Animator {
       }
       f.t += dt / f.dur;
       if (f.t < 0.78) {
+        const half = f.runLift ? 0.08 : (f.dur + 2 * ds) * 0.5 * (1 - 0.25 * side);
         const lead = moving ? (1 - f.t) * f.dur + half : 0;
         this.stanceTarget(i, pos, this.bodyYaw, vel, lead, combat, crouch, t1);
         // Füße kreuzen sich nicht: Zielpunkt bleibt auf der eigenen Seite des anderen Fußes.
@@ -238,11 +242,11 @@ export class Animator {
         f.toYaw = this.footYawTarget(i, this.bodyYaw, combat * (moving ? 0.4 : 1));
       }
       const t = Math.min(1, f.t);
-      const s = smooth01(running ? Math.pow(t, 1.3) : t);
+      const s = smooth01(f.runLift ? Math.pow(t, 1.3) : t);
       f.curPos.lerpVectors(f.from, f.to, s);
       f.curPos.y += f.lift * Math.sin(Math.PI * t) + Math.max(0, f.to.y - f.from.y) * 0.4 * Math.sin(Math.PI * t);
       // Beim Rennen schlägt die Ferse nach dem Abdruck hoch
-      if (running) f.curPos.y += clamp((speed - 2) * 0.13, 0, 0.24) * Math.sin(Math.PI * clamp(t / 0.72, 0, 1));
+      if (f.runLift) f.curPos.y += f.runLift * Math.sin(Math.PI * clamp(t / 0.72, 0, 1));
       f.curYaw = f.fromYaw + wrapAngle(f.toYaw - f.fromYaw) * s;
       if (f.t >= 1) {
         f.planted = true;
@@ -355,23 +359,28 @@ export class Animator {
       const fy = f.curYaw;
       let pitch = 0;
       const dirx = Math.sin(fy), dirz = Math.cos(fy);
+      const L = rig.footLen, H = rig.ankleH;
+      let pivot = 1;
       if (!f.planted) {
         const t = clamp(f.t, 0, 1);
         const k = clamp(0.35 + speed * 0.4, 0.3, 1.2);
-        if (t < 0.55) pitch = 0.55 * Math.sin(Math.PI * t / 0.55) * k;
+        // Beim Abheben die Fersenhöhe und Drehung des Standbeins übernehmen.
+        // Erst wenn der Fuß vorschwingt, löst sich der Drehpunkt vom Ballen.
+        if (t < 0.275) pitch = f.fromPitch + (0.55 * k - f.fromPitch) * smooth01(t / 0.275);
+        else if (t < 0.55) pitch = 0.55 * Math.sin(Math.PI * t / 0.55) * k;
         else pitch = -0.24 * Math.sin(Math.PI * (t - 0.55) / 0.45) * k;
-        f.ankle.copy(f.curPos);
-        f.ankle.y += rig.ankleH + Math.max(0, pitch) * rig.footLen * 0.5;
+        pivot = f.fromPitch > 0 ? 1 - smooth01(t / 0.4) : 0;
       } else {
         // Abrollen: Ferse hebt, wenn der Körper über den Fuß hinweg ist; der Ballen bleibt liegen.
         const behind = (pos.x - f.pos.x) * (speed > 0.2 ? vel.x / speed : dirx) + (pos.z - f.pos.z) * (speed > 0.2 ? vel.z / speed : dirz);
         const roll01 = speed > 0.2 ? clamp((behind - 0.16) * 2.6, 0, 0.75) : 0;
         const crouchHeel = i === 1 ? 0.38 * crouch * idle : 0;
         pitch = Math.max(roll01 * Math.max(0, dirx * vel.x + dirz * vel.z) / Math.max(speed, 0.2), crouchHeel);
-        const L = rig.footLen, H = rig.ankleH;
-        const horiz = -L * Math.cos(pitch) + H * Math.sin(pitch);
-        f.ankle.set(f.curPos.x + dirx * (L + horiz), f.curPos.y + L * Math.sin(pitch) + H * Math.cos(pitch), f.curPos.z + dirz * (L + horiz));
       }
+      const sin = Math.sin(pitch), cos = Math.cos(pitch);
+      const travel = pivot * (L * (1 - cos) + H * sin);
+      const height = pivot * (L * sin + H * cos) + (1 - pivot) * (H + Math.max(0, pitch) * L * 0.5);
+      f.ankle.set(f.curPos.x + dirx * travel, f.curPos.y + height, f.curPos.z + dirz * travel);
       f.pitch = pitch;
       toModel(f.ankle);
     }
@@ -386,8 +395,9 @@ export class Animator {
       const d2 = dx * dx + dz * dz;
       const reach = d2 < legL * legL ? Math.sqrt(legL * legL - d2) : 0.35;
       const lim = f.ankle.y + reach - t1.y;
-      if (f.planted) maxH = Math.min(maxH, lim);
-      else maxH = Math.min(maxH, lim + 0.06);
+      // Die Reichweitenreserve des Schwungbeins vor dem Aufsetzen abbauen.
+      const slack = f.planted ? 0 : 0.06 * smooth01((1 - f.t) / 0.4);
+      maxH = Math.min(maxH, lim + slack);
     }
     let h = Math.min(targetH, maxH);
     h = h < this.hipH ? damp(this.hipH, h, 28, dt) : damp(this.hipH, h, 9, dt);

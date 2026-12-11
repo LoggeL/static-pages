@@ -3,8 +3,9 @@
 // Bewegung/Zielen/Schießen führen Agent und Gunner aus.
 import * as THREE from 'three';
 import { ENEMY } from './config.js';
+import { updateHiding } from './hiding.js';
 import { chooseCover, chooseFlank } from './tactics.js';
-import { clamp, wrapAngle } from './math.js';
+import { clamp, damp, makeRng, wrapAngle } from './math.js';
 
 const V = () => new THREE.Vector3();
 const hdist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -21,11 +22,17 @@ export class Brain {
     this.tt = 0;
     this.cover = null;
     this.route = null;
+    this.hide = null;
     this.routeIdx = 0;
     this.routeDir = 1;
     this.wait = env.rng.range(0, 2.5);
-    this.glance = 0;
-    this.glanceT = 0;
+    // Jede Figur hat ihren eigenen Rhythmus. Der Ablauf bleibt beim Neustart reproduzierbar.
+    this.idleRng = makeRng((this.wait * 1e9) ^ agent.id);
+    this.linger = this.idleRng.range(0.75, 1.25);
+    this.glanceT = this.idleRng.range(0.25, 2.2);
+    this.glancing = false;
+    this.glance = this.lookOffset = 0;
+    this.lift = this.lookLift = 0;
     this.home = agent.pos.clone();
     this.homeYaw = agent.spawnYaw;
     this.stimulus = V();
@@ -38,6 +45,11 @@ export class Brain {
   }
 
   set(state) {
+    if (this.hide) {
+      this.hide = null;
+      this.intent.goal = null;
+      this.a.repath();
+    }
     this.state = state;
     this.a.mode = state;
     this.t = 0;
@@ -123,55 +135,101 @@ export class Brain {
   }
 
   // ---------- ruhige Zustände ----------
+  inDoorway(pos) {
+    return this.env.world.doors?.some(d => Math.abs(pos.y - d.center.y) < 1.6 && hdist(pos, d.center) < 0.95);
+  }
+
+  // Im Stand kurz zu jemandem schauen, der im selben Raum vorbeigeht.
+  passingYaw() {
+    const { world, agents } = this.env, a = this.a;
+    const room = world.roomAt?.(a.pos);
+    if (!room) return null;
+    for (const other of agents) {
+      if (other === a || !other.alive || other.mode !== 'patrol' || other.vel.lengthSq() < 0.16) continue;
+      if (hdist(a.pos, other.pos) > 3 || world.roomAt(other.pos) !== room) continue;
+      const yaw = Math.atan2(other.pos.x - a.pos.x, other.pos.z - a.pos.z);
+      const rest = this.hide?.yaw ?? (this.route ? this.waitYaw ?? a.anim.bodyYaw : this.homeYaw);
+      const turn = wrapAngle(yaw - rest);
+      if (Math.abs(turn) < 1.1) return turn;
+    }
+    return null;
+  }
+
+  patrolLook(dt) {
+    const a = this.a, I = this.intent, rng = this.idleRng;
+    this.glanceT -= dt;
+    if (this.glanceT <= 0) {
+      // Auf einen kurzen Seitenblick folgt eine längere neutrale Phase.
+      if (this.glancing) {
+        this.glance = this.lift = 0;
+        this.glanceT += rng.range(1.3, 3.8) * this.linger;
+      } else {
+        const peer = I.goal ? null : this.passingYaw();
+        this.glance = peer ?? (rng() < 0.5 ? -1 : 1) * rng.range(0.28, 1);
+        this.lift = peer != null ? 0.1 : rng() < 0.32 ? rng.range(-1, -0.55) : rng.range(-0.2, 0.32);
+        this.glanceT += rng.range(0.55, 1.3) * this.linger;
+      }
+      this.glancing = !this.glancing;
+    }
+    let turn = this.glance, lift = this.lift;
+    if (!this.hide && this.route && !I.goal && this.wait < 0.45) {
+      // Kurz vor dem Losgehen dreht sich zuerst der Kopf in die neue Richtung.
+      const next = this.route[this.routeIdx];
+      const yaw = Math.atan2(next.x - a.pos.x, next.z - a.pos.z);
+      turn = clamp(wrapAngle(yaw - (this.waitYaw ?? a.anim.bodyYaw)), -1.05, 1.05);
+      lift = 0;
+    }
+    const amount = I.goal ? 0.45 : 1;
+    this.lookOffset = damp(this.lookOffset, turn * amount, 9, dt);
+    this.lookLift = damp(this.lookLift, lift * amount, 7, dt);
+    this.rotate(I.look, this.lookOffset);
+    I.look.y += this.lookLift;
+  }
+
   patrol(dt) {
-    const a = this.a, I = this.intent, rng = this.env.rng;
+    const a = this.a, I = this.intent, rng = this.idleRng;
     I.weapon = 'carry';
     I.crouch = 0;
     I.face = 'move';
     I.fire = null;
-    this.glanceT -= dt;
-    if (this.glanceT <= 0) {
-      this.glanceT = rng.range(1.4, 4.5);
-      this.glance = rng() < 0.35 ? 0 : rng.range(-1.15, 1.15);
-    }
+    if (this.hide && updateHiding(this, dt)) return;
     if (this.route) {
       if (this.wait > 0) {
         this.wait -= dt;
         I.goal = null;
+        I.speed = 0;
         this.headingPoint(this.waitYaw ?? a.anim.bodyYaw, 4, 1.5, I.look);
-        this.rotate(I.look, this.glance);
       } else {
         const p = this.route[this.routeIdx];
         I.goal = p;
         I.speed = ENEMY.walk * a.perk.pace;
         a.pathAhead(3, I.look).y = a.pos.y + 1.5;
-        this.rotate(I.look, this.glance * 0.55);
         if (hdist(a.pos, p) < 0.45 || a.stuckGiveUp) {
+          const canWait = !a.stuckGiveUp && !this.inDoorway(a.pos);
           a.stuckGiveUp = false;
           const n = this.route.length;
-          if (this.routeIdx + this.routeDir >= n || this.routeIdx + this.routeDir < 0) this.routeDir *= -1;
+          const turnBack = this.routeIdx + this.routeDir >= n || this.routeIdx + this.routeDir < 0;
+          if (turnBack) this.routeDir *= -1;
           this.routeIdx = clamp(this.routeIdx + this.routeDir, 0, n - 1);
-          this.wait = rng() < 0.5 ? rng.range(1.2, 4.5) : 0;
-          this.waitYaw = a.anim.bodyYaw + rng.range(-1.2, 1.2);
+          this.wait = canWait && (turnBack || rng() < 0.35) ? rng.range(1.2, 3.8) * this.linger : 0;
+          this.waitYaw = a.anim.bodyYaw;
         }
       }
     } else {
       // Posten: stehen, umsehen, ab und zu ein paar Schritte
       this.wait -= dt;
       if (this.wait <= 0) {
-        this.wait = rng.range(6, 15);
+        this.wait = rng.range(6, 15) * this.linger;
         const p = rng() < 0.7 ? this.env.nav.randomNear(this.home, 0.6, 3.2, rng, this.goalBuf, a.bound) : null;
-        I.goal = p;
+        I.goal = p && !this.inDoorway(p) ? p : null;
       }
       if (I.goal && (hdist(a.pos, I.goal) < 0.4 || a.stuckGiveUp)) { I.goal = null; a.stuckGiveUp = false; this.homeYaw = a.anim.bodyYaw; }
-      I.speed = ENEMY.walk * 0.85 * a.perk.pace;
+      I.speed = I.goal ? ENEMY.walk * 0.85 * a.perk.pace : 0;
       if (I.goal) a.pathAhead(2.5, I.look).y = a.pos.y + 1.5;
-      else {
-        this.headingPoint(this.homeYaw, 4, 1.5, I.look);
-        this.rotate(I.look, this.glance);
-      }
+      else this.headingPoint(this.homeYaw, 4, 1.5, I.look);
     }
     I.aim.copy(I.look);
+    this.patrolLook(dt);
   }
 
   rotate(point, ang) {

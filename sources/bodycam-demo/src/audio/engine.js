@@ -93,11 +93,22 @@ const MIX = {
   bird: { level: -31, send: 0.1, ref: 10, roll: 0.5, bus: 'amb', max: 3, rate: 0.06, vol: 3, prio: 0 },
   creak: { level: -34, send: 0.35, ref: 3, roll: 0.6, bus: 'amb', max: 2, rate: 0.12, vol: 3, prio: 0 },
   distant: { level: -29, send: 0.25, ref: 25, roll: 0.4, bus: 'amb', max: 2, rate: 0.08, vol: 3, prio: 0 },
+  traffic: { level: -25, send: 0, ref: 38, roll: 0.55, bus: 'amb', max: 1, rate: 0.14, vol: 2, prio: 0 },
+  rain_tap: { level: -34, send: 0.13, ref: 2.4, roll: 0.75, max: 4, rate: 0.2, vol: 4, prio: 0 },
   // Schleifen: Ziel-RMS vor der Kette
   amb_day: { rms: -50 },
   amb_night: { rms: -51 },
   amb_room: { rms: -55 },
+  amb_wind: { rms: -44 },
+  amb_rain: { rms: -46 },
 };
+
+// Fensterbänke und Tropfkanten des Hauses aus blender/level/layout.py.
+const LEDGES = [
+  [-5.55, 0.9, 0.28], [-2.95, 0.9, 0.28], [-7.38, 0.9, -2.9], [-7.38, 1, -9],
+  [-3.1, 1.15, -12.48], [0, 2.4, -12.48], [3.35, 0.9, 0.28], [5.88, 0.9, -1.35],
+  [11.8, 2.25, -2.72], [13.88, 2.4, -4.6], [13.88, 2.4, -11.2], [8.2, 2.25, -12.48],
+];
 
 const IMPACT_SURFACES = ['wood', 'concrete', 'plaster', 'tile', 'metal', 'glass', 'dirt', 'grass', 'gravel', 'fabric', 'flesh'];
 const STEP_SURFACE = { plaster: 'concrete', flesh: 'fabric' };
@@ -144,6 +155,7 @@ export class AudioEngine {
     this.synth = Object.create(null);
     this.loaded = false;
     this.volume = 0.9;
+    this.ringingEnabled = true;
     this.env = 'outdoor';
     this.occlusionFn = null;
     this.listener = { pos: { x: 0, y: 1.4, z: 0 }, fwd: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 } };
@@ -153,6 +165,7 @@ export class AudioEngine {
     this.speakers = new Map();
     this.ambKind = null;
     this._loops = {};
+    this._fadingLoops = new Set();
     this._resetState();
   }
 
@@ -166,6 +179,12 @@ export class AudioEngine {
     this.heartNext = 0;
     this.eventNext = 0;
     this.creakNext = 0;
+    this.boardNext = 0;
+    this.trafficNext = 0;
+    this.weather = 0;
+    this.weatherNext = 0;
+    this.gustNext = 0;
+    this.tapNext = 0;
     this.wasHolding = false;
     this.dead = false;
     this.ownTails = [];
@@ -307,6 +326,10 @@ export class AudioEngine {
     // die Schleifen selbst fast mono (STYLE 8: höchstens 20 % Breite), geortete Ereignisse bleiben räumlich
     this.ambBed = gain(1);
     narrow(this.ambBed, 0.24, this.ambLP);
+    this.windBed = gain(0);
+    this.rainBed = gain(0);
+    this.windBed.connect(this.ambBed);
+    this.rainBed.connect(this.ambBed);
     this.roomToneGain = gain(0);
     this.roomBed = gain(1);
     narrow(this.roomBed, 0.24, this.roomToneGain);
@@ -363,7 +386,8 @@ export class AudioEngine {
 
     // Tinnitus
     this.tinGain = gain(0);
-    this.tinGain.connect(this.headBus);
+    this.ringingOutput = gain(this.ringingEnabled ? 1 : 0);
+    chain(this.tinGain, this.ringingOutput, this.headBus);
     for (const [f, a] of [[TINNITUS_HZ, 1], [TINNITUS_HZ + 3.1, 0.22], [TINNITUS_HZ * 2, 0.07]]) {
       const o = c.createOscillator();
       o.frequency.value = f;
@@ -388,7 +412,9 @@ export class AudioEngine {
     if (this.ctx && !this.offline) this.ctx.suspend().catch(() => {});
   }
 
-  async load(onProgress) {
+  // Mit onPrimed wartet die zweite Ladestufe auf die Freigabe nach dem ersten Bild.
+  // Der Fortschritt zählt in beiden Fällen alle Dateien.
+  async load(onProgress, onPrimed) {
     const c = this._ensureContext();
     let manifest = null;
     if (c) {
@@ -398,44 +424,54 @@ export class AudioEngine {
     }
     if (!manifest?.sounds) {
       onProgress?.(1);
+      await onPrimed?.();
       return false;
     }
-    const jobs = [];
+    const first = [], variants = [];
     for (const [name, def] of Object.entries(manifest.sounds)) {
       const entry = { buffers: [], offsets: [], actors: [], loop: def.loop || null };
-      def.files.forEach((file, i) => jobs.push({ name, entry, file, actor: def.actors?.[i] ?? 0 }));
+      def.files.forEach((file, i) => {
+        const queue = onPrimed && i > 0 ? variants : first;
+        queue.push({ name, entry, file, actor: def.actors?.[i] ?? 0 });
+      });
     }
     // Wichtiges zuerst: das Spiel startet notfalls, bevor alles geladen ist
     const rank = (name) => (name.startsWith('amb_') ? 9 : mixFor(name).prio ?? 3);
-    jobs.sort((a, b) => rank(b.name) - rank(a.name));
+    const total = first.length + variants.length;
     let done = 0;
-    let next = 0;
     const decode = (data) => new Promise((res, rej) => {
       const p = c.decodeAudioData(data, res, rej);
       p?.then?.(res, rej);
     });
-    const worker = async () => {
-      while (next < jobs.length) {
-        const job = jobs[next++];
-        try {
-          const buf = await decode(await fetchData(this.baseUrl + job.file));
-          job.entry.buffers.push(buf);
-          job.entry.offsets.push(job.entry.loop ? 0 : onsetOf(buf));
-          job.entry.actors.push(job.actor);
-          this.bank[job.name] = job.entry;
-        } catch (e) {
-          console.warn(`audio: ${job.file} nicht ladbar (${e.message || e})`);
+    const loadBatch = async (jobs) => {
+      jobs.sort((a, b) => rank(b.name) - rank(a.name));
+      let next = 0;
+      const worker = async () => {
+        while (next < jobs.length) {
+          const job = jobs[next++];
+          try {
+            const buf = await decode(await fetchData(this.baseUrl + job.file));
+            job.entry.buffers.push(buf);
+            job.entry.offsets.push(job.entry.loop ? 0 : onsetOf(buf));
+            job.entry.actors.push(job.actor);
+            this.bank[job.name] = job.entry;
+            // Bei einem frühen Spielstart nur synthetische Schleifen überblenden.
+            if (job.name === `amb_${this.ambKind}` && this._loops.main?.fallback) this._startLoop('main', job.name, this.ambBed);
+            if (job.name === 'amb_room' && this._loops.room?.fallback) this._startLoop('room', job.name, this.roomBed);
+          } catch (e) {
+            console.warn(`audio: ${job.file} nicht ladbar (${e.message || e})`);
+          }
+          onProgress?.(++done / total);
         }
-        onProgress?.(++done / jobs.length);
-      }
+      };
+      await Promise.all(Array.from({ length: 12 }, worker));
     };
-    await Promise.all(Array.from({ length: 12 }, worker));
-    this.loaded = true;
-    if (this.ambKind) {
-      const k = this.ambKind;
-      this._stopLoops();
-      this.ambience(k);
+    await loadBatch(first);
+    if (onPrimed) {
+      await onPrimed();
+      await loadBatch(variants);
     }
+    this.loaded = true;
     return true;
   }
 
@@ -509,6 +545,7 @@ export class AudioEngine {
     const src = c.createBufferSource();
     src.buffer = buffer;
     src.playbackRate.value = rate;
+    const dur = (buffer.duration - offset) / rate;
     const vg = c.createGain();
     vg.gain.value = g;
     if (o.fadeIn) {
@@ -556,7 +593,10 @@ export class AudioEngine {
       p.distanceModel = 'inverse';
       p.rolloffFactor = 0;
       if (p.positionX) {
-        p.positionX.value = o.pos.x;
+        if (o.endX != null) {
+          p.positionX.setValueAtTime(o.pos.x, when);
+          p.positionX.linearRampToValueAtTime(o.endX, when + dur);
+        } else p.positionX.value = o.pos.x;
         p.positionY.value = o.pos.y;
         p.positionZ.value = o.pos.z;
       } else p.setPosition(o.pos.x, o.pos.y, o.pos.z);
@@ -585,7 +625,6 @@ export class AudioEngine {
       nodes.push(s);
     }
 
-    const dur = (buffer.duration - offset) / rate;
     const voice = { src, gain: vg, level: g, group, prio: m.prio ?? 3, start: when, end: when + dur, nodes, stopped: false };
     src.onended = () => this._release(voice);
     src.start(when, offset);
@@ -775,6 +814,7 @@ export class AudioEngine {
     const m = self ? MIX.step : MIX.step_other;
     const base = { pos, mix: m, group: self ? 'step_self' : 'step', rate: G.rate, lp: G.lp };
     this.play(name, { ...base, db });
+    if (self && s === 'wood') this._boardCreak(gait, k);
     if (gait === 'land') {
       this.play(name, { ...base, db: db - 3, delay: 0.035 + this.rnd() * 0.03 });
       this.play('body_fall', { pos, db: -13, lp: 900, rate: 1.25 });
@@ -784,6 +824,23 @@ export class AudioEngine {
     if (this.rnd() < G.gear * share) this.play('gear', { pos, db: db * 0.6, delay: 0.01 + this.rnd() * 0.04 });
     if (this.rnd() < G.cloth * share) this.play('cloth', { pos, db: db * 0.6, delay: this.rnd() * 0.08 });
     if (self) this.play('handling', { db: db * 0.7 });
+  }
+
+  _boardCreak(gait, weight) {
+    const now = this.ctx.currentTime;
+    if (now < this.boardNext) return;
+    const { x, y, z } = this.listener.pos;
+    // Manche Dielen geben am selben Ort immer wieder nach. Leichte Schritte sind leiser.
+    const plank = Math.sin(Math.floor(x * 1.3) * 51.3 + Math.floor(z * 2.8) * 17.7) * 43758.5453;
+    const loose = plank - Math.floor(plank);
+    if (loose < 0.68 - 0.14 * weight) return;
+    const pos = { x: x + 0.24 * (this.rnd() - 0.5), y: y - (this.player.crouched ? 0.85 : 1.33), z };
+    this.play('creak', {
+      pos, bus: 'world', group: 'floorboard', rate: 0.77 + loose * 0.26,
+      db: (gait === 'sneak' ? -4 : 2) + 4 * weight, delay: 0.05 + this.rnd() * 0.15,
+    });
+    this.boardNext = now + 1.35 + this.rnd() * 1.95;
+    this.creakNext = Math.max(this.creakNext, now + 3.6);
   }
 
   foley(name, pos = null) {
@@ -939,6 +996,36 @@ export class AudioEngine {
     if (!this._ensureContext()) return;
     this._startLoop('main', `amb_${kind}`, this.ambBed);
     if (!this._loops.room) this._startLoop('room', 'amb_room', this.roomBed);
+    if (!this._loops.wind) this._startLoop('wind', 'amb_wind', this.windBed);
+    if (!this._loops.rain) this._startLoop('rain', 'amb_rain', this.rainBed);
+    this._entry('traffic');
+    this._updateWeather(this.ctx.currentTime);
+  }
+
+  setWeather(intensity) {
+    this.weather = clamp(+intensity || 0);
+  }
+
+  _updateWeather(now) {
+    if (now < this.weatherNext) return;
+    this.weatherNext = now + 0.12;
+    const rain = this.weather;
+    if (now >= this.gustNext) {
+      this.gust = 0.44 + this.rnd() * 0.56;
+      this.gustNext = now + lerp(4, 1.1, rain) + this.rnd() * 2.2;
+    }
+    // Langsame Böen, schneller einsetzender Regen. Beide werden im Haus gedämpft.
+    this.windBed.gain.setTargetAtTime((0.18 + 0.89 * rain) * this.gust, now, 0.82);
+    this.rainBed.gain.setTargetAtTime(rain * (0.78 + 0.22 * this.gust), now, 0.28);
+    if (rain < 0.09 || now < this.tapNext || !this._ready()) return;
+    const L = this.listener.pos;
+    let best = Infinity, pos;
+    for (const [x, y, z] of LEDGES) {
+      const d = ((L.x - x) ** 2 + (L.z - z) ** 2) * (0.65 + this.rnd());
+      if (d < best) { best = d; pos = { x, y, z }; }
+    }
+    if (best < 90) this.play('rain_tap', { pos, db: -9 * (1 - rain) });
+    this.tapNext = now + (0.13 + this.rnd() ** 2 * 0.78) / rain;
   }
 
   _startLoop(slot, name, dest) {
@@ -947,6 +1034,11 @@ export class AudioEngine {
     const t = c.currentTime;
     const old = this._loops[slot];
     if (old) {
+      this._fadingLoops.add(old);
+      old.src.onended = () => {
+        old.gain.disconnect();
+        this._fadingLoops.delete(old);
+      };
       old.gain.gain.cancelScheduledValues(t);
       old.gain.gain.setTargetAtTime(0, t, 0.5);
       old.src.stop(t + 2.5);
@@ -963,16 +1055,22 @@ export class AudioEngine {
     src.connect(g);
     g.connect(dest);
     src.start(t, lp.start + this.rnd() * lp.length * 0.9);
-    this._loops[slot] = { src, gain: g };
+    this._loops[slot] = { src, gain: g, fallback: !!e.synth };
   }
 
   _stopLoops() {
-    for (const k of Object.keys(this._loops)) {
+    for (const loop of [...Object.values(this._loops), ...this._fadingLoops]) {
       try {
-        this._loops[k].src.stop();
-        this._loops[k].gain.disconnect();
+        loop.src.onended = null;
+        loop.gain.disconnect();
+        loop.src.stop();
       } catch { /* egal */ }
-      delete this._loops[k];
+    }
+    this._loops = {};
+    this._fadingLoops.clear();
+    for (const g of [this.windBed.gain, this.rainBed.gain]) {
+      g.cancelScheduledValues(this.ctx.currentTime);
+      g.setValueAtTime(0, this.ctx.currentTime);
     }
   }
 
@@ -1047,6 +1145,14 @@ export class AudioEngine {
 
   _updateAmbient(now) {
     if (!this.ambKind) return;
+    this._updateWeather(now);
+    if (!this.trafficNext) this.trafficNext = now + 3.8 + this.rnd() * 5;
+    if (now >= this.trafficNext) {
+      // Auf der Straße südlich des Hofs, in der Nacht mit längeren Pausen.
+      const x = this.rnd() < 0.5 ? -52 : 52;
+      this.play('traffic', { pos: { x, y: 0.7, z: 28 + this.rnd() * 5 }, endX: -x, db: 2 * this.weather });
+      this.trafficNext = now + (this.ambKind === 'day' ? 18 + this.rnd() * 22 : 36 + this.rnd() * 43);
+    }
     const L = this.listener.pos;
     const around = (rMin, rMax, y) => {
       const a = this.rnd() * Math.PI * 2;
@@ -1056,9 +1162,9 @@ export class AudioEngine {
     if (!this.eventNext) this.eventNext = now + 2 + this.rnd() * 4;
     if (now >= this.eventNext) {
       const out = ENV_AMB[this.env][3];
-      if (this.ambKind === 'day' && this.rnd() < 0.78) this.play('bird', { pos: around(8, 28, 2 + this.rnd() * 5), db: out * 0.5 });
+      if (this.ambKind === 'day' && this.rnd() < 0.78) this.play('bird', { pos: around(8, 28, 2 + this.rnd() * 5), db: out * 0.5 - this.weather * 12 });
       else this.play('distant', { pos: around(40, 90, 0), db: out * 0.5 });
-      this.eventNext = now + (this.ambKind === 'day' ? 2.5 + this.rnd() * 6 : 14 + this.rnd() * 22);
+      this.eventNext = now + (this.ambKind === 'day' ? 2.5 + this.rnd() * 6 + this.weather * 6 : 14 + this.rnd() * 22);
     }
     if (!this.creakNext) this.creakNext = now + 5;
     if (now >= this.creakNext) {
@@ -1072,6 +1178,16 @@ export class AudioEngine {
   setMasterVolume(v) {
     this.volume = clamp(+v || 0, 0, 1);
     if (this.master) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+  }
+
+  setRingingEnabled(enabled) {
+    this.ringingEnabled = !!enabled;
+    if (!this.ringingOutput) return;
+    const g = this.ringingOutput.gain;
+    const t = this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    if (this.ctx.state === 'running') g.setTargetAtTime(+this.ringingEnabled, t, 0.005);
+    else g.setValueAtTime(+this.ringingEnabled, t);
   }
 
   stopAll() {

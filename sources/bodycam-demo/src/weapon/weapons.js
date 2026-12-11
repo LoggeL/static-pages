@@ -1,6 +1,8 @@
 // Zustandsautomat der Waffen: Schießen, Nachladen, Magazin prüfen, Wechseln.
 import { SPECS, TIMELINES } from "./timelines.js";
 import { clamp01 } from "../core/math.js";
+import { beginGesture, advanceGesture } from "../player/strain.js";
+import { makeRng } from "../enemy/math.js";
 
 export class Weapons {
   constructor(events) {
@@ -8,7 +10,8 @@ export class Weapons {
     this.reset();
   }
 
-  reset() {
+  reset(seed = 1) {
+    this.gestureRng = makeRng(seed ^ 0x7f5a21);
     this.current = "rifle";
     this.next = null;
     this.ammo = {};
@@ -129,7 +132,10 @@ export class Weapons {
     // laufende Aktion
     const act = this.action;
     if (act) {
-      act.t += dt;
+      if (act.name.startsWith("reload") && act.strain === undefined) {
+        beginGesture(act, player, this.gestureRng);
+      }
+      act.t += advanceGesture(act, dt, this.events);
       const sounds = act.def.sounds;
       while (act.sound < sounds.length && act.t >= sounds[act.sound][0]) {
         this.events.emit("weapon:sound", { name: sounds[act.sound][1] });

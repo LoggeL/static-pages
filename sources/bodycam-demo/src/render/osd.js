@@ -58,7 +58,10 @@ function drawText(ctx, text, x, y, cap, color, { align = "left", skew = 0.21, we
 }
 
 export class Osd {
-  constructor() {
+  constructor(captions) {
+    this.captions = captions;
+    this.width = 1920;
+    this.height = 1080;
     this.canvas = document.createElement("canvas");
     this.canvas.width = 1920; this.canvas.height = 1080;
     this.ctx = this.canvas.getContext("2d");
@@ -73,6 +76,21 @@ export class Osd {
     this.last = "";
     this.time = 0;
   }
+  startRecording(mode) {
+    // Die Aufnahme folgt der Tageszeit im Haus und bleibt in der Pause stehen.
+    const d = new Date();
+    this.epoch = d.setHours(mode === "night" ? 22 : 14);
+    this.time = 0;
+    this.hint = this.subtitle = this.message = null;
+    this.last = "";
+  }
+
+  resize(width, height) {
+    this.width = width;
+    this.height = height;
+    this.last = "";
+  }
+
   setMessage(text, color = "#4dff6a", seconds = 1.6, cap = 30) {
     this.message = text ? { text, color, until: this.time + seconds, cap } : null;
   }
@@ -84,23 +102,31 @@ export class Osd {
     if (this.message && this.time > this.message.until) this.message = null;
     if (this.subtitle && this.time > this.subtitle.until) this.subtitle = null;
     if (this.hint && this.time > this.hint.until) this.hint = null;
-    const d = new Date();
+    const d = new Date(this.epoch + this.time * 1000);
     const date = `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
     const clock = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
-    const key = [visible, date, clock, this.message?.text, this.subtitle?.text, this.hint?.text, this.unit].join("|");
+    // Nur der Aufnahmestempel kommt durch die Linse. Hilfen bleiben lesbar.
+    const subtitle = this.subtitle?.text ?? "";
+    const hint = this.hint?.text ?? "";
+    if (this.captions.firstElementChild.textContent !== hint) this.captions.firstElementChild.textContent = hint;
+    if (this.captions.lastElementChild.textContent !== subtitle) this.captions.lastElementChild.textContent = subtitle;
+    const key = [visible, date, clock, this.message?.text, this.unit].join("|");
     if (key === this.last) return;
     this.last = key;
     const c = this.ctx;
-    c.clearRect(0, 0, 1920, 1080);
+    const w = this.width, h = this.height;
+    c.setTransform(1920 / w, 0, 0, 1080 / h, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const cap = Math.min(w / 30, Math.max(11, Math.min(w, h) / 45));
     if (visible) {
       const white = "#edf0eb";
-      drawText(c, `${this.unit} ▶`, 104, 96, 24, white);
-      const recW = drawText(c, "REC", 1792, 96, 24, white, { align: "right" });
-      drawText(c, `${date} ${clock}`, 1792 - recW - 46, 96, 24, white, { align: "right" });
+      const y = h * 0.089;
+      const stamp = w / cap < 40 ? clock : `${date} ${clock}`;
+      drawText(c, `${this.unit} ▶`, w * 0.06, y, cap, white);
+      const recW = drawText(c, "REC", w * 0.93, y, cap, white, { align: "right" });
+      drawText(c, stamp, w * 0.93 - recW - cap * 1.8, y, cap, white, { align: "right" });
     }
-    if (this.message) drawText(c, this.message.text, 960, 520, this.message.cap, this.message.color, { align: "center" });
-    if (this.subtitle) drawText(c, this.subtitle.text, 960, 900, 22, "#edf0eb", { align: "center", skew: 0 });
-    if (this.hint) drawText(c, this.hint.text, 960, 840, 19, "#c9d2cc", { align: "center", skew: 0 });
+    if (this.message) drawText(c, this.message.text, w / 2, h / 2 - cap / 2, this.message.cap * cap / 24, this.message.color, { align: "center" });
     this.texture.needsUpdate = true;
   }
 }

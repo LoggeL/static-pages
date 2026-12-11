@@ -32,25 +32,31 @@ export class World {
     this.panes = [];
     this.probes = [];
     this.roomMaterials = new Map();
+    this.detailCasters = [];
     this.root = new THREE.Group();
     scene.add(this.root);
   }
 
-  async load(assets, mode, probeSize = 128) {
+  async load(assets, mode, probeSize = 128, onPrepare) {
     this.mode = mode;
+    this.lowShadows = probeSize <= 64;
     const level = await assets.json("level/level.json");
     this.level = level;
-    const gltf = await assets.gltf("level/level.glb");
+    const skyFile = level.sky?.[mode];
     const lmDefs = level.lightmaps?.[mode] ?? level.lightmaps?.day ?? [];
-    const lightmaps = await Promise.all(lmDefs.map(async (def) => {
+    const loadMap = async (def) => {
       const t = await assets.texture(`level/${def.file}`);
       t.flipY = false;
       t.colorSpace = THREE.SRGBColorSpace;
       t.channel = 1;
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
       return { texture: t, intensity: Math.PI * (def.scale ?? 1) };
-    }));
-
+    };
+    const [gltf, lightmaps, sky] = await Promise.all([
+      assets.gltf("level/level.glb"),
+      Promise.all(lmDefs.map(loadMap)),
+      skyFile ? assets.texture(`level/${skyFile}`) : null,
+    ]);
     assets.release("level/level.glb");
     gltf.scene.updateMatrixWorld(true);
     const meshes = [];
@@ -88,6 +94,7 @@ export class World {
         side: THREE.DoubleSide, forceSinglePass: true, envMapIntensity: 1.6,
       });
       mesh.renderOrder = 3;
+      mesh.receiveShadow = true;
       this.root.attach(mesh);
     });
     for (const g of glassCol) {
@@ -102,6 +109,7 @@ export class World {
 
     // Statische Geometrie: Lightmaps und Raumzuordnung
     const cache = new Map();
+    const unlit = new Set((level.lamps ?? []).filter((l) => l.node && l[mode] === false).map((l) => l.node));
     for (const { mesh, node, kind } of statics) {
       const lmIndex = inherit(mesh, "lm") ?? 0;
       const lm = lightmaps[lmIndex];
@@ -113,6 +121,7 @@ export class World {
         let m = cache.get(key);
         if (!m) {
           m = src.clone();
+          if (unlit.has(node.name)) m.emissiveIntensity = 0;
           if (lm && mesh.geometry.attributes.uv1) {
             m.lightMap = lm.texture;
             m.lightMapIntensity = lm.intensity;
@@ -131,6 +140,21 @@ export class World {
         return m;
       });
       mesh.material = Array.isArray(mesh.material) ? out : out[0];
+      // Wände sind teils einzelne Flächen. Nur für den Tiefenpass von beiden Seiten zeichnen.
+      // Glas und aufgeklebte Details bekommen Schatten, verdecken die Lichtquelle aber nicht.
+      mesh.receiveShadow = true;
+      if (kind === "vis" && out.every((m) => !m.transparent)) {
+        const name = out[0].name;
+        const shell = !name || /^(wall_|floor_|brick_|tile_|roof|ceiling|siding|corrugated|wainscot|trim|door_paint|cabinet|concrete)/.test(name);
+        if (shell) {
+          for (const m of out) m.shadowSide = THREE.DoubleSide;
+          mesh.castShadow = true;
+        } else if (!/^(grass|bark|ground_|paper|glass_|bulb_|void)/.test(name) && !/^vis_out_atlas[456]$/.test(node.name)) {
+          // Große Sammelmeshes für Bäume, Gras und verstreutes Hofinventar liegen fast immer im Lichtkegel.
+          this.detailCasters.push(mesh);
+          mesh.castShadow = !this.lowShadows;
+        }
+      }
       if (kind === "decal") mesh.renderOrder = 1;
       mesh.matrixAutoUpdate = false;
       this.root.attach(mesh);
@@ -145,15 +169,14 @@ export class World {
       this.doors.push(door);
     }
 
-    const skyFile = level.sky?.[mode];
-    if (skyFile) {
-      const sky = await assets.texture(`level/${skyFile}`);
+    if (sky) {
       sky.mapping = THREE.EquirectangularReflectionMapping;
       sky.colorSpace = THREE.SRGBColorSpace;
       this.scene.background = sky;
       this.scene.backgroundIntensity = mode === "night" ? 0.55 : 2.4;
     } else this.scene.background = new THREE.Color(mode === "night" ? 0x05070b : 0xb9c2c9);
 
+    await onPrepare?.();
     this.captureProbes(probeSize);
     return this;
   }
@@ -187,9 +210,17 @@ export class World {
         if (!o.isMesh) return;
         o.material = o.material.clone();
         o.material.envMap = env;
+        o.receiveShadow = true;
+        o.castShadow = !o.material.transparent;
       });
     }
     for (const pane of this.panes) pane.mesh.material.envMap = this.probeFor(pane.center);
+  }
+
+  setLowShadows(low) {
+    if (this.lowShadows === low) return;
+    this.lowShadows = low;
+    for (const mesh of this.detailCasters) mesh.castShadow = !low;
   }
 
   probeFor(pos) {
@@ -242,7 +273,7 @@ export class World {
     return push.clone().normalize();
   }
   /** Wände per Kapsel (ab Kniehöhe), Boden per Strahlen. feet wird verschoben. */
-  collideCapsule(feet, radius = 0.3, height = 1.75, pushVel = null) {
+  collideCapsule(feet, radius = 0.3, height = 1.75, pushVel = null, previous = null) {
     const lift = 0.3;
     const start = _a.set(feet.x, feet.y + lift + radius, feet.z);
     const end = _b.set(feet.x, feet.y + Math.max(lift + radius + 0.01, height - radius), feet.z);
@@ -250,7 +281,7 @@ export class World {
     feet.x += push.x;
     feet.z += push.z;
     if (push.y < 0) feet.y += push.y;
-    for (const door of this.doors) door.collide(feet, radius, pushVel);
+    for (const door of this.doors) door.collide(feet, radius, pushVel, previous);
     let ground = -Infinity;
     const r = radius * 0.6;
     for (const [ox, oz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
@@ -281,8 +312,8 @@ export class World {
     u.uCapCount.value = n;
   }
 
-  update(dt) {
-    for (const d of this.doors) d.update(dt);
+  update(dt, actors = [], player = null) {
+    for (const d of this.doors) d.update(dt, actors, player);
   }
 
   dispose() {

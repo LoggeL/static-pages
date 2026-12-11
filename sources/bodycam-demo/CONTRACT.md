@@ -44,8 +44,10 @@ Knotennamen in `level.glb`:
   Pro Material und Raum zusammenfassen (Ziel ≤ 200 Draw Calls).
 - `decal_*` Graffiti/Schmutz als alpha-geblendete Flächen mit 3 mm Abstand, ebenfalls `extras.lm` + UV1.
 - `door_*` bewegliche Türblätter: Ursprung am Scharnier unten, Blatt entlang lokal +X (`width`), Höhe +Y.
-  extras `{width, height, thickness, swing: 1|-1, startAngle, surface}` (swing = Vorzeichen der bevorzugten Drehung
-  um +Y, startAngle in rad um +Y). Keine Lightmap (Licht aus Probes).
+  extras `{width, height, thickness, swing: 1|-1, startAngle, closedAngle, surface}`.
+  `swing` bezeichnet das Vorzeichen der bevorzugten Drehung um +Y. Die absoluten Winkel in Radiant um +Y
+  beschreiben die Startlage und die Lage in der Zarge. Bei der alten Hausdatei ohne `closedAngle` gilt das
+  nächste Vielfache von π/2 als geschlossene Lage. Keine Lightmap (Licht aus Probes).
 - `col_<surface>_*` unsichtbare Kollision (Boxen/konvex), surface ∈ wood, concrete, plaster, tile, metal, glass, dirt,
   grass, gravel, fabric. Deckt alles Begehbare und Massive ab (Böden, Wände, Möbel, Außenzaun als Wand). Kollision
   dient auch für Einschläge und Sichtlinien.
@@ -124,6 +126,7 @@ await audio.resume();                  // aus einer Nutzergeste
 await audio.load(p => {});             // p: 0..1
 audio.setListener(pos, forward, up);   // jedes Frame
 audio.setOcclusion(fn);                // fn(sourcePos) -> 0..1 (1 = Wand dazwischen), von der Engine
+audio.setWeather(intensity);                          // 0..1, folgt der Intensität des sichtbaren Regens
 audio.setEnvironment('small'|'room'|'hall'|'outdoor');   // Raum des Hörers
 audio.gunshot({ weapon: 'rifle'|'pistol'|'enemy', pos: null /* eigene Waffe */ | {x,y,z}, env: 'room' });
 audio.bulletCrack(pos);                // Überschallknall/Zischen eines nahen Fehlschusses
@@ -169,7 +172,7 @@ world.lineOfSight(a, b)                        // -> true, wenn frei
 world.collideCapsule(feetPos, radius, height)  // verschiebt feetPos aus Wänden; -> {onGround}
 world.collideSphere(center, radius)            // verschiebt center; -> Normalenvektor | null
 world.groundHeight(x, z, fromY = 2.0)          // -> y | null
-world.doors   // [{center: Vector3, isOpen(): boolean, open(fromPos, speed)}]
+world.doors   // [{center: Vector3, isOpen(): boolean, shouldClose(): boolean, open(fromPos, speed), close(), reset()}]
 world.level   // level.json
 ```
 Ereignisse über `events.emit(name, payload)` / `events.on(name, fn)`:
@@ -199,3 +202,11 @@ Die Engine allein berechnet Ballistik der Gegnerschüsse (Treffer am Spieler, Fe
 - VIEWMODEL: `pistol_sight` liegt 0,43 m hinter dem Griffursprung (`rifle_sight` wie vorgesehen 0,13 m hinter dem Visier).
 - VIEWMODEL: zusätzliche Knoten `rifle_trigger`, `pistol_trigger`, `rifle_glass`, `pistol_glass`, `pistol_dot`, `pistol_charging` (Kind von `pistol_slide`), `rifle_charge_grab` (Kind von `rifle_charging`), `pistol_charge_grab` (Kind von `pistol_slide`), `rifle_boltcatch_grab`. `pistol_mag` ist um die Griffachse geneigt: entlang seines lokalen -Y herausziehen.
 - VIEWMODEL: Seitliche Mündungsfeuer (`muzzle_side_*`) haben die Mündung bei u = 0,12, v = 0,5, Flamme nach rechts.
+
+## Einsatzvarianten und Testläufe
+
+- `settings.mission` ist `raid` oder `evidence`. Jede Variante merkt sich ihren Schwierigkeitsgrad. Nur `evidence` bietet die Wahl `quiet` für einen Rundgang ohne weitere Figuren.
+- Beim Start erzeugt die Engine zwei Fotoabzüge aus Ansichten des geladenen Hauses. Die Spuren sind in beiden Varianten sichtbar. In `evidence` speichert G oder die Taste PHOTO ein Bild, wenn das Motiv frei und vollständig im Bild liegt. Im leeren Haus funktioniert auch die linke Maustaste. Nach zwei Aufnahmen endet der Einsatz auf der vorderen Veranda. JPEGs bleiben bis zum nächsten Einsatz oder der Rückkehr ins Menü im Arbeitsspeicher. Ein Download erfolgt nur auf Wunsch.
+- `world.update(dt, manager.enemies, player)` prüft die Bewegung der Türblätter vor dem nächsten Schritt der Figuren. Die Freiräume für Gelenke sind Näherungen für lebende Figuren. Statische, weit geöffnete Türen bleiben Teil der Hauskollision.
+- Eine eigene Zufallsfolge je Einsatz bestimmt die kurzen Handbewegungen unter Stress. Die Ereignisse `player:startle` und `player:recover` gehören zur laufenden Animation. Abbruch und Neustart verwerfen deren Zeitgeber.
+- Die Prüfungen im Projektstamm laufen mit `node sources/bodycam-demo/dev/<name>.mjs`. Verfügbar sind `gestures`, `armExpression`, `weather`, `evidence`, `enemy/doors`, `enemy/crossings`, `enemy/clearance` und `enemy/hiding`.

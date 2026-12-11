@@ -551,7 +551,7 @@ def door_leaf(mats, w, h, t, style, hinge_side_hi, seed):
 def merge_static(lv, D, pos, yaw, name, w, h, t):
     """Dauerhaft offenes Türblatt: statische Geometrie mit Lightmap und Kollision (Scheiben sind zerbrochen).
 
-    Die Engine kennt nur eine Ruhelage je Tür; weit offen stehende Blätter wären dort "geschlossen".
+    Weit offen stehende Blätter sind Teil der festen Einrichtung.
     """
     B = lv.B
     R = Matrix.Rotation(yaw, 3, 'Y')
@@ -602,14 +602,14 @@ def build_door(lv, mats, op):
                 yaw0, sw = math.pi / 2, (1 if into_is_a else -1)
         name = f"door_{op['id']}{suffix}"
         D = door_leaf(mats, w, h, t, spec['style'], hinge == 'hi', len(lv.doors) + 3)
-        # Engine: startAngle ist die absolute Anfangslage um +Y (Winkel 0 der Türphysik), gleich der Knotenrotation
+        # startAngle ist die Knotenrotation beim Start, closedAngle die Lage in der Zarge.
         yaw = yaw0 + sw * open_
         if open_ >= 0.8:
             merge_static(lv, D, pos, yaw, name, w, h, t)
             continue
         lv.doors.append(dict(name=name, pos=pos, yaw=yaw, closed=yaw0, builder=D, op=op['id'],
                              extras=dict(width=round(w, 3), height=round(h, 3), thickness=t, swing=sw,
-                                         startAngle=round(yaw, 4), surface='wood')))
+                                         startAngle=round(yaw, 4), closedAngle=round(yaw0, 4), surface='wood')))
     # Backen: fast geschlossene Türen sperren das Licht ab
     opens = spec['open'] if isinstance(spec['open'], (list, tuple)) else [spec['open']]
     if max(opens) < 0.2:

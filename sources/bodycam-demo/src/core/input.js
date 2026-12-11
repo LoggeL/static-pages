@@ -4,7 +4,7 @@ const KEYMAP = {
   KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
   ShiftLeft: "sprint", ShiftRight: "sprint", KeyC: "crouch",
   KeyQ: "leanLeft", KeyE: "leanRight", KeyR: "reload", KeyT: "magCheck", KeyB: "fireMode",
-  KeyF: "interact", KeyL: "light", Digit1: "rifle", Digit2: "pistol", Space: "breath", KeyV: "swap",
+  KeyG: "capture", KeyF: "interact", KeyL: "light", Digit1: "rifle", Digit2: "pistol", Space: "breath", KeyV: "swap",
 };
 
 export class Input {
@@ -76,7 +76,12 @@ export class Input {
 
   press(a) { if (!this.held.has(a)) this.pressed.add(a); this.held.add(a); }
   release(a) { if (this.held.delete(a)) this.released.add(a); }
-  releaseAll() { for (const a of [...this.held]) this.release(a); this.moveX = this.moveY = 0; }
+  releaseAll() {
+    this.held.clear();
+    this.endFrame();
+    this.lookX = this.lookY = this.moveX = this.moveY = 0;
+    this.resetTouch?.();
+  }
   isDown(a) { return this.held.has(a); }
   wasPressed(a) { return this.pressed.has(a); }
   consumeLook() {
@@ -91,10 +96,31 @@ export class Input {
     const stick = root.querySelector("[data-stick]");
     const knob = stick?.querySelector("i");
     let stickId = null, lookId = null, ox = 0, oy = 0, lx = 0, ly = 0;
+    const contacts = new Map();
     const R = 56;
+    const resetStick = () => {
+      stickId = null;
+      this.moveX = this.moveY = 0;
+      this.release("sprint");
+      knob.style.transform = "";
+      stick.classList.remove("on");
+    };
+    this.resetTouch = () => {
+      lookId = null;
+      resetStick();
+      stick.style.left = stick.style.top = "";
+      for (const btn of root.querySelectorAll("[data-toggle]")) btn.classList.remove("on");
+      // Touchgeräte fangen auch Pointer ohne explizites setPointerCapture ein.
+      for (const [id, target] of contacts) {
+        if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
+      }
+      contacts.clear();
+    };
     root.addEventListener("pointerdown", (e) => {
       if (!this.enabled) return;
-      const btn = e.target.closest("[data-act]");
+      const btn = e.target.closest("button");
+      if (btn && !btn.dataset.act) return; // Pause bleibt ein normaler Klick
+      contacts.set(e.pointerId, btn ?? e.target);
       if (btn) {
         e.preventDefault();
         const act = btn.dataset.act;
@@ -104,9 +130,6 @@ export class Input {
         } else {
           this.press(act);
           btn.setPointerCapture(e.pointerId);
-          const up = () => { this.release(act); btn.removeEventListener("pointerup", up); btn.removeEventListener("pointercancel", up); };
-          btn.addEventListener("pointerup", up);
-          btn.addEventListener("pointercancel", up);
         }
         return;
       }
@@ -118,6 +141,7 @@ export class Input {
       }
     });
     addEventListener("pointermove", (e) => {
+      if (!this.enabled) return;
       if (e.pointerId === stickId) {
         let dx = e.clientX - ox, dy = e.clientY - oy;
         const d = Math.hypot(dx, dy);
@@ -131,13 +155,16 @@ export class Input {
       }
     });
     const end = (e) => {
-      if (e.pointerId === stickId) {
-        stickId = null; this.moveX = this.moveY = 0; this.release("sprint");
-        knob.style.transform = ""; stick.classList.remove("on");
-      }
+      const target = contacts.get(e.pointerId);
+      if (!target || (e.type === "lostpointercapture" && e.target !== target)) return;
+      contacts.delete(e.pointerId);
+      const { act, toggle } = target.dataset;
+      if (act && toggle === undefined && ![...contacts.values()].includes(target)) this.release(act);
+      if (e.pointerId === stickId) resetStick();
       if (e.pointerId === lookId) lookId = null;
     };
     addEventListener("pointerup", end);
     addEventListener("pointercancel", end);
+    addEventListener("lostpointercapture", end);
   }
 }

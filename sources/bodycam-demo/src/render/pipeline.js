@@ -59,7 +59,7 @@ export class Pipeline {
     this.scene.add(this.quad);
 
     this.matComposite = material(COMPOSITE, {
-      tWorld: { value: null }, tViewmodel: { value: null }, uDeltaRot: { value: new THREE.Matrix3() },
+      tWorld: { value: null }, tViewmodel: { value: null }, uForeground: { value: 1 }, uDeltaRot: { value: new THREE.Matrix3() },
       uTan: { value: new THREE.Vector2(1, 1) }, uShutter: { value: 1 }, uMaxBlur: { value: 0.08 }, uSamples: { value: 12 },
     });
     this.matDown = material(DOWN, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
@@ -133,11 +133,13 @@ export class Pipeline {
     r.setRenderTarget(this.rtWorld);
     r.render(scene, camera);
 
-    r.setClearColor(0x000000, 0);
-    r.setRenderTarget(this.rtViewmodel);
-    r.clear();
-    if (vmScene) r.render(vmScene, vmCamera);
-    r.setClearColor(0x000000, 1);
+    if (vmScene) {
+      r.setClearColor(0x000000, 0);
+      r.setRenderTarget(this.rtViewmodel);
+      r.clear();
+      r.render(vmScene, vmCamera);
+      r.setClearColor(0x000000, 1);
+    }
 
     // Composite mit Bewegungsunschärfe aus der Kameradrehung
     const cu = this.matComposite.uniforms;
@@ -153,6 +155,7 @@ export class Pipeline {
     cu.uMaxBlur.value = 0.085;
     cu.tWorld.value = this.rtWorld.texture;
     cu.tViewmodel.value = this.rtViewmodel.texture;
+    cu.uForeground.value = vmScene ? 1 : 0;
     const angVel = (2 * Math.acos(Math.min(1, Math.abs(delta.w)))) / Math.max(dt, 0.004);
     this.matFinal.uniforms.uAngVel.value = angVel;
     this.prevQuat.copy(q);

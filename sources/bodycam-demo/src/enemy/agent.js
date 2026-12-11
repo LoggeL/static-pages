@@ -10,13 +10,21 @@ import { Brain } from './brain.js';
 import { Gunner } from './gunner.js';
 import { createSenses } from './perception.js';
 import { ENEMY, SKINS } from './config.js';
-import { clamp, damp, UP, distXZPointSegment } from './math.js';
+import { clamp, damp, UP } from './math.js';
 
 const V = () => new THREE.Vector3();
 const hdist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _a = V(), _b = V(), _prev = V(), _des = V(), _down = new THREE.Vector3(0, -1, 0), _q = new THREE.Quaternion();
 const _push = new THREE.Vector3();
 const N_JOINTS = Object.keys(J).length;
+// Eine schwingende Tür darf auch Kopf, Schultern und Gliedmaßen nicht überstreichen.
+const DOOR_JOINTS = [
+  [J.pelvis, 0.18], [J.chest, 0.22], [J.headTop, 0.12],
+  [J.shL, 0.1], [J.shR, 0.1], [J.elL, 0.07], [J.elR, 0.07],
+  [J.wrL, 0.055], [J.wrR, 0.055], [J.haL, 0.05], [J.haR, 0.05],
+  [J.knL, 0.085], [J.knR, 0.085], [J.anL, 0.06], [J.anR, 0.06],
+  [J.toL, 0.05], [J.toR, 0.05],
+];
 
 export class Agent {
   constructor(id, template, env, spawn) {
@@ -105,6 +113,12 @@ export class Agent {
     this.doorWait = 0;
     this.doorCool = 0;
     this.nearAjar = false;
+    this.passage = null;
+    this.passSide = 0;
+    this.passUntil = 0;
+    this.yieldTo = null;
+    this.waitingDoor = null;
+    this.waitAt = V();
     this.knock = V();
     this.flinchT = 0;
     this.wallT = 0;
@@ -125,6 +139,33 @@ export class Agent {
   }
 
   get position() { return this.pos; }
+
+  limitDoorTurn(door, turn) {
+    for (const [id, r] of DOOR_JOINTS) {
+      turn = door.sweep(turn, this.joints[id], r);
+      if (!turn) break;
+    }
+    return turn;
+  }
+
+  // Auch ein ruhendes Blatt begrenzt die Pose. Nur so weit verschieben,
+  // bis das äußerste Gelenk an der Fläche oder einer Kante vorbeipasst.
+  clearDoor(door) {
+    const anim = this.anim;
+    const p = door.toLocal(anim.groupPos, _a);
+    const x = clamp(p.x, 0, door.width);
+    const normal = p.set(p.x - x, 0, p.z).normalize();
+    let depth = 0;
+    for (const [id, r] of DOOR_JOINTS) {
+      depth = Math.max(depth, door.clearance(this.joints[id], r, normal));
+    }
+    if (depth < 1e-5) return;
+    const offset = normal.multiplyScalar(depth).applyQuaternion(door.pivot.quaternion);
+    anim.groupPos.add(offset);
+    anim.eye.add(offset);
+    anim.muzzle.add(offset);
+    for (const joint of this.joints) joint.add(offset);
+  }
 
   surfaceUnder(p) {
     const hit = this.env.world.raycast(_a.set(p.x, p.y + 0.35, p.z), _down, 0.8);
@@ -172,10 +213,15 @@ export class Agent {
     this.repathT -= dt;
     let finalDist = 0;
     if (goal) {
-      const changed = !this.path || hdist(goal, this.pathGoal) > 0.6;
+      const shift = hdist(goal, this.pathGoal);
+      // Bei einem neuen Ziel nicht noch 350 ms dem alten Weg folgen.
+      // In einer engen Tür reicht das, um hinter das Blatt zu geraten.
+      if (this.path && shift > 1.5) this.repath();
+      const changed = !this.path || shift > 0.6;
       if ((changed || this.repathT < -4) && this.repathT <= 0 && env.pathBudget > 0) {
         env.pathBudget--;
         const path = env.nav.findPath(pos, goal, { extra: I.extra, indoorOnly: this.bound });
+        if (changed) this.passage = this.yieldTo = null;
         this.pathGoal.copy(goal);
         this.repathT = 0.35;
         if (path && path.length) {
@@ -234,6 +280,7 @@ export class Agent {
     }
     if (this.anim.fHip.x < -0.03) des.multiplyScalar(0.45); // getroffen: Schritt stockt
 
+    this.doors(dt, speed);
     // Abstand zu Kameraden und Spieler
     for (const o of env.agents) {
       if (o === this || !o.alive) continue;
@@ -244,10 +291,11 @@ export class Agent {
         if (d > 1e-3) { des.x += (dx / d) * f; des.z += (dz / d) * f; } else des.x += (this.id % 2 ? 1 : -1) * f;
       }
       // Entgegenkommende: rechts vorbei
-      if (speed > 0.2 && d > 1e-3 && -(dx * des.x + dz * des.z) / (d * speed) > 0.6) {
+      if (!this.passage && !this.yieldTo && speed > 0.2 && d > 1e-3 && -(dx * des.x + dz * des.z) / (d * speed) > 0.6) {
         const k = (1.7 - d) * 0.55 * speed;
-        des.x += (-des.z / speed) * k;
-        des.z += (des.x / speed) * k;
+        const lateralX = -des.z / speed, lateralZ = des.x / speed;
+        des.x += lateralX * k;
+        des.z += lateralZ * k;
         if (this.id > o.id && d < 1.0 && o.vel.lengthSq() > 0.1) des.multiplyScalar(0.55);
       }
     }
@@ -257,7 +305,9 @@ export class Agent {
     }
 
     if (this.nudgeT > 0) { this.nudgeT -= dt; des.add(this.nudge); }
-    this.doors(dt, speed);
+    if (this.yieldTo) {
+      des.subVectors(this.waitAt, pos).setY(0).multiplyScalar(3).clampLength(0, Math.min(1.1, speed));
+    }
     if (this.doorWait > 0) { this.doorWait -= dt; des.multiplyScalar(0.12); }
 
     // Beschleunigung begrenzen
@@ -279,7 +329,7 @@ export class Agent {
       // Halb offene Türen schiebt man beim Gehen mit dem Körper weg.
       // Sachte, sonst knallt das Blatt bei jeder Berührung an den Anschlag.
       const push = moving && this.nearAjar ? _push.copy(this.vel).multiplyScalar(0.45) : null;
-      world.collideCapsule(pos, ENEMY.radius, this.anim.crouch.x > 0.5 ? 1.2 : 1.7, push);
+      world.collideCapsule(pos, ENEMY.radius, this.anim.crouch.x > 0.5 ? 1.2 : 1.7, push, _prev);
       const gy = world.groundHeight(pos.x, pos.z, _prev.y + 0.5);
       if (gy != null && Math.abs(gy - _prev.y) < 0.6) pos.y = damp(_prev.y, gy, 16, dt);
       else pos.y = _prev.y;
@@ -292,7 +342,7 @@ export class Agent {
     }
 
     // Hängenbleiben erkennen
-    if (goal && speed > 0.35 && finalDist > 0.5 && this.doorWait <= 0) {
+    if (goal && !this.yieldTo && speed > 0.35 && finalDist > 0.5 && this.doorWait <= 0) {
       this.stuckT += dt;
       if (this.stuckT > 0.9) {
         if (hdist(pos, this.stuckRef) < Math.min(0.25, speed * 0.3)) {
@@ -312,41 +362,100 @@ export class Agent {
     } else { this.stuckT = 0; this.stuckRef.copy(pos); }
   }
 
-  // Beim Hängen an einer offenen Tür: Blatt mit Schwung wegstoßen.
-  shoveDoor() {
-    for (const door of this.env.world.doors || []) {
-      if (door.latched !== false || hdist(door.center, this.pos) > 1.1) continue;
-      this.env.doorOpened(this.pos);
-      door.open(this.pos.clone(), 1.8);
+  // Erst eine Tür bedienen, wenn der Weg wirklich die Zarge kreuzt.
+  crossing(door) {
+    const n = door.normal, c = door.center;
+    if (!n) { // Testwelt ohne Zargennormale
+      _b.subVectors(this.path[this.pathIdx], this.pos).setY(0);
+      const reach = Math.min(1.1, _b.length());
+      const hit = this.env.world.raycast(_a.copy(this.pos).setY(this.pos.y + 1.1), _b.normalize(), reach);
+      return hit?.door === door || (hit?.doorId != null && hit.doorId === door.id);
     }
+    let a = this.pos, dist = 0;
+    for (let k = this.pathIdx; k < this.path.length && dist < 1.35; k++) {
+      const b = this.path[k], d = hdist(a, b);
+      const da = (a.x - c.x) * n.x + (a.z - c.z) * n.z;
+      const db = (b.x - c.x) * n.x + (b.z - c.z) * n.z;
+      if (da * db <= 0 && Math.abs(da - db) > 1e-4) {
+        const t = da / (da - db);
+        return dist + d * t <= 1.35 && hdist(_a.lerpVectors(a, b, t), c) <= door.width / 2 + 0.05;
+      }
+      a = b; dist += d;
+    }
+    return false;
+  }
+
+  // Am Durchgang auf der eigenen Seite Platz machen, nur auf begehbaren Zellen.
+  waitingSpot(door, side, out) {
+    const { nav } = this.env, c = door.center, n = door.normal;
+    const start = nav.nearest(this.pos);
+    if (start < 0) return;
+    // Hinter dem aufschwingenden Türblatt würde der Wartende eingesperrt.
+    for (const depth of [1.05, 1.35, 0.8, 1.6]) {
+      const x = c.x + n.x * depth * side + n.z * 0.75;
+      const z = c.z + n.z * depth * side - n.x * 0.75;
+      const i = nav.lookup(Math.round(x / nav.cell), Math.round(z / nav.cell), this.pos.y);
+      if (i < 0 || !nav.lineWalk(start, i, 0, this.bound)) continue;
+      nav.pos(i, out);
+      return true;
+    }
+  }
+
+  shoveDoor() {
+    const door = this.passage;
+    if (!door || door.latched || hdist(door.center, this.pos) > 1.1) return;
+    this.env.doorOpened(this.pos);
+    door.open(this.pos, 1.8);
   }
 
   doors(dt, speed) {
     const env = this.env, doors = env.world.doors;
     this.doorCool -= dt;
-    // Anschieben nur, solange das Blatt langsam ist und noch Platz zum Ausschwingen hat.
     this.nearAjar = !!doors?.some(d => d.latched === false && Math.abs(d.angle) < 1.55 && Math.abs(d.velocity) < 0.9 && hdist(d.center, this.pos) < 1.4);
-    if (!doors?.length || !this.path || speed <= 0) return;
-    const next = this.path[this.pathIdx];
-    if (!next) return;
-    const dx = next.x - this.pos.x, dz = next.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
-    const reach = Math.min(d, 1.1);
-    const ex = this.pos.x + (dx / d) * reach, ez = this.pos.z + (dz / d) * reach;
+    if (!doors?.length || !this.path?.[this.pathIdx] || speed <= 0) {
+      this.passage = this.yieldTo = null;
+      return;
+    }
+    // Ein Durchgang gehört kurz dem Ersten, bis er 60 cm jenseits der Schwelle ist.
+    // Bei Planwechsel, Stillstand oder Tod wird der Weg sofort wieder frei.
+    if (this.yieldTo?.alive && this.yieldTo.passage === this.waitingDoor && this.yieldTo.passUntil > env.time) return;
+    this.yieldTo = null;
+    if (this.passage && this.passUntil > env.time && hdist(this.passage.center, this.pos) < 1.55) {
+      const n = this.passage.normal;
+      if (!n || _a.subVectors(this.pos, this.passage.center).dot(n) * this.passSide > -0.6) return;
+    }
+    this.passage = null;
     for (const door of doors) {
-      const c = door.center;
-      if (Math.abs(c.x - this.pos.x) > 1.8 || Math.abs(c.z - this.pos.z) > 1.8 || door.isOpen()) continue;
-      let blocking = distXZPointSegment(c.x, c.z, this.pos.x, this.pos.z, ex, ez) < 0.6;
-      if (!blocking) {
-        const hit = env.world.raycast(_a.set(this.pos.x, this.pos.y + 1.1, this.pos.z), _b.set(dx / d, 0, dz / d), reach);
-        blocking = hit?.doorId != null || hit?.door != null;
+      if (hdist(door.center, this.pos) > 1.55 || !this.crossing(door)) continue;
+      const side = door.normal && Math.sign(_a.subVectors(this.pos, door.center).dot(door.normal));
+      let other = env.agents.find(o => o.alive && o.passage === door && o.passUntil > env.time);
+      this.waitAt.copy(this.pos);
+      if (other && side && side !== other.passSide) this.waitingSpot(door, side, this.waitAt);
+      // Wer wegen Möbeln nicht zur Seite kann, muss zuerst durch.
+      if (!other && side) other = env.agents.find(o => {
+        if (o === this || !o.alive || o.passage || o.yieldTo || hdist(door.center, o.pos) > 1.35) return false;
+        const goal = o.brain.intent.goal;
+        return goal && _a.subVectors(o.pos, door.center).dot(door.normal) * side < 0 &&
+          _a.subVectors(goal, door.center).dot(door.normal) * side > 0 &&
+          !o.waitingSpot(door, -side, _b) && this.waitingSpot(door, side, this.waitAt);
+      });
+      if (other) {
+        this.waitingDoor = door;
+        this.yieldTo = other;
+        return;
       }
-      if (blocking && this.doorCool <= 0) {
+      this.passage = door;
+      this.passSide = side;
+      this.passUntil = env.time + 3;
+      if (!door.isOpen() && !door.opening && this.doorCool <= 0) {
         const rush = this.brain.state === 'combat' && speed > 2;
         env.doorOpened(this.pos);
-        door.open(this.pos.clone(), rush ? 2.4 : 1);
+        // Bei geringerem Schwung bleibt das Blatt im Laufweg stehen.
+        door.open(this.pos, 2.4);
         this.doorCool = 1.6;
         this.doorWait = rush ? 0.22 : 0.65;
       }
+      return;
     }
   }
 
@@ -388,7 +497,12 @@ export class Agent {
       _a.set(this.pos.x, this.pos.y + (I.crouch > 0.5 ? 0.95 : 1.38), this.pos.z);
       if (this.env.world.raycast(_a, _b.set(Math.sin(yaw), 0, Math.cos(yaw)), 0.72, { ignoreGlass: true })) this.wallBlocked = 0.2;
     }
-    ctx.tight = this.wallBlocked > 0 && weapon !== 'run';
+    const nearbyDoor = env.world.doors?.find(d => {
+      if (!d.pivot || this.pos.distanceToSquared(d.pivot.position) > (d.width + 0.8) ** 2) return false;
+      const p = d.toLocal(this.pos, _a);
+      return Math.hypot(p.x - clamp(p.x, 0, d.width), p.z) < 0.8;
+    });
+    ctx.tight = !!nearbyDoor || (this.wallBlocked > 0 && weapon !== 'run');
     if (weapon === 'carry' || weapon === 'ready') ctx.aimPitch = Math.min(ctx.aimPitch, 0.5);
     ctx.weapon = weapon;
     ctx.crouch = I.crouch;
@@ -396,7 +510,6 @@ export class Agent {
     ctx.reloadT = this.gun.reloadT;
     ctx.exertion = this.exertion;
     anim.update(dt, ctx);
-    this.syncModel();
 
     // Gelenkpositionen merken (Anfangsgeschwindigkeit des Ragdolls)
     const swap = this.prevJoints;
@@ -404,6 +517,8 @@ export class Agent {
     this.joints = swap;
     _q.setFromAxisAngle(UP, anim.bodyYaw);
     Ragdoll.joints(this.rig, anim.pose, anim.groupPos, _q, this.joints);
+    if (nearbyDoor) this.clearDoor(nearbyDoor);
+    this.syncModel();
     this.jointDt = dt;
     this.hasJoints = true;
   }
