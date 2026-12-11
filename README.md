@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Dam Patrol](https://loggel.github.io/static-pages/dam-patrol/)** is a tower defense game in which the river itself is the enemy. Steer water into the reach of four tower types, push surges upstream and drag whirlpools along the river. Ten waves lead to an endless mode. Source, artwork and simulation tests live in `sources/dam-patrol/`.
+
 - **[MONDFLUT · Du bist der Mond](https://loggel.github.io/static-pages/mondflut/)**: a German water-physics game in which you play the moon. Your gravity pulls the sea of tiny planets: gather water orbs, sling them, carry rain as a cloud and freeze dams across eight worlds and a sandbox. A 2D MLS-MPM particle fluid with two-way floating bodies, WebGL2 water rendering and synthesised sound, in vanilla JavaScript without a build step. Source: `sources/mondflut/`.
 
 - **[Dein erster Lernpodcast · NotebookLM für die Praxisanleitung](https://loggel.github.io/static-pages/notebooklm-praxisanleitung/)** is an eight-step German guide for nursing educators. Click through real screenshots, check a fictional early-shift case against the sources, listen to a podcast excerpt, and inspect four generated slides. Includes optional narration and four group assignments. Source and tests in `sources/notebooklm-praxisanleitung/`.
@@ -91,6 +93,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- Dam Patrol: <https://loggel.github.io/static-pages/dam-patrol/>
 - Gallery: <https://loggel.github.io/static-pages/>
 - Dein erster Lernpodcast: <https://loggel.github.io/static-pages/notebooklm-praxisanleitung/>
 - Creepshow · Die Villa Falkenstein: <https://loggel.github.io/static-pages/creepshow-villa/>
