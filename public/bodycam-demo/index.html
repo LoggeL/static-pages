@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>Bodycam Demo – Einsatz im Haus</title>
-  <meta name="description" content="Fotorealistischer Bodycam-Shooter im Browser. Inoffizielle Fan-Tech-Demo.">
+  <title>Bodycam Demo – House Raid</title>
+  <meta name="description" content="Photorealistic bodycam shooter in the browser. Unofficial fan tech demo.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111'/><circle cx='16' cy='16' r='8' fill='%23d6261c'/></svg>">
   <link rel="stylesheet" href="styles.css?v=dee7ba0d04">
 </head>
@@ -13,88 +13,88 @@
 
   <div id="touch" hidden>
     <div data-stick><i></i></div>
-    <button data-act="fire" class="fire" aria-label="Feuer"></button>
-    <button data-act="ads" data-toggle class="ads">ZIELEN</button>
-    <button data-act="reload" class="reload">LADEN</button>
-    <button data-act="interact" class="use">TÜR</button>
-    <button data-act="crouch" class="crouch">DUCKEN</button>
-    <button data-act="swap" class="swap">WAFFE</button>
-    <button data-act="light" class="lamp">LAMPE</button>
+    <button data-act="fire" class="fire" aria-label="Fire"></button>
+    <button data-act="ads" data-toggle class="ads">AIM</button>
+    <button data-act="reload" class="reload">RELOAD</button>
+    <button data-act="interact" class="use">DOOR</button>
+    <button data-act="crouch" class="crouch">CROUCH</button>
+    <button data-act="swap" class="swap">SWAP</button>
+    <button data-act="light" class="lamp">LIGHT</button>
     <button id="touch-pause" class="pause" aria-label="Pause">II</button>
   </div>
 
   <section id="loading" class="screen">
     <div class="rec"><i></i>BODYCAM DEMO</div>
-    <p id="load-text">Kamera wird gestartet …</p>
+    <p id="load-text">Starting camera …</p>
     <div class="bar"><i id="load-bar"></i></div>
   </section>
 
   <section id="menu" class="screen" hidden>
     <header>
-      <div class="rec"><i></i>REC · EINHEIT 7</div>
+      <div class="rec"><i></i>REC · UNIT 7</div>
       <h1>BODYCAM<small>DEMO</small></h1>
-      <p>Ein verlassenes Haus. Bewaffnete drinnen. Keine Verstärkung, keine Anzeigen, ein paar Treffer reichen.</p>
+      <p>An abandoned house. Armed men inside. No backup, no HUD, a few hits are enough.</p>
     </header>
     <div class="choices">
       <fieldset>
-        <legend>Tageszeit</legend>
-        <label><input type="radio" name="mode" value="day" checked><span>Tag<em>Fensterlicht, Staub, lange Flure</em></span></label>
-        <label><input type="radio" name="mode" value="night"><span>Nacht<em>Fast alles schwarz. Taschenlampe: L</em></span></label>
+        <legend>Time of day</legend>
+        <label><input type="radio" name="mode" value="day" checked><span>Day<em>Window light, dust, long hallways</em></span></label>
+        <label><input type="radio" name="mode" value="night"><span>Night<em>Almost pitch black. Flashlight: L</em></span></label>
       </fieldset>
       <fieldset>
-        <legend>Gegner</legend>
-        <label><input type="radio" name="difficulty" value="normal" checked><span>Normal<em>7 Bewaffnete</em></span></label>
-        <label><input type="radio" name="difficulty" value="hard"><span>Hart<em>11 Bewaffnete, tödlich</em></span></label>
+        <legend>Enemies</legend>
+        <label><input type="radio" name="difficulty" value="normal" checked><span>Normal<em>7 armed</em></span></label>
+        <label><input type="radio" name="difficulty" value="hard"><span>Hard<em>11 armed, deadly</em></span></label>
       </fieldset>
     </div>
-    <button id="start" class="primary">Einsatz starten</button>
-    <p class="note">Am besten mit Kopfhörern, Maus und Tastatur.</p>
+    <button id="start" class="primary">Start mission</button>
+    <p class="note">Best with headphones, mouse and keyboard.</p>
     <details>
-      <summary>Steuerung</summary>
+      <summary>Controls</summary>
       <dl>
-        <dt>W A S D</dt><dd>Bewegen</dd><dt>Umschalt</dt><dd>Rennen</dd><dt>C</dt><dd>Ducken</dd><dt>Q / E</dt><dd>Um die Ecke lehnen</dd>
-        <dt>Linke Maus</dt><dd>Feuern</dd><dt>Rechte Maus</dt><dd>Zielen</dd><dt>Leertaste</dt><dd>Atem anhalten beim Zielen</dd>
-        <dt>R</dt><dd>Nachladen</dd><dt>T</dt><dd>Magazin prüfen</dd><dt>B</dt><dd>Einzel-/Dauerfeuer</dd><dt>1 / 2 / Mausrad</dt><dd>Waffe wechseln</dd>
-        <dt>F</dt><dd>Tür öffnen (beim Rennen: eintreten)</dd><dt>L</dt><dd>Waffenlampe</dd><dt>Esc</dt><dd>Pause</dd>
+        <dt>W A S D</dt><dd>Move</dd><dt>Shift</dt><dd>Sprint</dd><dt>C</dt><dd>Crouch</dd><dt>Q / E</dt><dd>Lean around corners</dd>
+        <dt>Left mouse</dt><dd>Fire</dd><dt>Right mouse</dt><dd>Aim</dd><dt>Space</dt><dd>Hold breath while aiming</dd>
+        <dt>R</dt><dd>Reload</dd><dt>T</dt><dd>Check magazine</dd><dt>B</dt><dd>Semi / full auto</dd><dt>1 / 2 / Wheel</dt><dd>Switch weapon</dd>
+        <dt>F</dt><dd>Open door (while sprinting: kick it in)</dd><dt>L</dt><dd>Weapon light</dd><dt>Esc</dt><dd>Pause</dd>
       </dl>
     </details>
     <details>
-      <summary>Einstellungen</summary>
+      <summary>Settings</summary>
       <div class="settings">
-        <label>Mausempfindlichkeit <output></output><input type="range" data-set="sensitivity" min="0.2" max="3" step="0.05"></label>
-        <label>Empfindlichkeit beim Zielen <output></output><input type="range" data-set="adsSensitivity" min="0.2" max="1.5" step="0.05"></label>
-        <label>Lautstärke <output></output><input type="range" data-set="volume" min="0" max="1" step="0.05"></label>
-        <label>Bildwinkel horizontal <output></output><input type="range" data-set="fovH" min="90" max="125" step="1"></label>
-        <label>Grafik <select data-set="quality"><option value="auto">Automatisch</option><option value="high">Hoch</option><option value="medium">Mittel</option><option value="low">Niedrig</option></select></label>
-        <label class="check"><input type="checkbox" data-set="mask"> Linsenrand der Bodycam</label>
-        <label class="check"><input type="checkbox" data-set="blur"> Bewegungsunschärfe</label>
-        <label class="check"><input type="checkbox" data-set="invertY"> Maus vertikal umkehren</label>
+        <label>Mouse sensitivity <output></output><input type="range" data-set="sensitivity" min="0.2" max="3" step="0.05"></label>
+        <label>Aim sensitivity <output></output><input type="range" data-set="adsSensitivity" min="0.2" max="1.5" step="0.05"></label>
+        <label>Volume <output></output><input type="range" data-set="volume" min="0" max="1" step="0.05"></label>
+        <label>Horizontal field of view <output></output><input type="range" data-set="fovH" min="90" max="125" step="1"></label>
+        <label>Graphics <select data-set="quality"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label class="check"><input type="checkbox" data-set="mask"> Bodycam lens edge</label>
+        <label class="check"><input type="checkbox" data-set="blur"> Motion blur</label>
+        <label class="check"><input type="checkbox" data-set="invertY"> Invert vertical mouse</label>
       </div>
     </details>
-    <footer>Inoffizielle Fan-Tech-Demo, nicht mit Reissad Studio oder dem Spiel „Bodycam“ verbunden. Alle Inhalte eigen oder CC0 (<a href="assets/CREDITS.md">Quellen</a>).</footer>
+    <footer>Unofficial fan tech demo, not affiliated with Reissad Studio or the game “Bodycam”. All content is original or CC0 (<a href="assets/CREDITS.md">sources</a>).</footer>
   </section>
 
   <section id="pause" class="screen dim" hidden>
-    <div class="rec"><i></i>AUFNAHME ANGEHALTEN</div>
-    <button id="resume" class="primary">Weiter</button>
-    <button id="restart">Einsatz neu starten</button>
-    <button id="quit">Hauptmenü</button>
+    <div class="rec"><i></i>RECORDING PAUSED</div>
+    <button id="resume" class="primary">Resume</button>
+    <button id="restart">Restart mission</button>
+    <button id="quit">Main menu</button>
   </section>
 
   <section id="end" class="screen dim" hidden>
     <h2 id="end-title"></h2>
     <p id="end-sub"></p>
     <dl id="end-stats"></dl>
-    <button id="again" class="primary">Noch ein Einsatz</button>
-    <button id="end-quit">Hauptmenü</button>
+    <button id="again" class="primary">Another mission</button>
+    <button id="end-quit">Main menu</button>
   </section>
 
   <section id="error" class="screen" hidden>
-    <h2>Start nicht möglich</h2>
+    <h2>Unable to start</h2>
     <p id="error-text"></p>
-    <button id="retry-low">Mit niedriger Grafik neu laden</button>
+    <button id="retry-low">Reload with low graphics</button>
   </section>
 
-  <script type="module" src="game.js?v=3e8d944d0f"></script>
+  <script type="module" src="game.js?v=285553d966"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@ export function findBones(root) {
   root.traverse(o => { if (o.isSkinnedMesh) for (const b of o.skeleton.bones) if (!map.has(b.name)) map.set(b.name, b); });
   return BONE_NAMES.map(name => {
     const bone = map.get(name) || root.getObjectByName(name);
-    if (!bone) throw new Error(`Gegnermodell: Knochen "${name}" fehlt`);
+    if (!bone) throw new Error(`Enemy model: bone "${name}" is missing`);
     return bone;
   });
 }

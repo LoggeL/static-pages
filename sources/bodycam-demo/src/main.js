@@ -29,7 +29,7 @@ async function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", stencil: false });
   } catch {
-    return fail("Dieser Browser stellt kein WebGL2 bereit.");
+    return fail("This browser does not support WebGL2.");
   }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -97,7 +97,7 @@ async function boot() {
   async function loadGame(mode) {
     if (game && loadedMode === mode) return;
     show("loading");
-    $("#load-text").textContent = "Haus wird geladen …";
+    $("#load-text").textContent = "Loading the house …";
     $("#load-bar").style.width = "0%";
     if (game) { game.dispose(); game = null; loadedMode = null; }
     const next = new Game({ renderer, pipeline, osd, input, assets, audio, settings, onEnd });
@@ -132,7 +132,7 @@ async function boot() {
       window.__ready = true;
     } catch (e) {
       console.error(e);
-      fail(`Beim Laden ist etwas schiefgegangen: ${e.message}`);
+      fail(`Something went wrong while loading: ${e.message}`);
     }
   }
 
@@ -163,11 +163,11 @@ async function boot() {
   function onEnd(won, stats) {
     input.exitLock();
     input.enabled = false;
-    $("#end-title").textContent = won ? "Gebäude gesichert" : "Cam getrennt";
-    $("#end-sub").textContent = won ? "Alle Bewaffneten sind ausgeschaltet." : "Die Aufnahme endet hier.";
+    $("#end-title").textContent = won ? "Building secured" : "Cam disconnected";
+    $("#end-sub").textContent = won ? "All armed suspects are down." : "The recording ends here.";
     const acc = stats.shots ? Math.round((stats.hits / stats.shots) * 100) : 0;
     const time = `${Math.floor(stats.time / 60)}:${String(Math.floor(stats.time % 60)).padStart(2, "0")}`;
-    $("#end-stats").innerHTML = [["Dauer", time], ["Ausgeschaltet", `${stats.kills} / ${stats.total}`], ["Schüsse", stats.shots], ["Trefferquote", `${acc} %`], ["Kopftreffer", stats.heads]]
+    $("#end-stats").innerHTML = [["Time", time], ["Suspects down", `${stats.kills} / ${stats.total}`], ["Shots fired", stats.shots], ["Accuracy", `${acc}%`], ["Headshots", stats.heads]]
       .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     show("end");
   }

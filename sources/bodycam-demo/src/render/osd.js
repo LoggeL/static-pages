@@ -66,7 +66,7 @@ export class Osd {
     this.texture.colorSpace = THREE.NoColorSpace;
     this.texture.minFilter = THREE.LinearFilter;
     this.texture.generateMipmaps = false;
-    this.unit = "HAUS 17";
+    this.unit = "HOUSE 17";
     this.message = null; // {text, color, until, y, cap}
     this.subtitle = null;
     this.hint = null;

@@ -44,8 +44,8 @@ export class Weapons {
     const a = this.ammo[this.current], s = this.spec;
     this.start("magCheck");
     const f = Math.max(0, a.loaded - 1) / s.magSize;
-    const text = a.loaded === 0 ? "LEER" : f > 0.9 ? "VOLL" : f > 0.65 ? "FAST VOLL" : f > 0.38 ? "UNGEFÄHR HALB" : f > 0.12 ? "WENIG" : "FAST LEER";
-    this.action.report = `${text} - ${a.mags.length} IN DER TASCHE`;
+    const text = a.loaded === 0 ? "EMPTY" : f > 0.9 ? "FULL" : f > 0.65 ? "NEARLY FULL" : f > 0.38 ? "ABOUT HALF" : f > 0.12 ? "LOW" : "NEARLY EMPTY";
+    this.action.report = `${text} - ${a.mags.length} SPARE`;
   }
 
   commit() {

@@ -17,7 +17,7 @@ const _a = V(), _b = V();
 export class EnemyManager {
   // Zusätzlich zum Vertrag: seed (deterministisch), night (sonst per setLighting).
   constructor({ scene, world, events, assets, difficulty = 'normal', seed, night = false }) {
-    if (!assets?.enemyGltf?.scene) throw new Error('EnemyManager: assets.enemyGltf fehlt (enemy.glb laden)');
+    if (!assets?.enemyGltf?.scene) throw new Error('EnemyManager: assets.enemyGltf is missing (load enemy.glb)');
     this.scene = scene;
     this.world = world;
     this.events = events;

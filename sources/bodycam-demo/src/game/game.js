@@ -162,9 +162,9 @@ export class Game {
     ev.on("weapon:fire", (e) => this.fire(e));
     ev.on("weapon:sound", ({ name }) => this.audio.foley(name, null));
     ev.on("weapon:check", ({ text }) => this.osd.setHint(text, 2.4));
-    ev.on("weapon:mode", ({ mode }) => this.osd.setHint(mode === "auto" ? "DAUERFEUER" : "EINZELFEUER", 1.4));
-    ev.on("weapon:nomag", () => this.osd.setHint("KEINE MAGAZINE MEHR", 2));
-    ev.on("weapon:dry", () => { if (!this.weapons.ammo[this.weapons.current].loaded) this.osd.setHint("KLICK - R NACHLADEN / 2 PISTOLE", 2); });
+    ev.on("weapon:mode", ({ mode }) => this.osd.setHint(mode === "auto" ? "FULL AUTO" : "SEMI AUTO", 1.4));
+    ev.on("weapon:nomag", () => this.osd.setHint("OUT OF MAGAZINES", 2));
+    ev.on("weapon:dry", () => { if (!this.weapons.ammo[this.weapons.current].loaded) this.osd.setHint("CLICK - R RELOAD / 2 PISTOL", 2); });
     ev.on("weapon:magdrop", ({ mag, weapon }) => {
       mag.updateMatrixWorld(true);
       this.camera.updateMatrixWorld();
@@ -452,22 +452,22 @@ export class Game {
     if (this.state !== "play") this.introLine = 3;
     if (this.introLine === 0 && this.time > 1.8) {
       this.introLine = 1;
-      this.osd.setSubtitle(`ZENTRALE: BEWAFFNETE IM HAUS GEMELDET.`, 3.4);
+      this.osd.setSubtitle(`DISPATCH: ARMED SUSPECTS REPORTED IN THE HOUSE.`, 3.4);
       this.audio.foley("radio", null);
     }
     if (this.introLine === 1 && this.time > 5.4) {
       this.introLine = 2;
-      this.osd.setSubtitle("ZENTRALE: GEBÄUDE SICHERN. KEINE VERSTÄRKUNG.", 3.4);
+      this.osd.setSubtitle("DISPATCH: SECURE THE BUILDING. NO BACKUP.", 3.4);
     }
     if (this.introLine === 2 && this.time > 9.6 && this.state === "play") {
       this.introLine = 3;
-      if (this.state === "play" && !input.touch) this.osd.setHint("F TÜR - T MAGAZIN PRÜFEN - L LAMPE", 4);
+      if (this.state === "play" && !input.touch) this.osd.setHint("F DOOR - T CHECK MAG - L LIGHT", 4);
     }
 
     // Ende
     if (this.state === "play" && this.manager.aliveCount === 0) {
       this.endTimer += dt;
-      if (this.endTimer > 0.1 && !this.cleared) { this.cleared = true; this.osd.setSubtitle("ZENTRALE: VERSTANDEN. GEBÄUDE GESICHERT.", 4); this.audio.foley("radio", null); }
+      if (this.endTimer > 0.1 && !this.cleared) { this.cleared = true; this.osd.setSubtitle("DISPATCH: COPY THAT. BUILDING SECURED.", 4); this.audio.foley("radio", null); }
       if (this.endTimer > 4.2) this.finish(true);
     }
     if (this.state === "dead") {
