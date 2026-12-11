@@ -188,6 +188,13 @@ export class NavGrid {
 
   pos(i, out = V()) { return out.set(this.ix[i] * this.cell, this.y[i], this.iz[i] * this.cell); }
 
+  // Drinnen oder draußen je Knoten, damit Gegner im Haus bleiben können.
+  markZones(isIndoor) {
+    this.indoor = new Uint8Array(this.count);
+    const p = V();
+    for (let i = 0; i < this.count; i++) this.indoor[i] = isIndoor(this.pos(i, p)) ? 1 : 0;
+  }
+
   // Nächster Knoten zu einer Weltposition.
   nearest(p, maxR = 8) {
     const cx = Math.round(p.x / this.cell), cz = Math.round(p.z / this.cell);
@@ -238,7 +245,7 @@ export class NavGrid {
   }
 
   // Freie gerade Laufstrecke zwischen zwei Knoten?
-  lineWalk(a, b, need = Math.min(this.clear[a], this.clear[b], 1)) {
+  lineWalk(a, b, need = Math.min(this.clear[a], this.clear[b], 1), indoorOnly = false) {
     const c = this.cell;
     const ax = this.ix[a], az = this.iz[a], dx = this.ix[b] - ax, dz = this.iz[b] - az;
     const len = Math.hypot(dx, dz);
@@ -255,14 +262,16 @@ export class NavGrid {
       }
       if (found < 0) return false;
       prev = found;
+      if (indoorOnly && !this.indoor[prev]) return false;
       const edge = Math.min(t * len, (1 - t) * len) * c;
       if (edge > 0.3 && (this.clear[prev] < need || this.penalty[prev] + this.doorPen[prev] > 3)) return false;
     }
     return this.ix[prev] === this.ix[b] && this.iz[prev] === this.iz[b];
   }
 
-  // A*. extra(x, z, y) liefert Zusatzkosten je Meter (z. B. fürs Flankieren).
-  findPath(start, goal, { extra = null, maxExpand = 20000 } = {}) {
+  // A*. extra(x, z, y) liefert Zusatzkosten je Meter (z. B. fürs Flankieren). Mit indoorOnly führt kein Weg aus dem
+  // Haus; liegt das Ziel draußen, endet er an der Schwelle bzw. am nächsten Punkt drinnen.
+  findPath(start, goal, { extra = null, maxExpand = 20000, indoorOnly = false } = {}) {
     const s = this.nearest(start), t = this.nearest(goal);
     if (s < 0 || t < 0) return null;
     const { nb, g, f, came, stamp, closed, heap, ix, iz, y, clear, penalty, doorPen, cell } = this;
@@ -312,6 +321,7 @@ export class NavGrid {
       for (let d = 0; d < 8; d++) {
         const j = nb[i * 8 + d];
         if (j < 0 || closed[j] === gen) continue;
+        if (indoorOnly && this.indoor[i] && !this.indoor[j]) continue;
         const len = d < 4 ? cell : cell * 1.4142;
         let cost = len * (1 + WALL_COST[clear[j]] + penalty[j] + doorPen[j]);
         if (extra) cost += len * extra(ix[j] * cell, iz[j] * cell, y[j]);
@@ -325,20 +335,20 @@ export class NavGrid {
         }
       }
     }
-    if (bestI !== t && bestH > 1.2) return null;
+    if (bestI !== t && bestH > 1.2 && !(indoorOnly && !this.indoor[t])) return null;
     const nodes = [];
     for (let i = bestI; i >= 0; i = came[i]) nodes.push(i);
     nodes.reverse();
-    return this.smooth(nodes);
+    return this.smooth(nodes, indoorOnly);
   }
 
-  smooth(nodes) {
+  smooth(nodes, indoorOnly = false) {
     const points = [this.pos(nodes[0])];
     let i = 0;
     while (i < nodes.length - 1) {
       let best = i + 1;
       for (let j = i + 2; j < nodes.length && j - i < 48; j++) {
-        if (this.lineWalk(nodes[i], nodes[j])) best = j;
+        if (this.lineWalk(nodes[i], nodes[j], undefined, indoorOnly)) best = j;
         else if (j - best > 6) break;
       }
       points.push(this.pos(nodes[best]));
@@ -348,11 +358,11 @@ export class NavGrid {
   }
 
   // Zufälliger erreichbarer Knoten im Ring um p.
-  randomNear(p, rMin, rMax, rng, out = V()) {
+  randomNear(p, rMin, rMax, rng, out = V(), indoorOnly = false) {
     for (let k = 0; k < 24; k++) {
       const a = rng() * Math.PI * 2, r = rMin + (rMax - rMin) * Math.sqrt(rng());
       const i = this.lookup(Math.round((p.x + Math.sin(a) * r) / this.cell), Math.round((p.z + Math.cos(a) * r) / this.cell), p.y, 0.9);
-      if (i >= 0 && this.clear[i] >= 1) return this.pos(i, out);
+      if (i >= 0 && this.clear[i] >= 1 && (!indoorOnly || this.indoor[i])) return this.pos(i, out);
     }
     return null;
   }

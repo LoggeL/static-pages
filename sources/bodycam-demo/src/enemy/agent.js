@@ -76,6 +76,8 @@ export class Agent {
     this.pos = V().fromArray(spawn.pos);
     const gy = env.world.groundHeight(this.pos.x, this.pos.z, this.pos.y + 0.6);
     if (gy != null && Math.abs(gy - this.pos.y) < 0.6) this.pos.y = gy;
+    this.bound = env.indoor(this.pos); // wer im Haus anfängt, bleibt im Haus
+    this.held = false; // steht an der Schwelle, das Ziel liegt draußen
     this.spawnYaw = (spawn.yaw || 0) + Math.PI; // intern: Vorwärts = (sin h, cos h)
     this.vel = V();
     this.exertion = 0;
@@ -173,7 +175,7 @@ export class Agent {
       const changed = !this.path || hdist(goal, this.pathGoal) > 0.6;
       if ((changed || this.repathT < -4) && this.repathT <= 0 && env.pathBudget > 0) {
         env.pathBudget--;
-        const path = env.nav.findPath(pos, goal, { extra: I.extra });
+        const path = env.nav.findPath(pos, goal, { extra: I.extra, indoorOnly: this.bound });
         this.pathGoal.copy(goal);
         this.repathT = 0.35;
         if (path && path.length) {
@@ -190,6 +192,7 @@ export class Agent {
       }
     } else if (this.path) this.path = null;
 
+    this.held = false;
     let speed = 0;
     if (goal && this.path) {
       const path = this.path;
@@ -201,6 +204,7 @@ export class Agent {
         else break;
       }
       finalDist = hdist(pos, last);
+      this.held = this.bound && finalDist < 0.3 && !env.indoor(goal);
       if (finalDist > 0.14) {
         const p = path[this.pathIdx];
         let tx = p.x - pos.x, tz = p.z - pos.z;

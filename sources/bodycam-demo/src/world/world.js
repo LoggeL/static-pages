@@ -1,6 +1,7 @@
 // Level laden und alle Weltabfragen (Strahl, Kapsel, Räume, Licht-Probes).
 import * as THREE from "three";
 import { Collision, SURFACES } from "./collision.js";
+import { shapedParts } from "./shaped.js";
 import { Door } from "./doors.js";
 import { patchStaticMaterial, capsuleUniforms, MAX_CAPSULES } from "./materials.js";
 import { clamp } from "../core/math.js";
@@ -95,6 +96,9 @@ export class World {
     }
     if (!col.length) col.push({ geometry: new THREE.BoxGeometry(80, 0.2, 80).translate(0, -0.1, 0), surface: "concrete" });
     this.collision = new Collision(col);
+    // Kugeln und Blicke: bei durchsichtigen Gegenständen die sichtbare Form statt der Box
+    this.sight = new Collision(shapedParts(col, statics.filter((s) => s.kind === "vis").map((s) => s.mesh)));
+    this.sight.brokenPanes = this.collision.brokenPanes;
 
     // Statische Geometrie: Lightmaps und Raumzuordnung
     const cache = new Map();
@@ -210,7 +214,7 @@ export class World {
 
   // ---- Abfragen ----
   raycast(origin, dir, maxDist = 100, opts) {
-    let best = this.collision.raycast(origin, dir, maxDist, opts);
+    let best = this.sight.raycast(origin, dir, maxDist, opts);
     for (const door of this.doors) {
       const h = door.raycast(origin, dir, best ? best.distance : maxDist);
       if (h) best = h;

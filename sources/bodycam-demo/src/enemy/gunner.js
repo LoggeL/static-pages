@@ -32,9 +32,12 @@ export class Gunner {
   get firing() { return this.burstLeft > 0; }
   get reloadT() { return this.reloading ? this.reloadClock / ENEMY.reloadTime : -1; }
 
+  // 0 bei guter Sicht, nahe 1, wenn nachts auf einen Schemen im Dunkeln gezielt wird
+  get murk() { return this.env.night ? 1 - this.a.senses.lit : 0; }
+
   reactionTime() {
     const d = this.env.diff;
-    return (d.reaction + (this.env.rng() - 0.5) * 2 * d.reactionVar) * this.a.perk.reflex;
+    return (d.reaction + (this.env.rng() - 0.5) * 2 * d.reactionVar) * this.a.perk.reflex * (1 + 0.9 * this.murk);
   }
 
   engage(wasCalm) {
@@ -138,7 +141,7 @@ export class Gunner {
     if (a.brain.intent.crouch > 0.5) e *= 0.9;
     if (dist < 3) e *= 0.8;
     if (!this.env.squad.hasToken(a)) e += 2.4 * DEG;
-    return e * a.perk.aim;
+    return e * a.perk.aim * (1 + 1.5 * this.murk);
   }
 
   fire(player, mode, muzzle, target, dist) {
@@ -146,7 +149,7 @@ export class Gunner {
     const aim = _p.copy(target);
     let err = this.errorAngle(player, mode, dist);
     // Erste Schüsse eines Kontakts gehen knapp vorbei: Man hört sie, bevor sie treffen.
-    if (mode !== 'suppress' && this.contactShots < env.diff.freeMisses) {
+    if (mode !== 'suppress' && this.contactShots < env.diff.freeMisses + (this.murk > 0.7 ? 2 : 0)) {
       const side = rng() < 0.5 ? 1 : -1;
       _r.set(-(aim.z - muzzle.z), 0, aim.x - muzzle.x).normalize();
       aim.addScaledVector(_r, side * rng.range(0.7, 1.15));

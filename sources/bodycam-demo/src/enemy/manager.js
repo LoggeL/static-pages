@@ -40,6 +40,7 @@ export class EnemyManager {
       voice: (agent, type) => this.voice(agent, type),
       doorOpened: pos => { this.doorBy.push({ x: pos.x, z: pos.z, t: env.time }); },
       indoor: p => this.isIndoor(p),
+      illumination: p => this.illumination(p),
     };
     this.squad = env.squad = new Squad(env);
     this.voiceGate = new Map();
@@ -70,6 +71,21 @@ export class EnemyManager {
     return false;
   }
 
+  // Wie gut jemand an dieser Stelle nachts zu sehen ist: 0 stockdunkel, 1 hell beleuchtet.
+  illumination(p) {
+    const indoor = this.isIndoor(p);
+    let lit = indoor ? 0.03 : 0.14; // draußen hilft der Mond
+    _b.set(p.x, p.y + 1.2, p.z);
+    for (const lamp of this.world.level?.lamps || []) {
+      if (!lamp.night) continue;
+      _a.fromArray(lamp.pos);
+      const d2 = _a.distanceToSquared(_b);
+      if (d2 < 40 && this.world.lineOfSight(_a, _b)) lit += (lamp.intensity * 0.45) / (1 + d2);
+    }
+    if (this.env.time - this.squad.lastPlayerShot < 0.5) lit = Math.max(lit, 0.8); // Mündungsfeuer verrät
+    return Math.min(1, lit);
+  }
+
   buildNav(spawns, patrols) {
     const level = this.world.level || {};
     const seeds = [];
@@ -79,6 +95,7 @@ export class EnemyManager {
     for (const p of patrols || []) for (const q of p) add(q);
     if (level.spawnPlayer) add(level.spawnPlayer.pos);
     this.env.nav = new NavGrid(this.world).build(seeds, level.bounds);
+    this.env.nav.markZones(p => this.isIndoor(p));
     this.env.cover = loadCover(level);
   }
 
@@ -95,7 +112,9 @@ export class EnemyManager {
     const free = new Set(this.enemies.slice(first));
     for (const route of routes) {
       let best = null, bd = 14, bi = 0;
+      const inside = route.every(p => this.isIndoor(p));
       for (const a of free) {
+        if (a.bound !== inside) continue;
         route.forEach((p, i) => {
           const d = Math.hypot(p.x - a.pos.x, p.z - a.pos.z);
           if (d < bd) { bd = d; best = a; bi = i; }

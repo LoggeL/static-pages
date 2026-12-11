@@ -160,7 +160,7 @@ export class Brain {
       this.wait -= dt;
       if (this.wait <= 0) {
         this.wait = rng.range(6, 15);
-        const p = rng() < 0.7 ? this.env.nav.randomNear(this.home, 0.6, 3.2, rng, this.goalBuf) : null;
+        const p = rng() < 0.7 ? this.env.nav.randomNear(this.home, 0.6, 3.2, rng, this.goalBuf, a.bound) : null;
         I.goal = p;
       }
       if (I.goal && (hdist(a.pos, I.goal) < 0.4 || a.stuckGiveUp)) { I.goal = null; a.stuckGiveUp = false; this.homeYaw = a.anim.bodyYaw; }
@@ -222,10 +222,24 @@ export class Brain {
     I.face = 'move';
     if (this.t < 0.5 && !this.urgent) { I.goal = null; I.face = 'aim'; I.aim.copy(this.stimulus).setY(this.stimulus.y + 1.3); I.look.copy(I.aim); return; }
     this.cautiousAim(I, this.stimulus);
+    if (a.held && this.t > 1) { this.holdPost(this.stimulus); return; }
     if (d < 1.5 || this.t > 20 || a.stuckGiveUp) {
       a.stuckGiveUp = false;
       this.startSearch(this.stimulus);
     }
+  }
+
+  // Das Geräusch kam von draußen: an Tür oder Fenster stehen bleiben und von drinnen sichern.
+  holdPost(toward) {
+    const a = this.a;
+    a.held = false;
+    this.route = null;
+    this.home.copy(a.pos);
+    this.homeYaw = Math.atan2(toward.x - a.pos.x, toward.z - a.pos.z);
+    this.wait = this.env.rng.range(10, 22);
+    a.senses.awareness = Math.min(a.senses.awareness, 0.4);
+    this.intent.goal = null;
+    this.set('patrol');
   }
 
   startSearch(around) {
@@ -233,7 +247,7 @@ export class Brain {
     this.set('search');
     this.searchPoints = [];
     for (let i = 0; i < 5; i++) {
-      const p = this.env.nav.randomNear(around, 1.8, 7.5, rng);
+      const p = this.env.nav.randomNear(around, 1.8, 7.5, rng, undefined, this.a.bound);
       if (p) this.searchPoints.push(p);
     }
     this.phase = 'scan';
@@ -318,6 +332,7 @@ export class Brain {
     const d = hdist(a.pos, threat);
     const aggr = a.perk.aggression * env.diff.aggression;
     const sinceInfo = this.infoAge();
+    const outside = a.bound && !env.indoor(threat); // dann nicht hinterherlaufen
     this.decideT = rng.range(3.5, 6.5);
     this.tt = 0;
     this.intent.extra = null;
@@ -325,19 +340,19 @@ export class Brain {
 
     if (a.gun.reloading || a.gun.mag <= 4 || (a.gun.mag < 12 && !s.visible)) return this.startReload();
     if (d < 3.4 && s.lostFor < 1.2) {
-      return aggr > 0.55 && a.health > 35 ? this.startTactic('rush') : this.startRetreat();
+      return !outside && aggr > 0.55 && a.health > 35 ? this.startTactic('rush') : this.startRetreat();
     }
-    if (this.role === 'flank' && d > 4.5) {
+    if (this.role === 'flank' && d > 4.5 && !outside) {
       this.role = null;
       if (this.startFlank()) return;
     }
-    if ((env.squad.playerReloading || (env.squad.pinned && this.role === 'push')) && aggr > 0.35 && d > 4.5 && d < 26 && a.health > 30) {
+    if (!outside && (env.squad.playerReloading || (env.squad.pinned && this.role === 'push')) && aggr > 0.35 && d > 4.5 && d < 26 && a.health > 30) {
       this.role = null;
       env.voice(a, 'combat');
       return this.startTactic('push');
     }
     if (s.lostFor > 4 && sinceInfo > 4) {
-      if (aggr > 0.55 || rng() < 0.4) return this.startTactic('push');
+      if (!outside && (aggr > 0.55 || rng() < 0.4)) return this.startTactic('push');
       return this.startTactic('suppress');
     }
     if (!s.visible && sinceInfo < 3.5 && rng() < 0.3 && a.gun.mag > 12) return this.startTactic('suppress');
@@ -395,7 +410,7 @@ export class Brain {
     const a = this.a, env = this.env, threat = this.threat();
     const dx = a.pos.x - threat.x, dz = a.pos.z - threat.z, d = Math.hypot(dx, dz) || 1;
     const base = V().set(a.pos.x + (dx / d) * 3, a.pos.y, a.pos.z + (dz / d) * 3);
-    const goal = env.nav.randomNear(base, 0, 2, env.rng) || env.nav.randomNear(a.pos, 2, 5, env.rng);
+    const goal = env.nav.randomNear(base, 0, 2, env.rng, undefined, a.bound) || env.nav.randomNear(a.pos, 2, 5, env.rng, undefined, a.bound);
     this.startTactic('retreat');
     this.strafeGoal = goal;
   }
@@ -450,7 +465,7 @@ export class Brain {
 
     // Spieler steht plötzlich direkt davor
     if (visible && d < 2.8 && this.tactic !== 'rush' && this.tactic !== 'retreat') {
-      if (a.perk.aggression * env.diff.aggression > 0.55) this.startTactic('rush');
+      if (a.perk.aggression * env.diff.aggression > 0.55 && !(a.bound && !env.indoor(threat))) this.startTactic('rush');
       else this.startRetreat();
     }
 
@@ -464,7 +479,7 @@ export class Brain {
           const yaw = Math.atan2(threat.x - a.pos.x, threat.z - a.pos.z) + side * (Math.PI / 2);
           const g = V().set(a.pos.x + Math.sin(yaw) * len, a.pos.y, a.pos.z + Math.cos(yaw) * len);
           const i = env.nav.lookup(Math.round(g.x / env.nav.cell), Math.round(g.z / env.nav.cell), a.pos.y, 0.5);
-          this.strafeGoal = i >= 0 && rng() < 0.75 ? g : null;
+          this.strafeGoal = i >= 0 && rng() < 0.75 && !(a.bound && !env.indoor(g)) ? g : null;
         }
         I.goal = this.strafeGoal;
         I.speed = this.stanceCrouch ? ENEMY.crouch : ENEMY.strafe;
@@ -502,7 +517,7 @@ export class Brain {
         } else I.fire = d > 3 ? 'aimed' : 'hip';
         if (visible && d < 6 && this.tt > 1) this.startTactic('engage');
         else if (!visible && d < 1.6) this.startSearch(threat);
-        else if (this.tt > 9) this.decide();
+        else if (this.tt > 9 || (a.held && this.tt > 2)) this.decide();
         break;
       }
       case 'flank': {

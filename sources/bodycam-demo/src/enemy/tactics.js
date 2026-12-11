@@ -54,6 +54,7 @@ export function chooseCover(env, agent, threat, threatEye, { exclude = null, adv
   for (const c of env.cover) {
     const dMe = Math.hypot(c.pos.x - here.x, c.pos.z - here.z);
     if (dMe > 12 || Math.abs(c.pos.y - here.y) > 1) continue;
+    if (agent.bound && !env.indoor(c.pos)) continue;
     if (exclude && c.pos.distanceTo(exclude) < 1) continue;
     const dT = Math.hypot(c.pos.x - threat.x, c.pos.z - threat.z);
     if (dT < 3.2) continue;
@@ -66,19 +67,19 @@ export function chooseCover(env, agent, threat, threatEye, { exclude = null, adv
   list.sort((a, b) => b.score - a.score);
   for (let i = 0; i < list.length && i < 6; i++) {
     const res = evaluate(env, threatEye, list[i].c.pos);
-    if (res) return res;
+    if (res && !(agent.bound && res.peek && !env.indoor(res.peek))) return res;
   }
   // Nichts Passendes in level.cover: selbst im Raster suchen.
   let best = null, bs = -Infinity, found = 0;
   for (let k = 0; k < 28 && found < 4; k++) {
-    const p = env.nav.randomNear(here, 0.5, 6.5, env.rng, _tmp);
+    const p = env.nav.randomNear(here, 0.5, 6.5, env.rng, _tmp, agent.bound);
     if (!p) continue;
     const dT = Math.hypot(p.x - threat.x, p.z - threat.z);
     if (dT < 3.2 || (exclude && p.distanceTo(exclude) < 1.5)) continue;
     const score = -p.distanceTo(here) * 0.6 - Math.abs(dT - 8) * 0.25 - crowd(env, agent, p) + (advance ? clamp(dNow - dT, -4, 4) : 0);
     if (score <= bs) continue;
     const res = evaluate(env, threatEye, p);
-    if (res) { best = res; bs = score; found++; }
+    if (res && !(agent.bound && res.peek && !env.indoor(res.peek))) { best = res; bs = score; found++; }
   }
   return best;
 }
@@ -93,7 +94,7 @@ export function chooseFlank(env, agent, threat, threatEye, axisYaw) {
     const a = axisYaw + s * (1.1 + env.rng() * 1.1), r = 4.5 + env.rng() * 5;
     _a.set(threat.x + Math.sin(a) * r, threat.y, threat.z + Math.cos(a) * r);
     const i = env.nav.lookup(Math.round(_a.x / env.nav.cell), Math.round(_a.z / env.nav.cell), threat.y, 1.2);
-    if (i < 0 || env.nav.clear[i] < 1) continue;
+    if (i < 0 || env.nav.clear[i] < 1 || (agent.bound && !env.nav.indoor[i])) continue;
     const p = env.nav.pos(i);
     let score = -p.distanceTo(agent.pos) * 0.25 + (k < 6 ? 1 : 0) + env.rng();
     if (visible(env, threatEye, p.x, p.y + 1.45, p.z)) score += 2.5;

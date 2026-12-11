@@ -8,7 +8,7 @@ const _a = V(), _b = V(), _d = V();
 
 export function createSenses() {
   return {
-    awareness: 0, visible: false, visFrac: 0, lastSample: 0,
+    awareness: 0, visible: false, visFrac: 0, lit: 1, lastSample: 0,
     lkp: V(), lkpVel: V(), lkpTime: -1e9, lkpError: 0,
     seenFor: 0, lostFor: 1e9, target: V(), heard: null, suppression: 0,
   };
@@ -33,8 +33,13 @@ export function look(agent, player, env, dt) {
   else if (ang < (combat ? 2.2 : 1.7)) angleF = 0.22;
   if (dist < 1.6) angleF = Math.max(angleF, 0.5); // direkt neben ihm merkt man alles
 
+  // Nachts hängt alles am Licht: im Dunkeln endet die Sicht nach wenigen Metern, die eigene Lampe verrät weit.
+  const lit = !env.night || player.lightOn ? 1 : env.illumination(player.position);
+  const reach = !env.night || player.lightOn ? 55 : 4 + 24 * lit;
+  s.lit = lit;
+
   let frac = 0, best = null, weight = 0;
-  if (angleF > 0 && dist < 55) {
+  if (angleF > 0 && dist < reach) {
     // Brust, Augen, Hüfte, Beine
     const pts = [
       [player.position.x, player.position.y + (crouched ? 0.72 : 1.22), player.position.z, 0.4],
@@ -51,13 +56,13 @@ export function look(agent, player, env, dt) {
   }
   s.visFrac = frac;
   const distF = dist < 4 ? 3.2 : clamp(11 / dist, 0.18, 2.75);
-  let light = 1;
-  if (env.night) light = env.indoor(player.position) ? 0.55 : 0.38;
+  let light = env.night ? 0.06 + 0.6 * lit : 1;
   if (player.lightOn) light = env.night ? 1.7 : Math.max(light, 1.1);
   const speed = player.velocity ? Math.hypot(player.velocity.x, player.velocity.z) : 0;
   const motion = speed > 2.2 ? 1.7 : speed > 0.5 ? 1.1 : 0.7;
   const stance = crouched ? 0.55 : 1;
-  const state = combat ? 4.5 : alert ? 1.9 : 1;
+  // Auch wer schon sucht, sieht im Dunkeln nicht schlagartig besser
+  const state = combat ? (env.night ? 1.6 + 2.2 * lit : 4.5) : alert ? (env.night ? 1.2 + 0.7 * lit : 1.9) : 1;
   const rate = 1.7 * frac * angleF * distF * light * motion * stance * state * env.diff.notice * agent.perk.eyes;
 
   if (rate > 0.02) {
