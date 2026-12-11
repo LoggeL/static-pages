@@ -125,6 +125,8 @@ footer { min-height: 100px; display: flex; align-items: center; justify-content:
   /* "UNREASONABLE" is 7.42em wide, so 13cqi keeps it inside the column */
   .hero h1 { font-size: min(13cqi, 8rem); }
   .project-card__content { grid-template-columns: 1fr; gap: 1.7rem; }
+  /* safety net for long words in future titles */
+  .project-card__content h3 { overflow-wrap: anywhere; }
   .project-card__content ul { flex-direction: row; flex-wrap: wrap; }
 }
 
