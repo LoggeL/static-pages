@@ -1,6 +1,8 @@
 """Quellenliste. freesound-IDs je Verwendungsgruppe; jede wird beim Laden einzeln auf CC0 geprüft (fetch.py)."""
 
 FREESOUND = {
+    # Schüsse (guns.py): AR-15, 9 mm, Glock 19X, Schießhalle, Pistole in der Garage, zweimal AK-47
+    "gun": [427596, 427592, 828786, 402791, 803495, 520934, 136399],
     # Schritte
     "step_wood": [614291, 798871, 798870, 735343, 273409],
     "step_concrete": [459964, 465299, 456428, 418545, 272302],

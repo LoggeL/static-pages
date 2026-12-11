@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Schneidet, schichtet und kodiert alle Spielklänge.
 
-Aufruf: python3 build.py <raw-Verzeichnis> <work-Verzeichnis> [--only prefix]
+Aufruf: python3 build.py <raw-Verzeichnis> <work-Verzeichnis> [--only prefix,prefix,...]
 Ergebnis: public/bodycam-demo/assets/audio/*.mp3 + sounds.json und CREDITS-audio.md, Prüfbericht in <work>/qa.json
 """
 import json
@@ -16,8 +16,9 @@ from scipy.io import wavfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dsp  # noqa: E402
+import guns  # noqa: E402
 from dsp import SR, bp, burst, cut, env_exp, fade, fs, gun, hp, lp, mix, noise, norm, onset, peaking  # noqa: E402
-from dsp import pitch, rms_norm, sat, shelf, shot, sweep, t, trim, yell  # noqa: E402
+from dsp import pitch, rms_norm, sat, shelf, sweep, t, trim, yell  # noqa: E402
 from sources import OGA  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -62,44 +63,8 @@ def tight(x, rel=-46, fin=0.0015, fout=0.03):
 
 # =====================================================================  Waffen
 
-def body_eq(x, low=5.0, high=-8.0, lpf=7500):
-    """Dumpf-wuchtiger Bodycam-Charakter (STYLE 8: Energie unter 1 kHz, darüber steil abfallend)."""
-    x = hp(x, 38)
-    x = shelf(x, 170, low)
-    x = shelf(x, 2300, high, high=True)
-    return lp(x, lpf, 2)
-
-
-def shot_eq(x, low=-0.5, presence=3.5):
-    """Klangbild der Referenz (Median 170-290 Hz, Rolloff ~2,7 kHz) inklusive Präsenz-Anhebung der Engine."""
-    x = hp(x, 42)
-    x = shelf(x, 170, low)
-    x = shelf(x, 4500, -2.0, high=True)
-    return peaking(x, 1900, presence, 0.6)
-
-
 def shots():
-    ar = [("AR-15", "D_32P", 0.70), ("AR-15", "D_32P", 5.64)]
-    ak = [("AK-47", "C_28P", a) for a in (0.61, 3.25, 6.02, 9.15)]
-    sks = [("SKS", "U_14P", a) for a in (3.58, 6.75, 10.21, 13.29, 16.77)]
-    sav = [("Savage 10 .300 Blackout", "T_27P", a) for a in (0.95, 4.96)]
-
-    def take(spec, dur):
-        folder, name, at = spec
-        return norm(shot(G(folder, name), at, dur), 0)
-
-    # eigene Waffe: Knall (AR) + Körper (AK/SKS/.300) + Druckstoß (synthetisch)
-    clips = []
-    for k, (c, b) in enumerate([(0, ak[0]), (1, ak[1]), (0, sks[0]), (1, sav[0]), (0, ak[2]), (1, sks[2])]):
-        crack = take(ar[c], 0.09)
-        body = take(b, 0.4)
-        thump = sweep(0.22, 120 + 6 * k, 48, 0.055)
-        air = burst(0.12, 0.022, rng, 60, 700)
-        x = mix((fade(crack, 0.0002, 0.04), -3), (body, -2), (thump, -11), (air, -12))
-        x = lp(sat(shot_eq(x), 3.5), 12500)
-        x = env_exp(pad_to(x, 0.46), 0.05, 0.1)
-        clips.append(fade(x, 0.0003, 0.08))
-    add("shot_rifle", clips)
+    guns.build(add)
 
     # Mechanik: Verschlussschlag beim Schuss (aus echten Verschlussgeräuschen, gekürzt)
     parts = [(263513, 3.46), (263513, 2.88), (263513, 1.57), (589849, 4.69)]
@@ -110,72 +75,10 @@ def shots():
         clips.append(fade(env_exp(mix((x, 0), (x2, -7, 0.038)), 0.014, 0.022), 0.0005, 0.03))
     add("shot_rifle_mech", clips)
 
-    pist = [("Walther PPQ", "X_39P", a) for a in (1.41, 6.44, 10.66)] + [("1911", "A_42P", a) for a in (0.94, 5.00)] + [("Bersa", "F_47P", 0.33)]
-    clips = []
-    for k, spec in enumerate(pist):
-        crack = take(spec, 0.3)
-        thump = sweep(0.14, 170 + 5 * k, 80, 0.032)
-        x = mix((crack, 0), (thump, -11), (burst(0.08, 0.014, rng, 200, 2500), -10))
-        x = lp(sat(shot_eq(x, -1.0, 3.0), 3.0), 12500)
-        x = env_exp(pad_to(x, 0.34), 0.03, 0.065)
-        clips.append(fade(x, 0.0003, 0.06))
-    add("shot_pistol", clips)
-
     clips = []
     for sid, at in [(589849, 1.87), (589849, 6.05), (589849, 10.11)]:
         clips.append(fade(hp(cut(S(sid), at, at + 0.075), 900), 0.0005, 0.03))
     add("shot_pistol_mech", clips)
-
-    # Hallfahnen außen: echte Aufnahmen, Direktschall weggeschnitten
-    def tail_out(spec, dur=2.1, start=0.055, cutoff=3600):
-        folder, name, at = spec
-        x = G(folder, name)
-        o = onset(x, at)
-        y = cut(x, o + start, o + start + dur)
-        y = body_eq(y, 2.0, -4.0, cutoff)
-        return fade(y, 0.025, 0.6)
-
-    add("tail_rifle_out", [tail_out(("AR-15", "D_24P", 0.55), 2.2), tail_out(("AR-15", "D_24P", 3.91), 2.2),
-                           tail_out(("AK-47", "C_34P", 0.74)), tail_out(("AK-47", "C_34P", 9.11)),
-                           tail_out(("SKS", "U_19P", 2.61))])
-    add("tail_pistol_out", [tail_out(("Walther PPQ", "X_31P", 1.08), 1.7), tail_out(("1911", "A_34P", 1.54), 1.7),
-                            tail_out(("Bersa", "F_41P", 0.43), 1.7), tail_out(("Walther PPQ", "X_31P", 5.24), 1.7)])
-
-    # Hallfahnen innen: echter trockener Schuss in synthetischem Holzhaus-Raum
-    def tail_in(spec, rt, damp, dur):
-        dry = take(spec, 0.12)
-        y = dsp.convolve(dry, dsp.room_ir(rt, rng, pre=0.006, damp=damp, early=18, span=0.04))
-        y = body_eq(y[: t(dur)], 2.0, -4.0, 4800)
-        return fade(y, 0.004, 0.3)
-
-    add("tail_rifle_in", [tail_in(ak[0], 0.8, 3800, 1.0), tail_in(ar[0], 0.9, 3300, 1.1), tail_in(sks[1], 0.75, 4000, 0.95), tail_in(ak[3], 0.85, 3500, 1.05)])
-    add("tail_pistol_in", [tail_in(pist[0], 0.7, 4200, 0.9), tail_in(pist[3], 0.75, 3900, 0.95), tail_in(pist[1], 0.65, 4400, 0.85)])
-
-    # Gegner (AK): nah
-    clips = []
-    for spec in ak + [("AK-47", "C_27P", 0.27), ("AK-47", "C_29P", 1.06)]:
-        x = take(spec, 0.092 if spec[1] in ("C_27P", "C_29P") else 0.5)
-        x = fade(x, 0.0003, 0.012)
-        x = mix((x, 0), (sweep(0.18, 130, 55, 0.045), -12))
-        x = lp(sat(shot_eq(x, -0.5, 3.0), 2.6), 12000)
-        x = env_exp(pad_to(x, 0.42), 0.04, 0.09)
-        clips.append(fade(x, 0.0003, 0.08))
-    add("shot_enemy", clips)
-
-    clips = []
-    for spec in [("AK-47", "C_31P", 0.34), ("AK-47", "C_31P", 4.40), ("AK-47", "C_34P", 0.74), ("AK-47", "C_34P", 5.17), ("AK-47", "C_34P", 13.55)]:
-        folder, name, at = spec
-        x = G(folder, name)
-        o = onset(x, at)
-        dur = 0.9
-        y = cut(x, max(0, o - 0.002), o + dur)
-        y = lp(hp(sat(y, 1.8), 70), 2100, 2)
-        y = pad_to(y, 0.9)
-        clips.append(fade(y, 0.001, 0.25))
-    add("shot_enemy_far", clips)
-
-    add("tail_enemy_out", [fade(lp(tail_out(("AK-47", "C_34P", a), 1.9, 0.09), 2400), 0.03, 0.6) for a in (5.17, 13.55, 17.93, 21.53)])
-    add("tail_enemy_in", [lp(tail_in(spec, rt, 2600, 1.2), 3200) for spec, rt in ((ak[1], 1.0), (ak[2], 1.1), (ak[0], 0.95))])
 
 
 def pad_to(x, dur):
@@ -746,16 +649,27 @@ def check(name, i, x, decoded, loop):
     return {"clip": f"{name}_{i}", "dur": round(len(mono) / SR, 3), "peak": round(20 * np.log10(p + 1e-12), 2), "rms": round(rms, 1), "flags": flags}
 
 
-def export(work):
+def export(work, only=()):
     wavdir = os.path.join(work, "wav")
     shutil.rmtree(wavdir, ignore_errors=True)
     os.makedirs(wavdir)
     os.makedirs(OUT, exist_ok=True)
+    # --only: nur diese Gruppen neu schreiben, alle anderen Dateien und Einträge bleiben, wie sie sind
+    sel = {n for n in SOUNDS if not only or n.startswith(only)}
+    keep = {}
+    if only:
+        with open(os.path.join(OUT, "sounds.json")) as f:
+            keep = json.load(f)["sounds"]
     for f in os.listdir(OUT):
-        if f.endswith(".mp3"):
+        if f.endswith(".mp3") and (not only or f.rsplit("_", 1)[0] in sel):
             os.remove(os.path.join(OUT, f))
-    manifest, report, files = {}, [], {}
+    manifest, report, files = dict(keep), [], {}
     for name, d in SOUNDS.items():
+        if name not in sel:
+            if name in keep:
+                manifest[name] = keep[name]
+            files[name] = keep.get(name, {}).get("files", [])
+            continue
         entry = {"files": []}
         for i, x in enumerate(d["clips"]):
             x = np.clip(x, -0.999, 0.999)
@@ -816,20 +730,26 @@ def credits(files):
     synth = sorted(n for n, s in USED.items() if s == {"synth"})
     lines += ["", "## Selbst erzeugt (CC0)", "",
               f"- Vollständig synthetisiert: {', '.join(synth)}.",
-              "- Synthetische Anteile (Druckstoß unter den Schüssen, N-Welle im Überschallknall, Anriss in den Einschlägen,",
-              "  Raum-Impulsantworten der Innen-Hallfahnen) in `build.py`.",
+              "- Synthetische Anteile (Druckstoß und Anriss in den Schüssen, Raum-Impulsantworten und Echos der Hallfahnen)",
+              "  in `guns.py`; N-Welle im Überschallknall und Anriss in den Einschlägen in `build.py`.",
               "- Hall (Faltung), Mikrofonrauschen und Tinnitus erzeugt die Engine zur Laufzeit.", ""]
     with open(CREDITS, "w") as f:
         f.write("\n".join(lines))
 
 
 def main():
-    raw, work = sys.argv[1], sys.argv[2]
+    args = sys.argv[1:]
+    only = ()
+    if "--only" in args:
+        i = args.index("--only")
+        only = tuple(args[i + 1].split(","))
+        del args[i: i + 2]
+    raw, work = args[0], args[1]
     dsp.setup(raw)
     for step in (shots, mechanics, casings, impacts, crack, steps, handling, doors, breaths, voices, radio_fx, ambience):
         step()
         print("gebaut:", step.__name__, flush=True)
-    files = export(work)
+    files = export(work, only)
     credits(files)
 
 

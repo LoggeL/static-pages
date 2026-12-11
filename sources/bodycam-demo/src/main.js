@@ -12,7 +12,7 @@ const params = new URLSearchParams(location.search);
 const screens = ["loading", "menu", "pause", "end", "error"];
 const show = (id) => screens.forEach((s) => ($(`#${s}`).hidden = s !== id));
 
-const DEFAULTS = { sensitivity: 1, adsSensitivity: 0.7, volume: 0.8, fovH: 115, quality: "auto", mask: true, blur: true, invertY: false, difficulty: "normal", mode: "day" };
+const DEFAULTS = { sensitivity: 1, adsSensitivity: 0.7, volume: 1, fovH: 115, quality: "auto", mask: true, blur: true, invertY: false, difficulty: "normal", mode: "day" };
 const settings = { ...DEFAULTS };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("bodycam2") ?? "{}")); } catch { /* ohne Speicher */ }
 const save = () => { try { localStorage.setItem("bodycam2", JSON.stringify(settings)); } catch { /* privat */ } };

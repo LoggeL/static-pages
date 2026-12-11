@@ -4,8 +4,11 @@
 //   Welt (Ortung HRTF, Distanz, Verdeckung) + Hall + Ambiente -> Ducking -> Taubheit (Tinnitus) -> Stereobreite
 //   Körper (Atem, Herz)                                       -> Ducking
 //   -> Mikrofon: HP 60 Hz, TP 12 kHz, Präsenz +3 dB @ 2,5 kHz -> Kompressor 6:1 (Pumpen) + Rauschen
-//   Alle Schüsse (eigene und gegnerische) gehen zusätzlich am Kompressor vorbei direkt in den Clipper.
-//   -> Softclip (tanh, +6 dB) -> harte Decke -0,3 dBFS (+ Tinnitus) -> Gesamtlautstärke
+//      -> Softclip (tanh, +6 dB)
+//   Schüsse (eigene, gegnerische, Überschallknall) samt eigenem Raumhall laufen NICHT durch Mikrofonfilter,
+//   Kompressor oder Taubheit: Schussbus -> HP 30 Hz -> weicher Begrenzer. Nur so bleiben Anriss, Höhen und der
+//   Nachhall des Raums erhalten, und nur die übrigen Klänge werden dumpf, nie der Schuss selbst.
+//   Beides -> weiche Decke -0,3 dBFS (+ Tinnitus) -> Gesamtlautstärke
 import { synthEntry, makeImpulse, makePinkNoise, mulberry32 } from './synth.js';
 
 const dB = (v) => Math.pow(10, v / 20);
@@ -14,6 +17,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const DRIVE = 2.0; // +6 dB vor tanh
 const CEIL = dB(-0.3);
+const GUN_KNEE = 0.7; // Schussbus: bis -3 dBFS unverändert, darüber weich begrenzt
+const CEIL_KNEE = 0.84;
+// Pfeifen und Dumpfheit nach dem eigenen Schuss je Raum: [Pfeifen Gewehr, Dumpfheit Gewehr] (Pistole: 0,7 / 0,85)
+const EARS = { small: [0.3, 0.7], room: [0.22, 0.6], hall: [0.18, 0.52], outdoor: [0.07, 0.22] };
 const FILE_PEAK = -1; // Einzelklänge sind auf -1 dBFS Spitze normiert
 const FILE_RMS = -23; // Schleifen sind auf -23 dBFS RMS normiert
 const TINNITUS_HZ = 4078;
@@ -21,21 +28,21 @@ const TINNITUS_HZ = 4078;
 // level: Spitzenpegel in dBFS vor der Mikrofonkette (Clipper hebt kleine Signale um ~6 dB an).
 // send: Anteil in den Raumhall. ref/roll: Distanzmodell. max: Stimmen je Gruppe. rate/vol: Streuung.
 const MIX = {
-  // eigene Waffe (Bus "own")
-  shot_rifle: { level: 3.5, send: 0.32, bus: 'own', max: 6, rate: 0.025, vol: 0.8, prio: 10 },
-  shot_pistol: { level: 2.0, send: 0.3, bus: 'own', max: 5, rate: 0.025, vol: 0.8, prio: 10 },
-  shot_rifle_mech: { level: -9, send: 0.05, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 6 },
-  shot_pistol_mech: { level: -11, send: 0.05, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 6 },
-  tail_rifle_in: { level: -2, send: 0.22, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 7 },
-  tail_rifle_out: { level: -6, send: 0.2, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 7 },
-  tail_pistol_in: { level: -4, send: 0.22, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 7 },
-  tail_pistol_out: { level: -8, send: 0.2, bus: 'own', max: 3, rate: 0.03, vol: 1, prio: 7 },
+  // eigene Waffe (Schussbus)
+  shot_rifle: { level: 6.5, send: 0.38, bus: 'gun', max: 7, rate: 0.025, vol: 0.5, prio: 10 },
+  shot_pistol: { level: 5.5, send: 0.32, bus: 'gun', max: 6, rate: 0.025, vol: 0.5, prio: 10 },
+  shot_rifle_mech: { level: -6, send: 0.04, bus: 'gun', max: 3, rate: 0.03, vol: 1, prio: 6 },
+  shot_pistol_mech: { level: -7, send: 0.04, bus: 'gun', max: 3, rate: 0.03, vol: 1, prio: 6 },
+  tail_rifle_in: { level: 4, send: 0.12, bus: 'gun', max: 3, rate: 0.03, vol: 0.8, prio: 7 },
+  tail_rifle_out: { level: 0, send: 0.06, bus: 'gun', max: 3, rate: 0.03, vol: 0.8, prio: 7 },
+  tail_pistol_in: { level: 3, send: 0.12, bus: 'gun', max: 3, rate: 0.03, vol: 0.8, prio: 7 },
+  tail_pistol_out: { level: -3, send: 0.06, bus: 'gun', max: 3, rate: 0.03, vol: 0.8, prio: 7 },
   // Gegnerschüsse
-  shot_enemy: { level: -5, send: 0.4, ref: 7, roll: 0.45, bus: 'loud', max: 8, rate: 0.03, vol: 1, prio: 8 },
-  shot_enemy_far: { level: -8, send: 0.45, ref: 22, roll: 0.8, bus: 'loud', max: 6, rate: 0.04, vol: 1.5, prio: 7 },
-  tail_enemy_in: { level: -5, send: 0.3, ref: 8, roll: 0.45, max: 4, rate: 0.05, vol: 1.5, prio: 5 },
-  tail_enemy_out: { level: -6, send: 0.3, ref: 16, roll: 0.4, max: 4, rate: 0.05, vol: 1.5, prio: 5 },
-  crack: { level: -3, send: 0.15, ref: 2.5, roll: 0.6, max: 5, rate: 0.08, vol: 2, prio: 7 },
+  shot_enemy: { level: 0.5, send: 0.25, ref: 9, roll: 0.45, bus: 'gun', max: 8, rate: 0.03, vol: 0.8, prio: 8 },
+  shot_enemy_far: { level: 0, send: 0.25, ref: 24, roll: 1.3, bus: 'gun', max: 6, rate: 0.04, vol: 1.2, prio: 7 },
+  tail_enemy_in: { level: -3, send: 0.22, ref: 9, roll: 0.45, bus: 'gun', max: 4, rate: 0.05, vol: 1.2, prio: 5 },
+  tail_enemy_out: { level: -2, send: 0.15, ref: 16, roll: 0.85, bus: 'gun', max: 4, rate: 0.05, vol: 1.2, prio: 5 },
+  crack: { level: 0, send: 0.15, ref: 2.5, roll: 0.6, bus: 'gun', max: 5, rate: 0.08, vol: 1.5, prio: 7 },
   // Einschläge, Hülsen
   impact: { level: -11, send: 0.25, ref: 2, roll: 0.7, max: 8, rate: 0.08, vol: 2.5, prio: 4 },
   casing: { level: -28, send: 0.12, ref: 1, roll: 1, max: 6, rate: 0.07, vol: 3, prio: 2 },
@@ -150,7 +157,7 @@ export class AudioEngine {
   }
 
   _resetState() {
-    this.ring = { level: 0, t: 0 };
+    this.ring = { level: 0, t: 0, tau: 3 };
     this.deaf = { level: 0, t: 0 };
     this.arousal = 0;
     this.heartBoost = 0;
@@ -162,6 +169,7 @@ export class AudioEngine {
     this.wasHolding = false;
     this.dead = false;
     this.ownTails = [];
+    this.lastOwnShot = -1;
   }
 
   // ------------------------------------------------------------------ Aufbau
@@ -206,13 +214,18 @@ export class AudioEngine {
       return { in: hp, out: pk };
     };
 
-    // Ausgang: Softclip -> harte Decke -> Lautstärke
+    // Ausgang: weiche Decke -> Lautstärke
     this.master = gain(this.volume);
     this.ceiling = c.createWaveShaper();
     const n = 4097;
-    const hard = new Float32Array(n);
-    for (let i = 0; i < n; i++) hard[i] = clamp((i / (n - 1)) * 2 - 1, -CEIL, CEIL);
-    this.ceiling.curve = hard;
+    // linear bis zum Knie, darüber läuft die Kennlinie sanft gegen CEIL (keine harten Digitalkanten)
+    const knee = (v, k) => {
+      const a = Math.abs(v);
+      return a <= k ? v : Math.sign(v) * (k + (CEIL - k) * Math.tanh((a - k) / (CEIL - k)));
+    };
+    const ceilCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) ceilCurve[i] = knee((i / (n - 1)) * 2 - 1, CEIL_KNEE);
+    this.ceiling.curve = ceilCurve;
     chain(this.ceiling, this.master, c.destination);
 
     const PRE = 0.25; // Aussteuerungsreserve vor dem Shaper (bis +12 dB weich)
@@ -238,15 +251,18 @@ export class AudioEngine {
     this.compIn = eqWorld.in;
     chain(eqWorld.out, comp, this.compOut, this.preClip);
 
-    // Schüsse: parallel am Kompressor vorbei, plus ein Anteil hinein (drückt alles andere weg)
-    const eqOwn = micEQ();
-    this.ownBus = gain(1);
-    this.ownDeaf = biquad('lowpass', 20000);
-    this.ownDeaf.Q.value = -3;
-    chain(this.ownBus, this.ownDeaf, eqOwn.in);
-    eqOwn.out.connect(this.preClip);
-    const ownToComp = gain(0.75);
-    chain(this.ownBus, ownToComp, this.compIn);
+    // Schussbus: an Mikrofonfiltern, Kompressor und Taubheit vorbei, eigener weicher Begrenzer
+    this.gunBus = gain(1);
+    this.gunDuck = gain(1); // nur beim Tod
+    const gunHP = biquad('highpass', 30);
+    gunHP.Q.value = -3;
+    const gunPre = gain(PRE);
+    const gunClip = c.createWaveShaper();
+    const lim = new Float32Array(n);
+    for (let i = 0; i < n; i++) lim[i] = knee(((i / (n - 1)) * 2 - 1) / PRE, GUN_KNEE);
+    gunClip.curve = lim;
+    gunClip.oversample = '2x';
+    chain(this.gunBus, this.gunDuck, gunHP, gunPre, gunClip, this.ceiling);
 
     // Welt -> Ducking -> Taubheit -> Breite -> Mikrofon
     this.worldBus = gain(1);
@@ -311,16 +327,26 @@ export class AudioEngine {
       chain(input, conv, ret, this.deafLP);
       this.reverb[env] = input;
     }
-    // Slapback außen
+    // Schüsse haben ihren eigenen, helleren Raum; er liegt am Kompressor und an der Taubheit vorbei
+    this.shotReverb = {};
+    for (const env of ENVS) {
+      const conv = c.createConvolver();
+      conv.normalize = false;
+      conv.buffer = makeImpulse(c, env, irRnd, true);
+      const input = gain(1);
+      chain(input, conv, this.gunDuck);
+      this.shotReverb[env] = input;
+    }
+    // Slapback außen: Echo von Wänden und Waldrand
     const sIn = gain(1);
-    for (const [t, g, f, pan] of [[0.29, 0.22, 1900, -0.5], [0.47, 0.13, 1300, 0.55]]) {
+    for (const [t, g, f, pan] of [[0.19, 0.2, 5200, -0.6], [0.34, 0.14, 3600, 0.6], [0.58, 0.09, 2400, -0.3], [0.93, 0.05, 1700, 0.4]]) {
       const d = c.createDelay(1);
       d.delayTime.value = t;
       const lp = biquad('lowpass', f);
       const a = gain(g);
       const p = c.createStereoPanner ? c.createStereoPanner() : gain(1);
       if (p.pan) p.pan.value = pan;
-      chain(sIn, d, lp, a, p, this.deafLP);
+      chain(sIn, d, lp, a, p, this.gunDuck);
     }
     this.slapIn = sIn;
 
@@ -454,7 +480,8 @@ export class AudioEngine {
     }
     const ref = m.ref ?? 2;
     const gain = (ref / (ref + (m.roll ?? 0.8) * Math.max(0, d - ref))) * (1 - 0.6 * occ);
-    const air = 20000 / (1 + (d / 9) ** 1.3);
+    // Schüsse sind so laut, dass ihr Knall auch auf Distanz scharf bleibt; leise Klänge verlieren die Höhen früh
+    const air = 20000 / (1 + (d / (m.bus === 'gun' ? 55 : 9)) ** 1.3);
     const wall = 20000 * (750 / 20000) ** occ;
     return { d, occ, gain, cut: clamp(Math.min(air, wall), 450, 20000) };
   }
@@ -508,10 +535,21 @@ export class AudioEngine {
       head = f;
       nodes.push(f);
     }
+    // Der HRTF-Panner schluckt oben bis über 10 dB: bei Schüssen vorher ausgleichen, sonst klingen Gegner dumpf
+    if (sp && m.bus === 'gun' && sp.occ < 0.5) {
+      const f = c.createBiquadFilter();
+      f.type = 'highshelf';
+      f.frequency.value = 3800;
+      f.gain.value = 8 * (1 - 2 * sp.occ);
+      head.connect(f);
+      head = f;
+      nodes.push(f);
+    }
     head.connect(vg);
 
     const busName = o.bus || m.bus || 'world';
-    const bus = { own: this.ownBus, loud: this.ownBus, body: this.bodyBus, amb: this.eventBus, head: this.headBus }[busName] || this.worldBus;
+    const gun = busName === 'gun';
+    const bus = { gun: this.gunBus, body: this.bodyBus, amb: this.eventBus, head: this.headBus }[busName] || this.worldBus;
     if (sp) {
       const p = c.createPanner();
       p.panningModel = 'HRTF';
@@ -542,13 +580,13 @@ export class AudioEngine {
       s.gain.value = sg;
       vg.connect(s);
       const env = ENVS.includes(o.env) ? o.env : this.env;
-      s.connect(this.reverb[env]);
+      s.connect((gun ? this.shotReverb : this.reverb)[env]);
       if (o.slap && env === 'outdoor') s.connect(this.slapIn);
       nodes.push(s);
     }
 
     const dur = (buffer.duration - offset) / rate;
-    const voice = { src, gain: vg, group, prio: m.prio ?? 3, start: when, end: when + dur, nodes, stopped: false };
+    const voice = { src, gain: vg, level: g, group, prio: m.prio ?? 3, start: when, end: when + dur, nodes, stopped: false };
     src.onended = () => this._release(voice);
     src.start(when, offset);
     this.voices.push(voice);
@@ -653,28 +691,49 @@ export class AudioEngine {
   gunshot({ weapon = 'rifle', pos = null, env = this.env } = {}) {
     if (!this._ready()) return;
     const outdoor = env === 'outdoor';
+    const now = this.ctx.currentTime;
     if (!pos && weapon !== 'enemy') {
       const w = weapon === 'pistol' ? 'pistol' : 'rifle';
-      this._duck(15, 0.2, 0.07);
-      this.play(`shot_${w}`, { env, slap: true, group: 'own_shot' });
+      this._duck(20, 0.4, 0.12);
+      const rapid = this.lastOwnShot >= 0 && now - this.lastOwnShot < 0.16;
+      this.lastOwnShot = now;
+      // im Feuerstoß treten die vorigen Schüsse zurück, damit jeder Anriss einzeln steht
+      for (const v of this.voices) {
+        if (v.group === 'own_shot' && !v.stopped && v.start < now) v.gain.gain.setTargetAtTime(v.level * 0.16, now, 0.006);
+      }
+      const shot = this.play(`shot_${w}`, { env, slap: true, group: 'own_shot' });
+      // Folgeschüsse bleiben kurz (Anriss, dann Platz für den nächsten); der Einzelschuss behält seinen vollen Körper
+      if (shot && rapid) shot.gain.gain.setTargetAtTime(shot.level * 0.4, shot.start + 0.025, 0.012);
       this.play(`shot_${w}_mech`, { delay: 0.004, env, group: 'own_mech' });
       // Fahne: im Feuerstoß nur die jüngste stehen lassen
       for (const v of this.ownTails) if (this.voices.includes(v)) this._stopVoice(v, 0.09);
-      const tail = this.play(`tail_${w}_${outdoor ? 'out' : 'in'}`, { env, delay: 0.012, fadeIn: 0.015, group: 'own_tail' });
+      const tail = this.play(`tail_${w}_${outdoor ? 'out' : 'in'}`, { env, delay: outdoor ? 0.045 : 0.006, group: 'own_tail' });
       this.ownTails = tail ? [tail] : [];
-      // Dauerfeuer in engen Räumen pfeift in den Ohren
-      if (!outdoor) this._ears((env === 'small' ? 0.03 : 0.018) * (w === 'rifle' ? 1 : 0.7), 0.15, 0.45);
+      // im Feuerstoß blüht der Raum erst nach dem Anriss auf
+      if (tail && rapid) {
+        tail.gain.gain.setValueAtTime(tail.level * 0.35, tail.start);
+        tail.gain.gain.setTargetAtTime(tail.level, tail.start + 0.075, 0.025);
+      }
+      // Pfeifen und taube Ohren: die Welt wird dumpf, der Schuss selbst nie
+      const [ring, deaf] = EARS[env] || EARS.room;
+      this._ears(ring * (w === 'rifle' ? 1 : 0.7), deaf * (w === 'rifle' ? 1 : 0.85), 1, 2.8);
       this.heartBoost = Math.min(1, this.heartBoost + 0.04);
       return;
     }
     const p = pos || this.listener.pos;
     const sp = this._spatial(p, MIX.shot_enemy);
-    const near = clamp(1 - (sp.d - 9) / 18);
+    const near = clamp(1 - (sp.d - 12) / 26);
     if (near > 0.05) this.play('shot_enemy', { pos: p, env, travel: true, slap: true, db: 20 * Math.log10(near) });
     if (near < 0.95) this.play('shot_enemy_far', { pos: p, env, travel: true, slap: true, db: 20 * Math.log10(1 - near) });
-    this.play(`tail_enemy_${outdoor ? 'out' : 'in'}`, { pos: p, env, travel: true, delay: 0.015, fadeIn: 0.02 });
-    if (sp.d < 8) this._duck(7 * (1 - sp.d / 8) * (1 - 0.6 * sp.occ), 0.18, 0.04, sp.d / 343);
-    if (sp.d < 3 && sp.occ < 0.5) this._ears(0.09 * (1 - sp.d / 3), 0.5, 0.7);
+    this.play(`tail_enemy_${outdoor ? 'out' : 'in'}`, { pos: p, env, travel: true, delay: outdoor ? 0.04 : 0.008 });
+    const open = 1 - 0.6 * sp.occ;
+    if (sp.d < 14) this._duck(14 * (1 - sp.d / 14) * open, 0.3, 0.07, sp.d / 343);
+    // Nahe Schüsse, vor allem in Räumen, gehen auf die Ohren
+    const reach = outdoor ? 4 : 8;
+    if (sp.d < reach && sp.occ < 0.5) {
+      const k = (1 - sp.d / reach) * open;
+      this._ears((outdoor ? 0.18 : 0.35) * k, (outdoor ? 0.4 : 0.65) * k, 1, 3.5);
+    }
   }
 
   bulletCrack(pos) {
@@ -800,6 +859,9 @@ export class AudioEngine {
     this.play('body_fall', { delay: 0.55, db: 4 });
     this.play('gear', { delay: 0.6, db: 6 });
     this.play('glitch', { delay: 1.25 });
+    this.gunDuck.gain.cancelScheduledValues(t);
+    this.gunDuck.gain.setTargetAtTime(0.25, t + 0.4, 0.3);
+    this.gunDuck.gain.setTargetAtTime(0, t + 1.25, 0.08);
     for (const node of [this.duck, this.bodyDuck]) {
       node.gain.cancelScheduledValues(t);
       node.gain.setTargetAtTime(0.25, t + 0.4, 0.3);
@@ -811,32 +873,31 @@ export class AudioEngine {
     this.tinGain.gain.setTargetAtTime(dB(-22), t, 0.2);
     this.tinGain.gain.setTargetAtTime(0, t + 1.25, 0.05);
     this.ownTails = [];
+    this.lastOwnShot = -1;
   }
 
-  // Gehör: ring = Pfeifen, deaf = Dumpfheit; beides klingt selbsttätig ab
-  _ears(addRing, deaf, cap = 1) {
+  // Gehör: ring = Pfeifen, deaf = Dumpfheit der übrigen Klänge; beides klingt selbsttätig ab
+  _ears(addRing, deaf, cap = 1, tau = 6) {
     const t = this.ctx.currentTime;
-    const ringNow = this.ring.level * Math.exp(-(t - this.ring.t) / 10);
-    const deafNow = this.deaf.level * Math.exp(-(t - this.deaf.t) / 3);
+    const ringNow = this.ring.level * Math.exp(-Math.max(0, t - this.ring.t - 0.3) / this.ring.tau);
+    const deafNow = this.deaf.level * Math.exp(-Math.max(0, t - this.deaf.t - 0.3) / 1.2);
     const ring = Math.max(ringNow, Math.min(cap, ringNow + addRing));
-    const dull = Math.max(deafNow, deaf);
-    this.ring = { level: ring, t };
+    const dull = Math.max(deafNow, Math.min(1, deaf));
+    this.ring = { level: ring, t, tau: addRing > 0 ? (ringNow > 0.05 ? Math.max(this.ring.tau, tau) : tau) : this.ring.tau };
     this.deaf = { level: dull, t };
     if (this.dead) return;
     const g = this.tinGain.gain;
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(dB(-17) * Math.min(1, ring) ** 1.1, t, 0.03);
-    g.setTargetAtTime(0, t + 0.25, 10);
-    const f = this.deafLP.frequency;
+    g.setTargetAtTime(dB(-11) * Math.min(1, ring), t + 0.02, 0.05);
+    g.setTargetAtTime(0, t + 0.3, this.ring.tau);
     const top = Math.min(20000, this.ctx.sampleRate * 0.45);
-    for (const [param, k] of [[f, 1], [this.ownDeaf.frequency, 0.45]]) {
-      param.cancelScheduledValues(t);
-      param.setTargetAtTime(top * (800 / top) ** (dull * k), t, 0.02);
-      param.setTargetAtTime(top, t + 0.35, 2.4);
-    }
+    const f = this.deafLP.frequency;
+    f.cancelScheduledValues(t);
+    f.setTargetAtTime(top * (800 / top) ** dull, t, 0.012);
+    f.setTargetAtTime(top, t + 0.3, 1.2);
     this.deafGain.gain.cancelScheduledValues(t);
-    this.deafGain.gain.setTargetAtTime(1 - 0.4 * dull, t, 0.02);
-    this.deafGain.gain.setTargetAtTime(1, t + 0.35, 2.4);
+    this.deafGain.gain.setTargetAtTime(1 - 0.45 * dull, t, 0.012);
+    this.deafGain.gain.setTargetAtTime(1, t + 0.3, 1.2);
   }
 
   tinnitus(amount01 = 0.7) {
@@ -844,7 +905,7 @@ export class AudioEngine {
     const a = clamp(amount01);
     if (a <= 0) return;
     const t = this.ctx.currentTime;
-    const cur = this.ring.level * Math.exp(-(t - this.ring.t) / 10);
+    const cur = this.ring.level * Math.exp(-Math.max(0, t - this.ring.t - 0.3) / this.ring.tau);
     this._ears(Math.max(0, a - cur), a, 1);
   }
 
@@ -857,17 +918,15 @@ export class AudioEngine {
     this.dead = false;
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    for (const p of [this.duck.gain, this.bodyDuck.gain, this.deafGain.gain]) {
+    for (const p of [this.duck.gain, this.bodyDuck.gain, this.deafGain.gain, this.gunDuck.gain]) {
       p.cancelScheduledValues(t);
       p.setValueAtTime(1, t);
     }
-    for (const p of [this.deafLP.frequency, this.ownDeaf.frequency]) {
-      p.cancelScheduledValues(t);
-      p.setValueAtTime(Math.min(20000, this.ctx.sampleRate * 0.45), t);
-    }
+    this.deafLP.frequency.cancelScheduledValues(t);
+    this.deafLP.frequency.setValueAtTime(Math.min(20000, this.ctx.sampleRate * 0.45), t);
     this.tinGain.gain.cancelScheduledValues(t);
     this.tinGain.gain.setValueAtTime(0, t);
-    this.ring = { level: 0, t };
+    this.ring = { level: 0, t, tau: 3 };
     this.deaf = { level: 0, t };
   }
 

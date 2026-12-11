@@ -99,8 +99,8 @@ function synthOne(name, v, sr, rnd) {
     const pistol = name === 'shot_pistol';
     const far = name === 'shot_enemy_far';
     const x = mix(
-      burst(sr, rnd, { dur: 0.45, attack: 0.0004, tau: far ? 0.11 : pistol ? 0.05 : 0.07, lp: far ? 900 : pistol ? 3500 : 2600, hp: 30, noise: 3 }),
-      burst(sr, rnd, { dur: 0.45, attack: 0.001, tau: 0.09, noise: 0, modes: [[pistol ? 105 * j : 72 * j, far ? 0.4 : 1.2, 0.07]] }),
+      burst(sr, rnd, { dur: 0.45, attack: 0.0001, tau: far ? 0.11 : pistol ? 0.05 : 0.07, lp: far ? 4500 : 13000, hp: pistol ? 150 : 60, noise: 3 }),
+      burst(sr, rnd, { dur: 0.45, attack: 0.001, tau: 0.06, noise: 0, modes: [[pistol ? 190 * j : 90 * j, far ? 0.3 : 0.6, 0.05]] }),
       burst(sr, rnd, { dur: 0.03, attack: 0.0001, tau: 0.003, lp: 14000, hp: 1500, noise: far ? 0.2 : 1.2 }),
     );
     for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * 2.2);
@@ -351,8 +351,12 @@ export const ROOMS = {
   outdoor: { rt: 2.1, early: 0.5, pre: 0.03, mix: 0.7, damp: 2400, taps: 0, tapSpan: 0, dur: 2.2 },
 };
 
-export function makeImpulse(ctx, env, rnd) {
-  const p = ROOMS[env] || ROOMS.room;
+// bright: Antwort für Schüsse (kaum Höhendämpfung, härtere frühe Rückwürfe)
+export function makeImpulse(ctx, env, rnd, bright = false) {
+  const base = ROOMS[env] || ROOMS.room;
+  // In Räumen hallt ein Schuss lange nach, draußen tragen die einzelnen Echos
+  const long = env === 'outdoor' ? { rt: base.rt * 1.1 } : { rt: base.rt * 1.5, early: base.early * 1.35, dur: base.dur * 1.4 };
+  const p = bright ? { ...base, ...long, damp: base.damp * 1.9 } : base;
   const sr = ctx.sampleRate;
   const n = Math.floor(p.dur * sr);
   const chans = [];
@@ -377,7 +381,7 @@ export function makeImpulse(ctx, env, rnd) {
       for (const [at, g] of [[0.11, 0.9], [0.27, 1.0], [0.43, 0.7], [0.62, 0.5], [0.95, 0.3], [1.35, 0.17]]) {
         const s = Math.floor((at + (rnd() - 0.5) * 0.02 + c * 0.004) * sr);
         let sm = 0;
-        const k = lpCoef(2600 - at * 1300, sr);
+        const k = lpCoef((2600 - at * 1300) * (bright ? 2.2 : 1), sr);
         for (let i = 0; i < 0.07 * sr && s + i < n; i++) {
           sm += k * (rnd() * 2 - 1 - sm);
           x[s + i] += sm * g * 1.6 * Math.exp(-i / (0.016 * sr));
@@ -386,7 +390,7 @@ export function makeImpulse(ctx, env, rnd) {
     } else {
       for (let k = 0; k < p.taps; k++) {
         const at = pre + Math.floor((0.002 + rnd() * p.tapSpan) * sr);
-        const g = (rnd() < 0.5 ? -1 : 1) * (1 - (at - pre) / sr / (p.tapSpan + 0.01)) * 2.4;
+        const g = (rnd() < 0.5 ? -1 : 1) * (1 - (at - pre) / sr / (p.tapSpan + 0.01)) * (bright ? 4 : 2.4);
         if (at + 2 < n) {
           x[at] += g * 0.7;
           x[at + 1] += g * 0.3;
