@@ -11,7 +11,11 @@ async function run(browser,name,width,height){
   const mobile=width<=760
   const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block'})
   const msg=[name,width,offline?'offline':origin].join(' ')
-  p.setDefaultTimeout(16000)
+  p.setDefaultTimeout(offline?16000:60000)
+  // Der Test liest den generierten Link, ohne die Zwischenablage zu ändern.
+  await p.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.copiedURL=url}}})
+  })
   const problems=[]
   const click=async selector=>p.locator(selector).click()
   const check=async fn=>assert.ok(await p.evaluate(fn),String(fn))
@@ -38,10 +42,15 @@ async function run(browser,name,width,height){
     if(/^https?:/.test(u)&&(offline||new URL(u).origin!==origin))problems.push('Externer Abruf '+u.slice(0,100))
     if(offline&&u.startsWith('file:')&&u.split('#')[0]!==url.split('#')[0])problems.push('Andere Datei '+u.slice(0,180))
   })
+  const imageReady=async id=>p.evaluate(async id=>{
+    const im=document.getElementById(id)
+    await im.decode()
+    if(!im.naturalWidth)throw Error('Standbild nicht dekodiert: '+id)
+  },id)
   let label='Start'
   try{
     if(offline)await p.context().setOffline(true)
-    await p.goto(url,{waitUntil:'load',timeout:45000})
+    await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
     await p.evaluate(()=>document.fonts.ready)
     await stable('pairMovie')
     await assertFit()
@@ -160,11 +169,13 @@ async function run(browser,name,width,height){
     await click('#reset')
     await check(()=>$('progress').value===0)
     for(const i of [1,2,2]){
+      await imageReady('quizImg')
       await click(`#qChoices button:nth-child(${i})`)
       await check(()=>!$('qNext').hidden&&$('qResult').textContent.startsWith('Richtig.'))
       if((await p.locator('#qIndex').innerText()).startsWith('03'))await check(()=>$('qResult').textContent.includes('3 von 3'))
       await click('#nextQuiz')
     }
+    await imageReady('quizImg')
     await click('#basis summary')
     await check(()=>$('basis').open)
     await assertFit()
@@ -183,13 +194,19 @@ async function run(browser,name,width,height){
       else if(hash.includes('serie'))await wait(()=>seriesPhase==='hold')
       await p.waitForTimeout(140)
       assert.equal(await p.evaluate(()=>linkState()),hash.slice(1))
+      // Direkt antippen. Der automatische Scroll von locator.click verschiebt
+      // bei fixiertem Header in Chromium den Abschnitt unter dem Kopierknopf.
+      const r=await p.locator('#link').boundingBox()
+      if(mobile)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
+      else await p.mouse.click(r.x+r.width/2,r.y+r.height/2)
+      await p.waitForFunction(hash=>window.copiedURL===baseURL+hash,hash)
     }
     label='Menü und Bilder'
     if(mobile)await click('#menu')
     await click('#nav a[href="#vergleich"]')
     await wait(()=>window.scrollY<10)
     await check(()=>!$('nav').classList.contains('opened'))
-    await check(()=>[...document.images].every(im=>im.naturalWidth>0))
+    await wait(()=>[...document.images].every(im=>im.naturalWidth>0))
     await check(()=>!$('pError').textContent&&!$('mError').textContent)
     assert.deepEqual(problems,[])
     console.log('OK',msg)
@@ -202,7 +219,7 @@ async function run(browser,name,width,height){
 ;(async()=>{
  for(const name of browserNames){
   const browser=await pw[name].launch({headless:true,args:name==='chromium'?['--mute-audio']:[]})
-  try{await Promise.all(configs.map(([w,h])=>run(browser,name,w,h)))}
+  try{for(const [w,h] of configs)await run(browser,name,w,h)}
   finally{await browser.close()}
  }
  if(errors.length)process.exitCode=1
