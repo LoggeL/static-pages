@@ -1,4 +1,4 @@
-// The six scores use the same tonal centre so interface cues can ring across
+// The six regions and title share a tonal centre so interface cues can ring across
 // scene changes. Chord rows are bass / broken-chord notes, in MIDI pitches.
 // Zeroes in the lead line leave space for battle sounds and the room decay.
 const scores = [
@@ -154,6 +154,61 @@ const scores = [
   },
 ];
 
+// Twelve bars of 6/8. The opening flute call returns above the strings after
+// a quieter horn response, then the last two notes lead back to the first D.
+const menu = scores.length;
+const title = [
+  // Bass, four harp notes, then one lead pitch per eighth note (0 = sustain).
+  [
+    [38, 50, 57, 64, 66],
+    [74, 0, 69, 76, 78, 0],
+  ],
+  [
+    [37, 52, 57, 61, 64],
+    [76, 0, 0, 73, 0, 69],
+  ],
+  [
+    [35, 54, 57, 62, 66],
+    [71, 0, 73, 74, 0, 78],
+  ],
+  [
+    [43, 50, 59, 62, 66],
+    [76, 0, 74, 0, 0, 0],
+  ],
+  [
+    [40, 52, 55, 59, 62],
+    [67, 0, 64, 71, 0, 0],
+  ],
+  [
+    [42, 50, 57, 62, 66],
+    [69, 0, 66, 64, 0, 62],
+  ],
+  [
+    [43, 50, 55, 59, 64],
+    [67, 0, 69, 71, 0, 74],
+  ],
+  [
+    [45, 52, 57, 62, 64],
+    [76, 0, 0, 0, 69, 73],
+  ],
+  [
+    [43, 50, 59, 62, 66],
+    [74, 0, 69, 76, 78, 0],
+  ],
+  [
+    [35, 54, 57, 62, 66],
+    [81, 0, 0, 78, 0, 74],
+  ],
+  [
+    [36, 48, 55, 62, 64],
+    [79, 0, 76, 74, 0, 0],
+  ],
+  [
+    [45, 52, 57, 61, 64],
+    [69, 0, 0, 0, 71, 73],
+  ],
+];
+
 // Boss signatures use encounter order, not the elements of regular attacks.
 // The first four scale intervals also form the herald's call on the downbeat.
 const bosses = [
@@ -165,7 +220,34 @@ const bosses = [
   { beat: 0.219, bass: [38, 46, 43, 45, 41, 36, 39, 45], call: [12, 10, 7, 0] },
 ];
 const fxLimits = { attack: 0.078, hit: 0.085, spell: 0.15, heal: 0.21, death: 0.16 };
-const cueLimits = { bossIntro: 0.74, phase: 0.44, hazard: 0.245, impact: 0.18, bossDown: 0.85, forge: 0.23 };
+const cueLimits = {
+  bossIntro: 0.74,
+  phase: 0.44,
+  hazard: 0.245,
+  impact: 0.18,
+  bossDown: 0.85,
+  forge: 0.23,
+  uiTest: 0.135,
+  sfxTest: 0.215,
+};
+const uiCues = new Set([
+  'uiTest',
+  'click',
+  'select',
+  'move',
+  'buy',
+  'sell',
+  'roll',
+  'xp',
+  'level',
+  'merge',
+  'relic',
+  'loot',
+  'equip',
+  'forge',
+  'lock',
+  'error',
+]);
 const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 const volume = (v, old) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : old);
 const random = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -175,6 +257,7 @@ function orchestra() {
   let ctx, bus, noise, waves, timer, sleepTimer;
   let music = 0.2,
     sfx = 0.65,
+    ui = sfx,
     area = 0,
     combat = false,
     boss = false,
@@ -233,8 +316,18 @@ function orchestra() {
     const gate = gain(limiter, 0),
       mix = gain(gate, music),
       effects = gain(gate, sfx),
+      panel = gain(gate, ui),
       duck = gain(mix);
-    bus = { gate, mix, effects, duck, orch: room(duck, 1.58, 0.29), fx: room(effects, 0.48, 0.15) };
+    bus = {
+      gate,
+      mix,
+      effects,
+      panel,
+      duck,
+      orch: room(duck, 1.58, 0.29),
+      fx: room(effects, 0.48, 0.15),
+      controls: room(panel, 0.36, 0.13),
+    };
     bus.score = gain(bus.orch, combat && boss ? 1.32 : 1);
     bus.skirmish = gain(bus.fx);
     noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.6), ctx.sampleRate);
@@ -382,7 +475,66 @@ function orchestra() {
     step++;
     beatTime += dt;
   }
+  function menuBeat(t) {
+    const dt = 0.3,
+      bar = Math.floor(step / 6) % title.length,
+      i = step % 6;
+    const [chord, line] = title[bar],
+      dest = bus.score;
+    const middle = bar >= 4 && bar < 8,
+      reprise = bar >= 8 && bar < 11;
+    if (!i) {
+      const bass = hz(chord[0]);
+      tone(dest, t, 'cello', bass, 2.26, 0.135, bass, 0.08, -0.07, 0.81);
+      tone(dest, t, 'sine', bass * 2, 1.65, 0.063, bass * 2, 0.022, 0.04, 0.17);
+      for (const [k, pan] of [
+        [2, -0.42],
+        [3, 0.44],
+        [4, -0.21],
+      ]) {
+        const f = hz(chord[k]);
+        tone(dest, t, 'string', f * 0.998, 2.27, reprise ? 0.067 : 0.047, f * 1.002, 0.31, pan, 0.71);
+      }
+      if (reprise) deepDrum(dest, t, 0.055);
+      if (bar === 3 || bar === 7) breath(dest, t + 0.68, 390, 1680, 1.22, 0.033, 0.69, 0.81, -0.38);
+    }
+
+    // Alternate harp hands in the gaps between phrases. Chimes answer the
+    // quieter middle section before the flute returns an octave above the horn.
+    const pick = (middle ? [1, 3, 4, 2, 3, 0] : [1, 2, 4, 3, 2, 4])[i];
+    if (pick) {
+      const f = hz(chord[pick]),
+        pan = i % 2 ? 0.31 : -0.32;
+      tone(dest, t, 'wood', f * 1.002, 0.94, i % 3 ? 0.071 : 0.102, f, 0.009, pan);
+      tone(dest, t, 'sine', f * 2, 0.35, 0.025, f * 1.995, 0.006, pan);
+    }
+    if ((middle && i === 4) || (bar === 3 && i === 5)) glass(dest, t, chord[4] + 12, 0.054, -0.42);
+    if ((bar === 0 || bar === 8) && !i) bell(dest, t, 74, 1.54, 0.073, -0.24);
+    const n = line[i];
+    if (n) {
+      const next = line.slice(i + 1).findIndex(Boolean);
+      const beats = next === -1 ? Math.min(6 - i, 3.4) : next + 1;
+      const len = dt * (beats + 0.55),
+        f = hz(n);
+      tone(
+        dest,
+        t + 0.016,
+        middle ? 'horn' : 'flute',
+        f,
+        len,
+        middle ? 0.092 : 0.103,
+        f,
+        0.058,
+        0.17,
+        beats * dt * 0.51
+      );
+      if (reprise) tone(dest, t, 'horn', f / 2, len, 0.068, f / 2, 0.079, -0.23, beats * dt * 0.42);
+    }
+    step++;
+    beatTime += dt;
+  }
   function scoreNote(t) {
+    if (area === menu) return menuBeat(t);
     if (combat && boss) return bossBeat(t);
     const song = scores[area],
       meter = song.pluck.length;
@@ -484,11 +636,12 @@ function orchestra() {
   }
   function sync() {
     if (!ctx || !bus) return;
-    const quiet = hidden || !(sfx || music);
+    const quiet = hidden || !(sfx || ui || music);
     clearTimeout(sleepTimer);
     smooth(bus.gate, quiet ? 0 : 1);
     smooth(bus.mix, music);
     smooth(bus.effects, sfx);
+    smooth(bus.panel, ui);
     if (!music || quiet) {
       clearInterval(timer);
       timer = null;
@@ -496,7 +649,7 @@ function orchestra() {
     if (quiet) {
       // Some engines report "suspended" until after the gesture callback.
       sleepTimer = setTimeout(() => {
-        if (!ctx || !bus || (!hidden && (sfx || music)) || ctx.state === 'closed') return;
+        if (!ctx || !bus || (!hidden && (sfx || ui || music)) || ctx.state === 'closed') return;
         for (const v of voices) {
           try {
             v.stop();
@@ -543,7 +696,7 @@ function orchestra() {
         globalThis.addEventListener?.('pageshow', visibility);
         hidden = !!globalThis.document?.hidden;
         sync();
-      } else if (ctx.state !== 'running' && !hidden && (sfx || music)) sync();
+      } else if (ctx.state !== 'running' && !hidden && (sfx || ui || music)) sync();
     } catch {
       ctx?.close?.().catch(() => {});
       ctx = null;
@@ -552,11 +705,14 @@ function orchestra() {
   }
   function configure(opts = {}) {
     sfx = volume(opts?.sfx, sfx);
+    // Older settings carry one effects slider for both categories.
+    ui = volume(opts?.ui, Number.isFinite(opts?.sfx) ? sfx : ui);
     music = volume(opts?.music, music);
     sync();
   }
   function scene(biomeIndex = 0, fighting = false, final = false) {
-    const next = Number.isInteger(biomeIndex) && scores[biomeIndex] ? biomeIndex : 0;
+    const next = Number.isInteger(biomeIndex) && biomeIndex >= 0 && biomeIndex <= menu ? biomeIndex : 0;
+    if (next === menu) fighting = final = false;
     const changed = area !== next || (combat && boss) !== !!(fighting && final);
     area = next;
     combat = !!fighting;
@@ -583,7 +739,8 @@ function orchestra() {
     if (name === 'phase' && combat && boss) phase = 1;
     // Permit a cue in the gesture that resumes the context. currentTime
     // remains stationary while suspended, so it is still heard on resume.
-    if (!ctx || !bus || !sfx || hidden || ctx.state === 'closed') return;
+    const control = uiCues.has(name);
+    if (!ctx || !bus || !(control ? ui : sfx) || hidden || ctx.state === 'closed') return;
     const t = ctx.currentTime + 0.006;
     const limit = fxLimits[name];
     if (t - (last.get(name) ?? -1) < (limit || cueLimits[name] || 0.04)) return;
@@ -597,7 +754,7 @@ function orchestra() {
       lastFx = t;
     }
     const e = Number.isInteger(elementId) && elementId >= 0 && elementId < 6 ? elementId : 0;
-    const dest = limit ? bus.skirmish : bus.fx;
+    const dest = control ? bus.controls : limit ? bus.skirmish : bus.fx;
     const sing = (a, b, len, v, dt = 0, shape = 'sine', rise = 0.005, pan = 0) =>
       tone(dest, t + dt, shape, a, len, v * scale, b, rise, pan);
     const air = (a, b, len, v, dt = 0, rise = 0.004, q = 0.8, pan = 0) =>
@@ -660,6 +817,15 @@ function orchestra() {
       }
     };
     switch (name) {
+      case 'uiTest':
+        tap(546, 0.083);
+        motif([74, 81], 0.061, 0.083, 0.258);
+        break;
+      case 'sfxTest':
+        air(550, 2080, 0.131, 0.088, 0, 0.055);
+        thud(223, 0.102, 0.072);
+        sing(305, 189, 0.201, 0.059, 0.083, 'horn', 0.016);
+        break;
       case 'click':
         tap(625);
         break;

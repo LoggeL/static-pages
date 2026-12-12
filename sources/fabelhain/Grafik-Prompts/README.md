@@ -1,9 +1,11 @@
 # Grafiken
 
-Die Monster, Schauplätze, Gegenstände und Relikte entstanden mit der integrierten Bildgenerierung von ChatGPT. Die Textdateien in diesem Ordner dokumentieren die Prompts. Die 372 für das Spiel aufbereiteten Dateien liegen in `assets/`. Für einen Build genügt dieser Bestand. Die ursprünglichen großen Bildtafeln sind im Quellpaket nicht enthalten.
+Die Titelbilder, Monster, Schauplätze, Gegenstände und Relikte entstanden mit der integrierten Bildgenerierung von ChatGPT. Die Textdateien in diesem Ordner dokumentieren die Prompts. Die 375 für das Spiel aufbereiteten Dateien liegen in `assets/`. Für einen Build genügt dieser Bestand. Die ursprünglichen großen Bildtafeln sind im Quellpaket nicht enthalten.
 
 | Prompt | Ergebnis |
 | --- | --- |
+| `titelwald.txt` | Hauptmenü im Querformat mit Zundri, Quelli und Mooshorn, auf Basis ihrer Spielfiguren |
+| `titelhoch.txt` und `titeltal.txt` | Titelbilder für Hochformat und kompakte Querformate, mit `titelwald` als Vorlage |
 | `hain.txt` | Smaragdforst, `hain.webp` |
 | `klippe.txt` und `mond.txt` | Glutklippen und Mondgarten, mit dem Smaragdforst als Vorlage für Perspektive und Bildaufbau |
 | `linge1.txt` bis `linge4.txt` | Je sechs Basisformen, geordnet nach Preis von 1 bis 4 Gold. Die erste Tafel gab den Zeichenstil vor. |

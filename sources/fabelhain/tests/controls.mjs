@@ -43,6 +43,14 @@ async function test(browser, width, height, touch = false) {
     if (touch) await a.tap();
     else await a.click();
   };
+  const resume = async () => {
+    await page.locator('#entry').waitFor({ state: 'hidden' });
+    const title = page.locator('#title-screen');
+    await click('resume', null, title);
+    await title.waitFor({ state: 'hidden' });
+    await page.locator('#stage').waitFor();
+  };
+  const settingsTab = (name) => click('settings-tab', name, modal);
   const cell = async (n) => {
     const [x, y] = await spot(page, n);
     if (touch) await page.touchscreen.tap(x, y);
@@ -63,7 +71,7 @@ async function test(browser, width, height, touch = false) {
   };
   try {
     await page.goto(pageURL);
-    await page.locator('#entry').waitFor({ state: 'hidden' });
+    await resume();
     const init = await state(page);
     assert.ok(validSave(init));
     await cell(29);
@@ -114,7 +122,7 @@ async function test(browser, width, height, touch = false) {
     await click('buy', 4);
     assert.deepEqual((await state(page)).shop, [3, 7, null, 4, null]);
     await page.reload();
-    await page.locator('#entry').waitFor({ state: 'hidden' });
+    await resume();
     assert.equal((await state(page)).merges, 1);
     assert.equal((await state(page)).locked, true);
     await click('fight');
@@ -164,22 +172,25 @@ async function test(browser, width, height, touch = false) {
     await click('back');
     await click('options');
     await panel('Einstellungen');
-    await click('toggle', 'values');
+    await settingsTab('display');
+    await click('toggle', 'values', modal);
     assert.equal((await config(page)).values, false);
-    await click('toggle', 'values');
+    await click('toggle', 'values', modal);
     assert.equal((await config(page)).values, true);
-    await click('toggle', 'reduce');
-    await click('toggle', 'mute');
+    await click('toggle', 'reduce', modal);
+    await settingsTab('audio');
+    await click('toggle', 'mute', modal);
     assert.equal((await config(page)).mute, true);
     const before = await state(page);
-    await click('files');
+    await settingsTab('save');
+    await click('files', null, modal);
     await panel('Spielstand');
     const [download] = await Promise.all([page.waitForEvent('download'), click('download')]);
     assert.equal(download.suggestedFilename(), 'Fabelhain-Welle-2.json');
     const bytes = await readFile(await download.path());
     assert.deepEqual(JSON.parse(bytes).run, before);
     await click('back');
-    await click('new');
+    await click('new', null, modal);
     await panel('Neue Reise');
     await click('mode', 0);
     await click('starter', 2);
@@ -192,7 +203,8 @@ async function test(browser, width, height, touch = false) {
     assert.ok(validSave(restart));
     assert.equal(restart.relics.length, 0);
     await click('options');
-    await click('files');
+    await settingsTab('save');
+    await click('files', null, modal);
     const choose = async (buffer) => {
       const [file] = await Promise.all([page.waitForEvent('filechooser'), click('upload')]);
       await file.setFiles({ name: 'Fabelhain.json', mimeType: 'application/json', buffer });
@@ -210,7 +222,7 @@ async function test(browser, width, height, touch = false) {
     await click('restore');
     assert.deepEqual(await state(page), before);
     await page.reload();
-    await page.locator('#entry').waitFor({ state: 'hidden' });
+    await resume();
     assert.deepEqual(await state(page), before);
     assert.equal((await config(page)).values, true);
     assert.equal(await modal.isVisible(), false);

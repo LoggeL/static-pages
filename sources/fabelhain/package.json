@@ -1,6 +1,6 @@
 {
   "name": "fabelhain",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Ein lokaler PvE-Autobattler für den Browser.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -10,7 +10,8 @@
     "expedition": "node tests/expedition.mjs",
     "smoke": "node tests/browser.mjs",
     "content": "node tests/content.mjs",
-    "controls": "node tests/controls.mjs"
+    "controls": "node tests/controls.mjs",
+    "menu": "node tests/menu.mjs"
   },
   "type": "module",
   "devDependencies": {

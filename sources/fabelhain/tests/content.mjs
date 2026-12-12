@@ -37,13 +37,16 @@ async function check(browser, mobile) {
   const panel = page.locator('#modal');
   const inside = (a, v) => click(a, v, panel);
   const back = () => inside('back');
-  const wait = async () => {
+  const resume = async () => {
     await page.locator('#entry').waitFor({ state: 'hidden' });
+    const title = page.locator('#title-screen');
+    await click('resume', null, title);
+    await title.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.querySelector('#forest')?.naturalWidth > 0);
     await page.evaluate(() => document.fonts.ready);
   };
   await page.goto(addr, { waitUntil: 'domcontentloaded' });
-  await wait();
+  await resume();
   const name = browser.browserType().name() + ' ' + (mobile ? 'Touch' : 'Maus');
   const initial = await read(page);
   assert.equal(initial.v, 2);
@@ -91,7 +94,7 @@ async function check(browser, mobile) {
   await back();
   const saved = await read(page);
   await page.reload();
-  await wait();
+  await resume();
   assert.deepEqual(await read(page), saved);
   await click('speed', 3);
   for (const index of mobile ? [19, 29] : [4, 9, 14, 19, 24, 29]) {

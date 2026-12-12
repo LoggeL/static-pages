@@ -1092,14 +1092,6 @@
   left: calc(100% - 1.15em);
   background: linear-gradient(#fff8c7, #ffc65e);
 }
-.sheet .settings .muted {
-  margin: 1em auto 0;
-  max-width: 27em;
-  text-align: center;
-}
-.sheet .settings .footer-actions + .footer-actions {
-  margin-top: 0.72em;
-}
 .sheet .file-error {
   margin-top: 0.85em;
   color: #ffb5a9;

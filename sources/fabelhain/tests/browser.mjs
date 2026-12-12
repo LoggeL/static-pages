@@ -37,9 +37,16 @@ function controls(page) {
     assert.equal(s.phase, expected);
     return s;
   }
+  async function reloadAndResume() {
+    await page.reload();
+    await page.locator('#entry').waitFor({ state: 'hidden' });
+    const title = page.locator('#title-screen');
+    await title.locator('button[data-act="resume"]').click();
+    await title.waitFor({ state: 'hidden' });
+  }
   async function start() {
     await page.evaluate(([key, run]) => localStorage.setItem(key, JSON.stringify(run)), [runKey, initial]);
-    await page.reload();
+    await reloadAndResume();
     const s = await phase('prep');
     assert.equal(s.seed, fixture.seed);
     assert.equal(s.wave, 0);
@@ -49,7 +56,7 @@ function controls(page) {
     await page.waitForFunction(() => document.querySelector('#forest')?.naturalWidth > 0);
   }
   async function reload(s) {
-    await page.reload();
+    await reloadAndResume();
     assert.deepEqual(await phase(s.phase), s, 'Das Laden hat den Stand oder die Belohnung verändert.');
   }
   async function play(expected, skip = true) {
@@ -173,7 +180,9 @@ async function check(engine) {
       if (/^https?:/.test(req.url())) errors.push('Externer Zugriff ' + req.url());
     });
     await page.goto(pathToFileURL(file).href);
-    await controls(page).button('fight').waitFor();
+    // The first journey is seeded before entering the game.
+    await page.locator('#entry').waitFor({ state: 'hidden' });
+    await page.locator('#title-screen').waitFor();
     await victory(page);
     console.log(label + ' · Kampagne, Belohnungen, Endlosmodus und Neuladen bestanden');
     await defeat(page);

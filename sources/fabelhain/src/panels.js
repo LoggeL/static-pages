@@ -1,3 +1,7 @@
+import { config, keyPrompt, resetPrompt } from './settings.js';
+import { duelPicker } from './duels.js';
+import { KEY_BINDINGS } from './keys.js';
+import { shortcut } from './preferences.js';
 import { forge, gearImg } from './forge.js';
 import { ITEMS } from './gear.js';
 import { inspectFighter } from './combat.js';
@@ -186,16 +190,8 @@ function how(s, page) {
  <div>${relicImg(2)}<p><b>Belohnungen</b>Nach bestimmten Wellen kannst du ein Monster anwerben oder ein Relikt auswählen. Ein Relikt wirkt bis zum Ende der Reise.</p></div></div>`,
     `<p class="intro">Kaufe mit einem Klick auf eine Karte. Neue Monster ziehen direkt aufs Feld, wenn Platz ist. Weitere Exemplare gehen zuerst auf die Bank. Ein Rechtsklick oder das Info-Symbol zeigt die Werte.</p>
  <div class="keys">${[
-   ['Leertaste', 'Kampf starten, pausieren oder fortsetzen'],
+   ...KEY_BINDINGS.map(({ action, label }) => [shortcut(options.keys, action), label]),
    ['1 bis 5', 'Monster im Shop kaufen'],
-   ['D', 'Shop erneuern'],
-   ['F', '4 EP kaufen oder das Team trainieren'],
-   ['I', 'Schmiede öffnen'],
-   ['L', 'Angebot sperren oder freigeben'],
-   ['E', 'Ausgewähltes Monster verkaufen'],
-   ['Z', 'Letzte Aktion rückgängig machen'],
-   ['B', 'Monsterbuch öffnen'],
-   ['M', 'Ton umschalten'],
    ['Esc', 'Fenster schließen oder Auswahl lösen'],
  ]
    .map(([key, text]) => `<div><kbd>${key}</kbd>${text}</div>`)
@@ -214,51 +210,42 @@ function how(s, page) {
   ];
   return `<div class="tabs help-tabs">${topics.map((x, i) => button('topic', x, 'chip ' + (page === i ? 'current' : ''), i)).join('')}</div>${sections[page]}`;
 }
-export function config(s, saved, battle) {
-  const adjust = (type, label, icon) =>
-    `<label class="volume">${I(icon)}<span>${label}</span><input type="range" min="0" max="100" step="1" value="${options[type]}" name="${type}"><output>${options[type]} %</output></label>`;
-  const toggle = (type, label, on) =>
-    button(
-      'toggle',
-      label + `<span class="switch"></span>`,
-      'config-line',
-      type,
-      'aria-pressed="' + on + '"'
-    );
-  const full = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-  return `<div class="settings">
- ${adjust('music', 'Musik', 'music') + adjust('sfx', 'Effekte', 'speaker')}
- ${toggle('mute', 'Stumm', options.mute)}${toggle('reduce', 'Weniger Bewegung', options.reduce)}${toggle('values', 'Lebenspunkte einblenden', options.values)}
- ${full ? toggle('full', 'Vollbild', !!(document.fullscreenElement || document.webkitFullscreenElement)) : ''}
- <p class="muted">${saved ? 'Dein Spielstand wird nach jeder Aktion in diesem Browser gesichert.' : 'Dieser Browser blockiert das Speichern. Beim Schließen geht der Spielstand verloren.'}</p>
- <div class="footer-actions">${button('help', I('help') + ' Regeln')}${button('book', I('book') + ' Monsterbuch')}</div>
- ${!battle ? `<div class="footer-actions">${button('files', I('bag') + ' Spielstand')}${button('new', I('restart') + ' Neue Reise')}</div>` : '<p class="muted">Zwischen den Kämpfen kannst du eine neue Reise starten oder einen Spielstand laden.</p>'}
- </div>`;
-}
-function filePanel(state, confirm = false, invalid = false) {
+function filePanel(state, confirm = false, invalid = false, hasRun = true) {
+  const err = invalid
+    ? '<p role="alert" class="file-error">Diese Datei ist kein gültiger Fabelhain-Spielstand. Deine Reise bleibt unverändert.</p>'
+    : '';
+  const input = '<input id="save-file" type="file" accept=".json,application/json" hidden>';
+  const upload = button('upload', I('upload') + ' Datei laden');
+  if (!hasRun && !confirm)
+    return `<p class="intro">Du hast noch keine Reise begonnen. Hier kannst du einen Fabelhain-Spielstand als JSON-Datei laden.</p>${err}<div class="footer-actions">${upload}</div>${input}`;
+  const canExport = state.phase === 'prep';
   const travel = BIOMES[waveAt(state.wave).biome];
   const board = G.active(state),
     team = board.length ? board : state.roster;
   const description = confirm
-    ? 'Beim Laden wird die aktuelle Reise ersetzt. Alle entdeckten Monster und die jeweils besten Rekorde bleiben erhalten.'
-    : 'Speichere deine Reise mit Monsterbuch und Rekorden als Datei. Du kannst sie in einem anderen Browser oder auf einem anderen Gerät laden.';
+    ? (hasRun ? 'Beim Laden wird die aktuelle Reise ersetzt. ' : '') +
+      'Alle entdeckten Monster und die jeweils besten Rekorde bleiben erhalten.'
+    : !canExport
+      ? 'Eine Reise kannst du in der Vorbereitung exportieren. Hier kannst du jederzeit einen Spielstand laden.'
+      : 'Speichere deine Reise mit Monsterbuch und Rekorden als Datei. Du kannst sie in einem anderen Browser oder auf einem anderen Gerät laden.';
   const actions = confirm
-    ? button('back', 'Abbrechen') + button('restore', I('check') + ' Reise ersetzen', 'gold')
-    : button('download', I('download') + ' Exportieren') + button('upload', I('upload') + ' Datei laden');
+    ? button('back', 'Abbrechen') +
+      button('restore', I('check') + (hasRun ? ' Reise ersetzen' : ' Reise laden'), 'gold')
+    : (canExport ? button('download', I('download') + ' Exportieren') : '') + upload;
   return `${kicker(MODES[state.mode].name + ' · ' + travel.name + ' · Welle ' + (state.wave + 1))}
   <div class="final-art" style="--image:url(${url(travel.key)})">${team.map((u) => img(u.id, u.star)).join('')}</div>
   <div class="outcome"><span>${hearts(state)}</span><span>${money(state.gold)}</span><span>Stufe ${state.level}</span></div>
   <p class="intro">${description}</p>
-  ${invalid ? '<p role="alert" class="file-error">Diese Datei ist kein gültiger Fabelhain-Spielstand. Deine Reise bleibt unverändert.</p>' : ''}
+  ${err}
   <div class="footer-actions">${actions}</div>
-  ${confirm ? '' : '<input id="save-file" type="file" accept=".json,application/json" hidden>'}`;
+  ${confirm ? '' : input}`;
 }
-function start(s, mode, starter) {
+function start(s, mode, starter, hasRun) {
   return `<p class="intro">Wähle dein Startteam und die Schwierigkeit für 15 Wellen. Nach dem Finale kannst du endlos weiterspielen.</p><div class="modes">
- ${MODES.map((m, i) => button('mode', `<b>${m.name}</b><span>${I('heart').repeat(m.hearts)}</span><small>Rekord · ${journal.best[i]} Siege</small>`, 'mode ' + (i === mode ? 'current' : ''), i)).join('')}</div>
+ ${MODES.map((m, i) => button('mode', `<b>${m.name}</b><span>${I('heart').repeat(m.hearts)}</span><small>Rekord · ${journal.best[i]} Siege</small>`, 'mode ' + (i === mode ? 'current' : ''), i, `aria-pressed="${i === mode}"`)).join('')}</div>
  <p class="muted foot">${MODES[mode].desc}</p>
- <div class="modes starters">${G.STARTS.map((a, i) => button('starter', `<span>${a.units.map((id) => img(id)).join('')}</span><b>${a.name}</b>`, 'mode ' + (i === starter ? 'current' : ''), i)).join('')}</div>
- <p class="muted foot">${s.phase === 'prep' ? 'Die laufende Reise wird ersetzt. ' : ''}Dein Monsterbuch und deine Rekorde bleiben erhalten.</p>
+ <div class="modes starters">${G.STARTS.map((a, i) => button('starter', `<span>${a.units.map((id) => img(id)).join('')}</span><b>${a.name}</b>`, 'mode ' + (i === starter ? 'current' : ''), i, `aria-pressed="${i === starter}"`)).join('')}</div>
+ <p class="muted foot">${hasRun && s.phase !== 'defeat' ? 'Die laufende Reise wird ersetzt. ' : ''}Dein Monsterbuch und deine Rekorde bleiben erhalten.</p>
  ${button('restart', I('play') + ' Reise beginnen', 'gold center-btn')}`;
 }
 export function stats(s, enemy = false, metric = 0, last = s.last) {
@@ -365,7 +352,14 @@ export function results(s) {
     'result ' + (loot ? 'wide ' : '') + (end ? 'final ' : '') + (won ? 'win' : 'loss'),
     false,
     desc
-  ).replace('<header>', '<header><div class="result-badge">' + badge + '</div>');
+  ).replace(
+    '<header>',
+    '<header>' +
+      button('home', I('house'), 'result-home', undefined, 'aria-label="Hauptmenü" title="Hauptmenü"') +
+      '<div class="result-badge">' +
+      badge +
+      '</div>'
+  );
 }
 export function dialog(view, s, units, battle, saved, back) {
   const { key, v = 0, star = 1 } = view;
@@ -411,7 +405,7 @@ export function dialog(view, s, units, battle, saved, back) {
       html = `<div class="trial-cover" style="--image:url(${url(BIOMES[w.biome].key)})">${img(id)}<div>${kicker('Welle ' + (v + 1))}<h3>${C[id].name}</h3>${a.win ? 'Sieg' : 'Niederlage'} nach ${(a.time / 1000).toFixed(1).replace('.', ',')} Sekunden</div></div>
        <p class="intro">Dein Team und dein Spielstand bleiben unverändert.</p>
        <div class="footer-actions">${button('trial-map', I('flag') + ' Boss wählen', 'steel', v)}${button('trial-stats', I('stats') + ' Bericht')}</div>
-       ${button('back', I('right') + ' Zurück zur Reise', 'gold center-btn')}`;
+       ${button('back', I('right') + (view.home ? ' Zum Hauptmenü' : ' Zurück zur Reise'), 'gold center-btn')}`;
       break;
     }
     case 'inspect': {
@@ -430,15 +424,40 @@ export function dialog(view, s, units, battle, saved, back) {
       break;
     case 'options':
       name = 'Einstellungen';
-      html = config(s, saved, battle);
+      cls = 'preferences';
+      html = config(view, s, saved, battle);
       break;
+    case 'duels':
+      name = 'Bossarena';
+      cls = 'wide duel-picker';
+      html = duelPicker();
+      break;
+    case 'reset-options':
+    case 'reset-keys':
+      name = 'Standardwerte wiederherstellen?';
+      html = resetPrompt(key === 'reset-keys');
+      break;
+    case 'rebind':
+      name = 'Taste ändern';
+      html = keyPrompt(v);
+      cls = 'compact';
+      break;
+    case 'confirm-sell': {
+      const u = G.byUid(s, v);
+      if (!u) return '';
+      name = C[u.id].name + ' verkaufen?';
+      cls = 'compact';
+      html = `<p class="intro">Du bekommst ${money(G.saleValue(u))}.${u.gear.length ? ' Die Ausrüstung wandert zurück in deine Tasche.' : ''}</p>
+      <div class="footer-actions">${button('back', 'Abbrechen')}${button('accept-sell', 'Verkaufen ' + money(G.saleValue(u)), 'gold', v)}</div>`;
+      break;
+    }
     case 'files':
       name = 'Spielstand';
-      html = filePanel(s, false, view.invalid);
+      html = filePanel(s, false, view.invalid, view.hasRun);
       break;
     case 'restore':
       name = 'Spielstand laden?';
-      html = filePanel(view.incoming.run, true);
+      html = filePanel(view.incoming.run, true, false, view.hasRun);
       break;
     case 'team':
       name = 'Aufstellung';
@@ -447,7 +466,7 @@ export function dialog(view, s, units, battle, saved, back) {
       break;
     case 'new':
       name = 'Neue Reise';
-      html = start(s, view.mode, view.starter);
+      html = start(s, view.mode, view.starter, view.hasRun);
       cls = 'wide';
       break;
     case 'help':

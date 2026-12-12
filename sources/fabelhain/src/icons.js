@@ -173,6 +173,12 @@ const art = {
   heal: solid(cross),
 };
 const strokes = {
+  house: 'M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5',
+  sliders: 'M3 5.5h8m4 0h6M3 12h3m4 0h11M3 18.5h11m4 0h3M11 3.5h4v4h-4Zm-5 6.5h4v4H6Zm8 6.5h4v4h-4Z',
+  keys: 'M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 4h.15m3.85 0h.15m3.85 0h.15m3.85 0h.15M6 12h.15m3.85 0h.15m3.85 0h.15m3.85 0h.15M8 16h8',
+  save: 'M4 3h12l5 5v13H3V3h1Zm3 0v7h9V3m-9 18v-7h10v7',
+  screen: 'M3 4h18a1 1 0 0 1 1 1v11H2V5a1 1 0 0 1 1-1Zm9 12v4m-5 0h10',
+  compass: 'M12 2a10 10 0 1 0 .01 0M16.5 7.5l-3 6-6 3 3-6 6-3Z',
   download: 'M4 16v5h16v-5M12 3v13M6 10l6 6 6-6',
   upload: 'M4 16v5h16v-5M12 16V3M6 9l6-6 6 6',
   refresh: 'M21 10a9 9 0 0 0-16-4L3 8m0-5v5h5m-5 6a9 9 0 0 0 16 4l2-2m0 5v-5h-5',

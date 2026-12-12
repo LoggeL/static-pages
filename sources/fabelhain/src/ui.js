@@ -16,6 +16,7 @@ import {
 } from './data.js';
 import * as G from './game.js';
 import { options } from './storage.js';
+import { shortcut } from './preferences.js';
 import { gearImg } from './forge.js';
 import { ITEMS } from './gear.js';
 import { inspectFighter } from './combat.js';
@@ -82,7 +83,7 @@ function kit(s) {
   return `<section class="panel toolkit">
   <button class="panel-title" data-act="forge">${I('bag')}Schmiede</button>
   ${items.length ? `<div class="quick-grid q${items.length}">${gears}${items.length > 6 ? `<button class="quick-item more" data-act="forge">+${items.length - limit}</button>` : ''}</div>` : '<div class="kit-empty">Tasche leer</div>'}
-  <button class="steel kit-open" data-act="forge" data-hint="Ausrüsten und kombinieren (I)">${items.length ? 'Ausrüsten' : 'Öffnen'} ${I('right')}</button>
+  <button class="steel kit-open" data-act="forge" data-hint="Ausrüsten und kombinieren (${shortcut(options.keys, 'forge')})">${items.length ? 'Ausrüsten' : 'Öffnen'} ${I('right')}</button>
   ${
     s.relics.length
       ? `<button data-act="relics" class="kit-relics" aria-label="${s.relics.length} Relikte">
@@ -137,7 +138,7 @@ export function bench(s, selected, undo, battle = false) {
   const count = G.active(s).length;
   $('bench').innerHTML =
     `<div class="team-box"><button data-act="team" class="team" aria-label="Dein Team, ${count} von ${G.cap(s)}">${I('team')}<span>Team</span> <b>${count}<em>/${G.cap(s)}</em></b></button>
- ${undo && !battle ? iconBtn('undo', 'undo', 'Rückgängig (Z)', 'undo') : ''}</div>
+ ${undo && !battle ? iconBtn('undo', 'undo', 'Rückgängig (' + shortcut(options.keys, 'undo') + ')', 'undo') : ''}</div>
  <div class="bench-row" aria-label="Bank">${Array.from({ length: SLOTS }, (_, i) => {
    const pos = i + FIELD,
      u = G.find(s, pos);
@@ -168,11 +169,11 @@ export function shop(s) {
   <button class="wealth" data-act="income" data-hint="Gold und Zinsen">${money(s.gold)}<span class="gain">+${G.income(s)}</span></button>
   <button class="level" data-act="odds" aria-label="Stufe ${s.level} · Chancen im Shop">
    <span>Stufe ${s.level}</span><small>${need ? s.xp + ' / ' + need + ' EP' : '+' + training(s) + ' %'}</small><div class="meter"><i style="width:${bar}%"></i></div></button>
-  <button class="xp-btn steel" data-act="xp" data-hint="${need ? '4 EP kaufen (F)' : 'Training · +3 % LP und Angriff (F)'}" aria-disabled="${s.gold < 4}">${I(need ? 'xp' : 'up')}<span>${need ? '+4 EP' : 'Training'}</span>${money(4)}</button>
+  <button class="xp-btn steel" data-act="xp" data-hint="${need ? '4 EP kaufen' : 'Training · +3 % LP und Angriff'} (${shortcut(options.keys, 'xp')})" aria-disabled="${s.gold < 4}">${I(need ? 'xp' : 'up')}<span>${need ? '+4 EP' : 'Training'}</span>${money(4)}</button>
  </div>
  <div class="market" aria-label="Monster kaufen">${s.shop.map((id, i) => shopCard(s, id, i)).join('')}</div>
  <div class="action-box">
-  <div class="shop-controls"><button class="steel re-roll" data-act="roll" data-hint="Shop erneuern (D)" aria-disabled="${s.gold < n}">${I('refresh')}<span>Erneuern</span> ${n ? money(n) : '<b>Gratis</b>'}</button>
+  <div class="shop-controls"><button class="steel re-roll" data-act="roll" data-hint="Shop erneuern (${shortcut(options.keys, 'roll')})" aria-disabled="${s.gold < n}">${I('refresh')}<span>Erneuern</span> ${n ? money(n) : '<b>Gratis</b>'}</button>
   ${iconBtn(s.locked ? 'lock' : 'unlock', 'lock', s.locked ? 'Shop entsperren' : 'Angebot für die nächste Welle behalten', 'steel locker', `aria-pressed="${s.locked}"`)}</div>
   <button class="gold fight" data-act="fight" aria-disabled="${!squad.length}">${I('play')}Kampf starten</button>
  </div>`;

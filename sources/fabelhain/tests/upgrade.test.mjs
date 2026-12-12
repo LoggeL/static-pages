@@ -169,7 +169,13 @@ function browserStore(t, old) {
   return async () => {
     const store = await import(`../src/storage.js?upgrade=${++page}`);
     assert.deepEqual([...db.keys()], [key, meta, config]);
-    assert.deepEqual(store.options, options);
+    for (const [k, v] of Object.entries(options)) assert.equal(store.options[k], v);
+    assert.equal(store.options.ui, options.sfx);
+    // Older versions have no explicit default team or difficulty. Fall back
+    // to the current journey, which can change across simulated reloads.
+    const current = JSON.parse(db.get(key));
+    assert.equal(store.options.mode, current.mode);
+    assert.equal(store.options.starter, current.starter);
     assert.deepEqual(store.journal, JSON.parse(db.get(meta)));
     return store;
   };

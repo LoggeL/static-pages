@@ -31,7 +31,7 @@ export function bossScene(b, wave, trial) {
    <div id="boss-cast" hidden><span>${I('spark')}<b></b></span></div>
  </button>
  ${
-   options.reduce
+   options.reduce || !options.bossIntro || !b.intro
      ? ''
      : `<div id="arrival"><div class="banner">
    <div class="arrival-art"><i></i><img alt="" src="${url(sprite(u.id, u.star) + '_cast')}"></div>
@@ -39,6 +39,8 @@ export function bossScene(b, wave, trial) {
    <strong>${c.name}</strong><span>${epithets[b.biome]}</span></div>
  </div></div>`
  }`;
+  b.lastStage = undefined;
+  b.fallen = false;
   b.heroTitle = phaseNames(u.id);
   b.meter = root.firstElementChild;
   b.digits = $('boss-digits');

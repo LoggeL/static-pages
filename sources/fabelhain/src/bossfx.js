@@ -5,6 +5,8 @@ import { WIDTH } from './data.js';
 // Each design is drawn in local coordinates where one hex is 100 units wide.
 const { PI, cos, sin, abs } = Math;
 const TAU = PI * 2;
+const detailed = () => !options.reduce && options.particles !== false;
+const particleCount = (n) => (options.quality === 0 ? n * 0.45 : n);
 const sat = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => {
   x = sat(x);
@@ -160,7 +162,7 @@ function halo(g, pose, style, t, charge) {
   g.save();
   g.translate(pose.x, pose.y + pose.s * 0.06);
   g.scale(pose.s / 100, pose.s / 100);
-  const breath = options.reduce ? 0 : sin(t / 310);
+  const breath = sin(t / 310);
   glow(g, 0, -28, 65 + power * 7, 60 + power * 8, style.mid, 0.31 + 0.11 * power + 0.1 * charge);
   g.scale(1, 0.42);
   const r = 56 + power * 3 + charge * 6 + breath * 1.1;
@@ -180,12 +182,12 @@ function halo(g, pose, style, t, charge) {
     if (phase === 3) poly(g, [x + 7, -4, x + 14, 0, x + 7, 4, x + 9, 0], style.bright);
   }
   g.restore();
-  if (options.reduce || (phase < 2 && !charge)) return;
+  if (!detailed() || (phase < 2 && !charge)) return;
   // Embers lift from the boss's shoulders, more in each phase.
   g.save();
   g.translate(pose.cx, pose.cy);
   g.scale(pose.s / 100, pose.s / 100);
-  for (let i = 0; i < phase * 4 + charge * 4; i++) {
+  for (let i = 0; i < particleCount(phase * 4 + charge * 4); i++) {
     const u = (noise(i * 8) + t / (1200 + noise(i) * 700)) % 1;
     const x = (i % 2 ? 1 : -1) * (29 + noise(i + 9) * 29 + 6 * cos(6 * u + i));
     const y = 43 - u * (78 + power * 14);
@@ -273,7 +275,7 @@ function transition(g, pose, c, p, death, front) {
     }
   } else {
     // Edge fragments move ballistically after the release.
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < particleCount(28); i++) {
       const theta = i * 2.39996;
       const radius = 45 + out(p) * 85 * (0.35 + noise(i * 8) * 0.72);
       const x = cos(theta) * radius,
@@ -314,7 +316,7 @@ function target(arena, cell, c, q, impact) {
     glow(g, 0, 0, d * 0.37, step * 0.35, c.bright, 0.72);
     if (hit) glow(g, 0, 0, d * 0.61, step * 0.85, c.hot, hit);
     // Keep an unambiguous element symbol even with particle motion disabled.
-    if (options.reduce) icon(g, c, 0, 0, d * 0.013);
+    if (!detailed()) icon(g, c, 0, 0, d * 0.013);
   } else {
     g.scale(d / 100, d / 100);
     glow(g, 0, 0, 48, (step / d) * 52, c.mid, 0.47 + 0.43 * q);
@@ -398,7 +400,7 @@ function roots(g, c, cell, q, impact, front) {
     tendril(g, 29, 11, 0.65, rise * (0.43 + 0.28 * noise(k * 5)), true, c);
     glow(g, 18, 8, 21, 6, c.bright, 0.59);
     g.restore();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < particleCount(6); i++) {
       const dx = noise(k + i * 4.12) * 2 - 1;
       const x = dx * (19 + 45 * q) + sin(q * 10 + i) * 4;
       const y = 9 + q * q * 177 - q * (98 + noise(k * 19 - i) * 146);
@@ -451,7 +453,7 @@ function ember(g, c, cell, q, impact, front) {
     oval(g, -2, 0, 32, 8, c.hot + '55');
     g.restore();
   }
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < particleCount(10); i++) {
     const life = (q * 1.35 + noise(k + i)) % 1;
     const x = impact
       ? 34 * sin(i * 2.59 + k) + sin(4.1 * life + i) * 13
@@ -475,7 +477,7 @@ function meteor(g, c, cell, q, impact, front) {
     const l = 95 + 156 * t;
     poly(g, [-11, 0, -15, -l, 15, -l, 11, 0], grad(g, 0, 0, 0, -l, c.bright, c.mid + '68', c.low + '00'));
     poly(g, [-6, 0, -2, -l, 0, 0], grad(g, 0, 0, 0, -l, c.hot, c.hot + '00'));
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < particleCount(7); i++) {
       const y = -(0.13 + ((noise(i + cell.pos) + t * 1.7) % 0.9)) * l;
       glint(g, sin(i * 93) * 28, y, 3 + 6 * noise(i), i % 2 ? c.bright : c.hot);
     }
@@ -584,14 +586,14 @@ function surf(g, c, targets, d, q, impact, front) {
         g.lineTo(x, y);
       }
       paint(g, c.hot, 2);
-      for (let j = 0; j < 24; j++) {
+      for (let j = 0; j < particleCount(24); j++) {
         const x = (length * (noise(j + 99 * k) + sweep)) % length;
         const y = level + noise(j) * 9;
         oval(g, x, y, 4 + noise(j + k) * 13, 1.2, c.bright + '9f');
       }
       g.restore();
     }
-    for (let j = 0; j < 70; j++) {
+    for (let j = 0; j < particleCount(70); j++) {
       const n = k * 97 + j;
       const x = noise(n) * length;
       const life = (q * 1.39 + noise(n + 528)) % 1;
@@ -748,7 +750,7 @@ function fracture(g, c, cell, q, impact, front) {
   } else if (impact) {
     const lift = smooth((1 - q) * 5);
     spire(g, c, bias * 21, 8, 0.56, (0.2 + 0.13 * noise(k * 5)) * lift, bias * 0.46);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < particleCount(5); i++) {
       const v = noise(k + i * 7);
       const x = (2 * v - 1) * (15 + 57 * q),
         y = 11 + q * q * 168 - q * (105 + 124 * noise(k * 19 - i));
@@ -816,10 +818,10 @@ function zone(arena, ev, ago, front, poses) {
   if (!targets.length) return;
   g.save();
   // Every area hits at q=0 and once more at q=.75. Keep it marked between pulses.
-  if (!options.reduce) g.globalAlpha *= impact ? smooth((1 - q) * 6) : smooth(q * 11);
+  if (detailed()) g.globalAlpha *= impact ? smooth((1 - q) * 6) : smooth(q * 11);
   if (!front) for (const cell of targets) target(arena, cell, style, q, impact);
   const draw = impacts[ev.kind];
-  if (!options.reduce && draw) {
+  if (detailed() && draw) {
     if (!front && impact && (ev.kind === 'roots' || ev.kind === 'quake')) groundPulse(arena, ev, style, q);
     if (ev.kind === 'tide') draw(g, style, targets, d, q, impact, front);
     if (ev.kind === 'storm' && front) connectChain(g, style, targets, d, q, impact);
@@ -867,7 +869,7 @@ function draw(arena, battle, poses, front) {
   g.lineJoin = 'round';
   g.lineCap = 'round';
   if (!front) {
-    if (!options.reduce) vignette(arena, events, time);
+    if (detailed()) vignette(arena, events, time);
     for (const pose of poses.values()) {
       const style = magic[pose.u.id];
       if (!style || !pose.u.hp) continue;
@@ -875,7 +877,7 @@ function draw(arena, battle, poses, front) {
         (e) => e.a === pose.u.uid && e.type === 'hazard' && time >= e.t && time < e.t + e.duration
       );
       const charge = !charging ? 0 : options.reduce ? 1 : (time - charging.t) / charging.duration;
-      halo(g, pose, style, options.reduce ? 0 : time, charge);
+      halo(g, pose, style, detailed() ? time : 0, charge);
     }
   }
   for (const ev of events) {
@@ -886,7 +888,7 @@ function draw(arena, battle, poses, front) {
       if (ev.type === 'hazard' && time >= battle.report?.time) continue;
       zone(arena, ev, ago, front, poses);
     }
-    if (!options.reduce && (ev.type === 'phase' || ev.type === 'death')) {
+    if (detailed() && (ev.type === 'phase' || ev.type === 'death')) {
       const pose = poses.get(ev.a),
         c = pose && magic[pose.u.id];
       if (!c) continue;

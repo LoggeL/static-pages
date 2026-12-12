@@ -1,4 +1,5 @@
 import { fresh, validSave, upgradeRun } from './game.js';
+import { preferences } from './preferences.js';
 const KEY = 'fabelhain-run-1',
   META = 'fabelhain-book-1',
   CONFIG = 'fabelhain-options-1';
@@ -18,26 +19,24 @@ function save(key, data) {
   }
 }
 export const seed = () => crypto.getRandomValues(new Uint32Array(1))[0] || 97651;
-export function load() {
+export function loadSaved() {
   try {
     const current = upgradeRun(read(KEY));
     if (validSave(current)) return current;
   } catch {}
-  return fresh(seed());
+  return null;
+}
+export function load() {
+  return loadSaved() ?? fresh(seed(), options.mode, options.starter);
 }
 export const saveRun = (s) => save(KEY, s);
 const num = (n, a, b, f) => (Number.isInteger(n) && n >= a && n <= b ? n : f);
-const conf = read(CONFIG) || {};
-export const options = {
-  music: num(conf.music, 0, 100, 18),
-  sfx: num(conf.sfx, 0, 100, 60),
-  speed: num(conf.speed, 1, 3, 1),
-  mute: !!conf.mute,
-  reduce:
-    conf.reduce === undefined ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : !!conf.reduce,
-  values: conf.values === undefined ? true : !!conf.values,
-};
-export const saveOptions = () => save(CONFIG, options);
+export const options = preferences(read(CONFIG), loadSaved() || {});
+export let preferencesSaved = true;
+export function saveOptions() {
+  preferencesSaved = save(CONFIG, options);
+  return preferencesSaved;
+}
 const meta = read(META) || {};
 export const journal = {
   found: Array.from({ length: 24 }, (_, i) => num(meta.found?.[i], 0, 3, 0)),

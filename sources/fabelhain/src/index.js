@@ -7,15 +7,23 @@ import { fighters, simulate } from './combat.js';
 import * as G from './game.js';
 import * as UI from './ui.js';
 import { results, dialog } from './panels.js';
+import { showTitle, syncTitleTools } from './title.js';
+import { preferences, audioLevels, validPreference } from './preferences.js';
+import { assignKey, actionFor, KEY_BINDINGS } from './keys.js';
 import { BIOMES, waveAt, training, CREATURES as C, RELICS, FIELD, HALF, traits, sprite } from './data.js';
 import { sound } from './sound.js';
 import { icon as I } from './icons.js';
 import { img, relicImg, $, clamp, preload } from './media.js';
-import { options, journal, load, saveRun, record, saveOptions, seed, mergeJournal } from './storage.js';
+import { options, journal, loadSaved, saveRun, record, saveOptions, seed, mergeJournal } from './storage.js';
 import { exportRun, readRun, maxBytes } from './transfer.js';
 
-let s = load(),
-  saved = false,
+const existing = loadSaved();
+let s = existing ?? G.fresh(seed(), options.mode, options.starter),
+  hasRun = !!existing,
+  saved = hasRun,
+  home = true,
+  parked = null,
+  raf = 0,
   units = [],
   sel = null,
   battle = null,
@@ -32,23 +40,24 @@ const arena = new Arena(),
   game = $('game'),
   tip = $('tip');
 const view = () => panels.at(-1),
-  active = () => s.phase === 'prep' && !battle,
+  active = () => !home && s.phase === 'prep' && !battle,
+  canImport = () => home || active(),
   paused = () => battle && (battle.paused || !modal.hidden);
 const $all = (key, node = document) => [...node.querySelectorAll(key)];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 function audio() {
-  sound.configure({
-    music: options.mute ? 0 : options.music / 100,
-    sfx: options.mute ? 0 : options.sfx / 100,
-  });
+  sound.configure(audioLevels(options, home));
+  document.body.classList.toggle('no-motes', !options.particles || !options.quality);
   document.body.classList.toggle('reduce', options.reduce);
 }
 function scene() {
+  if (home) return sound.scene(BIOMES.length, false, false);
   const w = waveAt(s.wave);
   sound.scene(w.biome, !!battle, w.boss);
 }
 function save() {
-  if (trial) return;
+  if (trial || home) return;
+  hasRun = true;
   saved = saveRun(s);
   record(s);
 }
@@ -76,27 +85,30 @@ function hideTip() {
   arena.highlight = null;
 }
 function showTip(key, html, anchor, placement = 'side', wait = 260) {
-  if (tipKey === key || !modal.hidden || gesture) return;
+  if (home || !options.hints || tipKey === key || !modal.hidden || gesture) return;
   hideTip();
   tipKey = key;
-  tipWait = setTimeout(() => {
-    if (tipKey !== key || !modal.hidden || gesture) return;
-    tip.innerHTML = html;
-    tip.hidden = false;
-    const box = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
-    const tw = tip.offsetWidth,
-      th = tip.offsetHeight;
-    const pad = 10;
-    let y = box.top + (box.height - th) / 2,
-      x = box.left + box.width + 14;
-    if (placement === 'side' && x + tw > innerWidth - pad) x = box.left - tw - 14;
-    else if (placement === 'up' || placement === 'down') {
-      x = box.left + (box.width - tw) / 2;
-      y = placement === 'up' ? box.top - th - 11 : box.top + box.height + 11;
-    }
-    tip.style.left = clamp(x, pad, Math.max(pad, innerWidth - tw - pad)) + 'px';
-    tip.style.top = clamp(y, pad, Math.max(pad, innerHeight - th - pad)) + 'px';
-  }, wait);
+  tipWait = setTimeout(
+    () => {
+      if (tipKey !== key || !modal.hidden || gesture) return;
+      tip.innerHTML = html;
+      tip.hidden = false;
+      const box = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+      const tw = tip.offsetWidth,
+        th = tip.offsetHeight;
+      const pad = 10;
+      let y = box.top + (box.height - th) / 2,
+        x = box.left + box.width + 14;
+      if (placement === 'side' && x + tw > innerWidth - pad) x = box.left - tw - 14;
+      else if (placement === 'up' || placement === 'down') {
+        x = box.left + (box.width - tw) / 2;
+        y = placement === 'up' ? box.top - th - 11 : box.top + box.height + 11;
+      }
+      tip.style.left = clamp(x, pad, Math.max(pad, innerWidth - tw - pad)) + 'px';
+      tip.style.top = clamp(y, pad, Math.max(pad, innerHeight - th - pad)) + 'px';
+    },
+    options.hints === 1 ? 0 : options.hints === 3 ? wait * 2 : wait
+  );
 }
 function hint(text, el) {
   showTip(
@@ -108,7 +120,7 @@ function hint(text, el) {
   );
 }
 function pointerHints(e) {
-  if (!modal.hidden || e.pointerType === 'touch' || gesture) return;
+  if (home || !modal.hidden || e.pointerType === 'touch' || gesture) return;
   const target = e.target;
   if (target !== $('arena')) {
     arena.hover = -1;
@@ -188,6 +200,7 @@ function pointerHints(e) {
 }
 function render() {
   hideTip();
+  if (home) return showTitle(s, hasRun, !!parked);
   units = fighters(s);
   arena.selected = sel;
   arena.hover = -1;
@@ -199,7 +212,11 @@ function render() {
   UI.right(s, sel, !!battle);
   UI.bench(s, sel, history.length > 0, !!battle);
   if (!battle) UI.shop(s);
-  else UI.battleDock(battle.units);
+  else {
+    UI.battleDock(battle.units);
+    UI.updateBattle(battle);
+    if (battle.paused) $('pause').innerHTML = I('play') + 'Weiter';
+  }
   scene();
 }
 function select(uid) {
@@ -213,6 +230,12 @@ function select(uid) {
   for (const slot of $all('[data-slot]')) slot.classList.toggle('picked', !!sel && +slot.dataset.uid === sel);
   if (uid) sound.play('select');
 }
+const scrollHint = (pane) =>
+  pane.parentNode?.classList.toggle('more-below', pane.scrollTop + pane.clientHeight < pane.scrollHeight - 4);
+const settingsSize = new ResizeObserver((entries) => {
+  for (const entry of entries) scrollHint(entry.target);
+});
+const scrollPane = () => modal.querySelector('.prefs-page') || modal.querySelector('.sheet-inner');
 function modalRender() {
   hideTip();
   clearToast();
@@ -220,23 +243,38 @@ function modalRender() {
   const html = v
     ? dialog(
         v,
-        s,
+        v.key === 'options' && trial ? trial.s : s,
         battle?.units.map((x) => ({ ...x, now: battle.t })) || units,
         !!battle,
         saved,
-        panels.length > 1 || s.phase !== 'prep'
+        panels.length > 1 || (!home && s.phase !== 'prep')
       )
-    : s.phase !== 'prep'
+    : !home && s.phase !== 'prep'
       ? results(s)
       : '';
   if (modal.hidden && html) lastFocus = document.activeElement;
+  settingsSize.disconnect();
   modal.hidden = !html;
   modal.innerHTML = html;
-  for (const node of [$('stage'), $('bench'), $('dock')]) node.inert = !!html;
+  for (const node of [$('stage'), $('bench'), $('dock')]) node.inert = home || !!html;
+  $('title-screen').inert = !home || !!html;
   if (html) {
     const sheet = modal.querySelector('.sheet');
-    sheet.focus({ preventScroll: true });
-    if (v?.scroll) modal.querySelector('.sheet-inner').scrollTop = v.scroll;
+    (v?.key === 'rebind' ? $('key-input') : sheet).focus({ preventScroll: true });
+    if (v?.scroll) scrollPane().scrollTop = v.scroll;
+    if (v?.key === 'options') {
+      const pane = scrollPane();
+      pane.addEventListener('scroll', () => scrollHint(pane), { passive: true });
+      settingsSize.observe(pane);
+      if (v.focus?.act === 'settings-tab') sheet.style.animation = 'none';
+    }
+    if (v?.focus) {
+      const target = $all('button', modal).find(
+        (b) => b.dataset.act === v.focus.act && b.dataset.v === v.focus.v && b.offsetWidth
+      );
+      target?.focus({ preventScroll: true });
+      delete v.focus;
+    }
   } else if (lastFocus?.isConnected) {
     lastFocus.focus({ preventScroll: true });
     lastFocus = null;
@@ -245,8 +283,13 @@ function modalRender() {
 }
 function open(key, v = 0, extra = {}) {
   if (panels.length >= 12) panels.splice(2, 1);
-  if (view()) view().scroll = modal.querySelector('.sheet-inner')?.scrollTop || 0;
-  panels.push({ key, v, ...extra });
+  if (view()) {
+    view().scroll = scrollPane()?.scrollTop || 0;
+    const source = document.activeElement;
+    if (modal.contains(source) && source.dataset.act)
+      view().focus = { act: source.dataset.act, v: source.dataset.v };
+  }
+  panels.push({ key, v, home, hasRun, parked: !!parked, practice: !!trial, ...extra });
   modalRender();
   sound.play('click');
 }
@@ -267,7 +310,7 @@ function replace(data) {
   sound.play('select');
 }
 function downloadSave() {
-  if (!active()) return;
+  if (!hasRun || s.phase !== 'prep' || !canImport()) return;
   const file = new Blob([exportRun(s, journal)], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
@@ -281,13 +324,13 @@ function downloadSave() {
 async function previewSave(input) {
   const current = view(),
     file = input.files[0];
-  if (!file || current?.key !== 'files' || !active()) return;
+  if (!file || current?.key !== 'files' || !canImport()) return;
   input.value = '';
   let incoming;
   try {
     if (file.size <= maxBytes) incoming = readRun(await file.text());
   } catch {}
-  if (current !== view() || !input.isConnected || !active()) return;
+  if (current !== view() || !input.isConnected || !canImport()) return;
   if (!incoming) {
     replace({ invalid: true });
     sound.play('error');
@@ -296,7 +339,56 @@ async function previewSave(input) {
   current.invalid = false;
   open('restore', 0, { incoming });
 }
+function enterBoard() {
+  home = false;
+  game.dataset.screen = 'game';
+  $('title-screen').replaceChildren();
+  arena.resize();
+  audio();
+  if (!raf) raf = requestAnimationFrame(loop);
+}
+function goHome() {
+  resetDrag();
+  hideTip();
+  if (trial) {
+    ({ s, history, sel } = trial);
+    trial = null;
+  } else if (battle) parked = battle;
+  battle = null;
+  home = true;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  Object.assign(game.dataset, { screen: 'menu', phase: 'menu', king: 'no' });
+  game.classList.remove('has-selection');
+  for (const id of ['hud', 'status', 'bench', 'dock', 'right', 'traits', 'hexes', 'boss-scene'])
+    $(id).replaceChildren();
+  units = [];
+  showTitle(s, hasRun, !!parked);
+  close();
+  $('title-screen').focus({ preventScroll: true });
+  audio();
+  scene();
+}
+function resume() {
+  if (!home) return;
+  if (!hasRun) return startRun(G.fresh(seed(), options.mode, options.starter));
+  battle = parked;
+  parked = null;
+  enterBoard();
+  if (!battle) save();
+  close();
+  render();
+  if (battle) battle.at = performance.now();
+  sound.play('click');
+  if (!saved) warnStorage();
+}
+function warnStorage() {
+  toast('Speicher blockiert. Dein Fortschritt bleibt nur in diesem Tab.', 'error', 4300);
+}
 function startRun(run) {
+  battle = null;
+  parked = null;
+  enterBoard();
   history = [];
   sel = null;
   s = run;
@@ -305,6 +397,7 @@ function startRun(run) {
   close();
   render();
   sound.play('level');
+  if (!saved) warnStorage();
 }
 function act(fn, refresh = true, undo = true) {
   if (!active()) return false;
@@ -360,9 +453,10 @@ function buy(slot) {
     gain(x);
   }
 }
-function sell(uid) {
+function sell(uid, confirmed = false) {
   if (!active() || !uid) return;
   if (s.roster.length <= 1) return nope('Das letzte Monster bleibt im Kader.');
+  if (options.confirmSell && !confirmed) return open('confirm-sell', uid);
   const price = act(() => G.sell(s, uid));
   if (price) {
     close();
@@ -417,9 +511,10 @@ function advance(choice) {
   else sound.play('click');
 }
 function tryBoss(index) {
-  if (!active() || trial || index < 4 || index > 29 || index % 5 !== 4) return;
+  if ((!home && !active()) || trial || index < 4 || index > 29 || index % 5 !== 4) return;
   const practice = trialState(index);
-  trial = { s, history, sel, index };
+  trial = { s, history, sel, index, home };
+  if (home) enterBoard();
   s = practice;
   close();
   fight();
@@ -429,7 +524,7 @@ function fight() {
   if (!G.active(s).length) return nope('Stelle mindestens ein Monster von der Bank auf das Feld.');
   const report = simulate(s);
   const boss = report.frames[0].units.find((u) => u.phase > 0);
-  const intro = boss ? (options.reduce ? 200 : 1560) : 0;
+  const intro = boss && options.bossIntro ? (options.reduce ? 200 : 1560) : 0;
   battle = {
     boss,
     biome: waveAt(s.wave).biome,
@@ -450,8 +545,7 @@ function fight() {
   arena.pulses = [];
   clearToast();
   render();
-  sound.play(boss ? 'bossIntro' : 'start', battle.biome);
-  UI.updateBattle(battle);
+  if (!boss || options.bossIntro) sound.play(boss ? 'bossIntro' : 'start', battle.biome);
   battle.at = performance.now();
 }
 function finish() {
@@ -461,11 +555,13 @@ function finish() {
   G.finish(s, report);
   if (trial) {
     const summary = s.last;
-    const { index } = trial;
+    const { index, home: fromTitle } = trial;
     ({ s, history, sel } = trial);
     trial = null;
-    render();
+    if (fromTitle) goHome();
+    else render();
     open('trial-summary', index, { last: summary });
+    if (options.autoReport) open('stats', 0, { last: summary });
     sound.play(report.win ? 'victory' : 'defeat');
     return;
   }
@@ -473,7 +569,8 @@ function finish() {
   history = [];
   sel = null;
   render();
-  modalRender();
+  if (options.autoReport) open('stats');
+  else modalRender();
   sound.play(s.phase === 'victory' ? 'complete' : report.win ? 'victory' : 'defeat');
 }
 function togglePause() {
@@ -497,7 +594,7 @@ function tick(t) {
   const elapsed = Math.max(0, Math.min(90, t - b.at));
   b.at = t;
   if (b.intro > 0) {
-    b.intro = options.reduce ? 0 : Math.max(0, b.intro - elapsed);
+    b.intro = options.reduce || !options.bossIntro ? 0 : Math.max(0, b.intro - elapsed);
     updateIntro(b);
     arena.draw(t, b);
     return;
@@ -537,8 +634,10 @@ function tick(t) {
   arena.draw(t, b);
 }
 function loop(t) {
+  raf = 0;
+  if (home) return;
   tick(t);
-  requestAnimationFrame(loop);
+  if (!home) raf = requestAnimationFrame(loop);
 }
 function full() {
   try {
@@ -553,19 +652,71 @@ function full() {
     nope('Vollbild ist hier nicht verfügbar.');
   }
 }
-function toggle(key) {
-  if (key === 'full') {
-    full();
-    return;
-  }
-  options[key] = !options[key];
-  saveOptions();
+function storeOptions() {
+  const persisted = saveOptions();
+  const note = modal.querySelector('[data-storage]');
+  if (note) note.innerHTML = persisted ? I('check') + ' Automatisch gespeichert' : 'Nur in diesem Tab';
+}
+function soundHint() {
+  const hint = $('sound-hint');
+  if (hint)
+    hint.textContent =
+      options.mute || !options.master
+        ? 'Der Ton ist ausgeschaltet.'
+        : 'Mit den beiden Hörproben kannst du die Lautstärke vergleichen.';
+}
+function syncSound() {
   audio();
-  arena.last = -999;
-  if (key === 'mute') UI.top(s);
+  soundHint();
+  if (home) syncTitleTools();
+  else UI.top(s);
+}
+function refreshPreferences() {
+  storeOptions();
+  audio();
+  if (!home) arena.resize();
+  render();
+}
+function choosePreference(value) {
+  const [key, number] = value.split('-'),
+    n = +number;
+  if (!validPreference(key, n)) return;
+  options[key] = n;
+  storeOptions();
+  for (const el of $all('[data-pref="' + key + '"] [data-act="setting"]', modal))
+    el.setAttribute('aria-pressed', String(el.dataset.v === value));
+  if (key === 'speed') {
+    for (const el of $all('[data-act="speed"]')) el.setAttribute('aria-pressed', String(+el.dataset.v === n));
+  }
+  if (key === 'quality') {
+    audio();
+    if (!home) arena.resize();
+  }
+  if (home && (key === 'starter' || key === 'mode')) showTitle(s, hasRun, !!parked);
+  sound.play('select');
+}
+function toggle(key) {
+  if (key === 'full') return full();
+  if (typeof options[key] !== 'boolean') return;
+  options[key] = !options[key];
+  storeOptions();
+  if (key === 'mute') syncSound();
+  else audio();
   if (view()?.key === 'options') {
-    const b = modal.querySelector('[data-v="' + key + '"]');
+    const b = modal.querySelector('[data-act="toggle"][data-v="' + key + '"]');
     b?.setAttribute('aria-pressed', String(options[key]));
+  }
+  if (!home) {
+    arena.last = -999;
+    if (key === 'reduce') arena.update(s, units, !!battle);
+    if (key === 'colorblind' || key === 'particles') arena.drawFloor();
+    if (
+      ((key === 'bossIntro' && !options.bossIntro) || (key === 'reduce' && options.reduce)) &&
+      battle?.intro
+    ) {
+      battle.intro = 0;
+      updateIntro(battle);
+    }
   }
   sound.play('click');
 }
@@ -620,10 +771,55 @@ function command(key, v) {
   hideTip();
   if (key.startsWith('gear-')) return gearCommand(key, v);
   switch (key) {
+    case 'resume':
+      return resume();
+    case 'home':
+      return goHome();
+    case 'duels':
+      return open('duels');
+    case 'more-settings': {
+      const pane = scrollPane();
+      pane?.scrollBy({ top: pane.clientHeight * 0.8, behavior: options.reduce ? 'instant' : 'smooth' });
+      break;
+    }
+    case 'settings-tab':
+      if (view()?.key === 'options') replace({ tab: v, focus: { act: 'settings-tab', v } });
+      break;
+    case 'setting':
+      return choosePreference(v);
+    case 'rebind':
+      if (KEY_BINDINGS.some((k) => k.action === v)) open(key, v);
+      break;
+    case 'test-audio': {
+      const hint = $('sound-hint'),
+        level = v === 'uiTest' ? options.ui : options.sfx;
+      if (options.mute || !options.master || !level) {
+        hint.textContent = options.mute
+          ? 'Schalte „Stumm“ aus, um die Hörprobe zu hören.'
+          : !options.master
+            ? 'Erhöhe die Gesamtlautstärke für die Hörprobe.'
+            : v === 'uiTest'
+              ? 'Erhöhe die Lautstärke der Menütöne.'
+              : 'Erhöhe die Lautstärke der Kampfeffekte.';
+        return;
+      }
+      sound.play(v);
+      break;
+    }
+    case 'reset-options':
+    case 'reset-keys':
+      return open(key);
+    case 'accept-reset':
+      if (v === 'keys') options.keys = preferences().keys;
+      else Object.assign(options, preferences());
+      refreshPreferences();
+      return back();
+    case 'accept-sell':
+      return sell(v, true);
     case 'boss-trial':
       return tryBoss(v);
     case 'trial-map':
-      return replace({ key: 'map', v });
+      return replace(view().home ? { key: 'duels', v: 0 } : { key: 'map', v });
     case 'trial-stats':
       return open('stats', 0, { last: view().last });
     case 'stat-tab':
@@ -680,13 +876,7 @@ function command(key, v) {
       undo();
       break;
     case 'speed':
-      options.speed = v;
-      saveOptions();
-      sound.play('click');
-      $all('[data-act="speed"]').forEach((el) =>
-        el.setAttribute('aria-pressed', String(+el.dataset.v === v))
-      );
-      break;
+      return choosePreference('speed-' + v);
     case 'mute':
       toggle('mute');
       break;
@@ -730,17 +920,20 @@ function command(key, v) {
       open('map', s.wave);
       break;
     case 'new':
-      open('new', 0, { starter: s.starter, mode: s.mode });
+      open('new', 0, { starter: options.starter, mode: options.mode });
       break;
     case 'mode':
     case 'starter':
       replace({ [key]: v });
       break;
     case 'restart':
-      startRun(G.fresh(seed(), view().mode, view().starter));
+      options.mode = view().mode;
+      options.starter = view().starter;
+      storeOptions();
+      startRun(G.fresh(seed(), options.mode, options.starter));
       break;
     case 'files':
-      if (active()) open(key);
+      if (canImport()) open(key);
       break;
     case 'download':
       downloadSave();
@@ -750,7 +943,9 @@ function command(key, v) {
       break;
     case 'restore': {
       const incoming = view()?.incoming;
-      if (!active() || !incoming) return;
+      if (!canImport() || !incoming) return;
+      // Keep local defaults even when the imported journey uses another team or mode.
+      storeOptions();
       const kept = mergeJournal(incoming.journal);
       startRun(incoming.run);
       if (saved && kept) toast('Spielstand geladen · Welle ' + (s.wave + 1));
@@ -939,7 +1134,7 @@ window.addEventListener('resize', () => {
   resetDrag();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && battle && !battle.paused) togglePause();
+  if (options.pauseHidden && document.hidden && battle && !battle.paused) togglePause();
 });
 document.addEventListener('pointerout', (e) => {
   if (!e.relatedTarget) {
@@ -985,27 +1180,68 @@ document.addEventListener('click', (e) => {
     v = raw !== undefined && Number.isFinite(+raw) ? +raw : raw;
   command(b.dataset.act, v);
 });
+function rebind(event) {
+  if (view()?.key !== 'rebind') return;
+  const result = assignKey(options.keys, view().v, event);
+  if (result.error) {
+    $('bad-key').textContent = result.error;
+    $('key-input').value = '';
+    return;
+  }
+  options.keys = result.keys;
+  refreshPreferences();
+  back();
+}
 modal.addEventListener('input', (e) => {
   const el = e.target;
-  if (el.type !== 'range') return;
+  // Mobile keyboards often send text through input, without a usable keydown.
+  if (el.id === 'key-input' && !e.isComposing && el.value) return rebind({ key: el.value });
+  if (el.type !== 'range' || !validPreference(el.name, +el.value)) return;
   options[el.name] = +el.value;
+  el.style.setProperty('--value', el.value + '%');
   el.nextElementSibling.textContent = el.value + ' %';
-  if (options.mute && +el.value > 0) {
+  if (el.name === 'grid') {
+    if (!home) {
+      arena.drawFloor();
+      arena.last = -999;
+    }
+  } else if (options.mute && +el.value > 0) {
     options.mute = false;
     modal.querySelector('[data-v="mute"]')?.setAttribute('aria-pressed', 'false');
-    UI.top(s);
+    syncSound();
+  } else {
+    audio();
+    soundHint();
   }
-  saveOptions();
-  audio();
+  storeOptions();
 });
 modal.addEventListener('change', (e) => {
-  if (e.target.name === 'sfx') sound.play('buy');
+  if (e.target.name === 'sfx' || e.target.name === 'ui') sound.play(e.target.name + 'Test');
   if (e.target.id === 'save-file') previewSave(e.target);
 });
-document.addEventListener('fullscreenchange', () => {
-  if (view()?.key === 'options') modalRender();
-});
+function syncFullscreen() {
+  if (home) syncTitleTools();
+  modal
+    .querySelector('[data-v="full"]')
+    ?.setAttribute(
+      'aria-pressed',
+      String(!!(document.fullscreenElement || document.webkitFullscreenElement))
+    );
+}
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
 document.addEventListener('keydown', (e) => {
+  if (view()?.key === 'rebind' && e.key !== 'Escape' && e.key !== 'Tab') {
+    if (
+      e.isComposing ||
+      ['Shift', 'Unidentified', 'Process'].includes(e.key) ||
+      (e.key === 'Enter' && e.target.closest?.('button'))
+    )
+      return;
+    if (!e.altKey && !e.ctrlKey && !e.metaKey) e.preventDefault();
+    rebind(e);
+    return;
+  }
   if (e.metaKey || e.altKey || e.ctrlKey) {
     if (e.key.toLowerCase() === 'z' && modal.hidden && active() && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
@@ -1021,7 +1257,7 @@ document.addEventListener('keydown', (e) => {
     }
     if (!modal.hidden) back();
     else if (battle) togglePause();
-    else select(null);
+    else if (!home) select(null);
     return;
   }
   if (!modal.hidden) {
@@ -1040,41 +1276,46 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.repeat || gesture) return;
   const k = e.key.toLowerCase();
-  if (k === ' ') {
-    e.preventDefault();
-    if (battle) togglePause();
-    else fight();
+  const action = actionFor(options.keys, e);
+  if (home) {
+    if (k === 'enter' && !e.target.closest?.('button')) {
+      e.preventDefault();
+      resume();
+      return;
+    }
+    if (k === ' ' && e.target.closest?.('button')) return;
+    if (['book', 'options', 'mute', 'help'].includes(action)) {
+      e.preventDefault();
+      command(action);
+    }
     return;
   }
-  if (k === 'm') {
-    toggle('mute');
-    return;
-  }
-  if (battle) return;
-  if ('12345'.includes(k) && k.length === 1) {
+  if (!battle && /^[1-5]$/.test(k)) {
     buy(+k - 1);
     return;
   }
-  const action = { e: 'sell', l: 'lock', d: 'roll', f: 'xp', i: 'forge', z: 'undo', b: 'book', '?': 'help' }[
-    k
-  ];
-  if (action) command(action);
+  if (!action) return;
+  if (battle && !['fight', 'options', 'mute', 'book', 'help', 'map'].includes(action)) return;
+  e.preventDefault();
+  if (action === 'fight' && battle) togglePause();
+  else command(action);
 });
 async function start() {
   audio();
-  save();
-  render();
-  const needed = [
-    ...units,
-    ...s.roster,
-    ...s.shop.filter((i) => i != null).map((id) => ({ id, star: 1 })),
-  ].map((u) => sprite(u.id, u.star));
-  await Promise.all([document.fonts.ready, preload([BIOMES[waveAt(s.wave).biome].key, ...needed])]);
+  showTitle(s, hasRun);
+  scene();
+  modalRender();
+  const art = $('title-screen').querySelector('.title-art img');
+  await Promise.race([
+    Promise.all([document.fonts.ready, art.decode().catch(() => {})]),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
+  ]);
   $('entry').hidden = true;
-  arena.resize();
-  arena.draw(performance.now());
-  if (s.phase !== 'prep') modalRender();
-  else if (!saved) toast('Speicher blockiert. Dein Fortschritt bleibt nur in diesem Tab.', 'error', 4300);
-  requestAnimationFrame(loop);
+  if (!home || navigator.connection?.saveData) return;
+  const needed = [...s.roster, ...s.shop.filter((i) => i != null).map((id) => ({ id, star: 1 }))].map((u) =>
+    sprite(u.id, u.star)
+  );
+  preload([BIOMES[waveAt(s.wave).biome].key, ...needed]);
 }
+
 start();

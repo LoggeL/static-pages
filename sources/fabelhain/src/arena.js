@@ -1,4 +1,4 @@
-import { CREATURES as C, TYPES as T, FIELD, HALF, waveAt, BIOMES, sprite } from './data.js';
+import { CREATURES as C, TYPES as T, FIELD, HALF, WIDTH, waveAt, BIOMES, sprite } from './data.js';
 import { options } from './storage.js';
 import { pic, picture, $, url, clamp } from './media.js';
 import { drawBossFloor, drawBossEffects } from './bossfx.js';
@@ -8,6 +8,25 @@ const PI = Math.PI,
   cos = Math.cos;
 const ease = (p) => p * p * (3 - 2 * p),
   lin = (a, b, p) => a + (b - a) * p;
+const teamColors = [
+  { ring: '#31b7ff', hp: ['#87e4ff', '#178fff'] },
+  { ring: '#ff9c31', hp: ['#ffda79', '#ff7516'] },
+];
+function teamMark(g, x, y, r, enemy) {
+  g.fillStyle = teamColors[enemy ? 1 : 0].ring;
+  g.strokeStyle = '#09182a';
+  g.lineJoin = 'round';
+  g.lineWidth = Math.max(1.4, r * 0.39);
+  g.beginPath();
+  if (enemy) {
+    g.moveTo(x, y + r * 1.24);
+    g.lineTo(x - r * 1.1, y - r * 0.85);
+    g.lineTo(x + r * 1.1, y - r * 0.85);
+    g.closePath();
+  } else g.arc(x, y, r, 0, TAU);
+  g.fill();
+  g.stroke();
+}
 function ellipse(g, x, y, w, h, color, angle = 0) {
   g.fillStyle = color;
   g.beginPath();
@@ -137,7 +156,8 @@ export class Arena {
   }
   resize() {
     const { width: w, height: h } = $('stage').getBoundingClientRect();
-    if (!w || !h) return;
+    this.ready = w > 0 && h > 0;
+    if (!this.ready) return;
     this.w = w;
     this.h = h;
     const phone = matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1000px)').matches;
@@ -167,17 +187,22 @@ export class Arena {
       const y = y0 + row * step + (row > 2 ? gap : 0);
       return { x, y, row, scale, shape: hex(pitch * scale * 0.48, step * 0.642), pos: p };
     });
-    this.ratio = Math.min(2.5, Math.max(1, devicePixelRatio));
+    this.forestHeight = $('forest').clientHeight;
+    this.quality = options.quality ?? 2;
+    this.ratio = Math.min([1, 1.5, 2.5][this.quality], Math.max(1, devicePixelRatio));
+    const width = Math.round(w * this.ratio),
+      height = Math.round(h * this.ratio);
     for (const g of [this.g, this.ground]) {
       const c = g.canvas;
-      c.width = Math.round(w * this.ratio);
-      c.height = Math.round(h * this.ratio);
+      if (c.width !== width) c.width = width;
+      if (c.height !== height) c.height = height;
       g.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
       g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = 'high';
+      g.imageSmoothingQuality = this.quality === 2 ? 'high' : 'medium';
     }
     this.positionKeys();
     this.drawFloor();
+    this.nextFrame = 0;
     this.last = -999;
   }
   positionKeys() {
@@ -207,12 +232,10 @@ export class Arena {
       }
       for (const id of this.gear.get(u.uid) || []) picture('g' + id);
     }
-    const tallBoss = units.some((u) => C[u.id].boss && u.pos < 7);
-    if (this.celestial !== tallBoss || this.partySize !== units.length) {
-      this.celestial = tallBoss;
-      this.partySize = units.length;
-      this.resize();
-    }
+    const tallBoss = units.some((u) => C[u.id].boss && u.pos < WIDTH);
+    const relayout = !this.ready || this.celestial !== tallBoss || this.partySize !== units.length;
+    this.celestial = tallBoss;
+    this.partySize = units.length;
     const bg = BIOMES[this.biome].key;
     if (bg !== this.bg) {
       this.bg = bg;
@@ -220,31 +243,38 @@ export class Arena {
       $('game').dataset.biome = this.biome;
     }
     this.last = -999;
-    this.drawFloor();
+    this.nextFrame = 0;
+    // The title screen can hide the stage before its first measurement.
+    // Prepare the buttons now and position them once the stage is visible.
     $('hexes').innerHTML = battle
       ? ''
-      : this.cells
-          .map(({ pos, row }) => {
-            const u = this.board.get(pos);
-            if (pos < HALF && !u) return '';
-            const name = u
-              ? (u.enemy ? 'Gegner ' : '') +
-                C[u.id].name +
-                ', ' +
-                u.star +
-                (u.star === 1 ? ' Stern' : ' Sterne')
-              : 'Freies Feld ' + ((pos % 7) + 1) + ', Reihe ' + (row - 2);
-            return `<button type="button" class="hex-key" data-pos="${pos}" aria-label="${name}"></button>`;
-          })
-          .join('');
-    this.positionKeys();
+      : Array.from({ length: FIELD }, (_, pos) => {
+          const u = this.board.get(pos);
+          if (pos < HALF && !u) return '';
+          const name = u
+            ? (u.enemy ? 'Gegner ' : '') +
+              C[u.id].name +
+              ', ' +
+              u.star +
+              (u.star === 1 ? ' Stern' : ' Sterne')
+            : 'Freies Feld ' + ((pos % WIDTH) + 1) + ', Reihe ' + (Math.floor(pos / WIDTH) - 2);
+          return `<button type="button" class="hex-key" data-pos="${pos}" aria-label="${name}"></button>`;
+        }).join('');
+    if (relayout) this.resize();
+    else {
+      this.drawFloor();
+      this.positionKeys();
+    }
   }
   drawFloor() {
     const g = this.ground,
-      d = this.d;
+      d = this.d,
+      grid = options.grid ?? 70;
     g.clearRect(0, 0, this.w, this.h);
-    if (this.battle) g.globalAlpha = 0.31;
-    else g.globalAlpha = 1;
+    // The static grid can fade entirely. Selection and danger are on the live canvas.
+    if (!grid) return;
+    g.globalAlpha = Math.min(1, (this.battle ? 0.31 : 1) * (grid / 70));
+    const weight = 1 + Math.max(0, grid - 70) / 40;
     const edge = ['#35572b77', '#6b342978', '#23285d80', '#1c545c96', '#3b3d5598', '#64324f94'][
       this.biome || 0
     ];
@@ -255,14 +285,14 @@ export class Arena {
       const mine = cell.pos >= HALF;
       g.save();
       g.translate(0, Math.max(d * 0.018, 1));
-      tile(g, cell, mine ? tint : '#2418080b', edge, Math.max(1, d * 0.0145));
+      tile(g, cell, mine ? tint : '#2418080b', edge, weight * Math.max(1, d * 0.0145));
       g.restore();
       tile(
         g,
         cell,
         mine ? '#ceffa50b' : '#f9d5790a',
         mine ? '#fffbd184' : '#ffe6b94a',
-        Math.max(1.2, d * 0.014)
+        weight * Math.max(1.2, d * 0.014)
       );
     }
     const cy = (this.cells[14].y + this.cells[21].y) / 2;
@@ -316,11 +346,12 @@ export class Arena {
     this.pulses.push({ pos, time: performance.now(), kind });
   }
   ambient(now) {
-    if (options.reduce) return;
+    if (options.reduce || options.particles === false) return;
     const { w, h, g, d } = this;
-    const style = ['#fff377', '#ffbd5c', '#b6edff', '#b7f9ff', '#fff3ad', '#ffa699'][this.biome];
+    const style = ['#fff377', '#ffbd5c', '#b6edff', '#b7f9ff', '#fff3ad', '#ffa699'][this.biome ?? 0];
+    const count = this.quality === 0 ? 12 : 38;
     g.save();
-    for (let i = 1; i < 39; i++) {
+    for (let i = 1; i <= count; i++) {
       const f = (((i * 1.632241 - now / (16040 + (i % 6) * 3900)) % 1) + 1) % 1;
       const x = (((i * i * 1.82412234) % 1) * 1.1 - 0.05) * w + sin(i + now * 0.0006) * 0.18 * d;
       const y = f * h,
@@ -336,7 +367,7 @@ export class Arena {
         const zx = i % 2 ? 0.083 : 0.137,
           zy = i % 2 ? 0.619 : 0.265;
         const x = (i >= 2 ? 1 - zx : zx) * w,
-          y = zy * $('forest').clientHeight;
+          y = zy * this.forestHeight;
         g.globalAlpha = Math.max(0, sin(now * 0.0018 + i * 12.23)) ** 8;
         radial(g, x, y, d * 0.26, '#6bf2ff', 0.85);
         star(g, x, y, d * 0.096, 4, '#efffff');
@@ -354,8 +385,26 @@ export class Arena {
     }
   }
   draw(now, battle = null) {
-    if (!battle && now - this.last < (options.reduce && !this.pulses.length ? 175 : 16)) return;
+    if (!this.ready) return;
+    const idle = !battle && options.reduce && !this.pulses.length;
+    if (
+      idle &&
+      this.staticReady &&
+      this.last >= 0 &&
+      this.lastHover === this.hover &&
+      this.lastHighlight === this.highlight
+    )
+      return;
+    // Carry fractional milliseconds across frames so a 60 Hz display doesn't
+    // drop to 30 FPS on a slightly early callback. Simulation time is independent.
+    const interval = this.quality === 0 ? 1000 / 30 : !battle || this.quality === 1 ? 1000 / 60 : 0;
+    if (interval && now + 1 < this.nextFrame) return;
+    const late = now - this.nextFrame;
+    this.nextFrame = (late >= interval || !this.nextFrame ? now : this.nextFrame) + interval;
     this.last = now;
+    this.lastHover = this.hover;
+    this.lastHighlight = this.highlight;
+    this.staticReady = idle;
     const { g, d, cells, w, h } = this,
       t = battle ? battle.t : 0,
       units = battle ? battle.units : this.units;
@@ -533,17 +582,18 @@ export class Arena {
       { x, y, s, u, alpha } = p;
     g.save();
     g.globalAlpha = alpha;
-    const col = u.enemy ? '#ff6460' : '#32edb3';
+    const col = options.colorblind ? teamColors[u.enemy ? 1 : 0].ring : u.enemy ? '#ff6460' : '#32edb3';
     const w = s * 0.534;
     g.translate(x, y + s * 0.056);
     g.scale(1, 0.39);
     radial(g, 0, 0, w, '#192725', 0.94);
     ellipse(g, 0, 0, w * 0.71, w * 0.64, '#141e3060');
-    if (!battle || p.focus) {
+    if (!battle || p.focus || options.colorblind) {
       g.globalAlpha *= 0.9;
       const pale = u.enemy ? '#ffcf94' : '#c8fff3';
-      ring(g, 0, 0, w * 0.91, w * 0.88, '#20271997', s * 0.055);
-      ring(g, 0, 0, w * 0.91, w * 0.88, col, s * 0.037);
+      if (options.colorblind && u.enemy) g.setLineDash([s * 0.17, s * 0.09]);
+      ring(g, 0, 0, w * 0.91, w * 0.88, '#20271997', s * (options.colorblind ? 0.092 : 0.055));
+      ring(g, 0, 0, w * 0.91, w * 0.88, col, s * (options.colorblind ? 0.065 : 0.037));
       ring(g, 0, 0, w * 0.887, w * 0.861, pale, s * 0.011);
     }
     g.restore();
@@ -553,7 +603,10 @@ export class Arena {
       { cx, cy, s, u, alpha } = p;
     const alternate = p.frame && picture(sprite(u.id, u.star) + p.frame);
     const im = alternate?.naturalWidth ? alternate : pic(u.id, u.star);
-    if (!im.naturalWidth) return;
+    if (!im.naturalWidth) {
+      this.staticReady = false;
+      return;
+    }
     const ratio = im.naturalWidth / im.naturalHeight;
     const sw = s * Math.min(1.16, ratio),
       sh = sw / ratio;
@@ -570,15 +623,18 @@ export class Arena {
       ellipse(g, 0, 0, s * 0.58, s * 0.54, grad);
       ring(g, 0, 0, s * 0.58, s * 0.54, '#bbfaffbf', s * 0.023);
     }
-    if (p.attack?.spell) radial(g, 0, 0, s * 0.78, T[C[u.id].element].color, 0.83);
+    if (p.attack?.spell && options.particles !== false)
+      radial(g, 0, 0, s * 0.78, T[C[u.id].element].color, 0.83);
     g.scale(p.face, 1);
-    if (p.flash > 0.25) g.filter = 'brightness(' + (1 + p.flash * 0.9) + ')';
+    const flash = p.flash > 0.25 && options.particles !== false && this.quality > 0;
+    if (flash) g.filter = 'brightness(' + (1 + p.flash * 0.9) + ')';
     g.drawImage(im, -sw / 2, y, sw, sh);
-    if (p.flash > 0.25) g.filter = 'none';
+    if (flash) g.filter = 'none';
     if (u.burn > t) {
       for (let i = -1; i < 2; i++) {
         const x = i * s * 0.19,
-          f = (t / 550 + i * 0.35 + 1) % 1;
+          f =
+            options.reduce || options.particles === false ? (i ? 0.14 : 0.26) : (t / 550 + i * 0.35 + 1) % 1;
         g.globalAlpha = 1 - f;
         radial(g, x, (0.32 - f * 0.45) * s, s * 0.2, '#ff6308');
         ellipse(g, x, (0.32 - f * 0.45) * s, s * 0.032, s * 0.067, '#ffca4c', f);
@@ -587,7 +643,7 @@ export class Arena {
     g.restore();
     if (u.stun > t) {
       for (let i = 0; i < 3; i++) {
-        const a = (TAU * i) / 3 + t * 0.006;
+        const a = (TAU * i) / 3 + (options.reduce ? 0 : t * 0.006);
         star(g, cx + s * 0.32 * cos(a), cy - s * 0.35 + s * 0.06 * sin(a), s * 0.085);
       }
     }
@@ -610,15 +666,20 @@ export class Arena {
       round(g, x, y, d, d, d * 0.2, id >= 6 ? '#f7c958' : '#99b6ca');
       round(g, x + 1, y + 1, d - 2, d - 2, d * 0.19, '#12304d');
       if (im.naturalWidth) g.drawImage(im, x + 1, y + 1, d - 2, d - 2);
+      else this.staticReady = false;
     });
     g.restore();
   }
   bars(p) {
     const { g } = this,
       { u, s } = p;
-    if (!u.hp || !p.alpha) return;
+    if (!u.hp || !p.alpha || p.top === undefined) return;
     const boss = C[u.id].boss,
-      col = u.enemy ? ['#ff8979', '#ec3435'] : ['#a4f671', '#2fda70'];
+      col = options.colorblind
+        ? teamColors[u.enemy ? 1 : 0].hp
+        : u.enemy
+          ? ['#ff8979', '#ec3435']
+          : ['#a4f671', '#2fda70'];
     const w = (boss ? 1.13 : options.values ? 0.84 : 0.79) * s,
       n = clamp(s * (options.values ? 0.075 : 0.065), options.values ? 4.7 : 3.8, 9),
       x = p.cx - w / 2;
@@ -647,6 +708,10 @@ export class Arena {
         label(g, u.hp, w / 2 + off - digits * fit * 0.33 - 1, n * 0.74, fit, '#fff');
         label(g, bonus, w / 2 + off + bonus.length * fit * 0.33 + 1, n * 0.74, fit, '#93f6ff');
       } else label(g, u.hp, w / 2, n * 0.74, Math.min(size, w / (digits * 0.61)), '#fff');
+    }
+    if (options.colorblind) {
+      const r = clamp(s * 0.07, 3.8, 8);
+      teamMark(g, w + r * 0.72, n * 0.74, r, u.enemy);
     }
     const starSize = clamp(s * 0.083, 4.2, 11);
     const count = u.star;
@@ -691,7 +756,7 @@ export class Arena {
     const col = merge ? '#ffe575' : '#adffd9';
     ring(g, c.x, c.y, (0.34 + q * 0.5) * d, (0.14 + q * 0.21) * d, col, d * 0.038 * (1 - q));
     radial(g, c.x, c.y - d * 0.27, d * 0.77, col, 0.9 * (1 - q));
-    if (!options.reduce)
+    if (!options.reduce && options.particles !== false)
       for (let i = 0; i < (merge ? 18 : 8); i++) {
         const f = (i + 0.3) * 2.3999,
           k = 0.39 + q * ((i % 5) * 0.09 + 0.18);
@@ -717,12 +782,14 @@ export class Arena {
     const el = C[a.u.id].element,
       tint = T[el].color;
     const { type, spell } = ev;
+    const particles = options.particles !== false;
     if (type === 'attack' && b) {
+      if (age >= ev.duration && !(spell && options.castLabels !== false && age < 720)) return;
       const f = clamp(age / ev.duration, 0, 1);
       const aid = a.u.enemy === b.u.enemy,
         col = aid ? '#78ffd2' : tint;
       g.save();
-      if (spell && f < 1) {
+      if (particles && spell && f < 1) {
         const glow = Math.sin(PI * f);
         radial(g, a.cx, a.cy, d * 0.86, col, 0.64 * glow);
         g.globalAlpha = glow;
@@ -730,7 +797,7 @@ export class Arena {
           ring(g, a.x, a.y, d * (0.67 - 0.11 * i) * f, d * (0.3 - 0.065 * i) * f, '#fff6dc', d * 0.022);
         g.globalAlpha = 1;
       }
-      if (spell && age < 720) {
+      if (spell && options.castLabels !== false && age < 720) {
         const q = age / 720;
         g.globalAlpha = Math.min(1, 3 * (1 - q));
         label(
@@ -746,24 +813,28 @@ export class Arena {
         if (ev.ranged || aid) {
           const x = lin(a.cx, b.cx, f),
             y = lin(a.cy, b.cy, f) - (spell ? d * 0.48 : d * 0.235) * 4 * f * (1 - f);
-          if (spell && el === 3) bolt(g, a.cx, a.cy, b.cx, b.cy, t, col, d);
+          if (particles && spell && el === 3) bolt(g, a.cx, a.cy, b.cx, b.cy, t, col, d);
           const s = d * (spell ? 0.129 : 0.076);
-          for (let i = 0; i < 9; i++) {
+          // Keep the projectile itself so the attacker and target are clear.
+          const trail = !particles ? 1 : this.quality === 0 ? 5 : 9;
+          for (let i = 0; i < trail; i++) {
             const m = Math.max(0, f - i * 0.027);
             const tx = lin(a.cx, b.cx, m),
               ty = lin(a.cy, b.cy, m) - (spell ? d * 0.48 : d * 0.235) * 4 * m * (1 - m);
-            g.globalAlpha = 1 - i / 9;
-            ellipse(g, tx, ty, s * (1 - i / 10), s * (1 - i / 10), col);
+            g.globalAlpha = 1 - i / trail;
+            const r = s * (1 - i / (trail + 1));
+            ellipse(g, tx, ty, r, r, col);
           }
           g.globalAlpha = 1;
-          radial(g, x, y, s * 2.7, col);
+          if (particles) radial(g, x, y, s * 2.7, col);
           if (el === 1 || el === 4) ring(g, x, y, s * 0.95, s * 0.95, '#fff9', d * 0.016);
           if (el === 5) star(g, x, y, s, 6, '#ffeaa7');
           else if (el === 2) ellipse(g, x, y, s * 0.53, s, '#dbff9f', Math.PI * f);
           else ellipse(g, x, y, s * 0.58, s * 0.58, '#fffddb');
         } else if (f > 0.24) {
-          let angle = Math.atan2(b.cy - a.cy, b.cx - a.cx);
-          for (let i = -1; i <= 1; i++) {
+          const angle = Math.atan2(b.cy - a.cy, b.cx - a.cx);
+          const spread = particles ? 1 : 0;
+          for (let i = -spread; i <= spread; i++) {
             const r = d * (0.156 + i * 0.046);
             g.lineWidth = d * 0.032;
             g.strokeStyle = i === 0 ? '#fffccd' : col;
@@ -781,16 +852,20 @@ export class Arena {
       const hit = type === 'damage',
         healing = type === 'heal',
         c = hit ? tint : healing ? '#65ffac' : '#8beeff';
+      const burst = particles && age < 315 && !options.reduce && !ev.group;
+      const numbers = options.numbers !== false && (hit || ev.value > 5);
+      if (!burst && !numbers) return;
       const x = b.cx,
         y = b.cy;
       g.save();
-      if (age < 315 && !options.reduce && !ev.group) {
+      if (burst) {
         const v = age / 315;
         g.globalAlpha = 1 - v;
         if (spell && el === 3 && hit) bolt(g, x - 0.18 * d, y - d * 1.72, x, y, t, tint, d);
         radial(g, x, y, d * (spell ? 0.63 : 0.36), c, 0.86);
         ring(g, x, y, d * v * 0.46, d * v * 0.46, c, d * 0.03);
-        for (let i = 0; i < (spell ? 11 : 5); i++) {
+        const sparks = (spell ? 11 : 5) * (this.quality === 0 ? 0.5 : 1);
+        for (let i = 0; i < sparks; i++) {
           const rad = i * 2.399 + ev.a,
             r = d * (0.13 + 0.59 * v);
           let tx = x + cos(rad) * r,
@@ -821,7 +896,7 @@ export class Arena {
           else ellipse(g, tx, ty, d * 0.066, d * 0.023, i % 2 ? c : '#fff8bc', rad);
         }
       }
-      if (hit || ev.value > 5) {
+      if (numbers) {
         const last = popups.findLast((n) => n.target === ev.b && n.kind === type && ev.t - n.t <= 190);
         if (last) {
           last.total += ev.value;
@@ -874,14 +949,15 @@ export class Arena {
         col = life ? '#ffe393' : a.u.enemy ? '#ff9b81' : '#a9eeff';
       g.save();
       g.globalAlpha = 1 - f;
-      radial(g, a.cx, a.cy, d * 0.59, col);
-      if (!options.reduce)
+      if (particles || life) radial(g, a.cx, a.cy, d * 0.59, col);
+      if (!options.reduce && particles)
         for (let i = 0; i < 12; i++) {
           const r = (0.13 + f * 0.61) * d,
             k = i * 2.42;
           star(g, a.cx + cos(k) * r, a.cy + sin(k) * r - f * d * 0.45, d * 0.083 * (1 - f), 4, col);
         }
-      if (life) label(g, 'Sonnenherz', a.cx, a.cy - 0.54 * d, d * 0.18, '#ffec70');
+      if (life && options.castLabels !== false)
+        label(g, 'Sonnenherz', a.cx, a.cy - 0.54 * d, d * 0.18, '#ffec70');
       g.restore();
     }
   }
