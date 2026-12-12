@@ -88,13 +88,13 @@ test('A complete campaign with ordinary finds survives a save and reload after e
   browser(t)
   let d=data()
   d.profile.saved=true
-  const stages=[['hypsi'],['para','para'],['stego','stego'],['spino','spino']]
+  const stages=['hypsi','para','stego','spino']
   for(let i=0;i<stages.length;i++){
-    const p=d.profile
+    const p=d.profile,id=stages[i]
     assert.equal(p.level,i+1)
-    assert.equal(upgrade(p),false)
-    for(const id of stages[i]){
-      assert.equal(canHunt(p,id),true)
+    assert.equal(canHunt(p,id),true)
+    for(let n=0;n<3;n++){
+      assert.equal(upgrade(p),false)
       record(p,id)
     }
     const before=structuredClone(p)
@@ -110,10 +110,10 @@ test('A complete campaign with ordinary finds survives a save and reload after e
     assert.deepEqual(d.profile,p)
   }
   const p=d.profile
-  assert.deepEqual([p.level,p.total,p.marks],[5,7,2])
+  assert.deepEqual([p.level,p.total,p.marks],[5,12,2])
   assert.equal(canHunt(p,'rex'),true)
   const item=record(p,'rex',{pulses:4,epic:true})
-  assert.deepEqual([item.serial,item.level,item.reward,p.epic,p.marks],[8,5,10,1,12])
+  assert.deepEqual([item.serial,item.level,item.reward,p.epic,p.marks],[13,5,10,1,12])
   const before=structuredClone(p)
   assert.equal(upgrade(p),false)
   assert.deepEqual(p,before)
@@ -128,7 +128,8 @@ test('Repeated common starter finds suffice even without rare finds, quest point
   browser(t)
   const p=data().profile
   const total=ranks.reduce((n,r)=>n+r.price,0)
-  assert.equal(total,25)
+  assert.deepEqual(ranks.map(r=>r.price),[0,3,7,12,18])
+  assert.equal(total,40)
   for(let i=0;i<total;i++){
     assert.ok(canHunt(p,'hypsi'))
     record(p)
@@ -136,16 +137,37 @@ test('Repeated common starter finds suffice even without rare finds, quest point
   }
   assert.equal(p.level,5)
   assert.equal(p.marks,0)
-  assert.equal(p.total,25)
-  assert.equal(p.records.hypsi.count,25)
+  assert.equal(p.total,40)
+  assert.equal(p.records.hypsi.count,40)
   assert.deepEqual(p.seen,['hypsi'])
+})
+
+test('Previously purchased v2 ranks and unspent marks survive the price change',t=>{
+  const files=browser(t)
+  const old=data()
+  old.profile.saved=true
+  const p=old.profile
+  // Model the old seven-find campaign, reloading at each historical purchase.
+  for(const [id,count,price] of [['hypsi',1,1],['para',2,4],['stego',2,8],['spino',2,12]]){
+    for(let i=0;i<count;i++)record(p,id)
+    p.marks-=price
+    p.level++
+    files.setItem(current,JSON.stringify({profile:p,settings:old.settings,world:null}))
+    const restored=data()
+    assert.deepEqual(restored.profile,p)
+    assert.equal(upgrade(restored.profile),false)
+    restored.save()
+    assert.deepEqual(data().profile,p)
+  }
+  assert.deepEqual([p.level,p.total,p.marks],[5,7,2])
+  assert.ok(canHunt(data().profile,'rex'))
 })
 
 test('A rejected upgrade is atomic and neither points nor invalid balances can fund a purchase',t=>{
   browser(t)
   const p=data().profile
   p.score=99999
-  for(const marks of [-1,0,.5,1.5,NaN,Infinity,'4',null]){
+  for(const marks of [-1,0,.5,1,1.5,2,NaN,Infinity,'4',null]){
     p.marks=marks
     const before=structuredClone(p)
     assert.equal(upgrade(p),false)
@@ -204,15 +226,15 @@ test('Migrating the seven-species v1 profile credits past finds once, preserving
   assert.equal(d.settings.frights,true)
   assert.deepEqual(d.award(),[])
   assert.equal(upgrade(p),true)
-  assert.equal(upgrade(p),true)
+  assert.equal(upgrade(p),false)
   d.save()
   const next=data()
-  assert.deepEqual([next.profile.level,next.profile.marks],[3,0])
+  assert.deepEqual([next.profile.level,next.profile.marks],[2,2])
   assert.deepEqual(next.profile.trophies,p.trophies)
   const found=record(next.profile,'hypsi')
   assert.equal(found.serial,3)
   next.save()
-  assert.equal(data().profile.marks,1)
+  assert.equal(data().profile.marks,3)
 })
 
 test('A damaged current save cannot hide a valid v1 collection',t=>{
@@ -335,6 +357,7 @@ test('Game state and wallet persist together across snapshots and frozen scenes'
   const world={t:7,ammo:2,state:[2,4,8]}
   d.capture=()=>world
   record(d.profile)
+  record(d.profile,'raptor')
   d.save()
   assert.deepEqual(data().world,world)
   d.capture=()=>undefined
@@ -353,6 +376,7 @@ test('A temporary storage failure retains the old disk save, the new session and
   const files=browser(t)
   const d=data()
   record(d.profile)
+  record(d.profile,'raptor')
   d.save()
   const previous=files.getItem(current)
   files.blockWrite=true
@@ -376,10 +400,11 @@ test('Browsers that disallow storage still support a complete in-memory session'
   const d=data()
   assert.equal(d.storage,false)
   record(d.profile)
+  record(d.profile,'raptor')
   assert.ok(upgrade(d.profile))
   d.save()
   assert.equal(d.storage,false)
-  assert.deepEqual([d.profile.level,d.profile.marks,d.profile.total],[2,0,1])
+  assert.deepEqual([d.profile.level,d.profile.marks,d.profile.total],[2,0,2])
 })
 
 test('An explicit reset clears v1, current collection and world while retaining preferences',t=>{

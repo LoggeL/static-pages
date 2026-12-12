@@ -412,7 +412,8 @@ export class Herd {
   alert(a){
     this.change(a,'alert',1.5+this.rng())
     this.emit('alert',{animal:a})
-    if(a._shout<9&&this.nextCall<1)this.notify(a,'alarm')
+    if(a.kind==='rex')a.call=0
+    else if(a._shout<9&&this.nextCall<1)this.notify(a,'alarm')
   }
 
   warnFamily(a,from){
@@ -436,9 +437,17 @@ export class Herd {
     if(s.temper===1 && danger<(a.kind==='rex'?85:72) && !this.safeZone){
       if(a.state!=='charge'){
         if(a.kind==='rex'){
+          a._known=Math.max(a._known,10)
+          if(a._seen && danger>8){
+            // In an unprovoked stalk _ready stays zero until the warning
+            // bellow. Both this and the countdown already travel in a save.
+            this.change(a,'stalk',2.24+.19*Math.sin(.82*a.x+.63*a.z))
+            a._ready=0
+            a.call=0
+            return
+          }
           this.change(a,'stalk',1.38)
           a._ready=this.elapsed+2.16
-          a._known=Math.max(a._known,10)
         }else this.change(a,'stalk',this.rng()*1.4+.88)
         if(a.slot===0)this.notify(a,'roar')
       }
@@ -558,7 +567,9 @@ export class Herd {
       }
     }else if(a.state==='alert'){
       yaw=Math.atan2(a._last.x-a.x,a._last.z-a.z)
-      if(a.alert>.78 && a._pack<=0){
+      // Let the Rex turn and fix its gaze before the first stalking step.
+      const watching=a.kind==='rex' && a._seen && d>8 && a.age<1.48
+      if(a.alert>.78 && a._pack<=0 && !watching){
         this.react(a,player)
         this.warnFamily(a,a._last)
       }else if(a._next<=0&&a.alert<.14){
@@ -683,6 +694,32 @@ export class Herd {
     this.change(a,'graze',1+this.rng()*3)
   }
 
+  stalkRex(a,dt,player,d,angle){
+    // When the player turns to look, the footfalls stop. Turning away lets
+    // the Rex close the gap in an arc on the side of its current approach.
+    const facing=Number.isFinite(player.yaw)?player.yaw:Math.PI*.5-angle
+    const pitch=player.pitch||0
+    const eye=(player.y??height(player.x,player.z))+(player.eye??1.72)
+    const elevation=Math.atan2(a.y+species.rex.view*a.size-eye,d)
+    const dot=Math.cos(elevation)*Math.cos(pitch)*Math.cos(facing+angle)+Math.sin(elevation)*Math.sin(pitch)
+    const watched=a._seen?smooth(.52,.9,dot):0
+    const behind=smooth(.03,-.74,dot)
+    // A stare buys time but never locks the animal in place indefinitely.
+    a._next+=dt*(.34*watched-.12*behind)
+    if(a._next<=0 || d<=7.5){
+      a._next=1.38
+      a._ready=this.elapsed+2.16
+      this.notify(a,'roar')
+      return [angle,0]
+    }
+
+    const creep=smooth(.23,.61,a.age)*(1-watched)*(2.62+1.07*behind)
+    const feint=watched*5.6*smooth(1.43,1.56,a.age)*(1-smooth(1.69,1.95,a.age))
+    const speed=(creep+feint)*smooth(7.7,12.3,d)*smooth(.08,.47,a._next)
+    const arc=a._turn*.51*(1-watched)*smooth(9,24,d)*smooth(.21,.83,a.age)
+    return [angle+arc,speed]
+  }
+
   pursue(a,dt,player,d){
     const family=this.families[a.group],s=species[a.kind],b=behavior[a.kind]
     const raptor=a.kind==='raptor',rex=a.kind==='rex'
@@ -696,6 +733,7 @@ export class Herd {
       return [angle+Math.PI,s.walk]
     }
     if(a.state==='stalk'){
+      if(rex && !counter && a._ready===0)return this.stalkRex(a,dt,player,d,angle)
       // A provoked animal takes priority. Others may close in, but cannot
       // consume the player's damage window just before its response.
       const rightToCharge=counter || (family.attackAt<this.elapsed &&
@@ -739,7 +777,10 @@ export class Herd {
     const strikeYaw=a._tail?actual+Math.PI:actual
     const offset=Math.abs(wrap(strikeYaw-a.yaw))
     const aligned=offset<(rex?.49:raptor?.84:.77)
-    if(a._next<=0 || (!counter && !a._tail && a._swing===0 && a.age>1.3 && !aligned && d<reach*1.5)){
+    // Turning around a boulder is not itself a missed bite. A Rex commits
+    // to the actual lunge unless the player slips under its turning arc.
+    const overshot=rex?offset>1.48 && d<reach*.88:!aligned && d<reach*1.5
+    if(a._next<=0 || (!counter && !a._tail && a._swing===0 && a.age>1.3 && overshot)){
       a._counter=0
       this.change(a,'recover',1.45)
       return [actual,0]

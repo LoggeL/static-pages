@@ -14,7 +14,7 @@ const gums=0x682f2a
 const throat=0x29121a
 
 export function configure(S){
-  S.palette=[0x89593c,0x302725,0xb6a285,0xc07940,0x181b1e]
+  S.palette=[0x79563c,0x262522,0xb39c7b,0x9a623b,0x161a17]
   S.hind=[-.63,3.16,.684,.615,.32]
   S.tail=-1.52
   S.neck=1.35
@@ -269,7 +269,7 @@ function mouth(c){
       const k=n+.006*(rng()-.5)+(upper?0:.012*(1-smooth(1.81,2,n)))
       const [,w,edge,,depth]=skullAt(k)
       const inc=smooth(1.805,2.003,k)
-      const x=a*(i>=14?[.206,.134,.05][i-14]:.815*w)*(upper?1:.719)
+      const x=a*(i>=14?[.206,.134,.05][i-14]:(upper?.837:.815)*w)*(upper?1:.719)
       const y=upper?edge+.061:edge-depth*.273-.017
       const z=Z+(upper?k:k*.956+.004)-inc*.034
       const thickness=.027+.019*fall((n-1.383)/.496)
@@ -277,7 +277,7 @@ function mouth(c){
       const L=(upper?.138:.111)+(upper?.133:.063)*fall((k-1.35)/.413)
       const length=L*(.831+.204*rng())*((i===2&&a===1||i===13&&a===-1)?.64:1)
       const rear=-(.13+.176*rng())*(1-inc)+.052*inc
-      const twist=a*(rng()*.102+.062)
+      const twist=a*(rng()*.102+(upper?.037:.062))
       const toothAt=(t,b)=>{
         const point=[x+length*(-twist*t+.047*a*sin(t*PI)),
           y+dir*length*t,z+length*(rear*t+.036*inc*t+.064*sin(t*PI)),r*b,r*b*(upper?1.14:1.04)]
@@ -346,11 +346,42 @@ function facialSurface(c,k,y){
   }
   return x||outer(k,y)
 }
+// Fixed orbital fascia. The wet inner rim is tangent to the globe, with
+// mobile upper and lower lids behind it. The outer folds land on the skin.
+function rim(c,side,origin,n,tangent,up){
+  const {m,head,pal:[base,dark,,,ink]}=c
+  const start=m.p.length/3,segments=46
+  const apron=[
+    [.06,.029,.034,.004,0,.929],[.068,.034,.041,.009,0,.72],
+    [.072,.039,.053,.008,0,.31],[.08,.046,.062,-.007,.06,.82],
+    [.091,.055,.073,-.002,.08,.51],[.107,.066,.085,-.006,.17,.24],
+    [.122,.083,.101,-.021,.39,.66],[.141,.088,.109,-.017,.68,.23],
+    [.161,.097,.128,-.012,.971,.26],[.175,.107,.153,-.014,1,.26]
+  ]
+  for(let i=0;i<apron.length;i++)for(let j=0;j<segments;j++){
+    const [w,h,l,off,tone,shade]=apron[i]
+    const theta=j*TAU/segments,s=cos(theta),q=sin(theta)
+    const cut=side>0?fall((s+.35)/.31):0
+    const vertical=.171*s*side*w+q*(q>0?h:l)*(1+.065*sin(7*theta+i))+.006*cut
+    const d=sqrt(Math.max(.00041,.00488-.00331*s*s-(q>0?.00089:.00169)*q*q))
+    const pt=origin.clone().addScaledVector(tangent,s*w)
+      .addScaledVector(up,vertical).addScaledVector(n,d+off+.003*sin(theta*14+2.18*i))
+    pt.x=mix(pt.x,side*(facialSurface(c,pt.z-Z,pt.y)+(i===9?-.011:.001)),tone)
+    const matter=base.clone().lerp(dark,.632+.23*q).lerp(ink,shade)
+      .multiplyScalar(.69+.26*noise(pt.z*64,pt.y*98)+.18*s)
+    if(i===1)matter.lerp(col(0x612f25),.221)
+    m.point(pt.x,pt.y,pt.z,matter,head)
+    if(j===segments-1&&i)m.join(m.p.length/3-segments*2,segments,true)
+  }
+  c.extra.coats.push([start,start+segments*2,.128,3.8])
+  c.extra.coats.push([start+segments*2,m.p.length/3,.774,2.526])
+}
+
 function orbit(c,side,origin,normal,tangent){
   const {m,pal,head}=c,[base,dark,,,ink]=pal
   const up=v3().crossVectors(normal,tangent)
   const eye=m.joint(side>0?'eyeR':'eyeL',origin.x,origin.y,origin.z,head)
-  const eyeStart=m.p.length/3, n=27
+  const eyeStart=m.p.length/3, n=37
   const rings=[
     [-.021,.052,0x231d18],[.017,.063,0x241914],[.037,.052,0x150f0a],
     [.047,.047,0x291e0d],[.051,.042,0x875223],[.053,.04,0xcc7022],
@@ -366,18 +397,18 @@ function orbit(c,side,origin,normal,tangent){
     },eye,n,1,[tangent,up])
   const p=origin.clone().addScaledVector(normal,.061).addScaledVector(tangent,.013)
   p.y+=.014
-  m.oval(p.x,p.y,p.z,.0058,.005,.0064,0xfff7dd,eye,8,5)
+  m.oval(p.x,p.y,p.z,.0055,.004,.0064,0xfff7dd,eye,8,5)
   surface(c,eyeStart,0,1.3)
   const lidStart=m.p.length/3
   for(const upper of [true,false]){
     const sign=upper?1:-1
     const lid=m.joint((upper?'lid':'lower')+(side>0?'R':'L'),origin.x,origin.y,origin.z,head)
-    const bands=7,segments=22
+    const bands=9,segments=30
     const apron=[.002,.016,.005,-.009]
     for(let i=0;i<=bands+4;i++)for(let j=0;j<=segments;j++){
       const u=j/segments*2-1,t=Math.min(1,i/bands),off=u*side
       const r=Math.sqrt(1-u*u)
-      const theta=mix((upper?.35:-.63)+.219*off,sign*1.57,t)
+      const theta=mix((upper?.31:-.597)+.228*off,sign*1.57,t)
       const ring=i-bands
       const wide=Math.max(0,ring)
       const radius=.073+.0022*cos(3*TAU*t)
@@ -401,13 +432,13 @@ function orbit(c,side,origin,normal,tangent){
     }
   }
   surface(c,lidStart,.72,2.38)
+  rim(c,side,origin,normal,tangent,up)
 }
+const ocular=v3(outer(.663,4.036)-.004,4.036,Z+.663)
 function brow(c,side){
   const {m,head,pal}=c
   const [,dark,,mark,ink]=pal
-  const k=.663,y=4.036
-  const x=outer(k,y)-.004
-  const origin=v3(side*x,y,Z+k),normal=v3(.6931*side,-.046,.7216).normalize()
+  const origin=v3(side*ocular.x,ocular.y,ocular.z),normal=v3(.6931*side,-.046,.7216).normalize()
   const tangent=v3(normal.z,0,-normal.x).normalize()
   orbit(c,side,origin,normal,tangent)
   const path=[
@@ -417,10 +448,15 @@ function brow(c,side){
   ]
   const keratin=(x,y,z,s,q,t)=>dark.clone().lerp(mark,clamp(.236+.157*q+.183*noise(48*z,y*24)))
     .lerp(ink,smooth(.057,-.73,q)*.56)
-  m.loft(path.map(([k,y,r,h])=>[side*(outer(k,y)-.004),y,Z+k,r,h]),keratin,head,14,3,'z',
-    (v,s,q,t)=>{v.y+=.0097*sin(v.z*55+3*s)+.006*cos(v.z*113-.673*s)})
+  m.loft(path.map(([k,y,r,h])=>[side*(outer(k,y)-.004),y,Z+k,r,h]),keratin,head,18,5,'z',
+    (v,s,q,t)=>{
+      const notch=side>0?fall((v.z-3.66+.581*(v.y-4.033))/.033):0
+      v.y+=.0097*sin(v.z*55+3*s)+.006*cos(v.z*113-.673*s)-.034*notch
+      v.x-=side*.027*notch
+    })
   for(let i=0;i<7;i++){
     const k=.48+i*.045
+    if(i===3&&side>0)continue
     const y=4.144+.113*fall((k-.4)/.15)
     const r=.021+.015*fall((k-.51)/.086)
     m.oval(side*(outer(k,y)+.044),y,Z+k,r,.034,r*.914,keratin,head,7,5,-.017)
@@ -960,17 +996,55 @@ export function animate(d,a,time,dt,preview){
   rig.tail.rotation.x=.021+.029*sin(.892*t)+.044*rush-.056*roar+.034*bite
   rig.tip.rotation.x=.046*sin(.795*t-.818)-.019
   rig.end.rotation.x=.062*sin(1.08*t-1.69)+.016
+  // Look first, then turn the weight of the head. A short hold separates
+  // the quick neck contraction from a second breath through the nostrils.
+  const scan=(a.age||0)%5.92
+  const side=1-2*hunt
+  const watch=alert*awake*(1-charge)*(1-roar)*(1-bite)
+  const focus=smooth(.151,.268,scan)*(1-smooth(.97,1.267,scan))*watch
+  const jerk=smooth(.204,.285,scan)*(1-smooth(.285,.418,scan))*watch
+  const breath=smooth(1.093,1.289,scan)*(1-smooth(1.294,1.644,scan))*watch
+  const search=(smooth(.018,.122,scan)-smooth(.151,.237,scan))*watch
+  const flinch=(smooth(1.375,1.46,scan)-smooth(1.461,1.674,scan))*watch
+  const tight=focus+.362*jerk
+  // Lower the snout toward a human eye line. The sideways cant lets the
+  // nearer eye clear the width of the premaxilla even at very close range.
+  // Track only the last position this animal detected. A hillside changes
+  // both the elevation of that point and how far the neck should incline.
+  let inclination=1
+  if(watch>.01&&a._known>0&&a._last){
+    const scale=a.size||1,grade=d.terrainPitch||0
+    const longitudinal=3.63*cos(grade)+3.86*sin(grade)
+    const vertical=3.86*cos(grade)-3.63*sin(grade)
+    const dx=a._last.x-a.x,dz=a._last.z-a.z
+    const range=Math.max(2.84,Math.hypot(dx,dz)-longitudinal*scale)
+    const drop=a.y+vertical*scale-height(a._last.x,a._last.z)-1.65
+    inclination=clamp((Math.atan2(drop,range)-grade-.078-.061*hunt)/.43,-.533,1.08)
+  }
+  const pitch=follow(d,'eyeLine',inclination,11,dt)
+  const bow=watch*follow(d,'inspect',smooth(.031,.39,scan)*(1-smooth(1.076,1.946,scan)),16,dt)
+  rig.neck.rotation.x+=(.029+.026*pitch)*tight+.018*breath+pitch*(.146*bow+.052*watch)
+  rig.neck.rotation.y+=side*(.068*search-.046*jerk+.018*flinch)
+  rig.head.rotation.x+=(.024+.037*pitch)*tight-.091*jerk+.033*flinch+pitch*(.121*bow+.039*watch)
+  rig.head.rotation.y+=side*(.096*search+.038*jerk-.062*flinch-.217*focus-.077*bow)
+  rig.head.rotation.z+=side*(.139*tight-.034*breath-.043*flinch)
+  rig.jaw.rotation.x+=.036*focus+.066*breath+.017*flinch
+  rig.gular.scale.y+=.072*breath+.016*jerk
+  rig.gular.scale.x+=.038*breath
+  rig.tongueTip.rotation.x-=.073*breath
   const blinkWindow=(t+12)%4.63
-  const wink=clamp(smooth(.0,.046,blinkWindow)*smooth(.214,.073,blinkWindow)+down+.32*roar+.586*snap)
+  const wink=clamp(smooth(.0,.046,blinkWindow)*smooth(.214,.073,blinkWindow)*(1-focus)+down+.32*roar+.586*snap)
   // Remove trunk sway from the planted foot targets. The skin over the
   // pelvis follows the chest while the heels remain attached to the ground.
   const unroll=(d.unroll??=rig.torso.quaternion.clone()).copy(rig.torso.quaternion).invert()
   for(let i=0;i<2;i++){
     const s=i?1:-1,q=i?'R':'L',prefix=i?'br':'bl'
-    rig['lid'+q].quaternion.setFromAxisAngle(axes[i],.714*wink)
-    rig['lower'+q].quaternion.setFromAxisAngle(axes[i],-.367*wink)
-    rig['eye'+q].rotation.set(.096*charge+.027*sin(.83*t),s*(.093*still-.123*alert)+.057*sin(2.97*t),0)
-    rig['naris'+q].scale.y=1+.192*sniff+.114*pant+.17*roar
+    const twitch=i?.088+.085*flinch:.032*breath
+    rig['lid'+q].quaternion.setFromAxisAngle(axes[i],.714*clamp(wink+twitch*(1-wink)))
+    rig['lower'+q].quaternion.setFromAxisAngle(axes[i],-.367*clamp(wink+.05*flinch))
+    rig['eye'+q].rotation.set(.096*charge+.027*sin(.83*t)+.104*watch-.049*tight,
+      s*(.093*still-.144*alert)+side*.189*focus+.039*sin(2.97*t)*(1-focus)-side*(.213*search+.028*jerk),0)
+    rig['naris'+q].scale.y=1+.192*sniff+.114*pant+.17*roar+.245*breath-.043*jerk
     rig['arm'+q].rotation.set(.219*moving*s*sway+.059*sin(t*1.76)-.352*pull+.154*bite-.173*roar,
       -.123*s*charge,s*(.062+.216*roar+.069*pull+.145*bite+.092*moving*cos(phase)))
     rig['elbow'+q].rotation.x=-.186*roar+.157*charge+.166*s*moving*sin(phase-.571)+.021*sin(2.14*t)
@@ -1036,10 +1110,30 @@ export function material(source){
     shader.fragmentShader=shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
+        // Furrow and raised edges of the old break through the brow. Local
+        // bind-space placement continues across the crests and both lids.
+        float faceSkin=smoothstep(.33,.73,skinRatio)*smoothstep(3.21,3.57,vBind.z);
+        vec2 orbit=vec2(vBind.z-3.66,vBind.y-4.033);
+        float socket=1.-smoothstep(.06,.388,length(orbit*vec2(.81,1.12)));
+        float sideMask=smoothstep(.228,.415,vBind.x);
+        float fadeCut=smoothstep(-.381,-.236,orbit.y)*(1.-smoothstep(.234,.387,orbit.y))*sideMask*faceSkin;
+        float scar=orbit.x+.581*orbit.y+.0042*sin(orbit.y*28.)+.0021*cos(orbit.y*54.)+.0027*(s.g-.48);
+        float lip=.0089+.0017*cos(107.*orbit.y)+.0023*(broad.b-.5);
+        float spur=abs(scar-.087*(orbit.y+.21)-max(0.,-.153-orbit.y)*.482);
+        float damage=min(abs(scar),.0008+spur*1.72)/lip;
+        float raised=fadeCut*(1.-smoothstep(.43,1.52,abs(damage-1.37)));
+        float gouge=fadeCut*(1.-smoothstep(.27,1.26,damage));
+        float bruiseMask=fadeCut*(1.-smoothstep(.014,.073,abs(scar)));
+        float flecks=smoothstep(.42,.69,broad.b+.064*sin(15.*vBind.z));
+        float wash=faceSkin*(.583*socket+.172*flecks+.119*bruiseMask);
+        diffuseColor.rgb*=max(.22,1.-wash);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.161,.122,.089)*(1.14-.266*s.r),raised*.744);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.053,.026,.018),gouge*.666);
+        roughnessFactor=mix(roughnessFactor,.645,raised);
         float glass=1.-smoothstep(.003,.01,vDermis.x);
         float thread=smoothstep(5.5,5.9,vDermis.y);
         float ivory=1.-smoothstep(.002,.006,abs(vDermis.x-.067));
-        float tissue=smoothstep(.104,.154,vDermis.x)*(1.-smoothstep(.24,.315,vDermis.x));
+        float tissue=smoothstep(2.74,3.088,vBind.z)*smoothstep(.104,.154,vDermis.x)*(1.-smoothstep(.24,.315,vDermis.x));
         float innerMouth=1.-smoothstep(.06,.14,abs(vDermis.y-4.81));
         float wet=max(.253*tissue*(1.-innerMouth),max(glass,thread));
         float ripple=sin(vBind.z*152.+3.7*sin(vBind.x*48.+vBind.y*66.));
@@ -1050,6 +1144,7 @@ export function material(source){
         roughnessFactor=mix(roughnessFactor,.143,max(glass,thread));
       `)
       .replace('plumage(vDermis,',`
+        relief+=.00227*raised-.00316*gouge;
         relief+=tissue*(.00057*(broad.b-.5)+.00031*s.g+.00047*ripple)+.00013*stria*ivory;
         plumage(vDermis,`)
       .replace('#include <opaque_fragment>',`
@@ -1059,15 +1154,39 @@ export function material(source){
         float catchlight=pow(max(0.,dot(viewR,vec3(.52,.48,.706))),136.);
         float reflected=.057*upperSky+.41*windowLight+.86*catchlight;
         float coatLight=reflected*(.444*ivory+wet)+.018*wet+.16*edge*wet;
-        vec3 amber=vec3(1.,.51,.128)*smoothstep(.034,.65,diffuseColor.r);
         outgoingLight*=mix(vec3(1.),vec3(.746,.546,.553),innerMouth);
         float oralShade=mix(.26,1.,smoothstep(3.43,4.72,vBind.z));
         outgoingLight*=mix(1.,oralShade,tissue);
         outgoingLight+=tissue*(1.-innerMouth)*vec3(.031,.004,.003);
         float detail=1.-smoothstep(5.,11.,length(vViewPosition));
         outgoingLight+=detail*(coatLight*vec3(.899,.865,.836)+
-          glass*(amber*.852+vec3(1.4*windowLight+2.7*catchlight))+
           thread*vec3(.298,.337,.34)*(.077+edge+upperSky*.53));
+        if(glass>.001){
+          // Small-scale iris fibres follow the eyeball's undeformed coordinates.
+          // On the scarred side, an old corneal opacity only covers part of it.
+          vec3 ep=vec3(abs(vBind.x),vBind.yz)-vec3(${ocular.x.toFixed(7)},${ocular.y},${ocular.z});
+          vec2 uvEye=vec2(dot(ep,vec3(.7216,0.,-.6931)),dot(ep,vec3(.0318,.9989,.0332)));
+          float radiusEye=length(uvEye);
+          float pupilEdge=.0209+.00083*sin(157.*uvEye.y);
+          float pigmentEye=1.-smoothstep(.039,.046,radiusEye);
+          float iris=pigmentEye*smoothstep(pupilEdge-.0006,pupilEdge+.0004,radiusEye);
+          float irisAngle=atan(uvEye.y,uvEye.x+.00001);
+          float sharp=1.-smoothstep(.0012,.015,fwidth(radiusEye));
+          float spoke=sin(43.*irisAngle+113.*radiusEye+sin(7.*irisAngle))
+            +.72*sin(103.*irisAngle+121.*radiusEye)+.61*sin(64.*irisAngle-211.*radiusEye);
+          float striation=1.+sharp*(.136*spoke+.127*sin(22.*irisAngle));
+          float pearl=smoothstep(.003,.026,uvEye.x*.947+uvEye.y+.0039*sin(145.*uvEye.x));
+          float bruise=step(.24,vBind.x)*pearl*pigmentEye;
+          vec3 irisColour=mix(vec3(.26,.108,.02),vec3(.862,.443,.113),
+            1.-smoothstep(.021,.038,radiusEye))*striation;
+          vec3 eyeball=vec3(.0051,.004,.0038)+irisColour*iris;
+          eyeball=mix(eyeball,vec3(.21,.238,.222),bruise*.683);
+          float glint=smoothstep(.89,.99,diffuseColor.g);
+          vec2 sheen=uvEye-vec2(.008,-.002);
+          glint+=.624*(1.-smoothstep(.0012,.0038,length(sheen*vec2(.81,1.))));
+          vec3 eyeLight=eyeball+vec3(.967,1.,1.)*(glint+.241*windowLight+1.136*catchlight);
+          outgoingLight=mix(outgoingLight,outgoingLight*.153+eyeLight,glass*detail);
+        }
         #include <opaque_fragment>
       `)
   }

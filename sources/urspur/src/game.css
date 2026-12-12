@@ -171,12 +171,12 @@ body{background:#0d1d1b}
 #breeze div{font-size:.722em;display:grid;justify-items:center;gap:4px}
 #breeze svg{color:#e8f4ed}
 #actions,#hint,#prompt,#attackWarning{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;transform:translateX(-50%)}
-#actions{font-size:.87em;gap:clamp(13px,1.4vw,27px);bottom:clamp(21px,4.1vh,67px)}
+#actions{position:static;transform:none;font-size:.86em;gap:clamp(12px,1.2vw,24px);margin-bottom:5px}
 #actions span,#hint span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 #actions kbd,#hint kbd{font-size:.93em;font-weight:600;background:#04191646}
 #toolInfo{display:flex;align-items:center;gap:11px;font-size:1em;font-family:var(--display);font-weight:700;letter-spacing:.096em;text-transform:uppercase}
 #toolInfo>svg{color:var(--accent);height:25px;width:25px}
-#cells{margin-top:5px;width:clamp(92px,7vw,145px);height:6px;mask-image:repeating-linear-gradient(90deg,#111 0%,#111 22.8%,transparent 22.8%,transparent 25%)}
+#cells{margin-top:5px;height:6px}
 #cells b,.progress div{background:var(--accent)}
 #hint{bottom:13.6%;gap:21px;padding:8px 15px;border-radius:3px;background:#0b211f95;font-size:.94em}
 #hint span{gap:10px}
@@ -247,7 +247,7 @@ body{background:#0d1d1b}
   .scrollArea p,.brief,.setting,.campList button span{font-size:18px}
   .journal,.guide{width:1040px}.compact{width:525px}
 }
-@media(max-width:1190px){#actions span:nth-child(4),#actions span:nth-child(5),#breeze div{display:none}#vitals{gap:10px}.fieldlist button{font-size:16px}}
+@media(max-width:1190px){#actions span:nth-child(4),#breeze div{display:none}#vitals{gap:10px}.fieldlist button{font-size:16px}}
 @media(max-width:935px),(max-height:651px){
   .mainFrame{--padX:6vw;--padY:4.7vh}
   .wordmark{font-size:clamp(82px,min(15vw,19vh),126px);margin-bottom:.31em}
@@ -434,3 +434,114 @@ body{background:#0d1d1b}
 #aimGlass{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 31vmin,#03090c5c 39.5vmin,#ffdea666 39.8vmin,#081212c9 40vmin,#081313e6 52vmin,#050908 80vmin)}
 @media(max-width:1250px){#actions{gap:10px;font-size:12px}#actions span:nth-child(4),#actions span:nth-child(2){display:none}}
 @media(max-width:620px),(max-height:470px){#cutSkip kbd,#cutText small{display:none}#cutSkip{font-size:12px}.bookShelf{gap:6px}.bookShelf .primary{padding:0 9px;font-size:15px;gap:6px}#bossBar{top:15%}#bossBar:not([hidden])~#attackWarning{top:calc(15% + 36px)}}
+
+/* Keep the reward and next choice visible on a short laptop screen. */
+.trophy .primary{margin-top:0}
+.trophy .scrollArea{padding:1.75vh var(--gap) min(var(--gap),2.7vh)}
+.trophy .detail{padding:clamp(4px,.77vh,9px) 0}
+.trophy .paperpic{height:clamp(104px,19vh,200px);min-height:0}
+.trophy .resultScore{font-size:clamp(28px,4.25vh,39px);margin:1vh 0 .65vh}
+.trophy .paneHead{padding:2vh 0}.trophy .paneHead h2{font-size:clamp(28px,4.1vh,41px)}
+.trophy .nextRank{text-align:center}
+@media(min-width:740px) and (max-height:746px) {
+  .trophy{width:min(840px,92vw)}
+  .trophy .scrollArea{display:grid;grid-template-columns:42% 1fr;gap:0 22px;align-items:center}
+  .trophy .scrollArea>*{grid-column:2}
+  .trophy .scrollArea .paperpic{grid-column:1;grid-row:1/7;align-self:stretch;height:auto;min-height:144px}
+  .trophy .scrollArea .resultScore{grid-area:7 / 1 / 9 / 2}
+  .trophy .resultActions{grid-area:9 / 1 / 10 / 2;margin:9px 0}
+  .trophy .nextRank{grid-area:10 / 1 / 11 / 2;margin:0}
+  .trophy .actions{grid-area:9 / 2 / 11 / 3}
+}
+@media(min-width:935px) and (max-width:1070px){#actions span:first-child{display:none}}
+@media(max-height:600px){.trophy .detail{font-size:14px;padding:3px 0}.trophy .primary{min-height:38px}}
+
+#bossName{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-shadow:0 2px 6px #260b0a}
+#bossRange{display:flex;align-items:center;gap:6px;justify-content:end;letter-spacing:.04em}
+#bossRange svg{color:#ff9c73}
+#bossBar i{height:8px;box-shadow:0 0 0 1px #ffccb342;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,5px 100%)}
+#bossBar b{background:linear-gradient(90deg,#9b2f1e,#f3793f 50%,#9b2f1e)}
+@media(max-width:620px){#bossBar{width:63vw}}
+
+.nextRank{margin:12px 0 15px}
+.nextRank>div{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#c4d2cb}
+.nextRank>div b{font-weight:600;color:#ffd378}
+.nextRank i{display:block;width:100%;height:4px;background:#d1ede721;border-radius:4px;margin-top:8px;overflow:hidden}
+.nextRank i em{display:block;height:100%;background:var(--gold);animation:earn .52s ease-out;transform-origin:left}
+@keyframes earn{from{transform:scaleX(0)}}
+.shopBottom .nextRank{margin:17px 0 0}
+#cash{white-space:nowrap}
+@media(max-height:745px){.nextRank>div{font-size:13px}.trophy .nextRank{margin:0 0 7px}.shopBottom .nextRank{margin-top:10px}}
+@media(max-width:425px){.nextRank>div{font-size:12px}.trophy .detail{padding:5px 0}}
+
+/* Touch users need an unbroken centre for looking and tapping a find. */
+.touch #rewardtotal{margin-left:auto}
+.touch #prompt{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.touch #optical span{display:none}
+.touch #optical{bottom:8%;width:auto;left:50%;transform:translateX(-50%)}
+.touch #notes .message:not(:first-child){display:none}
+.touch #notes .message,.touch #badge{gap:6px;padding:6px 9px;font-size:12px}
+.touch #badge{max-width:42vw}
+.touch #notes{max-width:min(360px,44vw)}
+.touch #goal{max-width:36vw}
+.touch #goal p{display:none}
+.touch #ident{padding:7px 10px}
+.touch #ident strong{font-size:1.28em}
+.touch #ident .kicker{display:none}
+.touch #reticle svg{width:63px;height:63px}
+@media(max-width:1024px) and (orientation:landscape){
+ .touch #rewardtotal{align-self:flex-start;position:absolute;top:11px;right:17px}
+ .touch #badge{top:41px;right:12px}
+ .touch #notes{right:12px;top:86px}
+ .touch #goal{top:62px;left:13px;font-size:11px}
+ .touch #badge:not([hidden])~#notes .message:not(.alarm){display:none}
+ .touch #prompt{top:67%;padding:5px 9px;gap:6px}
+ .touch #ident{top:calc(50% + 33px);left:50%;transform:translateX(-50%);min-width:0;text-align:center;width:max-content;max-width:40vw}
+ .touch #ident p{justify-content:center}
+ .touch #ident:not([hidden])~#prompt{display:none}
+ .touch #bossBar{width:33vw;top:15.5%;font-size:15px}
+ .touch #bossBar i{height:5px}
+ .touch #bossRange{font-size:11px}
+}
+@media(min-aspect-ratio:4/5) and (max-width:700px){.touch #optical{bottom:13%}}
+@media(max-aspect-ratio:4/5){
+ .touch #prompt{top:calc(50% + 32px);padding:4px 8px;gap:6px;font-size:12px}
+ .touch #prompt kbd{padding:2px 6px;font-size:13px}
+ .touch #badge{top:64px;max-width:48vw;right:12px}
+ .touch #badge:not([hidden])~#notes .message:not(.alarm){display:none}
+ .touch #goal{left:10px;max-width:43vw;top:64px;padding:7px 10px}
+ .touch #goal>div{font-size:12px;gap:4px}
+ .touch #notes{right:12px;top:111px;max-width:88vw}
+ .touch #ident{top:26%;min-width:unset;max-width:82vw;width:max-content;white-space:nowrap}
+ .touch #attackWarning{top:18%}
+ .touch #bossBar:not([hidden])~#notes,.touch #bossBar:not([hidden])~#ident{display:none}
+ .touch #optical{bottom:10%}
+ #touch [data-touch=KeyB],#touch [data-touch=aim]{bottom:199px}
+ #touch [data-touch=KeyB]{right:17px}
+ #touch [data-touch=aim]{right:73px}
+}
+@media(max-width:370px) and (orientation:portrait){
+ #touch [data-touch=run]{left:12px}#touch [data-touch=KeyC]{left:62px}
+ #touch [data-touch=KeyX]{left:112px}
+ #touch [data-touch=run],#touch [data-touch=KeyC],#touch [data-touch=KeyX],
+ #touch [data-touch=aim],#touch [data-touch=KeyB]{bottom:176px}
+ #touch #stick{width:94px;height:94px;left:12px;bottom:62px}
+ #touch [data-touch=fire]{bottom:87px}
+ #touch [data-touch=KeyE]{bottom:113px}#touch [data-touch=Space]{bottom:58px}
+ .touch #toolInfo{letter-spacing:.025em;gap:6px}
+ .touch #vitals{gap:5px}
+}
+@media(max-width:770px) and (orientation:portrait){
+ .touch .atlas{--gap:13px}.touch .atlas .paneHead{padding:10px 0}
+ .touch .atlas .scrollArea{padding:11px var(--gap)}
+ .touch .carto{gap:7px}
+ .touch #chart{max-width:min(100%,46vh);margin:auto}
+ .touch .campList{margin:0 0 7px}.touch .campList button{padding:9px 5px}
+ .touch .maptop{margin:2px 0 3px}
+}
+
+@media(max-height:610px) and (orientation:portrait){
+  .touch #prompt{top:calc(50% + 21px)}
+  .touch #ident{top:27%}
+}
+.touch .mainFrame{overflow:hidden}

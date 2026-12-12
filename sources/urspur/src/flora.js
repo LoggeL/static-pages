@@ -16,6 +16,15 @@ const inCamp=(x,z,r)=>camps.some(c=>sq(x-c.x,z-c.z)<r*r)
 const seedOf=(i,j)=>(Math.imul(i,1836311903)^Math.imul(j,2971215073)^1287393)>>>0
 const denseWood=(x,z)=>noise(x*.022+14.28,z*.022-32.9)+noise(x*.075,z*.075)*.29
 const isOpening=(x,z)=>z<9&&z>-59&&x<12.5-z*.196&&x>-18+z*.37
+// A break in the canopy along the slope of the Red Ridge. Keep the
+// existing random sequence so old saves keep their paths and obstacles.
+function ridgeGlade(x,z){
+  const u=x-236,v=z+307
+  if(u< -16||u>42||Math.abs(v)>26)return 0
+  const side=v*.969-u*.246,along=u*.969+v*.246
+  const width=8.1+2.6*Math.cos(along*.19)+Math.sin(side*.74)
+  return smooth(width+3,width-1,Math.hypot(side,Math.max(0,-along,along-29)))
+}
 const zoneShade={lake:[1.026,1,.96],swamp:[.78,.93,1.08],ridge:[1,.79,.69],forest:[.836,.973,1.024],valley:[1.043,1,.937]}
 
 // Ambient occlusion at tree roots, underneath the crowns and by boulders is
@@ -109,7 +118,9 @@ function plantWorld(env,obstacles){
     const value=.77+R()*.38,tint=R(),angle=R()*TAU
     if(abs(x)>510||abs(z)>510)return
     const y=height(x,z),type=biome(x,z),s=zoneShade[type]
-    const tree=trees[kind],rock=rocks[kind]
+    const tree=trees[kind],rock=rocks[kind],glade=ridgeGlade(x,z)
+    if(tree&&glade>.33)return
+    if(rock&&glade){h*=1-.76*glade;size*=1-.51*glade}
     piece(large,kind,x,y,z,size,h,angle,
       value*s[0]*(.89+tint*.247),value*s[1],value*s[2]*(1.09-tint*.22))
     if(tree){
@@ -242,6 +253,7 @@ function plantPatch(i,j){
       if(verge>.19)h*=1-verge*.77
       if(isOpening(x,z))h*=.894
     }
+    if(bushes[kind]){const g=ridgeGlade(x,z);size*=1-.42*g;h*=1-.67*g}
     const fill=bright*(1-clamp(wood,0,1)*.178)
     piece(list,kind,x,y,z,size,h,R()*TAU,r*fill,g*fill,c*fill)
   }

@@ -144,3 +144,16 @@ test('Steep ground never ejects the animal or disconnects a joint',()=>{
   tick(4)
   assert.ok(Math.abs(clearance(d.mesh,false))<.095)
 })
+
+test('Slow motion interpolates between physics ticks without mutating their state',()=>{
+  const {tick,d}=setup('hypsi')
+  tick(.251)
+  const p=position(d.rig.head),step=d.ragdoll.step,world=d.ragdoll.root.world.clone()
+  tick(.253)
+  const q=position(d.rig.head)
+  assert.equal(d.ragdoll.step,step)
+  assert.deepEqual(d.ragdoll.root.world,world)
+  assert.ok(p.distanceTo(q)>.0001)
+  tick(.253)
+  assert.deepEqual(position(d.rig.head),q)
+})

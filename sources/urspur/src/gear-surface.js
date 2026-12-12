@@ -34,7 +34,7 @@ export function makeDisplay(){
     c.fillStyle=light
     c.font='900 65px "Barlow Condensed",Arial,sans-serif'
     c.textAlign="left"
-    c.fillText(loading?"WECHSEL":hunt?"JAGD":"STASIS",32,76,275)
+    c.fillText(loading?"LÄDT":hunt?"JAGD":"STASIS",32,76,275)
     c.font='bold 54px "Barlow Condensed",Arial,sans-serif'
     c.textAlign="right"
     c.fillText("0"+level,463,72)
@@ -43,10 +43,15 @@ export function makeDisplay(){
     c.textAlign="center";c.fillStyle=warn?light:"#fff6dc"
     c.fillText(String(count),104,275,138)
     for(let i=0;i<capacity;i++){
-      const x=213+i*59,enabled=loading?i<Math.floor(progress*(capacity+1)):i<count
+      const x=213+i*59,enabled=i<count
       glyph(c,x,186,41)
       c.lineWidth=6;c.strokeStyle=enabled?light:"#425054";c.stroke()
       if(enabled){c.fillStyle=light;c.fill()}
+      else if(loading){
+        const fill=clamp(count+progress*(capacity-count)-i)
+        c.save();c.clip();c.fillStyle=light
+        c.fillRect(x-23,227,46,-82*fill);c.restore()
+      }
     }
     c.fillStyle="#34403f";c.fillRect(193,261,283,15)
     c.fillStyle=light;c.fillRect(193,261,283*(loading?progress:count/capacity),15)
@@ -131,15 +136,12 @@ function patina(){
   return tex
 }
 
-// The display changes on every model. The same illuminated lettering, wear
-// and walnut grain can stay on the GPU while browsing workshop upgrades.
-let maps=null,users=0
-export function gearMaterial(display){
-  if(!maps)maps={brand:marking(),wear:patina(),timber:grainMap()}
-  users++
-  const material=new T.ShaderMaterial({
+export const gearMaps=()=>({brand:marking(),wear:patina(),timber:grainMap()})
+
+export function gearMaterial(display,maps){
+  return new T.ShaderMaterial({
     uniforms:{
-      hunt:{value:0},sunlight:{value:v3(-.5,.5,-.6).normalize()},day:{value:1},power:{value:0},
+      hunt:{value:0},sunlight:{value:v3(-.5,.5,-.6).normalize()},day:{value:1},power:{value:0},viewMix:{value:0},
       flash:{value:0},elapsed:{value:0},energy:{value:1},corePos:{value:v3()},tipPos:{value:v3()},rank:{value:1},unit:{value:1},
       display:{value:display.texture},brand:{value:maps.brand},wear:{value:maps.wear},timber:{value:maps.timber},
       sunMap:{value:null},eyeMap:{value:null},sunClip:{value:new T.Matrix4()},
@@ -163,7 +165,7 @@ export function gearMaterial(display){
     `,
     fragmentShader:`
       uniform vec3 sunlight,corePos,tipPos;
-      uniform float hunt,day,power,flash,elapsed,energy,rank,unit;
+      uniform float hunt,day,power,flash,elapsed,energy,rank,unit,viewMix;
       uniform sampler2D wear,display,brand,sunMap,eyeMap,timber;
       uniform mat4 sunClip,eyeClip,eyeUnproject;
       uniform bool direct,contact;
@@ -379,20 +381,11 @@ export function gearMaterial(display){
         // Soft highlight shoulder in linear space before the display transfer.
         vec3 excess=max(lit-.59,vec3(0.));
         lit=min(lit,vec3(.59))+.41*(1.-exp(-excess/.41));
-        gl_FragColor=vec4(lit,1.);
+        gl_FragColor=vec4(lit,1.-viewMix);
         #include <colorspace_fragment>
       }
     `
   })
-  function release(){
-    material.removeEventListener("dispose",release)
-    if(--users===0){
-      for(const map of Object.values(maps))map.dispose()
-      maps=null
-    }
-  }
-  material.addEventListener("dispose",release)
-  return material
 }
 
 // Depth passes are independent of the world's near plane, lighting and fog.
@@ -402,7 +395,15 @@ export function closeUpShadows(scene,body,effects,u){
   eye.setViewOffset(16/9,1,.66,.348,1.21,.72)
   u.eyeClip.value.copy(eye.projectionMatrix)
   u.eyeUnproject.value.copy(eye.projectionMatrixInverse)
-  const centre=v3(),depth=new T.MeshDepthMaterial({colorWrite:false})
+  const centre=v3(),depth=new T.ShaderMaterial({
+    colorWrite:false,
+    vertexShader:`
+      void main(){
+        vec3 p=(modelViewMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:"void main(){gl_FragColor=vec4(0.);}"
+  })
   function target(w,h){
     const t=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h)})
     t.texture.generateMipmaps=false
@@ -411,7 +412,7 @@ export function closeUpShadows(scene,body,effects,u){
   const shade=target(1024,1024),contacts=target(848,512)
   function draw(renderer,quality){
     u.direct.value=quality>=1&&u.day.value>.05
-    u.contact.value=quality>=2
+    u.contact.value=quality>=2&&u.viewMix.value===0
     if(!u.direct.value&&!u.contact.value)return
     const saved=renderer.getRenderTarget()
     const cube=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel()
@@ -440,5 +441,13 @@ export function closeUpShadows(scene,body,effects,u){
       effects.visible=true
     }
   }
-  return {draw,dispose(){depth.dispose();shade.dispose();contacts.dispose()}}
+  // During the handoff to the zoom overlay only the nearest surfaces should
+  // blend with the world. The depth pass keeps internal details occluded.
+  function mask(renderer,camera){
+    scene.overrideMaterial=depth
+    effects.visible=false
+    try{renderer.render(scene,camera)}
+    finally{scene.overrideMaterial=null;effects.visible=true}
+  }
+  return {draw,mask,dispose(){depth.dispose();shade.dispose();contacts.dispose()}}
 }

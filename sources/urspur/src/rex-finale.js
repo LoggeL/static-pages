@@ -28,9 +28,13 @@ function sample(path,t,dest){
 
 // Time, neck bend, skull pitch and yaw, axial twist, gape, torso response.
 const attack=[
-  [0,   .38, .048, -.16, .089, .092, .019],
-  [.21, .29, .046, -.12, .036, .083, .009],
-  [.39, .186,.016, -.047,-.103,.288,-.017],
+  [0,   .34, .041, -.183, .133, .036, .019],
+  [.094,.342,.041,-.183, .136, .031, .018],
+  [.151,.384,.022,-.104,-.027, .028, .023],
+  [.183,.377,.041,-.117,-.011, .036, .02],
+  [.272,.371,.038,-.119,-.013, .043, .016],
+  [.356,.292,.024,-.072,-.092, .142, .012],
+  [.411,.186,.016,-.047,-.103, .356,-.017],
   [.59, .188,.041,-.073,-.137,.795,-.038],
   [.76, .192, .043,-.106,-.063,.878,-.045],
   [.88, .251, .028,-.03, .043, .931,-.014],
@@ -56,9 +60,12 @@ const attack=[
 // clear of teeth for every size variant, even during the two lateral jerks.
 // Time, eye position, aim, vertical field of view, camera bank.
 const lens=[
-  [0,   1.77,.035,3.37,  .284,.062,1.22, 46, -.063],
-  [.184,1.487,.116,3.11,  .41,.162,1.111, 32, -.023],
-  [.36, 1.41,-.083,3.34, .27,-.093,1.24, 46, .012],
+  [0,   1.549,.183,2.591,.447,.225,.991, 34, -.058],
+  [.092,1.548,.196,2.56,.457,.244,.981, 31, -.063],
+  [.147,1.42,.235,2.41,.481,.296,.884, 27, -.12],
+  [.203,1.426,.24,2.402,.479,.302,.877, 27, -.086],
+  [.273,1.427,.244,2.41,.482,.301,.882, 27, -.091],
+  [.386,1.337,-.114,3.233,.271,-.124,1.251, 45, .043],
   [.55, 1.01,-.73,3.951,  .156,-.49,1.25, 55, .069],
   [.725,.387,-1.03,4.19, .07,-.734,1.27,57, .025],
   [.834,.163,-1.08,4.13, .04,-.807,1.18,59, -.043],
@@ -99,7 +106,13 @@ function makeVapor(head){
       event.push(start+span*random(),.218+random()*.413,random(),fog)
     }
   }
-  burst(.312,.466,23,1.14,1)
+  // Condensation streams from the visible nostril as the animal freezes.
+  for(let i=0;i<13;i++){
+    spawn.push(.315+.041*random(),.229+.031*random(),1.742+.046*random())
+    flight.push(.89+1.655*random(),-.22+.77*random(),1.47+random())
+    event.push(-.012+.204*random(),.271+.171*random(),random(),1)
+  }
+  burst(.312,.466,27,1.14,1)
   burst(.44,.352,42,1.24,0)
   burst(.895,.133,24,.93,0)
   burst(1.158,.085,18,.739,0)
@@ -141,7 +154,7 @@ function makeVapor(head){
         float highlight=exp(-19.*dot(st+vec2(.31,.44),st+vec2(.31,.44)));
         float haze=(1.-r)*(1.-r)*(.67+.13*cos(8.*st.x+life.x*7.+life.w)+.2*sin(7.*st.y+4.*st.x+life.x*12.));
         vec3 tint=mix(vec3(.74,.82,.87)+highlight,vec3(.69,.75,.73),life.z);
-        float alpha=mix(.077+.284*band+.644*highlight,.079*haze,life.z);
+        float alpha=mix(.077+.284*band+.644*highlight,.096*haze,life.z);
         gl_FragColor=vec4(tint,alpha*life.y);
       }`
   })
@@ -185,11 +198,14 @@ export function rexFinale(d,animal,camera,elapsed,dt,player){
   const [neck,pitch,yaw,twist,gape,lean]=sample(attack,t,shot.pose)
   const [x,y,z,tx,ty,tz,fov,bank]=sample(lens,t,shot.view)
   const rush=pulse(t,.839,.511,.327)
+  const stare=1-smooth(.258,.388,t)
+  const glance=smooth(.038,.096,t), recoil=pulse(t,.156,.044,.087)
+  const breath=pulse(t,.173,.181,.227)
   const clampA=pulse(t,1.16,.078,.304),clampB=pulse(t,2.46,.083,.32)
   const pull=pulse(t,1.53,.205,.251)
   const left=pulse(t,1.841,.092,.218),right=pulse(t,2.111,.098,.222)
   const fade=smooth(2.91,2.597,t)
-  const shake=fade*clamp(.068+.16*rush+clampA+.36*pull+.72*left+.64*right+clampB)
+  const shake=fade*clamp(.064*(1-stare)+.215*recoil+.16*rush+clampA+.36*pull+.72*left+.64*right+clampB)
   const heading=Math.atan2(player.x-animal.x,player.z-animal.z)
   const a={...animal,state:'charge',age:t,speed:0,lean:0,strike:0,call:0,yaw:heading}
   mesh.visible=true
@@ -207,17 +223,22 @@ export function rexFinale(d,animal,camera,elapsed,dt,player){
   r.jaw.rotation.x=gape+.024*trill*rush
   r.tongue.rotation.x=-.177*gape+.071*rush*cos(t*16)-.04*pull
   r.tongueTip.rotation.set(.103*sin(t*16)*rush-.032,.082*sin(12*t)*gape,0)
-  r.gular.scale.set(1+.186*rush,1+.12*rush+.049*trill*rush,1)
+  r.gular.scale.set(1+.186*rush,1+.12*rush+.049*trill*rush+.077*breath,1)
   r.ribs.scale.set(1+.061*rush,1+.05*rush,1)
-  const squint=.095+.057*rush+.52*clampA+.41*right+.42*clampB
+  const squint=.095+.096*stare-.091*breath+.057*rush+.52*clampA+.41*right+.42*clampB
   for(let j=0;j<2;j++){
     const s=j===0?-1:1,k=s>0?'R':'L'
     const eye=r['eye'+k],v=eye.position
-    eye.rotation.set(clamp(Math.atan2(v.y-y,z-v.z)-.04,-.25,.361),
-      clamp(.596*(Math.atan2(x-v.x,z-v.z)-s*.766),-.431,.431),0)
-    r['lid'+k].quaternion.setFromAxisAngle(axes[j],squint*.714)
+    const focusPitch=clamp(Math.atan2(v.y-y,z-v.z)-.04,-.25,.361)
+    const focusYaw=clamp(.596*(Math.atan2(x-v.x,z-v.z)-s*.766),-.431,.431)
+    // The eye settles before the skull turns. The scarred lid catches for
+    // a moment as it follows, while the other remains almost still.
+    eye.rotation.set(focusPitch+stare*(1-glance)*.192-.081*recoil,
+      focusYaw+stare*(.269*(1-glance)+.101*glance-.077*recoil),0)
+    const hitch=j?(.089+.204*recoil)*stare:0
+    r['lid'+k].quaternion.setFromAxisAngle(axes[j],(squint+hitch)*.714)
     r['lower'+k].quaternion.setFromAxisAngle(axes[j],-squint*.367)
-    r['naris'+k].scale.y=1+.253*rush+.084*sin(18*t)
+    r['naris'+k].scale.y=1+.253*rush+.084*sin(18*t)+.284*breath
     r['arm'+k].rotation.set(-.31*rush+.24*clampA+.208*pull,0,s*(.184+.244*rush))
   }
   mesh.updateMatrixWorld(true)
@@ -253,7 +274,7 @@ export function rexFinale(d,animal,camera,elapsed,dt,player){
   mesh.updateMatrixWorld(true)
   return {
     red:fade*clamp(.058+.11*rush+clampA*.975+.157*rise+.253*left+.33*right+.87*clampB+.71*smooth(2.409,2.583,t)),
-    black:clamp(.084*pulse(t,.1,.23,.112)+.698*pulse(t,1.191,.046,.122)+smooth(2.429,2.91,t)),
+    black:clamp(.13*stare+.069*pulse(t,.139,.051,.056)+.698*pulse(t,1.191,.046,.122)+smooth(2.429,2.91,t)),
     shake
   }
 }

@@ -2,10 +2,10 @@
 // trophy. The trophy itself stays available in the lodge after every purchase.
 export const ranks=[
   {name:'Bernstein',species:['hypsi','raptor'],price:0,force:.49,delay:.72,reach:112,zoom:2,color:'#e6ab55'},
-  {name:'Kupfer',species:['para'],price:1,force:.89,delay:.68,reach:150,zoom:2.5,color:'#ef895d'},
-  {name:'Obsidian',species:['tri','stego'],price:4,force:1.16,delay:.62,reach:185,zoom:3,color:'#9ec6e1'},
-  {name:'Nordlicht',species:['brachio','spino'],price:8,force:1.51,delay:.56,reach:224,zoom:3.5,color:'#79e0d4'},
-  {name:'Sonnenkern',species:['rex'],price:12,force:1.85,delay:.51,reach:270,zoom:4,color:'#ffca50'}
+  {name:'Kupfer',species:['para'],price:3,force:.89,delay:.68,reach:150,zoom:2.5,color:'#ef895d'},
+  {name:'Obsidian',species:['tri','stego'],price:7,force:1.16,delay:.62,reach:185,zoom:3,color:'#9ec6e1'},
+  {name:'Nordlicht',species:['brachio','spino'],price:12,force:1.51,delay:.56,reach:224,zoom:3.5,color:'#79e0d4'},
+  {name:'Sonnenkern',species:['rex'],price:18,force:1.85,delay:.51,reach:270,zoom:4,color:'#ffca50'}
 ]
 export const rewards={hypsi:1,raptor:2,para:3,tri:3,stego:4,brachio:5,spino:6,rex:10}
 export const tierFor=kind=>ranks.findIndex(r=>r.species.includes(kind))+1

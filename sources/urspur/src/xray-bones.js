@@ -33,8 +33,8 @@ function context(d){
   // Some species add a breathing joint or several extra neck and tail joints.
   const tail=points.tail[2],tip=points.tip[2],end=points.end[2],neck=points.neck[2],head=points.head[2]
   const caudal=[['end',end-.51*(tip-end)],['tip',.5*(tip+end)],['tail',.5*(tail+tip)],['torso',.6*tail]]
-  if(points.stegoWhip)caudal.unshift(['stegoWhip',-4.636]),caudal[1][1]=-4.148
-  if(points.fin)caudal.unshift(['fin',-7.632]),caudal[1][1]=-5.852
+  if(points.stegoWhip){caudal.unshift(['stegoWhip',-4.636]);caudal[1][1]=-4.148}
+  if(points.fin){caudal.unshift(['fin',-7.632]);caudal[1][1]=-5.852}
   let upper=[['torso',neck*.59],['neck',.5*(neck+head)],['head',head+.243]]
   if(points.hyCervix)upper=[['torso',.716],['neck',1.216],['hyCervix',1.55],['head',1.924]]
   if(points.cervical)upper=[['torso',.695],['neck',1.46],['cervical',2.103],['head',2.52]]
@@ -465,7 +465,9 @@ export function internalCast(d){
   const ctx=context(d)
   axial(ctx);appendages(ctx);skull(ctx);fins(ctx);organs(ctx)
   const geometry=ctx.m.finish().geo
-  const result={geometry,unit:ctx.R}
+  const [,y,z]=profiles[d.kind][2]
+  const snout=v3(0,y-ctx.P.head[1],z-ctx.P.head[2])
+  const result={geometry,unit:ctx.R,snout}
   cache.set(key,result)
   return result
 }

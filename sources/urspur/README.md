@@ -26,19 +26,23 @@ Die erste Fährte liegt vor dir am Bernsteinsee. Lies sie mit E. Nimm das Ferngl
 | P, V | Foto speichern, Anzeigen ein- oder ausblenden |
 | H, Esc | Hilfe, Pause |
 
+Auf dem Quad fährst du mit W und S, lenkst mit A und D und bremst mit der Leertaste. Zum Absteigen drückst du X. Am Lager lässt sich mit E die Tageszeit ändern. Rasten setzt die Herden zurück. Sichere offene Funde vorher.
+
 Bei gesperrtem Mauszeiger löst Esc die Sperre. Unterstützt der Browser die Sperre nicht, ziehst du die Sicht mit gedrückter Maustaste. Eine Touchsteuerung ist integriert.
 
 Im Modus Jagd kannst du Dinos erlegen. In Stasis hast du 90 Sekunden für eine Probe, danach wacht der Dino auf. Die sechs Bären aus der Bildvorlage tauchen nur gelegentlich auf. Ihre Comic-Raketen lösen einen kurzen Sternenwirbel aus. Nach sechs Sichtungen lässt sich die Bande im Feldbuch rufen.
 
-Die erste Marke reicht für das Upgrade auf Stufe 2. Die weiteren Upgrades kosten 4, 8 und 12 Marken. Die Trophäen bleiben erhalten. Am Roten Grat lebt ein T. rex. Er lässt sich erst auf Stufe 5 erlegen. Du kannst Zeitlupe und Schreckmoment in den Einstellungen abschalten.
+Die vier Upgrades kosten 3, 7, 12 und 18 Marken. Ein Hypsilophodon bringt eine Marke, ein Deinonychus zwei. Seltene Tiere bringen doppelt so viele Marken. Die Trophäen bleiben erhalten. Am Roten Grat lebt ein T. rex. Er lässt sich erst auf Stufe 5 erlegen. Du kannst Zeitlupe und Schreckmoment in den Einstellungen abschalten.
 
-Für eine Trophäe hast du vier Minuten Spielzeit. Nach dem Einsammeln oder Verfallen besiedeln neue Tiere die Reviere. Das dauert bei Hypsilophodon 30 bis 55 Sekunden, beim T. rex 110 bis 145 Sekunden und bei den übrigen Arten 50 bis 85 Sekunden. Die Uhr läuft nur im Spiel.
+Für eine Trophäe hast du vier Minuten Spielzeit. Nach dem Einsammeln oder Verfallen besiedeln neue Tiere die Reviere. Das dauert bei Hypsilophodon 30 bis 55 Sekunden, beim T. rex 110 bis 145 Sekunden und bei den übrigen Arten 50 bis 85 Sekunden. Die Uhr läuft nur im Spiel. Die Tiere erscheinen mit Abstand zum Spieler außerhalb der Lager. Der Countdown schützt Funde auch nach einem Neuladen.
 
-Der Browser speichert Trophäen, Punkte, Upgrades, Aufträge, Sichtungen, Einstellungen, Herden, Quad und Position lokal. Offline-Datei und Website haben getrennte Spielstände.
+Bei der ersten Jagd auf eine Art sowie bei seltenen und besonders weiten Treffern verfolgt die Kamera das Projektil bis in die stilisierte Röntgenansicht. Die Optionen "Immer" und "Aus" findest du in den Einstellungen. Im Trophäenraum kannst du die Pose wechseln, einen Favoriten ausstellen und ein Foto machen.
+
+Der Browser speichert Trophäen, Punkte, Upgrades, Aufträge, Sichtungen, Einstellungen, Herden, Quad und Position lokal. Die Daten liegen in localStorage unter `urspur.nebeltal.profile.v2`. Spielstände der ersten Version werden beim Laden übernommen, einschließlich der verdienten Marken. Ein fahrendes Quad steht nach dem Laden still. Die entdeckten Bären bleiben im Feldbuch, eine laufende Begegnung startet nach einem Neuladen nicht an derselben Stelle. Offline-Datei und Website haben getrennte Spielstände.
 
 ## Galerie
 
-Wähle die Art links aus. Ziehen dreht das Modell, Rechtsziehen verschiebt die Kamera, das Mausrad zoomt. Mit dem Augensymbol springst du zum Kopf. R zeigt die Gelenke und H die Kopfansicht. Über die Zeitleiste kannst du einen Bewegungsablauf anhalten und Bild für Bild ansehen. Die Vergleichsansicht misst die Spielmodelle in ihrer dargestellten Haltung.
+Wähle die Art links aus. Ziehen dreht das Modell, Rechtsziehen verschiebt die Kamera, das Mausrad zoomt. Mit dem Augensymbol springst du zum Kopf. R zeigt die Gelenke und H die Kopfansicht. Über die Zeitleiste kannst du einen Bewegungsablauf anhalten und Bild für Bild ansehen. Unter "Erlegt" kannst du beim Sturz die Fallseite wechseln. Die Vergleichsansicht misst die Spielmodelle in ihrer dargestellten Haltung.
 
 ## Lokal bauen
 

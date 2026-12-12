@@ -46,7 +46,7 @@ export class Controls{
       if(type==='aim'||type==='run'){this[type]=!this[type];target.classList.toggle('on',this[type])}
       else if(type==='fire')this.press()
       else if(type==='move')touchMove(e)
-      else if(type!=='look')action(type)
+      else if(type!=='look'&&type!=='KeyE')action(type)
     }
     const touchEnd=(e,cancel=false)=>{
       const item=touches.get(e.pointerId)
@@ -57,6 +57,12 @@ export class Controls{
       touches.delete(e.pointerId)
     }
     panel.addEventListener('pointerdown',touchStart)
+    // Interacting can replace the overlay. On mobile WebKit, hiding the
+    // original surface on pointerdown sends the tap to the new menu below.
+    panel.querySelector('[data-touch="KeyE"]').onclick=e=>{
+      e.preventDefault()
+      if(allowed())action('KeyE')
+    }
     canvas.oncontextmenu=e=>e.preventDefault()
     canvas.onpointerdown=e=>{
       if(!allowed())return
@@ -72,7 +78,11 @@ export class Controls{
     // goes up. Mouse events retain both controls while aiming and firing.
     canvas.onmousedown=e=>{
       if(!allowed())return
-      if(e.button===0)this.press()
+      if(e.button===0){
+        // A drag is a look gesture on browsers without pointer lock.
+        if(this.drag&&!this.locked)this.pendingClick=true
+        else this.press()
+      }
       if(e.button===2)this.aim=true
       if(e.button===1)action('KeyB')
     }
@@ -97,7 +107,7 @@ export class Controls{
       }else if(this.drag){
         const x=e.clientX-this.drag.x,y=e.clientY-this.drag.y
         this.drag.moved+=Math.hypot(x,y)
-        if(this.drag.button===0&&this.drag.moved>6)this.fire=false
+        if(this.drag.button===0&&this.drag.moved>6)this.pendingClick=false
         this.lookX+=x*1.41;this.lookY+=y*1.41
         this.drag.x=e.clientX;this.drag.y=e.clientY
       }
@@ -107,10 +117,10 @@ export class Controls{
       this.drag=null
     })
     window.addEventListener('mouseup',e=>{
-      if(e.button===0)this.release()
+      if(e.button===0){if(this.pendingClick)this.press();this.pendingClick=false;this.release()}
       if(e.button===2)this.aim=false
     })
-    window.addEventListener('pointercancel',e=>{touchEnd(e,true);this.drag=null;this.fire=false})
+    window.addEventListener('pointercancel',e=>{touchEnd(e,true);this.drag=null;this.pendingClick=this.fire=false})
     window.addEventListener('keydown',e=>{
       if(e.ctrlKey&&['KeyW','KeyR','KeyL','KeyT'].includes(e.code)&&!allowed()||e.metaKey||e.altKey)return
       if(e.target.matches('input:not([type=button]), select, textarea')&&!allowed()&&e.code!=='Escape')return
@@ -153,7 +163,7 @@ export class Controls{
     if(document.pointerLockElement===this.canvas)document.exitPointerLock?.()
   }
   reset(){
-    this.keys.clear();this.fire=this.aim=this.run=this.shot=false
+    this.keys.clear();this.pendingClick=this.fire=this.aim=this.run=this.shot=false
     this.padAim=this.padRun=this.padBrake=this.braking=false
     this.forward=this.side=this.lookX=this.lookY=this.stickRX=this.stickRY=0
     this.drag=null

@@ -1,21 +1,23 @@
 import * as T from "three"
 import {PI,TAU,clamp,smooth,damp,v3,sphereTexture} from "./math.js"
 import {buildModel} from "./gear-model.js"
-import {makeDisplay,gearMaterial,closeUpShadows} from "./gear-surface.js"
+import {makeDisplay,gearMaps,gearMaterial,closeUpShadows} from "./gear-surface.js"
 
-// The first-person view and the rotating workshop piece share the same model,
-// palette and animated gems. The workshop omits the expeditioner's hand.
+// The first-person view and workshop keep the same static buffers and textures
+// on the GPU. Each view has its own display, lighting and animated gems.
+let shared=null,users=0
 function projector(exhibit=false){
-  const display=makeDisplay(),material=gearMaterial(display),u=material.uniforms
+  if(!shared)shared={parts:{},maps:gearMaps(),glow:sphereTexture(2.16)}
+  users++
+  const display=makeDisplay(),material=gearMaterial(display,shared.maps),u=material.uniforms
   const body=new T.Group(),effects=new T.Group()
-  const {equipment,hand,mantles,ornaments,tipJewel,heart,flares}=buildModel(material,exhibit)
-  const glow=sphereTexture(2.16)
-  const bloom=new T.SpriteMaterial({map:glow,transparent:true,opacity:.37,depthWrite:false,blending:T.AdditiveBlending})
+  const {equipment,hand,mantles,ornaments,tipJewel,heart,flares}=buildModel(shared.parts,material,exhibit)
+  const bloom=new T.SpriteMaterial({map:shared.glow,transparent:true,opacity:.37,depthWrite:false,blending:T.AdditiveBlending})
   const halo=new T.Sprite(bloom),spark=new T.Sprite(bloom)
   effects.add(heart,tipJewel,flares,halo,spark)
   body.add(equipment,mantles,ornaments,effects)
   if(hand)body.add(hand)
-  let time=0
+  let time=0,disposed=false
   function pose(dt,hunt,level,count,capacity,reload,flash){
     const rank=u.rank.value=clamp(Math.round(level),1,5)
     u.hunt.value=hunt?1:0
@@ -44,17 +46,25 @@ function projector(exhibit=false){
     halo.scale.setScalar(10+2*breathe+4*u.power.value)
     spark.scale.setScalar(11.57+18*flash+4*u.power.value)
     bloom.color.set(hunt?0xffab3d:0x42ebff)
-    bloom.opacity=(count>0 ? .29 : .11)+.04*breathe+.29*u.power.value+.43*flash
+    bloom.opacity=((count>0 ? .29 : .11)+.04*breathe+.29*u.power.value+.43*flash)*(1-u.viewMix.value)
+    material.transparent=u.viewMix.value>0
   }
   function lighting(matrix){
     u.corePos.value.copy(heart.position).applyMatrix4(matrix)
     u.tipPos.value.copy(tipJewel.position).applyMatrix4(matrix)
   }
   function dispose(){
-    body.traverse(o=>{if(o.isMesh)o.geometry.dispose()})
-    bloom.dispose();glow.dispose()
+    if(disposed)return
+    disposed=true
+    bloom.dispose()
     u.display.value.dispose()
     material.dispose()
+    if(--users===0){
+      for(const part of Object.values(shared.parts))part.dispose()
+      for(const map of Object.values(shared.maps))map.dispose()
+      shared.glow.dispose()
+      shared=null
+    }
   }
   return {body,effects,pose,lighting,dispose,u,equipment}
 }
@@ -73,6 +83,7 @@ export function gearExhibit(level=1,hunt=true){
   const matrix=new T.Matrix4()
   root.userData.update=dt=>g.pose(dt,hunt,level,5,5,0,0)
   root.userData.update(0)
+  g.equipment.renderOrder=-1
   g.equipment.onBeforeRender=(renderer,scene,camera)=>{
     g.u.unit.value=g.body.matrixWorld.getMaxScaleOnAxis()
     g.lighting(matrix.multiplyMatrices(camera.matrixWorldInverse,g.body.matrixWorld))
@@ -88,7 +99,7 @@ export function createGear(){
   const shadows=closeUpShadows(scene,body,effects,u)
   const ndc=v3(),sun=v3(-.5,.5,-.6).normalize()
   let quality=2,aspect=-1,phase=0,motion=0,running=0,duck=0,away=0,dx=0,dy=0,pushTime=9
-  let warm=false,zoomed=false
+  let warm=false,zoomed=false,swimming=0
   function update(dt,s){
     dt=clamp(dt,0,.1)
     if(aspect!==s.aspect){
@@ -111,21 +122,25 @@ export function createGear(){
     pushTime+=dt
     const flash=Math.exp(-14*pushTime),rebound=Math.sin(24*pushTime)*flash
     const still=(1-i*.84)*(1-duck*.26)
-    const stride=motion*still*(1+running*.6)
+    swimming=damp(swimming,s.swim?1:0,5.3,dt)
+    const wade=swimming*(1-i)
+    const stroke=wade*Math.sin(t*4.05)*motion
+    const stride=motion*still*(1+running*.6)*(1-wade*.93)
     const side=stride*Math.sin(phase)
     const up=stride*Math.cos(phase*2)
     const breath=Math.sin(t*1.67)*still
     const aim=smooth(0,1,i)
     body.position.set(
-      10.1-9.72*aim+1.23*side+.38*Math.cos(t*1.15)*still-.44*dx*still+running*3.23+away*6-7.91*tilt,
-      -12.15+9.48*aim-.57*duck+.26*breath+.66*up+.42*dy*still-7.35*running-67*away+3.69*rebound+1.43*swing,
+      10.1+stroke*.71-9.72*aim+1.23*side+.38*Math.cos(t*1.15)*still-.44*dx*still+running*3.23+away*6-7.91*tilt,
+      -12.15-wade*(3.74+motion*3.23)+stroke*1.04+9.48*aim-.57*duck+.26*breath+.66*up+.42*dy*still-7.35*running-67*away+3.69*rebound+1.43*swing,
       -97.3+6*aim+.77*side+5.25*rebound+.33*breath+running*1.15-1.42*tilt
     )
     body.rotation.set(
-      .091+.026*aim+.011*up+.007*breath+.007*dy*still+.073*rebound-.075*running-.32*away+.056*swing,
+      .091+.064*wade+.026*aim+.011*up+.007*breath+.007*dy*still+.073*rebound-.075*running-.32*away+.056*swing,
       .25-.241*aim+.013*side+.011*dx*still+.12*running+.046*tilt,
-      -.076+.073*aim+.034*side+.013*dx*still+.042*duck-.31*running-.59*away+.42*tilt,"YXZ"
+      -.076+stroke*.039-.143*wade+.073*aim+.034*side+.013*dx*still+.042*duck-.31*running-.59*away+.42*tilt,"YXZ"
     )
+    u.viewMix.value=smooth(.615,.966,i)
     pose(dt,!!s.hunt,s.level??1,count,capacity,load,flash)
     quality=s.quality??2
     u.day.value=clamp(s.daylight??1)
@@ -143,6 +158,7 @@ export function createGear(){
     try{
       shadows.draw(renderer,quality)
       renderer.clearDepth()
+      if(u.viewMix.value>0)shadows.mask(renderer,camera)
       renderer.render(scene,camera)
     }finally{renderer.autoClear=clear}
   }

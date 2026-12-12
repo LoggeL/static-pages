@@ -8,6 +8,7 @@ const gauss=x=>exp(-x*x)
 const tint=(old,a,t)=>old.clone().lerp(a,clamp(t))
 const cloud=(x,y,z)=>.16*noise(x*8+y*4,z*6)+.102*noise(z*18,y*16-x*10)+.071*noise(y*47,z*53+x*28)
 const tag=(i)=>i<0?'L':'R'
+const kneePoint=v3(),elbowPoint=v3()
 
 export function configure(S){
   // The resting radius used for rolling over is in the local sculpt's units.
@@ -614,7 +615,7 @@ export function animate(d,a,time,dt,preview){
   const rhythm=-cos(2*phase-TAU*stance)*walk
   const wind=gauss((reach-.185)*8.7)*smooth(.013,.164,reach)
   const lift=jump*.72-wind*.207
-  const watch=smooth(.526,.96,sin(.785*a.age+.611))
+  const watch=smooth(.526,.96,cos(.785*a.age+(preview?0:(a.id-1)*1.61)))
   const grazing=a.state==='graze'?1-watch:0
   d.hyEat=damp(d.hyEat||0,grazing,5.92,dt)
   const feed=d.hyEat*live,chew=feed*(.5+.5*sin(t*13.61))
@@ -634,7 +635,7 @@ export function animate(d,a,time,dt,preview){
   const counter=.046*sin(t*1.814)*live*(1-feed)
   const slope=test*ground(d,a,0,2.52,preview)
   r.neck.rotation.set(counter+.292*run+.037*walk+.26*jump+.359*d.down
-    +feed*1.035-.47*slope-.064*test*nibble-.105*call,search+lean*.13,.027*step)
+    +feed*1.017-.47*slope-.064*test*nibble-.105*call,search+lean*.13,.027*step)
   r.hyCervix.rotation.set(.061*sin(t*2.91)*live*(1-feed)+feed*.142-.108*call-.126*jump,
     scan*.112,.45*tilt)
   r.head.rotation.set(-counter*.806+.047*sin(t*4.82)*live*(1-feed)-feed*.358
@@ -647,9 +648,17 @@ export function animate(d,a,time,dt,preview){
   r.end.rotation.set(.083*cos(t*2.43-1.6)*live,.191*sin(t*2.54-1.51)*live+.227*sway,0)
   for(const s of sides){
     const b=tag(s),swing=walk*s*cos(phase-1.81)
-    r['arm'+b].rotation.set((.206-.062*run)*swing-.178*walk-.344*walk*run-.528*jump+.114*feed+.255*d.down,
+    const arm=r['arm'+b],elbow=r['elbow'+b]
+    arm.rotation.set((.206-.062*run)*swing-.178*walk-.344*walk*run-.528*jump+.114*feed+.255*d.down,
       s*(jump*.238-.034*walk),s*(.047+.254*jump+.083*walk))
-    r['elbow'+b].rotation.set(-.257*swing+.136*feed+.214*walk*run-.176*jump,.045*step,0)
+    // The advancing knee comes close to the short forearm, especially
+    // while springing out of a crouch. Fold it forward to clear the knee.
+    const key=s<0?'bl':'br',hip=r[key+'hip']
+    kneePoint.copy(r[key+'knee'].position).applyQuaternion(hip.quaternion).add(hip.position)
+    elbowPoint.copy(elbow.position).applyQuaternion(arm.quaternion).add(arm.position)
+    const fold=max(0,.307+.038*d.down-kneePoint.distanceTo(elbowPoint))*2.41
+    arm.rotation.x-=fold
+    elbow.rotation.set(-.257*swing+.136*feed+.214*walk*run-.176*jump+fold*.519,.045*step,0)
     r['wrist'+b].rotation.set(.117*sin(t*3.29+s*.537)*live+.242*jump+.17*run,0,s*.081)
   }
 }

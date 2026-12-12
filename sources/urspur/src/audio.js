@@ -95,10 +95,12 @@ export class Soundscape{
     const airLoss=this._filter('lowpass',3900,.45,reverb)
     this.wet=this._filter('highpass',142,.25,airLoss)
     this.amb=this._gain(0,this.distance)
+    this.chorus=this._gain(1,this.amb)
     this.wild=this._gain(0,this.distance)
     this.wildWet=this._gain(0,this.wet)
     this.actions=this._gain(0,this.distance)
     this.score=this._gain(0,this.distance)
+    this.calm=this._gain(1,this.score)
     this.ui=this._gain(.88,room)
     this._gainFrom(this.score,.37,this.wet)
     this._gainFrom(this.actions,.16,this.wet)
@@ -112,7 +114,7 @@ export class Soundscape{
       leavesR:this._stream(.74,2480,.69,.085,.2),
       river:this._stream(-.2,1160,.64,.27,.15),
       ripple:this._stream(.37,4530,.49,.59,.33),
-      insects:this._stream(.25,5940,4,.34,.45)
+      insects:this._stream(.25,5940,4,.34,.45,this.chorus)
     }
     const makeOsc=(f,type,out)=>{
       const osc=c.createOscillator()
@@ -177,6 +179,10 @@ export class Soundscape{
   pause(value){
     this.paused=!!value
     if(this.paused && this.ctx){
+      if(this.predator){
+        const h=this.predator
+        for(const bus of [h.vocal,h.pulse,h.unease]) tune(bus.gain,0,this.ctx.currentTime,.031)
+      }
       if(this.ride) tune(this.ride.out.gain,0,this.ctx.currentTime,.028)
       tune(this.chargeGain.gain,0,this.ctx.currentTime)
       tune(this.stress.gain,0,this.ctx.currentTime)
@@ -217,6 +223,7 @@ export class Soundscape{
   dispose(){
     if(this.ctx?.close) this.ctx.close().catch(()=>{})
     this.ride=null;this.frozen=false
+    this.predator=this.chorus=this.calm=null;this.roarEnd=0
     this.film=this.cinematic=this.sceneGate=this.background=this.distance=this.brass=null
     this.spots.length=0;this.cooldowns.clear()
     this.ctx=null;this.bank=null;this.fire=null;this.firePan=null;this.fireLevel=0
@@ -448,6 +455,37 @@ export class Soundscape{
     this._tone(out,135,49,.46,.115,.59,'sine',.009)
     this._tone(out,122,42,.33,.079,.812,'sine',.009)
   }
+  // The throat closes on the same synthesized voice as the full roar.
+  // Vary the starting point to avoid a regular breathing loop.
+  _growl(out,level,length,delay=0){
+    const c=this.ctx, src=c.createBufferSource()
+    src.buffer=this.bank.voice('rex','roar')
+    const t=c.currentTime+delay, rate=rand(.54,.727)
+    const shape=this._envelope(out,level,t,length,.052,.59)
+    const filter=this._filter('lowpass',587,.7,shape)
+    filter.frequency.setValueAtTime(434,t)
+    filter.frequency.exponentialRampToValueAtTime(1170,t+.34*length)
+    filter.frequency.exponentialRampToValueAtTime(277,t+length)
+    src.playbackRate.setValueAtTime(rate,t)
+    src.playbackRate.linearRampToValueAtTime(rate*1.094,t+length*.31)
+    src.playbackRate.linearRampToValueAtTime(rate*.67,t+length)
+    src.connect(filter)
+    src.start(t,rand(.486,.836));src.stop(t+length+.016)
+  }
+  _inhale(out,level,length){
+    const c=this.ctx,t=c.currentTime
+    // A little laryngeal flutter breaks up the filtered air.
+    const throat=this._gain(1,out),flutter=c.createOscillator()
+    flutter.frequency.setValueAtTime(rand(19,27),t)
+    flutter.frequency.linearRampToValueAtTime(rand(37,49),t+length)
+    flutter.connect(this._gain(.31,throat.gain))
+    flutter.start(t);flutter.stop(t+length)
+    this._air(throat,310,972,.93,length,.321*level,0,.36*length)
+    this._air(throat,1130,2361,1.36,length*.87,.147*level,length*.046,.317*length)
+    this._air(out,2284,326,.85,.079,.153*level,0,.002)
+    this._tone(out,377,128,.096,.048*level,.006,'triangle')
+    this._air(out,1191,439,1.77,.101,.142*level,length*.55,.006)
+  }
   _rexFinale(duration){
     const roar=this.bank.voice('rex','roar'), crack=this.bank.crack()
     const s=duration/3.2, mix=this._scene(duration,.073,419)
@@ -456,10 +494,11 @@ export class Soundscape{
     marks(out.frequency,[[0,10580],[.36,13420],[.81,15970],[1.16,11220],[1.26,1890],
       [1.47,6770],[2.12,8080],[2.45,14600],[2.6,2690],[2.77,919],[2.91,282],[3.2,134]])
     // Low breath and ground movement before the first lunge.
-    this._air(out,288,886,.72,.52*s,.259,0,.172*s)
-    this._air(this._pan(.31,out),1790,419,.94,.46*s,.151,0,.105*s)
-    this._tone(out,49,86,.526*s,.118,0,'triangle',.19*s,.74)
-    this._tone(out,121,41,.37*s,.093,.092*s)
+    this._growl(this._pan(.13,out),.231,.302*s,.008*s)
+    this._inhale(out,.89,.29*s)
+    this._air(out,288,886,.72,.52*s,.162,0,.172*s)
+    this._tone(out,49,86,.526*s,.093,0,'triangle',.19*s,.74)
+    this._tone(out,121,41,.37*s,.079,.092*s)
     const head=this._pan(0,out)
     const throat=this._gain(0,head), jaw=this._filter('lowpass',6200,.6,throat)
     const voice=this.ctx.createBufferSource()
@@ -607,7 +646,7 @@ export class Soundscape{
     }
   }
   _bird(day,forest){
-    const out=this._pan(rand(-.93,.93),this.amb)
+    const out=this._pan(rand(-.93,.93),this.chorus)
     // Short, curved whistles mixed with the rasp of a beak.
     const high=day>.35
     const a=high ? rand(1350,3220) : rand(510,850)
@@ -628,7 +667,7 @@ export class Soundscape{
     const len=rand(10.3,15.1)
     const level=(1-.84*danger)*(.7+.3*day)
     for(let i=0;i<4;i++){
-      const target=this._pan([-.19,.22,-.45,.53][i],this.score)
+      const target=this._pan([-.19,.22,-.45,.53][i],this.calm)
       const freq=pitch(chord[i]), amplitude=level*[.05,.031,.023,.018][i]
       const start=i*.66
       this._tone(target,freq,freq*1.003,len,amplitude,start,'sine',3.3,.57)
@@ -639,7 +678,7 @@ export class Soundscape{
       let t=rand(2,5)
       const phrase=choose([[2,4,5,3],[5,4,2],[4,3],[2,3,5,4,2]])
       for(const i of phrase){
-        const pan=this._pan(rand(-.41,.41),this.score)
+        const pan=this._pan(rand(-.41,.41),this.calm)
         this._bell(pan,pitch(chord[i]+12),rand(.019,.032)*level,rand(2.4,4.4),t)
         t+=choose([.68,1.36,2.04])
       }
@@ -679,27 +718,139 @@ export class Soundscape{
     }
     if(loud) this._air(this.fire,2320,832,.6,.21,.091,.032,.011)
   }
+  _predator(){
+    // Breathing follows the animal. The heartbeat stays with the listener.
+    const vocal=this._gain(0,this.wild)
+    this._gainFrom(vocal,.183,this.wildWet)
+    const pan=this._pan(0,vocal), gain=this._gain(1,pan)
+    const mouth={x:0,z:0,radius:45,far:168,pan,gain,low:this._filter('lowpass',7200,.4,gain)}
+    return {mouth,vocal,pulse:this._gain(0,this.actions),unease:this._gain(0,this.score),
+      active:false,quiet:false,intensity:0}
+  }
+  _heartbeat(h){
+    const stress=h.intensity, level=.026+.091*stress
+    const pause=.232-.083*stress+rand(-.008,.008)
+    for(const [t,f,v] of [[0,94,level],[pause,116,level*.68]]){
+      this._tone(h.pulse,f,39,.249,v,t,'sine',.009,.193)
+      this._tone(h.pulse,f*1.76,73,.158,v*.26,t+.004,'triangle',.012)
+      this._air(h.pulse,207,86,.88,.213,v*1.58,t,.012)
+    }
+    return 1.074-.601*stress+rand(-.029,.029)
+  }
+  _watchRex(dt,rex,refresh){
+    const t=this.ctx.currentTime
+    if(!rex || ['fallen','stasis','hidden','released','dazed'].includes(rex.state)){
+      const h=this.predator
+      if(!h?.active) return
+      h.active=h.quiet=false;h.intensity=0
+      for(const bus of [h.vocal,h.pulse,h.unease]) tune(bus.gain,0,t,.089)
+      tune(this.chorus.gain,1,t,1.34);tune(this.calm.gain,1,t,1.69)
+      this.timers.bird=rand(1.7,3.8)
+      return
+    }
+    const h=this.predator??=this._predator()
+    const state=rex.state||'roam', p=this.player
+    const dist=Number.isFinite(rex.dist)?rex.dist:Math.hypot(rex.x-p.x,rex.z-p.z)
+    const near=cap(1-(Number.isFinite(dist)?dist:90)/92)
+    const stalk=state==='stalk'||state==='alert'||state==='stare'
+    const charge=state==='charge', focused=!!rex.watching
+    const enter=!h.active, changed=enter || state!==h.state
+    if(enter){
+      h.active=true;h.stare=0;h.seen=false;h.hush=0
+      h.dissonance=.451;h.breath=rand(.54,1.29)
+      h.exhale=false
+    }
+    if(changed){
+      h.state=state;h.age=Number.isFinite(rex.age)?Math.max(0,rex.age-dt):0
+      if(stalk || charge){
+        h.hush=rand(3.7,5.2)
+        this.timers.heart=Math.min(this.timers.heart,.14)
+      }
+    }
+    const prior=h.age
+    h.age=Number.isFinite(rex.age)?rex.age:h.age+dt
+    h.intensity=cap(near*(.56+(rex.behind?.194:0))+(stalk?.358:charge?.607:0)+(focused?.132:0))
+    h.hush-=dt;h.stare-=dt;h.dissonance-=dt;h.breath-=dt
+    const caught=focused&&!h.seen&&h.stare<=0
+    if(caught && (stalk || near>.21)){
+      h.hush=Math.max(h.hush,rand(3.2,5.9));h.stare=7.6
+      h.dissonance=0
+      if(!stalk) h.breath=Math.min(h.breath,.34)
+    }
+    h.seen=focused
+    const quiet=charge||stalk||h.hush>0
+    if(quiet!==h.quiet){
+      h.quiet=quiet
+      if(!quiet) this.timers.bird=rand(.91,2.38)
+      tune(this.chorus.gain,quiet?0:1,t,quiet?.081:.93)
+    }
+    if(refresh || changed){
+      const sign=rex.behind?-1:1, d=Number.isFinite(dist)?dist:90
+      h.mouth.x=rex.x??p.x+sign*d*Math.sin(p.yaw||0)
+      h.mouth.z=rex.z??p.z-sign*d*Math.cos(p.yaw||0)
+      this._position(h.mouth,enter)
+      tune(h.vocal.gain,cap(.54+.44*near+(rex.behind?.15:0)),t,.087)
+      tune(h.pulse.gain,cap((h.intensity-.14)*4.6),t,.085)
+      tune(h.unease.gain,h.intensity,t,.34)
+      tune(this.calm.gain,quiet?.035:1-h.intensity*.78,t,quiet?.23:.91)
+    }
+    // During a full call, let the quieter sounds stay in the background.
+    const level=(rex.call>.08 || t<this.roarEnd ? .29 : 1)
+    const out=h.mouth.low
+    if(stalk && prior<.28 && h.age>=.28){
+      this._growl(out,.28*level,.623)
+      this._air(out,777,179,1.23,.237,.251*level,.017,.007)
+      h.breath=1.48
+    }
+    if(stalk && prior<1.29 && h.age>=1.29){
+      this._inhale(out,level,.727)
+      h.breath=.844;h.exhale=true
+    }
+    if(h.breath<=0 && !(stalk&&h.age<1.52)){
+      if(h.exhale){
+        const length=charge?.648:rand(1.02,1.47)
+        this._growl(out,level*rand(.204,.289),length)
+        this._air(out,883,249,.93,length*.92,.29*level,.035,.086)
+        this._air(out,1842,561,1.34,length*.82,.119*level,.03,.072)
+        h.breath=length+rand(.514,1.26)+(charge?0:1.88*(1-near))
+        if(!h.quiet && near>.29) h.hush=rand(1.57,3.71)
+      }else{
+        const length=charge?.43:rand(.638,.967)
+        this._inhale(out,level*.91,length)
+        h.breath=length+rand(.146,.279)
+      }
+      h.exhale=!h.exhale
+    }
+    if(h.dissonance<=0 && this.music>.001 && h.intensity>.18){
+      const left=this._pan(-.47,h.unease),right=this._pan(.47,h.unease)
+      this._tone(left,142,126,3.94,.054,0,'triangle',.85,.62)
+      this._tone(right,144.1,130.3,4.19,.041,.09,'sine',1.14,.65)
+      this._tone(h.unease,304,298,2.6,.017,.41,'sine',.88,.55)
+      this._air(right,821,170,1.61,3.01,.087,.19,.94)
+      h.dissonance=rand(5.2,8.4)
+    }
+  }
   _nature(dt,day,forest,nearWater,danger){
-    const timers=this.timers
+    const timers=this.timers, h=this.predator
     for(const name in timers) timers[name]-=dt
     if(this.fireLevel>.016 && timers.embers<=0){
       this._embers()
       timers.embers=rand(.085,.44)
     }
-    if(timers.bird<=0 && danger<.35){
+    if(timers.bird<=0 && danger<.35 && !h?.quiet){
       this._bird(day,forest)
       timers.bird=rand(2.3,8.5)*(1.43-.5*forest)*(1.52-day*.72)
     }
-    if(timers.cricket<=0){
+    if(timers.cricket<=0 && !h?.quiet){
       const vol=.0018+.005*(1-day)
-      const where=this._pan(rand(-1,1),this.amb), freq=rand(3830,5200)
+      const where=this._pan(rand(-1,1),this.chorus), freq=rand(3830,5200)
       for(let i=0;i<5;i++){
         this._tone(where,freq,freq*.97,.042,vol,i*.059,'sine',.01,.63)
       }
       timers.cricket=rand(.62,2.9)*(1+day*2)
     }
-    if(timers.frog<=0 && nearWater>.25){
-      const where=this._pan(rand(-1,1),this.amb), f=rand(229,381)
+    if(timers.frog<=0 && nearWater>.25 && !h?.quiet){
+      const where=this._pan(rand(-1,1),this.chorus), f=rand(229,381)
       for(let i=0;i<2;i++){
         this._tone(where,f*1.13,f*.65,.24,.013*nearWater,i*.19,'triangle',.046,.39)
         this._air(where,710,410,3,.27,.07*nearWater,i*.19,.035)
@@ -721,8 +872,9 @@ export class Soundscape{
       this._air(where,3120,1330,.51,.5,.057*nearWater,.04,.077)
       timers.water=rand(1.63,6.83)
     }
-    if(timers.music<=0 && danger<.6 && this.music>.001) timers.music=this._music(day,danger)
-    if(timers.heart<=0 && danger>.26){
+    if(timers.music<=0 && danger<.6 && this.music>.001 && !h?.quiet) timers.music=this._music(day,danger)
+    if(timers.heart<=0 && h?.intensity>.17) timers.heart=this._heartbeat(h)
+    else if(timers.heart<=0 && danger>.26){
       this._tone(this.actions,91,37,.32,danger*.073)
       this._tone(this.actions,98,42,.27,danger*.059,.16)
       timers.heart=1.28-.7*danger
@@ -749,14 +901,16 @@ export class Soundscape{
       }
     }else this.stepDist=Math.min(this.stepDist,.27)
     this.elapsed+=dt
+    this._watchRex(dt,environment.rex,this.elapsed>.046)
     if(this.elapsed>.046){
       this.elapsed=0
-      const b=this.bed, air=cap(wind)*.61+.31
+      const tension=this.predator?.intensity||0
+      const b=this.bed, air=(cap(wind)*.61+.31)*(1-.52*tension)
       tune(b.windL,.119*air,t,.73);tune(b.windR,.105*air,t,.92)
       tune(b.leavesL,.048*forest*air,t,.45);tune(b.leavesR,.045*forest*air,t,.55)
       tune(b.river,.085*nearWater,t,.55);tune(b.ripple,.036*nearWater,t,.61)
       tune(b.insects,(.004+.028*(1-day))*forest,t,.72)
-      tune(this.stress.gain,cap(danger)*.09,t,.21)
+      tune(this.stress.gain,cap(danger)*.09*(1-.63*tension),t,.21)
       this._camp(environment.fires)
       for(let i=this.spots.length-1;i>=0;i--){
         const s=this.spots[i]
@@ -831,6 +985,7 @@ export class Soundscape{
         if(!out) break
         const voice=this.bank.voice(kind,type)
         const speed=rand(.906,1.084)
+        if(kind==='rex') this.roarEnd=t+voice.duration*.8/speed
         this._sample(out,voice,strength*Math.sqrt(mass),speed)
         this._air(out,440,209,.94,voice.duration*.86,strength*.54,.008,.072)
         if(type==='roar'){

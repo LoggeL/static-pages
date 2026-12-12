@@ -58,10 +58,11 @@ export function createXray(scene,env={}){
   add(light.clear,7)
   const animateSparks=createSparks(layer,u,env)
   const ambient=add(light.ambient,12,true)
-  const source=v3(),curve=v3(),side=v3(),entry=v3(),exit=v3(),pan=v3()
+  const source=v3(),curve=v3(),side=v3(),entry=v3(),exit=v3(),pan=v3(),snout=v3()
   const focus=v3(),look=v3(),view=v3(),right=v3(),up=v3(0,1,0)
   const contact=u.contact.value,dir=u.pathDir.value,centre=u.centre.value,star=u.star.value
   let captured=null,oldCamera=null,unit=1,radius=1,scale=1,arrival=1,hand=1,bend=0
+  let stature=0,midHeight=0
   function begin(d,impact,direction,origin){
     end()
     const {mesh}=d
@@ -98,8 +99,14 @@ export function createXray(scene,env={}){
     hand=entry.x<0?-1:1
     // Turn the camera enough for a broadside arrival to read in profile. The
     // second half widens to include the adjacent part of the animal.
-    const z=contact.z<-.83*unit?-1:1
-    const angle=mix(.13,.96,smooth(.15,.982,abs(dir.x)))
+    const flight=look.subVectors(centre,source).normalize()
+    const angle=mix(.162,.963,smooth(.19,.984,abs(flight.x)))
+    const loss=z=>{
+      side.set(hand*cos(angle),.128,z*sin(angle)).normalize()
+      // Keep the crystal in profile even for diagonal or steep arrivals.
+      return abs(side.dot(flight))+.143*abs(side.dot(dir))-.08*side.dot(entry)-.1*side.dot(right)
+    }
+    const z=loss(-1)<loss(1)?-1:1
     side.set(hand*cos(angle),.128,z*sin(angle)).normalize()
     u.inspect.value.copy(side)
     exit.set(hand,.116,-z*.227).normalize()
@@ -108,7 +115,17 @@ export function createXray(scene,env={}){
     pan.sub(centre)
     pan.x*=.253
     pan.clampLength(0,2.217*unit)
+    snout.copy(inside.snout).applyMatrix4(d.rig.head.matrixWorld).applyMatrix4(inverse)
     bend=smooth(.74,2.38,abs(centre.z)/unit)
+    // Sample the frozen outline only once. The rising sail and the long
+    // sauropod neck are much taller than a generic torso-based framing.
+    let low=Infinity,high=-Infinity
+    for(let i=0;i<mesh.geometry.attributes.position.count;i+=13){
+      mesh.getVertexPosition(i,look)
+      low=min(low,look.y);high=max(high,look.y)
+    }
+    stature=high-low
+    midHeight=(high+low)*.5
     arrival=.741/scale
   }
   function update(camera,elapsed){
@@ -129,15 +146,26 @@ export function createXray(scene,env={}){
     animateSparks(t,source,curve,centre)
     const alpha=clamp(.15*smooth(.0,.28,t)+travel)
     focus.copy(star).lerp(centre,.167*alpha)
+    const narrow=smooth(1.38,.447,camera.aspect)
     focus.addScaledVector(pan,.517*widen)
+    const whole=smooth(.018,.85,widen)*(1.-bend)
+    focus.y=mix(focus.y,midHeight,whole)
     focus.y+=unit*burst*(.013*sin(age*45.)+.011*cos(age*69.))
     view.copy(entry).lerp(side,reveal).normalize()
     view.lerp(exit,smooth(.959,2.947,t)).normalize()
-    const portrait=max(1.,Math.sqrt(1./camera.aspect))
+    const vertical=max(1.,Math.sqrt(1./camera.aspect))
+    const portrait=vertical*(1.+.553*widen*narrow)
     const pull=max(.822*unit+radius*2.43,u.spindle.value*4.83,1.652*unit)
+    // Preserve the head profile in the final shot, including on narrow screens.
+    const wide=pull+unit*(5.83-1.868*bend)*.83
+    const span=wide*vertical*(1.+.47*narrow)
+    const headroom=max(0.,stature/.508-span)
+    const width=(span+headroom*(1.-bend))*.274*camera.aspect
+    const nudge=clamp(snout.z-centre.z-pan.z*.45-width,0,2.66*unit)
+    focus.z+=nudge*smooth(.0,.864,widen)*(1.-bend)
     const distance=mix(arrival,pull,smooth(0,.813,t))
       +unit*(widen*(5.83-1.868*bend)-.11*burst)
-    look.copy(focus).addScaledVector(view,distance*portrait)
+    look.copy(focus).addScaledVector(view,distance*portrait+headroom*whole)
     camera.position.copy(look).applyMatrix4(layer.matrix)
     camera.lookAt(focus.applyMatrix4(layer.matrix))
     camera.rotateZ(hand*(.057*sin(t*2.76)*exp(-t*.391)+.015*burst*cos(74.*age)))

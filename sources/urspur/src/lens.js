@@ -158,6 +158,13 @@ void main(){
   color*=mix(vec3(.94,1.,1.03),vec3(1.),daylight);
   float edge=clamp(1.088-vignette*dot(v,v),.52,1.);
   color*=edge*exposure;
+  // As the predator closes in, cold shadows deepen towards the edges.
+  if(grade>.001){
+    float tunnel=smoothstep(.011,.42,dot(v,v));
+    vec3 cold=mix(color,vec3(lum(color)),.24);
+    cold*=mix(vec3(.71,.91,.985),vec3(1.,.959,.913),smoothstep(.067,1.4,lum(cold)));
+    color=mix(color,cold*(1.-tunnel*.57),grade);
+  }
   color=film(color);
   float grain=(dither(gl_FragCoord.xy)-.5)*.009;
   color+=grain*sqrt(color);
@@ -183,7 +190,7 @@ export function createLens(renderer,camera,env){
   }
   const scatterMat=pass(scatter),resolveMat=pass(resolve), quad=new T.Mesh(quadGeo,resolveMat)
   quad.frustumCulled=false;post.add(quad)
-  return function render(scene,{focus=15,aperture=0,exposure=.794,vignette=1.13,sun=true}={}){
+  return function render(scene,{focus=15,aperture=0,exposure=.794,vignette=1.13,sun=true,grade=0}={}){
     const q=env.quality
     renderer.getDrawingBufferSize(wh)
     const w=wh.x,h=wh.y
@@ -198,6 +205,7 @@ export function createLens(renderer,camera,env){
     uni.aperture.value=q?aperture*h/1024:0;uni.focus.value=focus;uni.vignette.value=vignette
     uni.daylight.value=env.daylight.value
     v.copy(env.sunDir).transformDirection(camera.matrixWorldInverse)
+    uni.grade.value=grade
     const strength=sun?smooth(.57,.94,-v.z)*env.daylight.value:0
     v.copy(env.sunDir).multiplyScalar(100).add(camera.position).project(camera)
     uni.lensCenter.value.set(.5+.5*v.x,.5+.5*v.y)

@@ -61,8 +61,8 @@ export class Showroom{
       <div class="hallStats">${stats.map(a=>row(...a)).join('')}</div>
       <h3>${index===0?'Erste Jagd':'Neue Arten'}</h3>
       <div class="shopAnimals">${r.species.map(id=>`<button data-room="find:${id}" title="Jagdgebiet auf der Karte markieren"><img src="${g.thumbs.get(id)}" alt=""><b>${species[id].short}</b>${icon('pin',17)}</button>`).join('')}</div>
-      <div class="shopBottom">${gold('buy',choice,owned?'check':ready?'up':'lock',!ready||!next)}
-      <p>${owned&&index===4?'Du hast die höchste Stufe erreicht. Der T. rex jagt am Roten Grat.':next&&ready?'Du bezahlst mit Marken. Deine Trophäen bleiben in der Halle.':'Sichere eine Trophäe mit E. Jede Art bringt dir beim ersten und bei jedem weiteren Fund Marken.'}</p></div>`
+      <div class="shopBottom">${ready?`<div class="nextRank"><div><span>Guthaben</span><b>${p.marks} / ${markText(r.price)}</b></div><i><em style="width:${100*clamp(p.marks/r.price)}%"></em></i></div>`:''}${gold('buy',choice,owned?'check':ready?'up':'lock',!ready||!next)}
+      <p>${owned&&index===4?'Du hast die höchste Stufe erreicht. Der T. rex jagt am Roten Grat.':next&&ready?'Du bezahlst mit Marken. Deine Trophäen bleiben in der Halle.':ready?'Sichere deine Funde mit E. Seltene Varianten bringen doppelt so viele Marken.':'Wähle eine Art, um ihr Revier auf der Karte zu markieren.'}</p></div>`
       strip=ranks.map((a,i)=>`<button data-room="show:${i}" class="rankPick ${i===index?'on':''}" style="--metal:${a.color}">
        <span>${slot(i+1)}</span><div><b>${a.name}</b><small>${i<p.level?i===p.level-1?'Aktiv':'Im Besitz':markText(a.price)}</small></div>
        ${icon(i<p.level?'check':i===p.level?'up':'lock',17)}</button>`).join('')
@@ -83,7 +83,7 @@ export class Showroom{
     }else{
       detail=`<small class="kicker">Deine Sammlung</small><h2>Platz für deine erste Trophäe</h2>
         <p>Am Bernsteinsee findest du kleine Hypsilophodons. Gehe nach der Jagd zum Tier und drücke E, um die Trophäe zu sichern.</p>
-        <p>Mit der ersten Marke kannst du das Kristallgewehr in der Werkstatt auf Stufe 2 bringen.</p>
+        <p>Mit ${markText(ranks[1].price)} kannst du das Kristallgewehr in der Werkstatt auf Stufe 2 bringen.</p>
         ${gold('return','Zur Jagd','right')}`
       strip=ids.map(k=>`<div class="trophyPick missing"><img src="${g.thumbs.get(k)}" alt="${species[k].name}"></div>`).join('')
     }

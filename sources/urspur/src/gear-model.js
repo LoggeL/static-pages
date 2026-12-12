@@ -12,7 +12,7 @@ const glow=[0x58edfa,5], panel=[0xffffff,6], crest=[0xffffff,7], gem=[0xffffff,8
 const walnut=[0x743c26,9],woodDark=[0x522a1a,9],shell=[0x46525b,10], slate=[0x283239,10]
 const brass=[0xc99454,11], antique=[0x826348,11], line=[0xb8a886,12], crestGold=[0xf2bd5e,13]
 
-function assembly(material, build) {
+function assembly(build) {
   const pos=[],nrm=[],col=[],uv=[],ix=[], coord=new T.Matrix4(), p=v3(), n=v3()
   function pose(x,y,z,rx=0,ry=0,rz=0){
     return new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,"YXZ")).setPosition(x,y,z)
@@ -120,7 +120,7 @@ function assembly(material, build) {
   g.setAttribute("surface",new T.Float32BufferAttribute(col,4))
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2))
   g.setIndex(ix)
-  return new T.Mesh(g,material)
+  return g
 }
 // One continuous walnut sweep enters the bottom right corner of the frame.
 // The broad front support has an open centre for a floating crystal.
@@ -536,14 +536,15 @@ function gauntlet({at,loft,box,ellipsoid,tube,seal}){
   })
 }
 
-export function buildModel(material,exhibit=false){
-  const equipment=assembly(material,h=>{longBody(h);crown(h)})
-  const hand=exhibit?null:assembly(material,gauntlet)
-  const mantles=assembly(material,carbonMantles)
-  const ornaments=assembly(material,laurels)
-  const tipJewel=assembly(material,h=>prism(h,[0,0,0],7.27,1.428))
-  const heart=assembly(material,h=>prism(h,[0,0,0],6.82,1.45))
-  const flares=assembly(material,h=>{
+export function buildModel(parts,material,exhibit=false){
+  const mesh=(name,build)=>new T.Mesh(parts[name]??=assembly(build),material)
+  const equipment=mesh("body",h=>{longBody(h);crown(h)})
+  const hand=exhibit?null:mesh("hand",gauntlet)
+  const mantles=mesh("carbon",carbonMantles)
+  const ornaments=mesh("gold",laurels)
+  const tipJewel=mesh("tip",h=>prism(h,[0,0,0],7.27,1.428))
+  const heart=mesh("heart",h=>prism(h,[0,0,0],6.82,1.45))
+  const flares=mesh("satellites",h=>{
     for(let i=0;i<3;i++){
       const a=i*TAU/3
       prism(h,[Math.cos(a)*3.49,Math.sin(a)*3.49,0,.1*Math.cos(a),.13*Math.sin(a),a],4.22,.791,5)

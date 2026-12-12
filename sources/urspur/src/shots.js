@@ -27,12 +27,13 @@ export class Shots{
     g.p.shots++;g.ammo--;p.energy=g.ammo/5
     g.lastFire=g.t;g.readyIn=spec.delay
     p.shake+=.031;g.gear.fire();g.sound.play('crystal',{power:1})
-    const cap=g.space.march(start,dir,spec.reach)
+    const surface=dir.y<-.00001?-start.y/dir.y:Infinity
+    const cap=Math.min(surface,g.space.march(start,dir,spec.reach))
     const result=g.dinos.trace(start,dir,cap)
     const end=result?.point??start.clone().addScaledVector(dir,cap)
     const hit=result?.animal
     const distance=Math.max(1,Math.round(hit?dist(hit,p):cap))
-    const shot={start,end,dir,lethal,hit,distance,almost:!hit?nearShot(g.herd.animals,start,dir,cap):null,
+    const shot={start,end,dir,lethal,hit,distance,water:!hit&&cap===surface,almost:!hit?nearShot(g.herd.animals,start,dir,cap):null,
       generation:hit?.generation,power:crystalPower(g.p,distance),time:0,duration:.122+.282*clamp(distance/232)}
     if(hit&&goodTarget(hit)){
       const previous=g.hitMeta.get(hit.id)
@@ -68,7 +69,11 @@ export class Shots{
   impact(shot){
     const g=this.g,p=g.player
     const {hit,distance,almost,end,dir,power,record,lethal,start}=shot
-    g.fx.pulse(end,hit?.68:.325,!!hit,lethal,dir)
+    if(shot.water){
+      g.water.splash(end.x,end.z,.92)
+      g.debris.burst(end.x,end.z,.72,true)
+      g.sound.play('splash',end)
+    }else g.fx.pulse(end,hit?.68:.325,!!hit,lethal,dir)
     if(hit&&record&&hit.generation===shot.generation&&goodTarget(hit)){
       const id=hit.kind,name=species[id].short
       g.p.hits++
@@ -96,8 +101,8 @@ export class Shots{
       if(almost&&goodTarget(almost)&&g.herd.provoke(almost,p)){
         g.notify('Knapp vorbei · '+species[almost.kind].short+' greift an','danger',2.8)
         g.marked=almost;g.tagTime=30
-      }else g.notify('Daneben','cross',1.18)
-      g.sound.play('miss',end)
+      }else if(!shot.water)g.notify('Daneben','cross',1.18)
+      if(!shot.water)g.sound.play('miss',end)
     }
     g.herd.scare(start.x,start.z,26);g.herd.scare(end.x,end.z,18)
     if(!g.ammo)g.reload()
@@ -141,7 +146,7 @@ export class Shots{
       const pass=rexFinale(f.d,f.animal,c,f.t,dt,g.player)
       el('cutRed').style.opacity=pass.red
       el('cutBlack').style.opacity=pass.black
-      lens={aperture:0,sun:false,vignette:1.55,exposure:.927+(1-g.env.daylight.value)*.59}
+      lens={aperture:0,sun:false,grade:.41,vignette:1.55,exposure:.927+(1-g.env.daylight.value)*.59}
     }else if(f.t<f.duration){
       lens=this.crystal.update(c,f.t/f.duration,dt,true)
       el('cutBurn').style.opacity=clamp(lens.flash)
@@ -160,6 +165,7 @@ export class Shots{
     }
     el('cutTimer').style.transform='scaleX('+(f.t/f.total).toFixed(4)+')'
     g.renderer.info.reset()
+    if(!f.cutaway)g.water.reflect(g.renderer,g.player,g.herd.animals,g.dinos.all)
     g.lens(g.scene,lens)
   }
   end(skip){

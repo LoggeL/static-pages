@@ -4,7 +4,7 @@ import {height,camps} from './terrain.js'
 import {zoneNames} from './player.js'
 import {BEARS} from './bears.js'
 import {species} from './species.js'
-import {gearOf,ranks,canHunt,tierFor} from './progression.js'
+import {gearOf,ranks,canHunt,tierFor,markText} from './progression.js'
 import {contractFor} from './expedition.js'
 
 const states={graze:'Ruhig',roam:'Unterwegs',alert:'Aufmerksam',stalk:'Droht',charge:'Greift an',recover:'Weicht zurück',flee:'Auf der Flucht',stasis:'Betäubt',released:'Freigelassen',fallen:'Erlegt',dazed:'Benommen'}
@@ -29,7 +29,7 @@ export class HUD{
       <path id="cross" d="M22 45h11m24 0h11M45 22v11m0 24v11"/>
       <circle id="centre" cx="45" cy="45" r="2.25"/><path id="impactMark" d="M32 32l7 7m12 0 7-7m0 26-7-7m-12 0-7 7"/></svg>
     </div>
-    <div id="bossBar" hidden>T. rex<i><b></b></i></div><div id="attackWarning"></div><div id="range"></div><div id="ident"></div><div id="notes"></div><div id="prompt"></div>
+    <div id="bossBar" hidden><div id="bossName"><span></span>T. rex<small id="bossRange"></small></div><i><b></b></i></div><div id="attackWarning"></div><div id="range"></div><div id="ident"></div><div id="notes"></div><div id="prompt"></div>
     <div id="dash">
       <div class="dashWheel">${icon('quad',27)}<b id="driveGear"></b></div>
       <div class="dashSpeed"><strong id="kmh">0</strong><small>km/h</small></div>
@@ -47,6 +47,7 @@ export class HUD{
     this.bars={}
     for(const n of ['hp','st','volume','visible'])this.bars[n]=el('meter-'+n).querySelector('b')
     this.pins=[];this.pos=v3()
+    el('prompt').onclick=e=>{if(g.controls.touch&&g.mode==='play'&&!g.film){e.preventDefault();g.action('KeyE')}}
     el('touchNav').onclick=e=>{const b=e.target.closest('button');if(b)this.g.action(b.dataset.nav)}
     this.set(false)
   }
@@ -145,9 +146,12 @@ export class HUD{
     for(let i=this.pinCount;i<this.pins.length;i++)this.pins[i].hidden=true
   }
   objective(){
-    const g=this.g,p=g.player,o=g.p,c=contractFor(o)
+    const g=this.g,p=g.player,o=g.p,next=ranks[o.level]
+    let c=contractFor(o)
+    if(next&&o.marks>=next.price)c={name:'Upgrade verfügbar',text:'Mit U zur Werkstatt · Stufe '+(o.level+1)+' kaufen.'}
+    else if(c?.id==='gear'&&next)c={name:'Stufe '+(o.level+1)+' · '+next.name,text:'Noch '+markText(next.price-o.marks)+' für das nächste Upgrade. Im Feldbuch (J) findest du die Reviere.',goal:next.price,value:()=>o.marks}
     const needs=!!g.closestTrophy
-    if(!g.s.tips||p.binocular||g.quad.riding||p.aim>.42){el('goal').hidden=true;el('hint').hidden=true;return}
+    if(!g.s.tips||p.binocular||g.quad.riding||p.aim>.42||g.boss){el('goal').hidden=true;el('hint').hidden=true;return}
     const n=c?.goal
     const body=needs?(g.closestTrophy.state==='fallen'?'Gehe zum Dino und drücke E.':'Sichere die Probe, bevor der Dino aufwacht.'):c?.text
     el('goal').hidden=!needs&&!c
@@ -159,7 +163,7 @@ export class HUD{
       else if(g.hintAge<9)hint=key('W A S D','Bewegen')+key('Maus','Umsehen')+key('C','Ducken')
       else if(g.hintAge<40||c?.id==='begin')hint=key('Rechts','Anvisieren')+key('Links','Schießen')
     }
-    if(g.controls.fallback&&!g.controls.touch&&g.hintAge<32)hint=key('Ziehen','Umsehen')+key('F','Schießen')
+    if(!needs&&!g.counter&&g.controls.fallback&&!g.controls.touch&&g.hintAge<32)hint=key('Ziehen','Umsehen')+key('F','Schießen')
     if(p.swim)hint='Schwimmen'
     el('hint').hidden=!hint;markup(el('hint'),hint)
   }
@@ -188,9 +192,13 @@ export class HUD{
     markup(el('hours'),icon(g.p.hour>18.8||g.p.hour<5.35?'moon':'sun',15)+clockText(g.p.hour))
     text(el('district'),zoneNames[p.zone]||'Nebeltal')
     text(el('points'),fmt(g.p.score))
-    text(el('cash'),String(g.p.marks))
+    text(el('cash'),String(g.p.marks)+(ranks[g.p.level]?' / '+ranks[g.p.level].price:''))
     el('bossBar').hidden=!g.boss
-    if(g.boss)el('bossBar').querySelector('b').style.width=(100*(1-g.boss.progress))+'%'
+    if(g.boss){
+      el('bossBar').querySelector('b').style.width=(100*(1-g.boss.progress))+'%'
+      const dir=wrap(heading(p,g.boss)-p.yaw).toFixed(2)
+      markup(el('bossRange'),Math.round(dist(p,g.boss))+' m <svg width="16" height="16" viewBox="0 0 20 20" style="transform:rotate('+dir+'rad)"><path fill="currentColor" d="M10 1 17 18 10 14 3 18Z"/></svg>')
+    }
     const posture=p.crouch?'crouch':'walk'
     markup(el('posture'),icon(posture,31))
     this.bars.hp.style.width=p.hp+'%';this.bars.st.style.width=p.stamina+'%'
@@ -222,7 +230,7 @@ export class HUD{
           ${p.binocular&&!registered?`<div class="progress"><div style="width:${Math.min(100,g.watchTime*185)}%"></div></div>`:''}`)
       }
     }
-    const warn=g.counter
+    const warn=g.counter!==g.boss?g.counter:null
     el('attackWarning').hidden=!warn
     if(warn){
       const dir=wrap(heading(p,warn)-p.yaw)
@@ -230,13 +238,14 @@ export class HUD{
     }
     const context=g.context
     let label=p.binocular?(a?'Dino markieren':''):context?.type==='track'&&(warn||p.aim>.25)?'':context?.text
-    if(g.recharging>0&&!q.riding)label='Kristalle nachladen …'
+    if(g.recharging>0&&!q.riding&&!context?.type&&!g.controls.touch)label='Kristalle nachladen …'
     el('prompt').hidden=!label
-    if(label)markup(el('prompt'),(g.recharging>0?'':'<kbd>E</kbd>')+label)
+    if(label)markup(el('prompt'),(g.recharging>0&&!context?.type?'':'<kbd>E</kbd>')+label)
     if(p.binocular)markup(el('optical'),`<b>${p.zoom}×</b><span>${g.controls.touch?'Blitz zum Markieren':'Mausrad für Zoom · B zum Absetzen'}</span>`)
     if(!p.binocular&&p.aim>.362&&!showDetail){
-      const range=g.space.march(g.camera.position,g.camera.getWorldDirection(this.pos),249)
-      text(el('range'),range<249?Math.round(range)+' m':'> 248 m')
+      const max=gearOf(g.p).reach
+      const range=g.space.march(g.camera.position,g.camera.getWorldDirection(this.pos),max)
+      text(el('range'),range<max?Math.round(range)+' m':'> '+max+' m')
       el('range').hidden=false
     }else el('range').hidden=true
   }

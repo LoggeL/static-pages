@@ -165,8 +165,10 @@ function makeState(d,a,time,preview,poseSkeleton){
     root.target.premultiply(Q).normalize()
   }
   const rb={all,joints,order,root,side,preview,oldMesh,mesh,span,weight,factor,age:0,step:0,
-    timeLimit:Math.ceil((1.22+1.23*weight)/H),origin:v3(x,y,z),id:a.id,generation:a.generation,fall,
-    velocity:v3(),dynamics:true,contacts:0,bounces:0,impact:0,points:[]}
+    timeLimit:Math.ceil((1.22+1.23*weight)/H),origin:v3(x,y,z),id:a.id,generation:a.generation,
+    previous:v3(),blend:0,velocity:v3(),dynamics:true,contacts:0,bounces:0,impact:0,points:[]}
+  // A saved resting rig has no need for the collision shell or catch-up steps.
+  if(!preview&&age+EPS>=rb.timeLimit*H&&restore(rb,fall?.rest))return rb
   const shell=makeHull(mesh)
   for(const p of shell){
     const bone=all[p.i],node=bone.rigid
@@ -223,16 +225,28 @@ function kinematics(rb){
     j.matrix.compose(j.world,j.orientation,V.copy(j.scale).multiplyScalar(f))
   }
 }
-function draw(rb){
+// Interpolate only the rendered rig. The solver always advances whole ticks,
+// even in slow motion, when two or more frames can share a physics tick.
+function draw(rb,alpha=1){
   const {root,mesh,factor}=rb
+  const between=alpha<1&&rb.step>0&&rb.dynamics
+  const blend=between?rb.lastBlend+(rb.blend-rb.lastBlend)*alpha:0
   for(const j of rb.all){
-    j.b.position.copy(j.offset)
-    j.b.scale.copy(j.scale)
-    if(!j.parent)j.b.quaternion.identity()
-    else j.b.quaternion.copy(j.q)
+    const b=j.b
+    if(between){
+      b.position.lerpVectors(j.start.p,j.rest.p,blend)
+      b.scale.lerpVectors(j.start.s,j.rest.s,blend)
+    }else{
+      b.position.copy(j.offset)
+      b.scale.copy(j.scale)
+    }
+    const q=j.parent?b.quaternion:mesh.quaternion
+    if(between)q.slerpQuaternions(j.q0,j.q,alpha)
+    else q.copy(j.q)
+    if(!j.parent)b.quaternion.identity()
   }
-  mesh.quaternion.copy(root.q)
-  mesh.position.copy(root.offset).multiplyScalar(-factor).applyQuaternion(root.q).add(root.world)
+  mesh.position.copy(root.b.position).multiplyScalar(-factor).applyQuaternion(mesh.quaternion)
+  mesh.position.add(between?V.lerpVectors(rb.previous,root.world,alpha):root.world)
   mesh.scale.setScalar(factor)
 }
 function turn(q,v,scale=1){
@@ -261,12 +275,14 @@ function drive(rb){
   // longer bones of a sauropod than in the lighter hands of a small raptor.
   const blend=smooth(0,.29*weight,t),gravity=clamp(1.05+velocity.y*.18,.22,1)
   const slack=smooth(.14,.83,t/weight)
+  const friction=1-.86*smooth(rb.timeLimit*H-.67,rb.timeLimit*H,t)
+  rb.lastBlend=rb.blend;rb.blend=blend
   for(const j of rb.order){
+    j.q0.copy(j.q)
     j.offset.lerpVectors(j.start.p,j.rest.p,blend)
     j.scale.lerpVectors(j.start.s,j.rest.s,blend)
     if(!j.dynamic){j.q.slerpQuaternions(j.start.q,j.target,blend);continue}
     const w=j.omega,rate=j.rate*sqrt(1-j.flex*slack*(j.parent?1:0))
-    j.q0.copy(j.q)
     j.delta.copy(w)
     difference(j.target,j.q,V)
     const s=j===root?smooth(.012,.173*weight,t):1
@@ -288,7 +304,7 @@ function drive(rb){
       w.addScaledVector(U,H*9.81*j.gravity*gravity/(j.len*(j.len+.16*span)))
       j.limit=max(j.cone,j.limit-H*1.63/weight)
     }
-    w.multiplyScalar(exp(-2*H*rate*j.damping)).clampLength(0,12/weight)
+    w.multiplyScalar(friction*exp(-2*H*rate*j.damping)).clampLength(0,12/weight)
     turn(j.q,w,H)
     limit(j)
     j.delta.subVectors(w,j.delta)
@@ -355,6 +371,7 @@ function project(rb){
 function step(rb){
   const {root,velocity,weight}=rb
   const y=root.world.y
+  rb.previous.copy(root.world)
   drive(rb)
   const fallVelocity=velocity.y
   let hit=0,contact=0
@@ -401,6 +418,8 @@ function step(rb){
   rb.impact*=.905
   if(rb.step>=rb.timeLimit){
     rb.dynamics=false
+    rb.velocity.setScalar(0)
+    for(const j of rb.joints)j.omega.setScalar(0)
     rb.points.length=0
   }
 }
@@ -432,15 +451,13 @@ export function ragdoll(d,a,time,dt,preview,poseSkeleton){
     if(rb)releaseRagdoll(d)
     if(changed)d.hadLivePose=false
     rb=d.ragdoll=makeState(d,a,time,preview,poseSkeleton)
-    if(!preview&&age+EPS>=rb.timeLimit*H)restore(rb,a.fall?.rest)
+    if(!rb.dynamics)draw(rb)
   }
   rb.age=age
   if(rb.dynamics){
-    const wanted=min(rb.timeLimit,Math.floor((age+EPS)/H))
+    const ticks=min(rb.timeLimit,age/H),wanted=Math.ceil(ticks)
     while(rb.step<wanted)step(rb)
     if(!rb.dynamics&&!preview&&a.fall)a.fall.rest=snapshot(rb)
-    draw(rb)
-  }else if(!rb.frozen){
-    draw(rb);rb.frozen=true
+    draw(rb,clamp(1+ticks-rb.step))
   }
 }

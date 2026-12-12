@@ -555,3 +555,70 @@ test('Obstructed territory retries and expands instead of permanently losing an 
   assert.equal(births,1)
   assert.ok(dist(a,a.home)>118 && !h.blocked(a.x,a.z,a.radius))
 })
+
+test('An unprovoked Rex freezes under observation, creeps around a blind side and feints',()=>{
+  function encounter(mode){
+    const events=[],h=new Herd({emit:(type,d)=>{
+      if(d.animal.kind==='rex')events.push({type,call:d.type,time:h.elapsed})
+    }})
+    const a=h.animals.find(b=>b.kind==='rex'),origin={x:a.x,z:a.z}
+    const p=player(a.x+46,a.z+9,{speed:3.71,noise:.52,cover:.08})
+    let alert,stalk,charge,earlySpeed=0,stareSpeed,feint=0,advance=0
+    for(let i=0;i<60*12;i++){
+      const watching=mode==='watch'||(mode==='turn'&&a.state==='stalk'&&a.age>.84)
+      p.yaw=Math.atan2(a.x-p.x,p.z-a.z)+(watching?0:Math.PI)
+      const prev={x:a.x,z:a.z}
+      h.update(1/60,p,wind)
+      assert.ok(dist(prev,a)<.27)
+      if(a.state==='alert')alert??=h.elapsed
+      if(a.state==='stalk'){
+        stalk??=h.elapsed
+        if(a.age<.84)earlySpeed=Math.max(earlySpeed,a.speed)
+        if(a.age>1.3&&a.age<1.38)stareSpeed=a.speed
+        if(a.age>1.5&&a.age<1.98)feint=Math.max(feint,a.speed)
+      }
+      if(a.state==='charge'){
+        charge=h.elapsed
+        advance=dist(origin,a)
+        break
+      }
+    }
+    const roar=events.find(e=>e.call==='roar')
+    assert.ok(stalk-alert>=1.45)
+    assert.ok(roar && roar.time-stalk>1.55)
+    assert.ok(charge-roar.time>1.35 && charge-roar.time<1.43)
+    assert.equal(events.filter(e=>e.call==='roar').length,1)
+    return {earlySpeed,stareSpeed,feint,advance,charge}
+  }
+  const watched=encounter('watch'),unseen=encounter('away'),turn=encounter('turn')
+  assert.equal(watched.stareSpeed,0)
+  assert.ok(watched.feint>1.8 && watched.advance<2)
+  assert.ok(unseen.earlySpeed>2 && unseen.advance>3.5)
+  assert.ok(turn.earlySpeed>2 && turn.stareSpeed<.2)
+  assert.ok(unseen.charge+.6<watched.charge)
+  assert.ok(unseen.charge<turn.charge && turn.charge<watched.charge)
+})
+
+test('Provocation interrupts a silent stalk immediately, camp retreat cancels it',()=>{
+  for(const direct of ['miss','hit']){
+    const calls=[]
+    const h=new Herd({emit:(type,d)=>{
+      if(type==='call'&&d.type==='roar'&&d.animal.kind==='rex')calls.push(h.elapsed)
+    }})
+    const rex=h.animals.find(b=>b.kind==='rex')
+    const p=player(rex.x+40,rex.z+4,{yaw:-Math.PI*.5,speed:3.7,noise:.52})
+    for(let i=0;i<300&&!(rex.state==='stalk'&&rex.age>.48);i++)h.update(1/60,p,wind)
+    assert.equal(rex.state,'stalk')
+    assert.deepEqual(calls,[])
+    const before=h.elapsed
+    if(direct==='miss')h.provoke(rex,p)
+    else h.hit(rex,.49,p,true)
+    assert.deepEqual(calls,[before])
+    h.update(1.34,p,wind)
+    assert.equal(rex.state,'stalk')
+    h.update(.06,p,wind)
+    assert.equal(rex.state,'charge')
+    h.update(.05,player(camps[2].x,camps[2].z),wind)
+    assert.equal(rex.state,'flee')
+  }
+})

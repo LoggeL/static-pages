@@ -2,6 +2,7 @@ import * as T from 'three'
 import {el} from './symbols.js'
 import {createSky} from './sky.js'
 import {createWater} from './water.js'
+import {surfaceFX} from './surface-fx.js'
 import {createLens} from './lens.js'
 import {createAtmosphere} from './atmosphere.js'
 import {createFlight} from './flight.js'
@@ -44,7 +45,7 @@ class Game{
     this.clearSession()
   }
   clearSession(){
-    this.film=null;this.ammo=5;this.sourceOfDeath=null;this.boss=null;this.lastRex=-100
+    this.film=null;this.ammo=5;this.sourceOfDeath=null;this.boss=null;this.lastRex=-100;this.rexSense=null;this.dread=0
     this.readyIn=0;this.charge=0;this.recharging=0;this.lastFire=-6;this.trace=null;this.marked=null
     this.pending=null;this.watched=null;this.watchTime=0;this.watchedBear=null;this.counter=null;this.danger=0;this.flash=0
     this.ping=0;this.pingReady=0;this.traceTime=0;this.tagTime=0;this.compactTrack=null;this.hintAge=0;this.stompTime=0
@@ -67,6 +68,7 @@ class Game{
     this.space=makeSpace([...this.flora.obstacles,...this.campSystem.obstacles])
     this.quad=new Quad(this.scene,this.env,this.space)
     this.water=createWater(this.scene,this.env)
+    this.debris=surfaceFX(this.scene,this.env)
     this.air=createAtmosphere(this.scene,this.env)
     this.flight=createFlight(this.scene,this.env)
     await loading(37,'Herden ziehen ins Tal')
@@ -96,7 +98,13 @@ class Game{
     await loading(94,'Morgen am Bernsteinsee')
     this.render(.016)
     window.addEventListener('resize',()=>{this.resize();this.render(.001)})
-    window.addEventListener('pagehide',()=>this.data.save())
+    window.addEventListener('pagehide',()=>{
+      // A film may be paused at navigation. Resolve it once so the new
+      // save cannot count a shot twice or leave an animal stuck in mid-air.
+      if(this.film)this.shots.end(true)
+      else this.shots.advance(0,true)
+      this.data.save()
+    })
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden)this.data.save()
       this.lastTime=0
@@ -201,7 +209,7 @@ class Game{
   action(k){
     if(this.film&&this.mode==='play'){
       if(k==='Escape'||k==='Blur')this.menu('filmPause')
-      else if(k==='Space'||k==='Enter')this.endFilm(true)
+      else if(k==='Space'||k==='Enter'||k==='press'&&this.film.t>.4)this.endFilm(true)
       return false
     }
     if(k==='Escape'){this.back();return}
@@ -363,7 +371,8 @@ class Game{
       this.p.unlocked.push(index);this.p.score+=95;this.award()
     }
     this.marked=null;this.trace=this.compactTrack=null
-    this.ping=0;this.lastCall=null;this.counter=null;this.bearNotice=0
+    this.popups=this.popups.filter(m=>m.icon!=='danger'&&m.icon!=='quad')
+    this.ping=0;this.lastCall=null;this.counter=null;this.boss=this.rexSense=null;this.dread=this.danger=0;this.bearNotice=0
     this.p.hour=(this.p.hour+.138)%24
     this.resume();this.notify('Angekommen · '+c.name,'camp')
   }
@@ -540,7 +549,7 @@ class Game{
         put(d+.6,'track',tr,'Fährte untersuchen')
       }
     }
-    let collecting=0,tag=null,boss=null
+    let collecting=0,tag=null,boss=null,rex=null
     const q=this.quad
     if(!q.riding&&q.parked&&!p.tower&&dist(p,q)<2.78){
       const facing=((q.x-p.x)*Math.sin(p.yaw)-(q.z-p.z)*Math.cos(p.yaw))/Math.max(.001,dist(p,q))
@@ -552,7 +561,14 @@ class Game{
         if(!p.tower&&d<5.43+species[a.kind].radius*1.35)put(-15+d,'claim',a,a.state==='fallen'?'Trophäe sichern':'Probe nehmen und freilassen')
         collecting++;if(!tag||dist(p,tag)>d)tag=a
       }
-      if(a.kind==='rex'&&(a.state==='charge'||a.state==='stalk')&&d<130&&(!boss||dist(p,boss)>d))boss=a
+      if(a.kind==='rex'&&!ready(a)&&a.state!=='released'&&a.state!=='dazed'){
+        if((a.state==='charge'||a.state==='stalk')&&d<130&&(!boss||dist(p,boss)>d))boss=a
+        if(d<=90||a===boss){
+          const face=((a.x-p.x)*Math.sin(p.yaw)-(a.z-p.z)*Math.cos(p.yaw))/Math.max(.001,d)
+          const watching=face>.88&&!this.space.occluded({x:p.x,y:p.y+p.eye,z:p.z},{x:a.x,y:a.y+3.26*a.size,z:a.z})
+          rex={x:a.x,z:a.z,state:a.state,dist:d,watching,behind:face<-.24,age:a.age,call:a.call}
+        }
+      }
       if((a.state==='charge'||a.state==='stalk')&&d<attackRange){
         nearestAttack=a;attackRange=d
       }
@@ -566,8 +582,13 @@ class Game{
     }
     this.collecting=collecting;this.closestTrophy=tag
     this.context=q.riding?null:best
-    if(boss&&!this.boss&&this.t-this.lastRex>10){this.lastRex=this.t;this.sound.play('boss')}
-    this.boss=boss
+    this.rexSense=rex
+    const stalking=boss?.state==='stalk'&&boss._counter<=0&&!rex?.watching&&rex?.dist>18
+    if(!stalking&&boss&&!this.boss&&this.t-this.lastRex>10){this.lastRex=this.t;this.sound.play('boss')}
+    this.boss=stalking?null:boss
+    if(stalking&&nearestAttack===boss)nearestAttack=null
+    const weight=rex?smooth(78,6,rex.dist):0
+    this.dread=damp(this.dread,(boss?.27:0)+weight*(boss?.73:.39),rex?2.36:1.04,dt)
     this.counter=nearestAttack
     this.danger=damp(this.danger,nearestAttack?.47+.53*smooth(44,4,attackRange):0,3.54,dt)
     if(this.p.waypoint&&dist(p,this.p.waypoint)<4.4){this.notify('Wegpunkt erreicht','flag');this.waypoint(null)}
@@ -620,7 +641,7 @@ class Game{
       this.sound.play('faint');this.menu('down');return
     }
     this.nearby(dt)
-    this.sound.update(dt,p,{hour:this.p.hour,biome:p.zone,water:clamp(1-Math.max(0,p.y)/5),wind:this.windSpeed,danger:this.danger,charge:this.charge,fires:this.campSystem.fires,quad:q.riding?q:false})
+    this.sound.update(dt,p,{hour:this.p.hour,biome:p.zone,rex:this.rexSense,water:clamp(1-Math.max(0,p.y)/5),wind:this.windSpeed,danger:this.danger,charge:this.charge,fires:this.campSystem.fires,quad:q.riding?q:false})
     if(this.scoreClock>6){this.scoreClock=0;this.data.save()}
   }
   render(dt){
@@ -641,11 +662,24 @@ class Game{
     this.flora.update(dt,p,animals,this.wind)
     this.campSystem.update(dt,p,this.wind)
     this.dinos.update(dt,animals,t,menu)
+    if(!menu)for(const d of this.dinos.all.values()){
+      const a=d.a,r=d.ragdoll
+      if(a?.state==='fallen'&&a.age<2&&r?.bounces>0&&!r.thud&&r.impact>.18){
+        r.thud=true
+        const heft=clamp(Math.sqrt(species[a.kind].mass/3500),.11,1)
+        const center=r.root.world
+        const wet=height(center.x,center.z)<.03,energy=(.30+heft)*clamp(r.impact+.35)
+        this.debris.burst(center.x,center.z,energy,wet,a.radius,a.yaw)
+        if(wet)this.water.splash(center.x,center.z,energy*1.35,a.radius)
+        this.sound.play(wet?'splash':'stomp',{animal:a,power:clamp(r.impact*heft,.08,1)})
+        if(dist(a,p)<14)pl.shake+=.014*heft*r.impact
+      }
+    }
     this.flight.update(dt,p);this.air.update(dt,p)
     const noGear=this.snapshot||menu||this.quad.riding
     this.gear.update(dt,{level:this.p.level,ammo:this.ammo,capacity:5,reloading:this.recharging>0?1-this.recharging/1.15:0,
       hunt:this.s.mode==='hunt',time:t,speed:p.speed,crouch:!!p.crouch,aim:pl.aim,charge:this.charge,energy:pl.energy,
-      hidden:noGear||pl.binocular,sprint:!!p.sprint,lookX:pl.velocityX,lookY:pl.velocityZ,aspect:cam.aspect,
+      swim:!!p.swim,hidden:noGear||pl.binocular,sprint:!!p.sprint,lookX:pl.velocityX,lookY:pl.velocityZ,aspect:cam.aspect,
       daylight:this.env.daylight.value,quality:this.quality,sunDir:this.env.sunDir.clone().transformDirection(cam.matrixWorldInverse)})
     if(!menu&&this.mode==='play'){
       if(this.controls.shot){this.controls.shot=false;if(!this.quad.riding)this.fire()}
@@ -653,11 +687,12 @@ class Game{
       this.observe(dt)
     }
     this.fx.update(dt,t,p,animals,this.dinos.all,menu?[]:this.herd.tracks,menu?0:this.ping,menu?-1:this.trace?.animalId)
-    this.water.reflect(this.renderer,p,animals)
+    this.debris.update(dt,p,this.quad.riding,t,menu)
+    this.water.reflect(this.renderer,p,animals,this.dinos.all)
     const s=this.sight
     const focus=menu?14.6:s?Math.max(1,dist(pl,s)):26
     const aperture=menu?2.54:this.snapshot?2.71:pl.binocular?.963:pl.aim*1.15
-    this.lens(this.scene,{focus,aperture,exposure:.817+(1-this.env.daylight.value)*.479,vignette:menu?1.32:1.04+pl.aim*.256})
+    this.lens(this.scene,{focus,aperture,grade:menu?0:this.dread,exposure:.817+(1-this.env.daylight.value)*.479,vignette:menu?1.32:1.04+pl.aim*.256})
     if(this.snapshot){
       this.snapshot=false;cameraControl(this.canvas,'Urspur-'+(zoneNames[pl.zone]||'Nebeltal')+'-'+Math.round(t))
       this.notify('Foto gespeichert','camera',1.67)
