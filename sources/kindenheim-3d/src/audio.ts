@@ -51,8 +51,9 @@ class DrivingMix {
   private horn: Voice | null = null;
   private hornPressed = false;
   private lastHonk = -Infinity;
-  private startAt = -Infinity;
-  private started = false;
+  private starterPending = true;
+  private idleReadyAt = Infinity;
+  private fireAt = -Infinity;
   private driving = false;
   private lastGear = '';
   private lastAttachment: boolean | undefined;
@@ -118,14 +119,20 @@ class DrivingMix {
     const outdoors = id === 'meadow' || id === 'vineyard';
     const url = resolveAssetUrl('audio/' + id + (outdoors ? '.mp3' : '.flac'));
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        priority: id === 'start' || id === 'idle' || id === 'horn' ? 'high' : outdoors ? 'low' : 'auto',
+      });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const buffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
       if (id === 'start' || id === 'gear' || id === 'horn' || id === 'latch') {
         this.effects[id] = buffer;
-        if (id === 'start' && !this.driving && !this.started && this.ctx.currentTime < 1) {
-          this.startAt = this.ctx.currentTime;
-          this.play('start', 0.49);
+        if (id === 'start' && this.starterPending) {
+          this.starterPending = false;
+          // If the player starts on the accelerator, use the actual firing
+          // transient immediately, skipping the initial starter rotations.
+          const offset = this.driving ? 0.79 : 0;
+          this.fireAt = this.ctx.currentTime + 1.28 - offset;
+          this.play('start', 0.49, 1, offset);
         }
         // A short tap can end before the very first horn decode.
         if (id === 'horn' && (this.hornPressed || this.ctx.currentTime - this.lastHonk < 0.32)) {
@@ -137,6 +144,7 @@ class DrivingMix {
       if (outdoors) [voice.source.loopStart, voice.source.loopEnd] = blendAmbience(buffer);
       voice.source.start(0, voice.source.loopStart);
       this.loops[id] = voice;
+      if (id === 'idle') this.idleReadyAt = this.ctx.currentTime;
       if (id === 'asphalt') {
         // Use the car tyre take again at its original road speed. Share its
         // buffer and keep a single independent spatial voice for the nearest car.
@@ -144,6 +152,7 @@ class DrivingMix {
         this.traffic.source.start(0, 1.05);
       }
     } catch (error) {
+      if (id === 'start') this.starterPending = false;
       console.warn('[audio] Recording unavailable:', id, error);
     }
   }
@@ -181,13 +190,14 @@ class DrivingMix {
     this.traffic.source.playbackRate.setTargetAtTime(rate, t, 0.13);
   }
 
-  private play(id: Exclude<Effect, 'horn'>, volume: number, rate = 1): void {
+  private play(id: Exclude<Effect, 'horn'>, volume: number, rate = 1, offset = 0): void {
     const buffer = this.effects[id];
     if (!buffer) return;
     const v = this.voice(buffer, this.vehicle, false);
-    v.gain.gain.value = volume;
+    if (offset > 0) v.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.006);
+    else v.gain.gain.value = volume;
     v.source.playbackRate.value = rate;
-    v.source.start();
+    v.source.start(0, offset);
   }
 
   private soundHorn(tap: boolean): void {
@@ -266,10 +276,11 @@ class DrivingMix {
     }
     this.lastGear = gear;
     this.driving = Math.abs(input.throttle) > 0.05 || speed > 0.35;
-    // Do not play a delayed ignition on top of a moving tractor.
-    if (this.driving || t > 0.38 || this.startAt > -Infinity) this.started = true;
-    const start = t - this.startAt;
-    const ignition = !this.started ? 0 : Math.sin(smooth((start - (this.driving ? 0.82 : 1.28)) / 0.5) * Math.PI / 2);
+    // Measure the fallback timeout from the idle sample becoming playable.
+    // Time spent waiting for the network should not skip ignition at rest.
+    if (speed > 2.5 || t - this.idleReadyAt > (this.driving ? 0.18 : 2.0)) this.starterPending = false;
+    if (this.driving && this.fireAt > t) this.fireAt = Math.min(this.fireAt, t + 0.12);
+    const ignition = this.starterPending ? 0 : Math.sin(smooth((t - this.fireAt) / 0.5) * Math.PI / 2);
     const upHill = tractor.pitchRad * Math.sign(speedMps);
     const lifting = input.handbrake || input.throttle * speedMps < -0.05;
     const demand = lifting ? 0 : Math.abs(input.throttle) * (0.83 + upHill * 2.8 + (trailerAttached ? 0.14 : 0));
