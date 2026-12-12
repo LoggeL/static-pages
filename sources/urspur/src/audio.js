@@ -1,0 +1,722 @@
+import {makeBank} from './audio-samples.js'
+
+const rand=(a,b)=>a+(b-a)*Math.random()
+const choose=items=>items[Math.floor(Math.random()*items.length)]
+const cap=(x,a=0,b=1)=>Math.max(a,Math.min(x,b))
+const pitch=(n)=>146.83238 * 2**(n/12) // D3
+const tune=(param,value,time,smooth=.044)=>param.setTargetAtTime(value,time,smooth)
+// Relative mass, footfall rate and acoustic radius in metres.
+const voices={
+  brachio:[1.29,.75,45],rex:[1.34,.83,41],spino:[1.17,.9,36],
+  tri:[1,1,29],para:[.78,1.12,26],stego:[.97,1.01,28],raptor:[.43,1.73,15]
+}
+const score=[
+  [-12,0,7,14,15,19],[-17,-5,2,10,14,17],[-16,-4,3,7,12,15],
+  [-19,-7,0,7,9,14],[-12,-5,2,7,15,22],[-14,-2,5,12,14,17]
+]
+
+/** Starts lazily inside the player's first gesture. Audio is optional. */
+export class Soundscape{
+  constructor(){
+    this.ctx=null
+    this.master=.82; this.music=.48
+    this.paused=false
+    this.player={x:0,z:0,y:1,yaw:0}
+    this.env={hour:8,biome:'lake',wind:.4,water:0,danger:0,charge:0}
+    this.spots=[]
+    this.timers={}
+    this.cooldowns=new Map()
+    this.stepDist=0; this.leg=1
+    this.bar=0; this.elapsed=0; this.charge=0
+  }
+  start(){
+    if(!this.ctx){
+      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext
+      if(!Audio) return false
+      try{
+        this.ctx = new Audio({latencyHint:'interactive'})
+        this._build()
+      }catch(error){
+        console.warn('Urspur: Audio konnte nicht starten.',error)
+        this.dispose()
+        return false
+      }
+    }
+    const c=this.ctx
+    if(c.state==='suspended' || c.state==='interrupted') c.resume().catch(()=>{})
+    return true
+  }
+  _gain(value,output){
+    const g=this.ctx.createGain()
+    g.gain.value=value
+    if(output) g.connect(output)
+    return g
+  }
+  _filter(type,hz,Q,out){
+    const f=this.ctx.createBiquadFilter()
+    f.type=type;f.frequency.value=hz;f.Q.value=Q
+    if(out) f.connect(out)
+    return f
+  }
+  _pan(value,out){
+    if(!this.ctx.createStereoPanner) return out
+    const node=this.ctx.createStereoPanner()
+    node.pan.value=cap(value,-1,1)
+    node.connect(out)
+    return node
+  }
+  _build(){
+    const c=this.ctx
+    this.bank=makeBank(c)
+    this.main=this._gain(this.master,c.destination)
+    // Keep headroom for several nearby animals calling at once.
+    const soft=c.createWaveShaper()
+    soft.curve=Float32Array.from({length:4097},(_,i)=>{
+      const x=i/2048-1
+      return .8*x*(1.5-.5*x*x)
+    })
+    soft.connect(this.main)
+    const limiter=c.createDynamicsCompressor()
+    limiter.threshold.value=-8;limiter.knee.value=7;limiter.ratio.value=7
+    limiter.attack.value=.003;limiter.release.value=.24
+    limiter.connect(soft)
+    const room=this._filter('highpass',29,.72,limiter)
+    const reverb=c.createConvolver()
+    reverb.normalize=false
+    reverb.buffer=this.bank.reverb
+    reverb.connect(room)
+    const airLoss=this._filter('lowpass',3900,.45,reverb)
+    this.wet=this._filter('highpass',142,.25,airLoss)
+    this.amb=this._gain(0,room)
+    this.wild=this._gain(0,room)
+    this.wildWet=this._gain(0,this.wet)
+    this.actions=this._gain(0,room)
+    this.score=this._gain(0,room)
+    this.ui=this._gain(.88,room)
+    this._gainFrom(this.score,.37,this.wet)
+    this._gainFrom(this.actions,.16,this.wet)
+    this._gainFrom(this.ui,.115,this.wet)
+    this._mix()
+    this.bed={
+      windL:this._stream(-.63,315,.65,.063,.17),
+      windR:this._stream(.63,402,.58,.051,.23),
+      leavesL:this._stream(-.74,1950,.59,.14,.12),
+      leavesR:this._stream(.74,2480,.69,.085,.2),
+      river:this._stream(-.2,1160,.64,.27,.15),
+      ripple:this._stream(.37,4530,.49,.59,.33),
+      insects:this._stream(.25,5940,4,.34,.45)
+    }
+    const makeOsc=(f,type,out)=>{
+      const osc=c.createOscillator()
+      osc.type=type;osc.frequency.value=f;osc.connect(out);osc.start()
+      return osc
+    }
+    this.chargeGain=this._gain(0,this.actions)
+    this.chargeLow=makeOsc(113,'triangle',this.chargeGain)
+    this.chargeHi=makeOsc(170,'sine',this._gain(.52,this.chargeGain))
+    this.chargeFifth=makeOsc(227,'sine',this._gain(.14,this.chargeGain))
+    this.stress=this._gain(0,this.score)
+    makeOsc(46.24,'triangle',this._pan(.18,this.stress))
+    makeOsc(69.31,'sine',this._pan(-.21,this.stress))
+    this.timers={embers:.21,bird:1.55,cricket:.8,frog:2.9,music:2.4,water:1.9,branch:8,heart:0}
+    this.elapsed=1; this.charge=0
+    // Build the first two nearby voices when an idle slot is available.
+    // Slower systems can still lazily create a voice when the herd calls.
+    if(globalThis.requestIdleCallback && c.close){
+      const queue=['tri','brachio','para']
+      const warm=deadline=>{
+        if(this.ctx!==c || deadline.timeRemaining()<11) return
+        this.bank.voice(queue.shift(),'ambient')
+        if(queue.length) globalThis.requestIdleCallback(warm)
+      }
+      globalThis.requestIdleCallback(warm)
+    }
+  }
+  _gainFrom(source,value,output){
+    const g=this._gain(value,output)
+    source.connect(g)
+    return g
+  }
+  _stream(pan,hz,Q,frequency,movement,output=this.amb){
+    const c=this.ctx
+    const volume=this._gain(0,this._pan(pan,output))
+    const mod=this._gain(1,volume)
+    const filter=this._filter('bandpass',hz,Q,mod)
+    const hiss=c.createBufferSource()
+    hiss.buffer=this.bank.noise;hiss.loop=true
+    hiss.playbackRate.value=rand(.82,1.22);hiss.connect(filter);hiss.start(0,rand(0,4))
+    const lfo=c.createOscillator()
+    lfo.frequency.value=frequency
+    lfo.connect(this._gain(movement,mod.gain)); lfo.start()
+    return volume.gain
+  }
+  _mix(){
+    if(!this.ctx) return
+    const t=this.ctx.currentTime, p=this.paused
+    tune(this.main.gain,this.master,t,.018)
+    tune(this.amb.gain,p ? .19 : 1,t,.28)
+    tune(this.wild.gain,p ? .13 : 1,t,.09)
+    tune(this.wildWet.gain,p ? .13 : 1,t,.09)
+    tune(this.actions.gain,p ? .11 : 1,t,.09)
+    tune(this.score.gain,this.music*(p ? .42 : 1),t,.27)
+  }
+  volume(master=this.master,music=this.music){
+    this.master=cap(master);this.music=cap(music)
+    this._mix()
+  }
+  pause(value){
+    this.paused=!!value
+    if(this.paused && this.ctx){
+      if(this.ride) tune(this.ride.out.gain,0,this.ctx.currentTime,.028)
+      tune(this.chargeGain.gain,0,this.ctx.currentTime)
+      tune(this.stress.gain,0,this.ctx.currentTime)
+      this.charge=0;this.stepDist=0
+    }
+    this._mix()
+  }
+  dispose(){
+    if(this.ctx?.close) this.ctx.close().catch(()=>{})
+    this.ride=null
+    this.spots.length=0;this.cooldowns.clear()
+    this.ctx=null;this.bank=null;this.fire=null;this.firePan=null;this.fireLevel=0
+    this.amb=this.wild=this.wildWet=this.actions=this.score=this.ui=this.bed=this.main=this.wet=null
+    this.chargeGain=this.chargeLow=this.chargeHi=this.chargeFifth=this.stress=null
+  }
+
+  // Pan relative to the view direction. Attenuate highs behind the listener.
+  _position(s,initial=false){
+    const dx=(s.animal?.x??s.x)-this.player.x, dz=(s.animal?.z??s.z)-this.player.z
+    const d=Math.max(.001,Math.hypot(dx,dz))
+    const yaw=this.player.yaw||0, right=(dx*Math.cos(yaw)+dz*Math.sin(yaw))/d
+    const front=(dx*Math.sin(yaw)-dz*Math.cos(yaw))/d
+    const level=cap(1-d/s.far)/Math.hypot(1,d/s.radius)
+    const cut=cap(13900/(1+d*.018)*(front<0 ? 1+.64*front : 1),1050,14300)
+    const apply=(param,x)=>{
+      if(initial) param.value=x
+      else tune(param,x,this.ctx.currentTime,.042)
+    }
+    apply(s.gain.gain,level)
+    apply(s.low.frequency,cut)
+    if(s.pan.pan) apply(s.pan.pan,right*.91)
+  }
+  _world(o,radius,wet=.3,seconds=2){
+    const {x,z}=o.animal||o, far=Math.max(47,radius*6)
+    if(!Number.isFinite(x) || !Number.isFinite(z)) return this.wild
+    if(Math.hypot(x-this.player.x,z-this.player.z)>=far || this.spots.length>=40) return null
+    const pan=this._pan(0,this.wild)
+    const gain=this._gain(1,pan)
+    this._gainFrom(gain,wet,this.wildWet)
+    const low=this._filter('lowpass',8000,.6,gain)
+    const s={x,z,animal:o.animal,radius,far,pan,gain,low,end:this.ctx.currentTime+seconds}
+    this.spots.push(s)
+    this._position(s,true)
+    return low
+  }
+  _envelope(out,vol,t,length,a=.004,s=.15){
+    const g=this._gain(0,out), end=t+length
+    const attack=Math.min(length*.5,a)
+    g.gain.setValueAtTime(0,t)
+    g.gain.linearRampToValueAtTime(vol,t+attack)
+    g.gain.linearRampToValueAtTime(vol*.59,t+attack+(length-attack)*s)
+    g.gain.exponentialRampToValueAtTime(.000025,end)
+    g.gain.linearRampToValueAtTime(0,end+.009)
+    return g
+  }
+  _tone(out,hz,to,length,vol,delay=0,wave='sine',attack=.005,hold=.18){
+    if(!out || vol<.00005) return
+    const c=this.ctx, src=c.createOscillator(),t=c.currentTime+delay
+    src.type=wave;src.frequency.setValueAtTime(hz,t)
+    if(to!==hz) src.frequency.exponentialRampToValueAtTime(to,t+length)
+    src.connect(this._envelope(out,vol,t,length,attack,hold))
+    src.start(t);src.stop(t+length+.012)
+  }
+  _air(out,f0,f1,Q,length,vol,delay=0,attack=.008){
+    if(!out || vol<.00005) return
+    const c=this.ctx, src=c.createBufferSource(), t=c.currentTime+delay
+    const filter=this._filter('bandpass',f0,Q,this._envelope(out,vol,t,length,attack,.26))
+    filter.frequency.setValueAtTime(f0,t)
+    filter.frequency.exponentialRampToValueAtTime(f1,t+length)
+    src.buffer=this.bank.noise;src.connect(filter)
+    src.start(t,rand(0,Math.max(0,4.9-length)),length+.01)
+  }
+  _sample(out,buf,vol,rate=1,delay=0){
+    if(!out || vol<.00005) return
+    const c=this.ctx, src=c.createBufferSource()
+    src.buffer=buf;src.playbackRate.value=rate
+    src.connect(this._gain(vol,out))
+    src.start(c.currentTime+delay)
+  }
+  _bell(out,hz,vol,length,delay=0){
+    this._tone(out,hz,hz*.998,length,vol,delay,'sine',.006,.17)
+    this._tone(out,hz*2.013,hz*2,length*.59,vol*.32,delay+.003)
+    this._tone(out,hz*3.92,hz*3.89,length*.28,vol*.14,delay)
+  }
+  _notes(out,pattern,vol=.09,time=.095,length=.92){
+    pattern.forEach((note,i)=>{
+      const where=this._pan((i%2 ? 1 : -1)*.18,out)
+      this._bell(where,pitch(note),vol*(1-i*.045),length+i*.073,i*time)
+    })
+  }
+  _step(){
+    if(this.env.quad) return
+    const p=this.player
+    const ground=p.y<0?'water':p.surface||(this.env.biome==='ridge'?'rock':p.cover>.2?'grass':this.env.biome==='swamp'?'mud':'grass')
+    const amount=p.crouch ? .058 : .117+.038*cap((p.speed||0)/6.7)+.031*cap(p.noise||0)
+    const out=this._pan(this.leg*.18,this.actions)
+    this.leg=-this.leg
+    this._sample(out,this.bank.foot(ground),amount,rand(.87,1.12))
+    this._air(out,3900,1390,.75,.22,amount*(.07+.21*(p.cover||0)),.069)
+    if(p.cover>.25){
+      const pan=this._pan(rand(-.81,.81),this.actions)
+      this._air(pan,2340,5930,.7,rand(.29,.57),amount*.53*p.cover,.05,.083)
+    }
+  }
+  _startQuad(speed){
+    const c=this.ctx, t=c.currentTime, out=this._gain(0,this.actions)
+    const sources=[]
+    function loop(buffer,rate,offset=0){
+      const src=c.createBufferSource()
+      src.loop=true;src.buffer=buffer;src.playbackRate.value=rate
+      src.start(t,offset)
+      sources.push(src)
+      return src
+    }
+    const layer=(source,pan,type,hz,q)=>{
+      const gain=this._gain(0,this._pan(pan,out))
+      const filter=this._filter(type,hz,q,gain)
+      source.connect(filter)
+      return {gain:gain.gain,freq:filter.frequency}
+    }
+    const hiss=(pan,hz,q)=>layer(loop(this.bank.noise,rand(.85,1.12),rand(0,4)),pan,'bandpass',hz,q)
+    const motor=loop(this.bank.engine(),.09)
+    this.ride={
+      out,sources,rate:motor.playbackRate,started:t,elapsed:1,shift:0,bump:.28,
+      gear:speed>18?3:speed>12?2:speed>6?1:0,
+      exhaust:layer(motor,-.13,'lowpass',700,.31),
+      chamber:layer(motor,.04,'bandpass',143,1.6),
+      intake:hiss(.21,569,1.23),windL:hiss(-.7,311,.71),windR:hiss(.7,429,.65),
+      tires:hiss(-.2,1590,.84),skid:hiss(.22,860,2.1)
+    }
+    this._air(out,2420,536,.84,.114,.171,0,.002)
+    this._tone(out,104,213,.29,.041,.016,'triangle',.023,.57)
+    this._air(out,884,1310,2.5,.319,.121,.023,.021)
+    this._tone(out,138,63,.29,.066,.136,'triangle')
+    tune(out.gain,1,t,.009)
+  }
+  _stopQuad(){
+    const ride=this.ride, t=this.ctx.currentTime
+    this.ride=null
+    tune(ride.rate,.05,t,.116)
+    tune(ride.out.gain,0,t,.119)
+    this._air(ride.out,1520,331,.86,.201,.154,0,.003)
+    this._air(ride.out,2770,845,1.26,.141,.174,.108,.002)
+    for(const src of ride.sources) src.stop(t+.71)
+  }
+  _drive(dt,quad){
+    if(!quad){
+      if(this.ride) this._stopQuad()
+      return
+    }
+    const speed=cap(Math.abs(quad.speed||0),0,23), v=speed/23
+    if(!this.ride) this._startQuad(speed)
+    const r=this.ride, t=this.ctx.currentTime
+    r.elapsed+=dt
+    if(r.elapsed<.029) return
+    r.bump-=r.elapsed;r.elapsed=0
+    // Hysteresis keeps a small speed variation from repeatedly shifting.
+    const gear=r.gear
+    if(speed>[6.7,12.7,18.3,Infinity][gear]) r.gear++
+    else if(speed<[0,5.25,10.6,16.3][gear]) r.gear--
+    if(r.gear!==gear){
+      r.shift=t+.112
+      this._air(r.out,493,206,.93,.133,.121,0,.002)
+      this._tone(r.out,118,66,.109,.032)
+    }
+    const slip=cap(quad.slip||0), gas=cap(quad.gas||0)*(quad.brake?.16:1)
+    const load=gas*(t<r.shift?.21:1)
+    const age=t-r.started, ratio=[644,349,240,217][r.gear]
+    const rise=load*(1740-970*v)+slip*704
+    const surge=710*Math.exp(-((age-.29)**2)/.022)
+    const jitter=1+.009*Math.sin(t*21)+.006*Math.sin(t*43)+rand(-.007,.007)
+    const rpm=age<.1 ? 526 : cap(1340+speed*ratio+rise+surge,1260,8010)
+    const rev=cap((rpm-1320)/6680)
+    tune(r.rate,rpm/3600*jitter,t,load>.1?.074:.137)
+    tune(r.out.gain,1,t,.064)
+    tune(r.exhaust.gain,.106+.065*load+.024*rev,t,.047)
+    tune(r.exhaust.freq,524+1550*load+751*rev,t,.086)
+    tune(r.chamber.gain,.047+.047*load,t)
+    tune(r.intake.freq,410+756*rev,t)
+    tune(r.intake.gain,.016+.061*load+.021*rev,t)
+    const travel=v**1.65, wet=this.player.y<0
+    tune(r.windL.gain,travel*(.162+.026*Math.sin(t*4.3)),t,.15)
+    tune(r.windR.gain,travel*(.154+.025*Math.cos(t*3.1)),t,.15)
+    tune(r.tires.freq,wet?2580:this.player.surface==='rock'?1120:1680,t)
+    tune(r.tires.gain,Math.sqrt(v)*(wet?.118:.072),t,.08)
+    tune(r.skid.freq,602+283*v+137*Math.cos(t*6.86),t)
+    tune(r.skid.gain,(.14*slip+(quad.brake?.076:0))*cap(speed/3),t,.034)
+    if(speed>1.2 && r.bump<=0){
+      // Vary the ground texture independently of the revs and wheel speed.
+      const side=this._pan(rand(-.55,.55),r.out)
+      this._air(side,wet?3140:954,wet?837:219,.88,rand(.118,.281),(.052+.069*v)*rand(.68,1.12))
+      if(!wet) this._air(side,3470,1730,.86,.103,.057*v,.023,.003)
+      r.bump=rand(.146,.392)/(v+.4)
+    }
+  }
+  _bird(day,forest){
+    const out=this._pan(rand(-.93,.93),this.amb)
+    // Short, curved whistles mixed with the rasp of a beak.
+    const high=day>.35
+    const a=high ? rand(1350,3220) : rand(510,850)
+    const vol=rand(.004,.016)*(.54+forest*.46)
+    const pattern=choose([[.83,1.13,1.36,1.04],[1.14,.91,.86],[.91,1.25],[.73,1.26,.9,.95,1.24]])
+    let t=0
+    for(const n of pattern){
+      const f=a*n, length=high?rand(.083,.2):rand(.26,.41), end=rand(.7,1.08)
+      this._tone(out,.88*f,f,length*.41,vol*.8,t,'sine',length*.12,.91)
+      this._tone(out,f,f*end,length*.75,vol,t+length*.26,'sine',.009,.75)
+      this._tone(out,2.01*f,2*f*end,length*.78,vol*.12,t+length*.26)
+      this._air(out,f*1.6,f*1.36,3,.105,vol*.43,t)
+      t+=length+rand(.025,.135)
+    }
+  }
+  _music(day,danger){
+    const chord=score[this.bar++%score.length]
+    const len=rand(10.3,15.1)
+    const level=(1-.84*danger)*(.7+.3*day)
+    for(let i=0;i<4;i++){
+      const target=this._pan([-.19,.22,-.45,.53][i],this.score)
+      const freq=pitch(chord[i]), amplitude=level*[.05,.031,.023,.018][i]
+      const start=i*.66
+      this._tone(target,freq,freq*1.003,len,amplitude,start,'sine',3.3,.57)
+      this._tone(target,freq*1.004,freq*.999,len*.96,amplitude*.58,start+.26,'sine',3,.63)
+      this._tone(target,freq*2.001,freq*2,len*.8,amplitude*.19,start+.83,'sine',2.4,.48)
+    }
+    if(Math.random()<.77){
+      let t=rand(2,5)
+      const phrase=choose([[2,4,5,3],[5,4,2],[4,3],[2,3,5,4,2]])
+      for(const i of phrase){
+        const pan=this._pan(rand(-.41,.41),this.score)
+        this._bell(pan,pitch(chord[i]+12),rand(.019,.032)*level,rand(2.4,4.4),t)
+        t+=choose([.68,1.36,2.04])
+      }
+    }
+    return len+rand(-2.2,5.6)
+  }
+  _camp(fires){
+    let nearest=23, right=0
+    const p=this.player
+    for(const f of fires||[]){
+      const dx=f.x-p.x, dz=f.z-p.z, d=Math.hypot(dx,dz)
+      if(d<nearest){
+        nearest=d
+        right=(dx*Math.cos(p.yaw||0)+dz*Math.sin(p.yaw||0))/Math.max(.5,d)
+      }
+    }
+    if(!this.fire && nearest<23){
+      this.firePan=this._pan(0,this.amb)
+      this.fire=this._gain(0,this.firePan)
+      this._stream(-.09,308,.61,.41,.42,this.fire).value=.161
+      this._stream(.11,2550,.79,1.34,.33,this.fire).value=.043
+    }
+    if(!this.fire) return
+    this.fireLevel=(1-nearest/23)**2
+    const t=this.ctx.currentTime
+    tune(this.fire.gain,this.fireLevel,t,.17)
+    if(this.firePan.pan) tune(this.firePan.pan,right*.86,t,.054)
+  }
+  _embers(){
+    const loud=Math.random()<.17
+    const count=1+Math.floor(Math.random()*(loud?5:3))
+    for(let i=0;i<count;i++){
+      const t=i*.025+rand(0,.015)
+      const energy=rand(.051,.119)*(loud?1.26:.87)
+      this._air(this.fire,rand(1850,6400),rand(590,2050),1.25,rand(.018,.049),energy,t,.0006)
+      this._air(this.fire,rand(515,1100),rand(171,398),.83,rand(.046,.091),energy*1.14,t,.0013)
+    }
+    if(loud) this._air(this.fire,2320,832,.6,.21,.091,.032,.011)
+  }
+  _nature(dt,day,forest,nearWater,danger){
+    const timers=this.timers
+    for(const name in timers) timers[name]-=dt
+    if(this.fireLevel>.016 && timers.embers<=0){
+      this._embers()
+      timers.embers=rand(.085,.44)
+    }
+    if(timers.bird<=0 && danger<.35){
+      this._bird(day,forest)
+      timers.bird=rand(2.3,8.5)*(1.43-.5*forest)*(1.52-day*.72)
+    }
+    if(timers.cricket<=0){
+      const vol=.0018+.005*(1-day)
+      const where=this._pan(rand(-1,1),this.amb), freq=rand(3830,5200)
+      for(let i=0;i<5;i++){
+        this._tone(where,freq,freq*.97,.042,vol,i*.059,'sine',.01,.63)
+      }
+      timers.cricket=rand(.62,2.9)*(1+day*2)
+    }
+    if(timers.frog<=0 && nearWater>.25){
+      const where=this._pan(rand(-1,1),this.amb), f=rand(229,381)
+      for(let i=0;i<2;i++){
+        this._tone(where,f*1.13,f*.65,.24,.013*nearWater,i*.19,'triangle',.046,.39)
+        this._air(where,710,410,3,.27,.07*nearWater,i*.19,.035)
+      }
+      timers.frog=rand(6,23)*(1+day*.92)
+    }
+    if(timers.branch<=0){
+      const where=this._pan(rand(-1,1),this.amb)
+      this._air(where,2550,1110,.53,.98,.054*forest,0,.25)
+      this._air(where,686,320,.94,.13,.075*forest,.35)
+      timers.branch=rand(8,28)
+    }
+    if(timers.water<=0 && nearWater>.19){
+      const where=this._pan(rand(-.9,.9),this.amb)
+      for(let i=0;i<3;i++){
+        const f=rand(590,1450)
+        this._tone(where,f,f*1.79,.084,.013*nearWater,i*.068,'sine',.014)
+      }
+      this._air(where,3120,1330,.51,.5,.057*nearWater,.04,.077)
+      timers.water=rand(1.63,6.83)
+    }
+    if(timers.music<=0 && danger<.6 && this.music>.001) timers.music=this._music(day,danger)
+    if(timers.heart<=0 && danger>.26){
+      this._tone(this.actions,91,37,.32,danger*.073)
+      this._tone(this.actions,98,42,.27,danger*.059,.16)
+      timers.heart=1.28-.7*danger
+    }
+  }
+  update(dt,player,environment={}){
+    this.player=player
+    this.env=environment
+    if(!this.ctx || this.paused) return
+    dt=cap(dt,0,.33)
+    const t=this.ctx.currentTime
+    const {hour=8,biome='valley',wind=.42,water=0,danger=0,charge=0}=environment
+    const day=cap((Math.cos((hour-12)*Math.PI/12)+.19)*2.9)
+    const forest=biome==='forest'?1:biome==='swamp'?.84:biome==='ridge'?.21:.65
+    const nearWater=player.y<0 ? 1 : cap(water)
+    const speed=Math.max(0,player.speed||0)
+    this._drive(dt,environment.quad)
+    if(environment.quad || player.grounded===false || player.airborne) this.stepDist=0
+    else if(speed>.16){
+      this.stepDist+=speed*dt
+      const step=player.crouch?.62:.72+speed*.111
+      if(this.stepDist>=step){
+        this.play('step'); this.stepDist%=step
+      }
+    }else this.stepDist=Math.min(this.stepDist,.27)
+    this.elapsed+=dt
+    if(this.elapsed>.046){
+      this.elapsed=0
+      const b=this.bed, air=cap(wind)*.61+.31
+      tune(b.windL,.119*air,t,.73);tune(b.windR,.105*air,t,.92)
+      tune(b.leavesL,.048*forest*air,t,.45);tune(b.leavesR,.045*forest*air,t,.55)
+      tune(b.river,.085*nearWater,t,.55);tune(b.ripple,.036*nearWater,t,.61)
+      tune(b.insects,(.004+.028*(1-day))*forest,t,.72)
+      tune(this.stress.gain,cap(danger)*.09,t,.21)
+      this._camp(environment.fires)
+      for(let i=this.spots.length-1;i>=0;i--){
+        const s=this.spots[i]
+        if(s.end<=t) this.spots.splice(i,1)
+        else this._position(s)
+      }
+    }
+    const level=cap(charge)
+    if(Math.abs(level-this.charge)>.01 || (!level && this.charge)){
+      const freq=87+192*level**1.54
+      tune(this.chargeLow.frequency,freq,t)
+      tune(this.chargeHi.frequency,freq*1.5+3*(1-level),t)
+      tune(this.chargeFifth.frequency,freq*2.005,t)
+      tune(this.chargeGain.gain,level ? .016+.052*Math.sqrt(level) : 0,t,level ? .07 : .022)
+      if(level>=.986 && this.charge<.986) this._bell(this.actions,pitch(31),.047,.62)
+      this.charge=level
+    }
+    this._nature(dt,day,forest,nearWater,cap(danger))
+  }
+  play(name,o={}){
+    const c=this.ctx
+    if(!c) return
+    const t=c.currentTime
+    const gap = name==='call' ? .087 : name==='step' ? .105 : name==='stomp' ? .065
+      : name==='bounce' ? .23 : name==='bearFire' ? .082 : name==='bearHit' ? .078 : .035
+    if(t<(this.cooldowns.get(name)||0)) return
+    // An inaudible animal should never silence a nearby call in the same frame.
+    if(name==='call' || name==='stomp'){
+      const source=o.animal||o
+      const radius=(voices[source.kind]||voices.tri)[2]
+      const max=radius*6*(name==='stomp'?.68:o.type==='roar'?1.68:1)
+      if(Math.hypot(source.x-this.player.x,source.z-this.player.z)>max) return
+    }
+    this.cooldowns.set(name,t+gap)
+    const power=cap(o.power??1), kind=o.kind||o.animal?.kind
+    const world=(radius,wet,seconds)=>this._world(o,radius,wet,seconds)
+    const ui=this.ui, act=this.actions
+    switch(name){
+      case 'step': this._step();break
+      case 'jump':
+        this._air(act,1150,2650,.75,.32,.115)
+        this._sample(act,this.bank.foot(this.player.y<0?'water':'grass'),.12,1.3)
+        break
+      case 'land':
+        this._tone(act,141,42,.27,.12)
+        this._sample(act,this.bank.foot(this.player.y<0?'water':this.player.surface||'grass'),.19,.88)
+        this._air(act,1730,805,.61,.41,.13,.057)
+        break
+      case 'splash': {
+        const out=world(13,.2)
+        if(!out) break
+        this._sample(out,this.bank.foot('water'),.165,.7)
+        this._air(out,2170,430,.51,.88,.196,0,.08)
+        for(let i=0;i<8;i++){
+          const f=rand(281,1085)
+          this._tone(out,f,f*1.76,.109,rand(.018,.04),rand(.02,.35))
+        }
+        break
+      }
+      case 'call': {
+        const [mass,,radius]=voices[kind]||voices.tri
+        const type=o.type||'ambient'
+        const strength=type==='roar'? .411:type==='alarm'?.283:type==='pulse'?.265:.198
+        const out=world(radius*(type==='roar'?1.68:1),.39,4.35)
+        if(!out) break
+        const voice=this.bank.voice(kind,type)
+        const speed=rand(.906,1.084)
+        this._sample(out,voice,strength*Math.sqrt(mass),speed)
+        this._air(out,440,209,.94,voice.duration*.86,strength*.54,.008,.072)
+        if(type==='roar'){
+          this._air(out,2310,730,.92,voice.duration*.98,strength*.312,.055,.14)
+          this._tone(out,75,38,voice.duration*.82,strength*.121,.09,'triangle',.13,.46)
+        }
+        break
+      }
+      case 'stomp': {
+        const [mass,rate,radius]=voices[kind]||voices.tri
+        const out=world(radius*.68,.27)
+        if(!out) break
+        const level=mass*(.112+.112*power)
+        this._sample(out,this.bank.foot(kind==='raptor'?'grass':'stomp'),level,rate*rand(.88,1.1))
+        if(mass>.7) this._tone(out,88*rate,33,.52,level*.46,0,'sine',.009)
+        break
+      }
+      case 'click':
+        this._tone(ui,1130,773,.061,.045)
+        this._air(ui,4140,1450,1.3,.049,.093)
+        break
+      case 'open':
+      case 'close': {
+        const up=name==='open'
+        this._air(ui,up?760:2620,up?3290:615,.89,.26,.081,0,.027)
+        this._tone(ui,up?267:433,up?426:238,.18,.051)
+        this._bell(ui,pitch(up?19:12),.026,.36,.047)
+        break
+      }
+      case 'binocular':
+        this._air(act,1580,4770,1.4,.28,.092,0,.052)
+        this._tone(act,179,379,.17,.052,0,'triangle',.048,.56)
+        this._air(act,2850,983,1.13,.086,.173,.102)
+        this._tone(act,747,565,.093,.047,.108)
+        break
+      case 'look': this._notes(ui,[24,31],.038,.052,.45);break
+      case 'ping':
+        this._bell(ui,pitch(31),.075,.84)
+        this._tone(ui,349,367,.19,.037)
+        break
+      case 'pulse': {
+        const energy=.6+.4*power
+        tune(this.chargeGain.gain,0,t,.013)
+        this.charge=0
+        this._air(act,4130,660,.6,.35,.33*energy)
+        this._air(act,689,2650,1.9,.61,.136*energy,.045)
+        this._tone(act,235,41,.54,.253*energy,0,'sine',.004,.32)
+        this._tone(act,427+power*200,96,.31,.138*energy,.001,'triangle')
+        this._tone(act,1823,642,.27,.074*energy,.009)
+        this._bell(act,pitch(19),.061*energy,.89,.056)
+        break
+      }
+      case 'impact': {
+        const out=world(49,.28)
+        if(!out) break
+        this._tone(out,168,41,.33,.23)
+        this._air(out,3860,510,.87,.31,.31)
+        this._air(out,571,231,.61,.58,.235,.018)
+        this._tone(out,632,1497,.12,.052,.023)
+        this._notes(ui,[26,31],.036,.039,.41)
+        break
+      }
+      case 'miss':
+        this._air(world(24,.23),1920,727,.62,.32,.159)
+        this._air(act,417,1600,.84,.27,.077)
+        break
+      case 'stasis': {
+        const out=world(65,.49,3.8)
+        if(out){
+          this._tone(out,96,44,1.02,.198)
+          this._air(out,392,3980,1.74,1.09,.17,0,.3)
+          this._tone(out,282,835,.36,.077,0,'sine',.063,.59)
+          this._notes(out,[7,14,24,31,38],.097,.082,1.21)
+        }
+        this._bell(ui,pitch(24),.049,1.42,.156)
+        break
+      }
+      case 'ready':
+        this._air(act,817,4190,1.32,.22,.076)
+        this._notes(ui,[19,26],.039,.078,.42)
+        break
+      case 'track':
+        this._air(act,1600,3380,.69,.43,.096,0,.079)
+        this._notes(ui,[12,19,26],.054,.104,.77)
+        break
+      case 'claim':
+        this._tone(ui,pitch(-12),pitch(-12),1.78,.106,0,'sine',.066,.51)
+        this._notes(ui,[0,7,14,19,26],.086,.096,1.48)
+        this._air(ui,3100,7300,.72,1.44,.036,.073,.18)
+        break
+      case 'reward':
+        this._notes(ui,[7,12,16,19,26,31],.075,.119,1.66)
+        this._tone(ui,pitch(0),pitch(0),1.43,.125,.23,'triangle',.1,.59)
+        break
+      case 'discover':
+        this._notes(ui,[12,14,21,26],.075,.136,1.36)
+        this._air(ui,4520,1800,1.02,1.47,.05,.06,.15)
+        break
+      case 'hurt':
+        this._tone(act,157,39,.63,.24,0,'triangle',.003,.24)
+        this._sample(act,this.bank.foot('stomp'),.21,.89)
+        this._air(act,2230,155,.78,.92,.238)
+        this._tone(act,2780,2610,1.07,.014,.021,'sine',.051,.66)
+        break
+      case 'faint':
+        this._tone(act,253,41,1.61,.189,0,'triangle',.06,.46)
+        this._air(act,2130,143,.57,1.75,.219,0,.078)
+        this._notes(ui,[7,2,0,-12],.069,.25,1.48)
+        break
+      case 'bearsArrive':
+        this._notes(ui,[19,23,26,31,30,26,35],.065,.104,1.04)
+        this._tone(act,231,888,.31,.069,.17,'triangle',.038,.62)
+        break
+      case 'bounce': {
+        const out=world(21,.17)
+        if(!out) break
+        const f=rand(217,411)
+        this._tone(out,f*.72,f*2.52,.194,.096,0,'triangle',.008,.62)
+        this._tone(out,f*1.78,f*1.53,.21,.057,.127)
+        break
+      }
+      case 'bearFire': {
+        const out=world(33,.31)
+        if(!out) break
+        this._tone(out,342,112,.18,.152,0,'triangle')
+        this._tone(out,443,2387,.49,.088,.021,'sine',.029,.54)
+        this._air(out,312,4180,.84,.61,.22,0,.052)
+        break
+      }
+      case 'bearHit': {
+        const out=world(38,.31)
+        if(!out) break
+        this._air(out,3380,617,.9,.52,.256)
+        this._tone(out,247,56,.41,.174,0,'triangle')
+        this._notes(out,[24,31,35,38,43],.084,.057,.89)
+        break
+      }
+    }
+  }
+}

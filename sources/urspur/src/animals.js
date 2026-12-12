@@ -1,0 +1,760 @@
+import {clamp, damp, mix, rand, smooth, TAU, wrap} from './math.js'
+import {species} from './species.js'
+import {height, camps} from './terrain.js'
+
+// The first two animals are in view from the Seeblick camp. Other families use
+// these waypoints as the centres of their home ranges, not as patrol paths.
+const populations = [
+  ['tri', 7,-22,1],          ['brachio',-42,-78,1],
+  ['para', 44,-82,4],        ['para',-138,22,3],       ['para', 16,-194,3],
+  ['tri', 62,62,3],          ['tri',-155,-225,2],      ['tri',-94,186,3],
+  ['stego', -76,97,2],       ['stego',-280,210,3],     ['stego',-360,54,2],
+  ['stego',-154,307,2],      ['stego',-184,99,2],
+  ['raptor',153,146,3],      ['raptor',303,86,3],      ['raptor',45,255,4],
+  ['raptor',-118,312,3],     ['raptor', 145,0,3],
+  ['rex',176,-165,1],        ['rex',234,-276,1],       ['rex',341,-154,1],
+  ['brachio',-48,-238,2],    ['brachio',-223,42,1],    ['brachio',-290,293,1],
+  ['spino',-184,-215,1],     ['spino',-392,-245,1],    ['spino',-303,-95,1],
+  ['para', 304,274,3],       ['tri',207,53,2],         ['tri',145,326,2]
+]
+
+// Fictional pulse mechanics, locomotion and behaviour, all in seconds/metres.
+// A short turning radius lets the small Deinonychus weave among the shrubs.
+const behavior = {
+  tri:    {turn:1.75, depth:.49, stride:1.65, reach:3.85, damage:22},
+  para:   {turn:2.1,  depth:.48, stride:1.81, reach:3.26, damage:16},
+  stego:  {turn:1.5,  depth:.48, stride:1.48, reach:5.1, damage:19},
+  brachio:{turn:.9,   depth:2.5, stride:3.17, reach:5.7, damage:30},
+  rex:    {turn:1.6,  depth:.9,  stride:2.25, reach:4.8,  damage:34},
+  spino:  {turn:1.8,  depth:1.3, stride:2.1,  reach:5.5,  damage:28},
+  raptor: {turn:4.3,  depth:.36, stride:1.14, reach:1.96, damage:14}
+}
+
+const sq = (x,z)=>x*x+z*z
+const distance = (a,b)=>Math.sqrt(sq(a.x-b.x,a.z-b.z))
+const passive = a=>a.state==='graze'||a.state==='roam'
+const free = a=>a.visible && a.state!=='stasis' && a.state!=='released' && a.state!=='fallen'
+const campNear = (x,z,r)=>camps.some(c=>sq(c.x-x,c.z-z)<r*r)
+const STASIS = 90, TRACE_TTL = 150, TRACE_LIMIT = 340
+const noWind = {x:0,z:0}
+
+/**
+ * Simulation independent of rendering. Positions use ground y, feet planted at
+ * height(x,z). Dinosaur yaw is measured from local +Z, wind points downwind.
+ * blocked(x,z,r) handles solid scenery, occluded(from,to) takes absolute eyes.
+ * Consumers may retain animals/tracks arrays. A reset replaces their contents.
+ * emit(type,data) reports call, alert, attack and wake with data.animal.
+ */
+export class Herd {
+  constructor({emit=()=>{}, blocked=()=>false, occluded=()=>false, seed=1091}={}){
+    this.emit=emit
+    this.blocked=blocked
+    this.occluded=occluded
+    this.seed=seed
+    this.animals=[]
+    this.tracks=[]
+    this.reset()
+  }
+
+  reset(){
+    this.rng=rand(this.seed)
+    this.animals.length=this.tracks.length=0
+    this.elapsed=this.invulnerable=this.nextCall=this.nextTrack=0
+    this.safeZone=false
+    this.families=[]
+    this.player={x:0,y:height(0,0),z:0}
+    for(const [kind,x,z,n] of populations){
+      const group=this.families.length
+      const family={x,z,members:[],attackAt:0}
+      this.families.push(family)
+      for(let i=0;i<n;i++)this.spawn(kind,family,group,i)
+    }
+    // A single pale giant or herd member makes every reserve worth exploring.
+    if(this.animals.length>2)this.animals[2+Math.floor(this.rng()*(this.animals.length-2))].rare=true
+    for(const a of this.animals)this.initialTracks(a)
+    return this
+  }
+
+  spawn(kind,family,group,slot){
+    const s=species[kind], rng=this.rng
+    const id=this.animals.length+1, fixed=group<2
+    const size=fixed?1:mix(.86,1.14,rng())
+    const radius=s.radius*size, home={x:family.x,z:family.z}
+    let {x,z}=home
+    if(!fixed){
+      // A retry ring absorbs changes in the procedural tree and rock scatter.
+      for(let k=0;;k++){
+        if(k===200)return // avoid embedding an animal in an obstructed reserve
+        const angle=rng()*TAU
+        const reach=(k===0&&slot===0)?0:(6+Math.sqrt(rng())*(9+k*.42))
+        x=home.x+Math.sin(angle)*reach
+        z=home.z+Math.cos(angle)*reach
+        const y=height(x,z)
+        if(y<.08 || this.blocked(x,z,radius+.45) || campNear(x,z,17))continue
+        if(Math.abs(y-height(x+2,z))>1.1 || Math.abs(y-height(x,z+2))>1.1)continue
+        if(this.animals.some(b=>sq(x-b.x,z-b.z)<(s.radius+species[b.kind].radius+4)**2))continue
+        break
+      }
+    }
+    const a={
+      id,kind,x,z,y:height(x,z),yaw:group===0?-1.14:group===1?1.19:rng()*TAU,
+      group,slot,home,size,rare:false,radius,state:'graze',speed:0,age:0,visible:true,generation:0,
+      alert:0,call:0,strike:0,lean:0,progress:0,remaining:0,
+      _hold:group===0?Infinity:group===1?47:0,_next:rng()*10+1,
+      _target:{x,z},_last:{x,z},_known:0,_seen:false,
+      _sense:rng()*.16,_wild:id*.021,_far:0,_shout:1+rng()*30,
+      _step:0,_side:rng()<.5?1:-1,
+      _swing:0,_hit:false,_turn:rng()<.5?1:-1,_steer:0,
+      _heading:0,_ignore:0,_pulse:0,_pack:0,_counter:0,_leash:0,_ready:0
+    }
+    this.animals.push(a)
+    family.members.push(a)
+  }
+
+  initialTracks(a){
+    // Leave a curving trail onto the first meadow, ending at the starter.
+    const first=a.id===1&&a.generation===0, length=first?14:7
+    let x=a.x,z=a.z,angle=a.yaw
+    const points=[]
+    for(let i=0;i<length;i++){
+      const stride=behavior[a.kind].stride*a.size
+      if(first){
+        const t=(i+1)/length
+        const nx=7*(1-t)**3+11.5*3*t*(1-t)**2+3.4*3*(1-t)*t*t+1.1*t**3
+        const nz=-22-1.6*t+22*t**1.4
+        angle=Math.atan2(x-nx,z-nz)
+        x=nx
+        z=nz
+      }else{
+        x-=Math.sin(angle)*stride
+        z-=Math.cos(angle)*stride
+      }
+      if(height(x,z)<0 || this.blocked(x,z,.1))break
+      points.push([x,z,angle,4+i*2.35])
+    }
+    for(let i=points.length-1;i>=0;i--)this.footprint(a,...points[i])
+  }
+
+  footprint(a,x,z,yaw,age=0){
+    a._side=-a._side
+    const offset=a._side*a.radius*.52
+    x+=Math.cos(yaw)*offset
+    z-=Math.sin(yaw)*offset
+    const y=height(x,z)
+    if(y<.01)return
+    const tracks=this.tracks
+    if(tracks.length>=TRACE_LIMIT){
+      // Prefer nearby and pulse-marked tracks over distant, old ones.
+      let discard=0,max=-Infinity
+      for(let i=0;i<tracks.length;i++){
+        const t=tracks[i]
+        const cost=sq(t.x-this.player.x,t.z-this.player.z)+t.age*135-(t.pulse?30000:0)
+        if(cost>max){max=cost;discard=i}
+      }
+      tracks.splice(discard,1)
+    }
+    tracks.push({id:++this.nextTrack,kind:a.kind,animalId:a.id,x,z,y,yaw,age,
+      side:a._side,size:a.size,pulse:a.progress>0})
+  }
+
+  change(a,state,seconds){
+    a.state=state
+    a._next=seconds
+    a.age=0
+    a._swing=0
+    a._hit=false
+    a._steer=0
+    a._tail=false
+    a._detour=false
+    a._bank=false
+    a._nearest=Infinity
+    a._stalled=0
+  }
+
+  notify(a,type){
+    a.call=1
+    a._shout=10+this.rng()*32
+    if(type==='alarm')this.nextCall=1.5
+    if(type==='ambient'){
+      if(this.nextCall>0||distance(this.player,a)>126)return
+      this.nextCall=4+this.rng()*9
+    }
+    this.emit('call',{animal:a,type})
+  }
+
+  awaken(a,player){
+    a.remaining=a.progress=a._pulse=0
+    a._ignore=12
+    a._last.x=player.x
+    a._last.z=player.z
+    this.change(a,'released',.6)
+    this.emit('wake',{animal:a})
+  }
+
+  claim(a){
+    if(!a || (a.state!=='stasis'&&a.state!=='fallen'))return false
+    a.progress=a.remaining=a._pulse=a.alert=0
+    if(a.state==='fallen'){
+      a.visible=false
+      this.change(a,'hidden',65+this.rng()*30)
+      // No track should lead to an empty clearing after collection.
+      for(let i=this.tracks.length-1;i>=0;i--){
+        if(this.tracks[i].animalId===a.id)this.tracks.splice(i,1)
+      }
+      return true
+    }
+    a._ignore=27
+    a._last.x=this.player.x
+    a._last.z=this.player.z
+    this.change(a,'released',1.8)
+    return true
+  }
+
+  repopulate(a,player){
+    // Reuse the slot so the renderer can retain its skeleton and materials.
+    const size=.87+.26*this.rng(), radius=species[a.kind].radius*size
+    for(let i=0;i<70;i++){
+      const angle=this.rng()*TAU, reach=21+34*this.rng()
+      const x=a.home.x+Math.sin(angle)*reach, z=a.home.z+Math.cos(angle)*reach
+      const px=x-player.x,pz=z-player.z
+      if(sq(x-a.x,z-a.z)<18*18 || sq(px,pz)<25*25)continue
+      if(i<52 && Number.isFinite(player.yaw) && px*Math.sin(player.yaw)-pz*Math.cos(player.yaw)>0)continue
+      if(Math.abs(x)>474||Math.abs(z)>474||campNear(x,z,17)||this.blocked(x,z,radius+.45))continue
+      const y=height(x,z)
+      if(y<(a.kind==='brachio'?-2.2:.05))continue
+      if(Math.abs(y-height(x+2,z))>1.1 || Math.abs(y-height(x,z+2))>1.1)continue
+      if(this.animals.some(b=>b.visible && sq(x-b.x,z-b.z)<(radius+b.radius+4)**2))continue
+      Object.assign(a,{x,z,y,yaw:this.rng()*TAU,size,radius,visible:true,generation:a.generation+1,
+        speed:0,lean:0,alert:0,call:0,strike:0,remaining:0,progress:0,
+        _hold:0,_step:0,_seen:false,_ignore:3,_sense:0,_far:0,_known:0,_counter:0,
+        _pack:0,_shout:4+this.rng()*20,_target:{x,z},_last:{x,z}})
+      this.change(a,'graze',2+6*this.rng())
+      this.initialTracks(a)
+      return
+    }
+    a._next=6
+  }
+
+  daze(a){
+    if(!a || !free(a) || a.state==='dazed')return false
+    a._hold=a._ignore=a._counter=a.speed=a.alert=a.call=a.strike=a.lean=0
+    a._last.x=this.player.x
+    a._last.z=this.player.z
+    this.change(a,'dazed',4)
+    return true
+  }
+
+  hit(a,power,player=this.player,lethal=false){
+    if(!a||!free(a)||!(power>0))return false
+    a._hold=0
+    a.progress=clamp(a.progress+power/species[a.kind].resistance)
+    a._pulse=20
+    if(a.progress>=1-1e-6){
+      a.progress=1
+      a.remaining=lethal?0:STASIS
+      a.alert=a.speed=a.call=a.lean=a.strike=a._counter=0
+      this.change(a,lethal?'fallen':'stasis',a.remaining)
+      this.warnFamily(a,player)
+      return true
+    }
+    this.counter(a,player,'pulse')
+    return false
+  }
+
+  provoke(a,player=this.player){
+    if(!a || !free(a) || a.state==='dazed')return false
+    this.counter(a,player,'roar')
+    return true
+  }
+
+  counter(a,player,callType){
+    // A close miss and a partial pulse are unambiguous. Even the introductory
+    // herbivore turns on the player, with time to dodge or finish the encounter.
+    const active=a._counter>0 && (a.state==='stalk'||a.state==='charge')
+    const pace=species[a.kind].speed
+    const d=distance(a,player)
+    a._hold=a._ignore=a._pack=0
+    a._last.x=player.x
+    a._last.z=player.z
+    a._counter=clamp(10+1.65*d/pace,12,74)
+    a._known=a._counter
+    a._leash=Math.max(distance(player,a.home),distance(a,a.home))+42
+    a.alert=1
+    if(active && a.state==='charge')a._next=a._counter
+    if(!active){
+      a._ready=this.elapsed+1.42
+      a.strike=0
+      a._sense=0
+      this.change(a,'stalk',.89)
+      this.emit('alert',{animal:a})
+      this.notify(a,callType)
+      this.warnFamily(a,player)
+    }
+  }
+
+  scare(x,z,radius){
+    for(const a of this.animals){
+      if(!free(a) || a._counter>0 || a._ignore>0 || (!passive(a)&&a.state!=='alert'))continue
+      const d=Math.sqrt(sq(x-a.x,z-a.z))
+      if(d>=radius)continue
+      a._hold=0
+      a._last.x=x
+      a._last.z=z
+      a._known=4
+      a.alert=Math.max(a.alert,mix(1,.32,d/radius))
+      if(a.alert>.7)this.react(a,this.player)
+      else if(passive(a))this.alert(a)
+    }
+  }
+
+  alert(a){
+    this.change(a,'alert',1.5+this.rng())
+    this.emit('alert',{animal:a})
+    if(a._shout<9&&this.nextCall<1)this.notify(a,'alarm')
+  }
+
+  warnFamily(a,from){
+    const family=this.families[a.group]
+    for(const b of family.members){
+      if(b===a||(!passive(b)&&b.state!=='alert')||b._ignore>0||distance(b,a)>57)continue
+      b._last.x=from.x
+      b._last.z=from.z
+      b._known=6
+      b.alert=.85
+      b._pack=Math.max(b._pack,.18+this.rng()*.62)
+      // The pack answers in a staggered sequence instead of piling onto one spot.
+      if(passive(b))this.change(b,'alert',1.25)
+    }
+  }
+
+  react(a,player){
+    if(a.state==='flee'||a._counter>0)return
+    const s=species[a.kind]
+    const danger=distance(a,player)
+    if(s.temper===1 && danger<72 && !this.safeZone){
+      if(a.state!=='charge'){
+        this.change(a,'stalk',this.rng()*1.4+.88)
+        if(a.slot===0)this.notify(a,'roar')
+      }
+    }else if(a.id!==1 && s.temper>0 && s.temper<1 && danger<13 && !this.safeZone &&
+      this.rng()<s.temper){
+      this.change(a,'stalk',.78)
+      this.notify(a,'alarm')
+    }else{
+      this.change(a,'flee',3.4+this.rng()*3.8)
+    }
+  }
+
+  update(dt,player,wind=noWind){
+    if(!(dt>0)||!Number.isFinite(dt))return
+    this.player=player
+    this.safeZone=campNear(player.x,player.z,10)
+    // Keep a single long frame from skipping an obstacle or a timed strike.
+    const count=Math.ceil(dt/.0667)
+    for(let k=0;k<count;k++)this.tick(dt/count,player,wind)
+  }
+
+  tick(dt,player,wind){
+    this.elapsed+=dt
+    this.invulnerable=Math.max(0,this.invulnerable-dt)
+    this.nextCall-=dt
+    let kept=0
+    for(const t of this.tracks){
+      t.age+=dt
+      if(t.age<=TRACE_TTL)this.tracks[kept++]=t
+    }
+    this.tracks.length=kept
+    for(const a of this.animals){
+      const d=distance(a,player)
+      a._far+=dt
+      // Distant reserves stay alive at a coarse rate. Never decimate a chase.
+      if(d>148 && a._far<.23 && passive(a))continue
+      this.step(a,a._far,player,wind,d)
+      a._far=0
+    }
+  }
+
+  step(a,dt,player,wind,d){
+    const s=species[a.kind]
+    a.age+=dt
+    if(a.state==='fallen')return
+    a._next-=dt
+    if(a.state==='hidden'){
+      if(a._next<=0)this.repopulate(a,player)
+      return
+    }
+    a._counter=Math.max(0,a._counter-dt)
+    a._steer-=dt
+    a._shout-=dt
+    a._ignore-=dt
+    a._known-=dt
+    a._pulse-=dt
+    a._pack-=dt
+    a.call=Math.max(0,a.call-dt*(a.kind==='raptor'?1.45:.83))
+    a.strike=Math.max(0,a.strike-dt*2.8)
+    if(a.state==='stasis'){
+      a.remaining=Math.max(0,a.remaining-dt)
+      if(a.remaining<1e-7)this.awaken(a,player)
+      return
+    }
+    if(a.state==='released'||a.state==='dazed'){
+      if(a._next<=1e-7)this.change(a,'flee',4.6)
+      return
+    }
+    if(a.progress>0&&a._pulse<=0)a.progress=Math.max(0,a.progress-dt*.032)
+    if(a._hold>0){
+      if((a.id===1&&(d<14||sq(player.x,player.z)>81))||d<12)a._hold=0
+      else{
+        a._hold-=dt
+        if(a._shout<0)this.notify(a,'ambient')
+        return
+      }
+    }
+    if(a._shout<0 && passive(a))this.notify(a,'ambient')
+    a._sense-=dt
+    if(a._sense<=0){
+      const period=d<75?.135:d<140?.35:.95
+      if((d<97 || a._counter>0) && a._ignore<=0 && a.state!=='recover'){
+        this.sense(a,player,wind,d,Math.min(.25,period-a._sense))
+      }else{
+        a._seen=false
+        a.alert=Math.max(0,a.alert-period*.63)
+      }
+      a._sense=period
+    }
+
+    if(passive(a) && s.temper<1 && a.kind!=='brachio' && a._ignore<=0 && d<115){
+      a._wild-=dt
+      if(a._wild<=0){
+        this.nearbyPredator(a)
+        a._wild=.71
+      }
+    }
+
+    let yaw=a.yaw, speed=0
+    if(passive(a)){
+      if(a._next<=0)this.wander(a)
+      if(a.state==='roam'){
+        yaw=Math.atan2(a._target.x-a.x,a._target.z-a.z)
+        speed=s.walk*(distance(a,a.home)>34?1.6:1)
+        if(distance(a,a._target)<1)this.change(a,'graze',2+this.rng()*10)
+      }
+    }else if(a.state==='alert'){
+      yaw=Math.atan2(a._last.x-a.x,a._last.z-a.z)
+      if(a.alert>.78 && a._pack<=0){
+        this.react(a,player)
+        this.warnFamily(a,a._last)
+      }else if(a._next<=0&&a.alert<.14){
+        this.change(a,'graze',1+this.rng()*2)
+      }
+    }else if(a.state==='flee'){
+      const away=Math.atan2(a.x-a._last.x,a.z-a._last.z)
+      yaw=away+a._turn*.28+Math.sin(a.age*1.6)*.17
+      speed=s.speed*mix(.74,1,smooth(.1,1.2,a._next))
+      if(a._next<=0){
+        a._ignore=Math.max(a._ignore,3)
+        a.alert=0
+        this.change(a,'graze',2+this.rng()*4)
+      }
+    }else if(a.state==='recover'){
+      yaw=Math.atan2(player.x-a.x,player.z-a.z)
+      if(a._next<=0){
+        if(s.temper<1 || a._known<=0 || this.safeZone){
+          this.change(a,'flee',4)
+        }else this.change(a,'stalk',1+this.rng()*.6)
+      }
+    }else{
+      [yaw,speed]=this.pursue(a,dt,player,d)
+    }
+    // A pulse makes the next one easier. Wading slows a fleeing herbivore.
+    speed*=1-(a._counter>0?.25:.4)*a.progress
+    if(a.y<0 && a.kind!=='spino')speed*=mix(1,a._counter>0?.82:.6,clamp(-a.y))
+    this.move(a,dt,yaw,speed,d)
+  }
+
+  nearbyPredator(a){
+    // Crossing territories can scatter a grazing group before the player arrives.
+    for(const predator of this.animals){
+      if(species[predator.kind].temper!==1 || !free(predator) || predator.state==='dazed')continue
+      if(sq(predator.x-a.x,predator.z-a.z)>17*17)continue
+      if(!this.hasSight(a,predator))continue
+      a._last.x=predator.x
+      a._last.z=predator.z
+      a.alert=.81
+      this.change(a,'flee',3.3)
+      if(this.nextCall<=0)this.notify(a,'alarm')
+      for(const b of this.families[a.group].members){
+        if(!passive(b)||distance(a,b)>28)continue
+        b._last.x=predator.x
+        b._last.z=predator.z
+        b.alert=.61
+        this.change(b,'flee',3.2+this.rng()*1.7)
+      }
+      break
+    }
+  }
+
+  hasSight(a,target){
+    const from={x:a.x,y:a.y+species[a.kind].view*a.size,z:a.z}
+    const eye=species[target.kind]?species[target.kind].view*target.size:target.crouch?.8:1.55
+    const to={x:target.x,y:Math.max(target.y,0)+eye,z:target.z}
+    return !this.occluded(from,to)
+  }
+
+  sense(a,player,wind,d,period){
+    const s=species[a.kind]
+    const dx=(player.x-a.x)/Math.max(d,.001), dz=(player.z-a.z)/Math.max(d,.001)
+    const facing=dx*Math.sin(a.yaw)+dz*Math.cos(a.yaw)
+    const cover=clamp(player.cover||0), noise=clamp(player.noise||0)
+    const movement=clamp((player.speed||0)/6)
+    const visibility=(player.crouch?.62:1)*(1-.67*cover)
+    const sightRange=(35+movement*11)*s.sense*visibility
+    const listeningRange=(6+noise*57+movement*4)*s.sense
+    const awareness=a.state==='alert'?1.25:1
+    const vision=smooth(sightRange,2,d)*(.13+.87*smooth(-.36,.63,facing))
+    let visual=vision*visibility*awareness
+    a._seen=false
+    if(vision>0 || (a.state==='charge' && d<21) || (a._counter>0 && d<85)){
+      a._seen=this.hasSight(a,player)
+      if(!a._seen)visual=0
+    }
+    const rustle=smooth(listeningRange,1.3,d)*noise*1.17
+    // wind points downwind, dx/dz point in the opposite direction
+    const downwind=smooth(.56,.94,-dx*wind.x-dz*wind.z)
+    const scent=downwind*smooth(34*s.sense,4,d)*.74
+    const near=1.4*smooth(a.radius+4,a.radius+.8,d)
+    const stimulus=Math.max(near,visual+rustle*.5,rustle,scent)
+    if((stimulus>.062 || (a._counter>0&&a._seen))&&a._ignore<=0){
+      a._last.x=player.x
+      a._last.z=player.z
+      a._known=Math.max(a._counter,4.8)
+    }
+    a.alert=a._counter>0?1:clamp(a.alert+period*(stimulus*1.77-(stimulus>.08?.1:.34)))
+    if(a._pack>0)a.alert=Math.max(.85,a.alert)
+    if(a.alert>=.24 && passive(a))this.alert(a)
+  }
+
+  wander(a){
+    const family=this.families[a.group]
+    const leader=family.members[0]
+    if(a.state==='roam' && distance(a,a.home)<38){
+      this.change(a,'graze',2+this.rng()*11)
+      return
+    }
+    let cx=a.home.x,cz=a.home.z
+    if(a!==leader && passive(leader) && distance(leader,a.home)<36){
+      cx=leader.x
+      cz=leader.z
+    }
+    const range=a===leader?26:14
+    for(let i=0;i<8;i++){
+      const direction=this.rng()*TAU
+      const length=mix(6,range,this.rng())
+      const x=cx+Math.sin(direction)*length
+      const z=cz+Math.cos(direction)*length
+      if(height(x,z)<-behavior[a.kind].depth*(a.y<0?1:.68) || campNear(x,z,12) || this.blocked(x,z,a.radius))continue
+      a._target.x=x
+      a._target.z=z
+      this.change(a,'roam',5+this.rng()*17)
+      return
+    }
+    this.change(a,'graze',1+this.rng()*3)
+  }
+
+  pursue(a,dt,player,d){
+    const family=this.families[a.group],s=species[a.kind],b=behavior[a.kind]
+    const raptor=a.kind==='raptor'
+    const reach=b.reach*a.size
+    const angle=Math.atan2(a._last.x-a.x,a._last.z-a.z)
+    const counter=a._counter>0
+    if(this.safeZone || a._known<=0 || distance(a,a.home)>(counter?a._leash:103) || (!counter&&d>74)){
+      a.alert=a._counter=0
+      a._ignore=8
+      this.change(a,'flee',2.4)
+      return [angle+Math.PI,s.walk]
+    }
+    if(a.state==='stalk'){
+      // A provoked animal takes priority. Others may close in, but cannot
+      // consume the player's damage window just before its response.
+      const rightToCharge=counter || (family.attackAt<this.elapsed &&
+        !family.members.some(b=>b!==a&&b._counter>0))
+      // Only one pack member may rush at once. Its companions circle to the sides.
+      if(a._next<=0 && rightToCharge && (counter || ((d<14||!raptor||a.age>5) && a._seen))){
+        family.attackAt=this.elapsed+(raptor?2.36:1.3)
+        this.change(a,'charge',counter?a._counter:5.8)
+        return [angle,0]
+      }
+      const flank=raptor&&!counter?(a.slot%2?1:-1)*mix(1.76,.36,smooth(5,16,d)):0
+      const pace=raptor?.47:s.temper===1?.37:.24
+      const speed=(d<reach*.86||a.age<.5)?0:s.speed*pace
+      return [angle+flank,speed]
+    }
+
+    // If a river really separates the two banks, stop at the edge and call.
+    // Movement towards the animal lets it resume its rush immediately.
+    if(d<a._nearest-.8){
+      a._nearest=d
+      a._stalled=0
+      a._bank=false
+    }else a._stalled+=dt
+    if(a._stalled>2.6 && d>reach+1 && a.y<.36 &&
+        height(a.x+2.2*Math.sin(angle),a.z+2.2*Math.cos(angle))<-b.depth){
+      if(!a._bank)this.notify(a,s.temper===1?'roar':'alarm')
+      a._bank=true
+    }
+    if(a._bank&&d>reach+1){
+      if(a._next<=0||a._stalled>6.2){
+        a._counter=0
+        a._ignore=6
+        this.change(a,'flee',2.2)
+      }
+      return [angle,0]
+    }
+
+    const actual=Math.atan2(player.x-a.x,player.z-a.z)
+    // Stegosaurus pivots into its tail sweep. Other species lunge forwards.
+    if(a.kind==='stego'&&d<reach+.45)a._tail=true
+    const strikeYaw=a._tail?actual+Math.PI:actual
+    const offset=Math.abs(wrap(strikeYaw-a.yaw))
+    const aligned=offset<(raptor?.84:.77)
+    if(a._next<=0 || (!counter && !a._tail && a._swing===0 && a.age>1.3 && !aligned && d<reach*1.5)){
+      a._counter=0
+      this.change(a,'recover',1.45)
+      return [actual,0]
+    }
+    if(a._swing>0 || (offset<.39 && d<reach+.45 && a._seen && (!counter||this.elapsed>=a._ready-.24))){
+      // Commit to the lunge before checking contact, leaving time to sidestep.
+      if(!a._swing)a._swing=raptor?.27:.45
+      a._swing-=dt
+      a.strike=clamp(1.2-a._swing*(raptor?3.5:2))
+      if(a._swing<=0){
+        if(!a._hit && this.invulnerable<=0 && d<=reach+.82 && aligned && a._seen && this.hasSight(a,player)){
+          this.invulnerable=1.37
+          a._hit=true
+          this.emit('attack',{animal:a,damage:b.damage,dx:Math.sin(actual),dz:Math.cos(actual)})
+        }
+        family.attackAt=Math.max(family.attackAt,this.elapsed+.92)
+        a._counter=0
+        this.change(a,'recover',raptor?1.6:2.08)
+      }
+      return [a.yaw,0]
+    }
+    if(a._tail || (d<reach+.45 && a._seen))return [strikeYaw,0]
+    const pace=counter&&a.kind==='brachio'?6.15:s.speed
+    return [angle,pace*(a.kind==='spino'&&a.y<0?1.11:1)]
+  }
+
+  valid(a,x,z,r){
+    if(Math.abs(x)>484||Math.abs(z)>484||campNear(x,z,8.5+r))return false
+    const y=height(x,z)
+    if(y<-behavior[a.kind].depth || Math.abs(y-a.y)>.025+.72*Math.sqrt(sq(x-a.x,z-a.z)))return false
+    return !this.blocked(x,z,r)
+  }
+
+  steer(a,yaw,speed,d){
+    const look=Math.max(1.5,a.radius+speed*.32)
+    let avoidanceX=0,avoidanceZ=0
+    const fx=Math.sin(yaw),fz=Math.cos(yaw)
+    // Keep silhouettes separate in a herd, most importantly during a turn.
+    for(const b of this.animals){
+      if(a===b||!b.visible)continue
+      const x=b.x-a.x,z=b.z-a.z
+      if(x*x+z*z>81||fx*x+fz*z<0)continue
+      const clearance=a.radius+b.radius+.55
+      const gap=Math.sqrt(x*x+z*z)
+      if(gap>clearance+look)continue
+      const side=fx*z-fz*x
+      const amount=(side>=0?1:-1)*smooth(clearance+look,clearance,gap)
+      avoidanceX+=fz*amount
+      avoidanceZ-=fx*amount
+    }
+    if(d<a.radius+.9 && a.state!=='charge'){
+      avoidanceX+=(a.x-this.player.x)*2
+      avoidanceZ+=(a.z-this.player.z)*2
+    }
+    const towards=Math.atan2(fx+avoidanceX,fz+avoidanceZ)
+    let candidate=towards
+    for(let i=0;i<11;i++){
+      const sign=(i&1)?a._turn:-a._turn
+      candidate=towards+sign*Math.ceil(i/2)*.61
+      const dx=Math.sin(candidate),dz=Math.cos(candidate)
+      if(this.valid(a,a.x+dx*look,a.z+dz*look,a.radius) &&
+         (look<2 || this.valid(a,a.x+dx*look*.53,a.z+dz*look*.53,a.radius))){
+        if(i>0)a._turn=sign
+        return candidate
+      }
+    }
+    return yaw+Math.PI
+  }
+
+  overlap(a,x,z,d){
+    const min=a.radius+.48
+    if(d<min+1 && sq(x-this.player.x,z-this.player.z)<Math.min(d*d,min*min))return true
+    for(const b of this.animals){
+      if(a===b||!b.visible||Math.abs(x-b.x)>4||Math.abs(z-b.z)>4)continue
+      const gap=a.radius+b.radius
+      const dd=sq(x-b.x,z-b.z)
+      if(dd<gap*gap && dd<sq(a.x-b.x,a.z-b.z))return true
+    }
+    return false
+  }
+
+  detour(a,yaw,targetSpeed,turn,d){
+    // A trunk can block the very first centimetres of an otherwise clear turn.
+    // Probe the near arc too, then commit long enough to clear the tangent.
+    for(let i=1;i<=12;i++){
+      const sign=(i&1)?a._turn:-a._turn
+      const angle=yaw+sign*Math.ceil(i/2)*Math.PI/6
+      const dx=Math.sin(angle),dz=Math.cos(angle)
+      let clear=true
+      for(const delta of [.08,.44,1.12]){
+        const x=a.x+dx*delta,z=a.z+dz*delta
+        if(!this.valid(a,x,z,a.radius)||this.overlap(a,x,z,d)){
+          clear=false
+          break
+        }
+      }
+      if(!clear)continue
+      a._turn=sign
+      a._detour=true
+      a._heading=angle
+      a._steer=Math.abs(wrap(angle-a.yaw))/turn+1.29/targetSpeed
+      return
+    }
+    if(a.state==='roam')this.change(a,'graze',1.3)
+  }
+
+  move(a,dt,yaw,targetSpeed,d){
+    const b=behavior[a.kind]
+    const turn=b.turn*(targetSpeed>2?1.45:1)
+    if(targetSpeed>0){
+      if(a._steer<=0){
+        a._detour=false
+        a._heading=this.steer(a,yaw,targetSpeed,d)
+        a._steer=d<30?.091:d<95?.16:.36
+      }
+      yaw=a._heading
+    }
+    const angle=wrap(yaw-a.yaw)
+    a.yaw=wrap(a.yaw+clamp(angle,-turn*dt,turn*dt))
+    a.lean=damp(a.lean,clamp(angle*1.6,-1,1),6,dt)
+    const desired=a._detour&&Math.abs(angle)>.21?0:targetSpeed*smooth(1.86,.42,Math.abs(angle))
+    a.speed=damp(a.speed,desired,desired>a.speed?3.5:7.5,dt)
+    if(a.speed<.015){a.speed=0;return}
+    const step=a.speed*dt, x=a.x+Math.sin(a.yaw)*step,z=a.z+Math.cos(a.yaw)*step
+    if(!this.valid(a,x,z,a.radius) || this.overlap(a,x,z,d)){
+      a._steer=0
+      a.speed=0
+      if(targetSpeed>0)this.detour(a,yaw,targetSpeed,turn,d)
+      return
+    }
+    a.x=x
+    a.z=z
+    a.y=height(x,z)
+    a._step+=step
+    if(a._step>=b.stride*a.size){
+      a._step=0
+      if(d<155)this.footprint(a,x,z,a.yaw)
+    }
+  }
+}

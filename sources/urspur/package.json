@@ -1,0 +1,14 @@
+{
+  "name": "urspur",
+  "description": "Ein 3D-Jagdspiel im Nebeltal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {"build":"node tools/build.mjs","test":"node --test tools/*.test.mjs"},
+  "dependencies": {
+    "three": "0.181.2",
+    "@fontsource/barlow-condensed": "5.2.8",
+    "@fontsource/barlow": "5.2.8"
+  },
+  "devDependencies": {"esbuild":"0.27.2"}
+}
