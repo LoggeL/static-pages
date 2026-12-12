@@ -57,7 +57,7 @@ async function run(browser,name,width,height){
     await check(()=>document.fonts.check('800 60px Barlow')&&document.fonts.check('500 16px Inter'))
     await check(()=>[...document.querySelectorAll('video')].every(v=>v.muted&&!v.autoplay))
     await check(()=>document.querySelectorAll('.picker').length===4&&document.querySelectorAll('.slot').length===18&&document.querySelectorAll('.cell').length===18)
-    await check(()=>$('pairSeek').value==='35'&&$('stampA').textContent.includes('16,17')&&$('stampB').textContent.includes('40,17')&&$('still').hidden)
+    await check(()=>$('pairSeek').value==='32'&&$('stampA').textContent.includes('16,07')&&$('stampB').textContent.includes('40,07')&&$('still').hidden)
     await check(()=>document.querySelectorAll('[id]').length===new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size)
     label='Ablauf im Vergleich'
     await click('#playPair')
@@ -110,13 +110,43 @@ async function run(browser,name,width,height){
     assert.equal(await p.evaluate(()=>mainFrame),expected+1)
     await p.keyboard.press('Escape')
     await wait(()=>!$('cinema').open&&document.querySelector('.filmGrid').contains($('originalPlayer')))
+    label='Drei Einzelbilder pro Haken'
+    await click('.toDetail')
+    await wait(()=>linkState()==='schlagbahn')
+    await check(()=>document.querySelectorAll('#rows .detailShot').length===6)
+    await p.evaluate(()=>Promise.all(Array.from($('rows').querySelectorAll('img'),im=>im.decode())))
+    for(const mode of ['path','glove','plain','arm']){
+      await click('#detailModes [data-mode='+mode+']')
+      assert.equal(await p.evaluate(()=>$('rows').dataset.mode),mode)
+      await check(()=>document.querySelectorAll('#detailModes [aria-pressed=true]').length===1)
+      if(mode==='path'){
+        await click('#crossCheck summary')
+        await check(()=>$('crossCheck').open&&document.querySelectorAll('#directions button').length===8)
+        await assertFit()
+        await click('#directions > div:last-child button.b')
+        await stable('mainMovie')
+        await check(()=>mainFrame===657&&curEvent.id===6)
+        await click('#crossCheck summary')
+      }
+      await assertFit()
+    }
+    for(const f of [480,481,482,1202,1203,1204]){
+      await click('.detailShot[data-frame="'+f+'"]')
+      await stable('mainMovie')
+      assert.equal(await p.evaluate(()=>mainFrame),f)
+      await check(()=>frameAt($('mainMovie').currentTime)===mainFrame)
+      assert.equal(await p.evaluate(()=>curEvent.id),f<1000?4:14)
+    }
+    await click('#slideBack')
+    await stable('pairMovie')
+    await check(()=>pairIndex===0&&rel===14)
     label='Aktionskarten'
     for(const n of [1,6,8,9,14,18]){
       await click(`.slot[data-n="${n}"]`)
       await stable('mainMovie')
       assert.equal(await p.evaluate(()=>curEvent.id),n)
       await check(()=>curEvent.hold===mainFrame&&frameAt($('mainMovie').currentTime)===mainFrame)
-      assert.equal(await p.locator('#stops button').count(),[8,9].includes(n)?4:5)
+      assert.equal(await p.locator('#stops button').count(),[8,9].includes(n)?5:6)
       await click('#stops button:last-child')
       await stable('mainMovie')
       await check(()=>curEvent.back===mainFrame)
@@ -133,6 +163,14 @@ async function run(browser,name,width,height){
     await click('#toGrid')
     await click('#seriesPhases [data-phase=jab]')
     await check(()=>document.querySelectorAll('.cell:disabled').length===2)
+    for(const mode of ['wind','drive','hold']){
+      await click('#seriesPhases [data-phase='+mode+']')
+      await check(()=>document.querySelectorAll('.cell:disabled').length===0)
+      await check(()=>getComputedStyle(document.querySelector('.sample')).backgroundImage!=='none')
+      await click('.cell:nth-child(4)')
+      await stable('mainMovie')
+      await check(()=>mainFrame===curEvent[seriesPhase]&&curEvent.id===4)
+    }
     await click('#seriesPhases [data-phase=back]')
     await check(()=>getComputedStyle(document.querySelector('.sample')).backgroundImage!=='none')
     await click('.cell:nth-child(6)')
@@ -180,7 +218,7 @@ async function run(browser,name,width,height){
     await check(()=>$('basis').open)
     await assertFit()
     label='Direktlinks'
-    for(const hash of ['#vergleich-4-50-ganz-ohne','#aktion-6-671','#blick-4-start','#serie-hold','#rhythmus']){
+    for(const hash of ['#vergleich-4-50-ganz-ohne','#aktion-6-671','#blick-4-start','#serie-hold','#serie-wind','#serie-drive','#schlagbahn','#schlagbahn-glove','#schlagbahn-path','#rhythmus']){
       await p.evaluate(h=>location.hash=h,hash)
       if(hash.includes('vergleich')){
         await wait(()=>pairIndex===3&&$('dualScreen').classList.contains('wide')&&!isOn($('trail')))
@@ -191,7 +229,7 @@ async function run(browser,name,width,height){
         await stable('mainMovie')
         await check(()=>frameAt($('mainMovie').currentTime)===671)
       }else if(hash.includes('blick')) await wait(()=>lensIndex===3&&$('picT1').textContent==='00:15,60')
-      else if(hash.includes('serie'))await wait(()=>seriesPhase==='hold')
+      else if(hash.includes('serie'))await p.waitForFunction(h=>seriesPhase===h.slice(7),hash)
       await p.waitForTimeout(140)
       assert.equal(await p.evaluate(()=>linkState()),hash.slice(1))
       // Direkt antippen. Der automatische Scroll von locator.click verschiebt

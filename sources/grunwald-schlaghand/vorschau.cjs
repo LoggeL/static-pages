@@ -32,8 +32,8 @@ const [url,output]=process.argv.slice(2)
       #cover .stamp .icon{width:21px;height:21px}
     </style>
     <div class="info">${document.querySelector('a.brand').outerHTML}<div class="kicker"><i></i> Alex Grunwald</div>
-    <h1>Der zweite <em>Schlag.</em></h1>
-    <p>Was ändert sich nach<br>dem ersten Drittel?</p></div>`
+    <h1>Der linke <em>Haken.</em></h1>
+    <p>Zwei Varianten im<br>direkten Vergleich.</p></div>`
     cover.append(hero)
     document.body.append(cover)
     for(const im of cover.querySelectorAll('img')) await im.decode()

@@ -13,7 +13,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const baseURL = 'https://loggel.github.io/static-pages/grunwald-schlaghand/'
 const cachedURLs = new Map()
 function asset(file) {
-  if(typeof PACK === 'undefined') return 'media/' + file
+  if(typeof PACK === 'undefined') return 'media/' + file + (/^paar[1-4]\.jpg$/.test(file)?'?v=haken2':'')
   if(!file.endsWith('.mp4')) return PACK[file]
   if(!cachedURLs.has(file)){
     const raw = atob(PACK[file].split(',')[1])
@@ -258,8 +258,8 @@ function showPair(index,offset,wide=false){
   $('pairCount').textContent=pad(index+1)+' / 04'
   for(const [i,b] of [...$('pairs').children].entries()) pressed(b,i===index)
   $('sync').textContent=p.sync
-  $('labelA').textContent=index===3?'Folge 5':'Früh'
-  $('labelB').textContent=index===3?'Folge 6':'Spät'
+  $('labelA').textContent='Folge '+p.ids[0]
+  $('labelB').textContent='Folge '+p.ids[1]
   $('phaseBtns').replaceChildren()
   for(const [n,title] of p.phases){
     const b=document.createElement('button')
@@ -323,11 +323,103 @@ PAIRS.forEach((p,i)=>{
   $('pairs').append(b)
 })
 
+// Je drei aufeinanderfolgende Originalbilder. Die Reihen starten an einem
+// ähnlichen Ort im Bild, unabhängig vom Zeitabstand zur vorigen Geraden.
+const detailModes={
+  arm:{
+    a:'Die Faust sinkt stärker als der Ellenbogen. Die Linie zwischen beiden kippt in den drei Bildern immer steiler nach unten.',
+    b:'Die Faust bleibt auf Stirnhöhe, während der Ellenbogen hier schon etwas sinkt. Im dritten Bild liegt die Faust etwas höher als der Ellenbogen.',
+    note:'Die Linie verbindet die geschätzte Ellenbogenposition mit der Handschuhmitte. Der Ärmel verdeckt das Gelenk.'
+  },
+  path:{
+    a:'Die Faust bewegt sich im Bild rund 25 Pixel nach rechts und 115 Pixel nach unten. Die gestrichelte Linie zeigt ihre Höhe im ersten Bild.',
+    b:'Auch hier geht die Faust rund 25 Pixel nach rechts. In diesen zwei Bildschritten bleibt sie fast genau auf der gestrichelten Linie.',
+    note:'Die Angaben beziehen sich auf die von Hand markierte Handschuhmitte im 576 × 1024 Pixel großen Bild. Sie sagen nichts über die Distanz im Raum aus.'
+  },
+  glove:{
+    a:'Die Seite mit dem hellen Aufdruck und dem Zeichen auf der Manschette dreht sich zur Kamera. Die schnelle Bewegung verwischt die Konturen.',
+    b:'Du siehst die glatte dunkle Polsterfläche. Die helle Kante am Daumenpolster liegt unten. Der Handschuh zeigt eine andere Seite zur Kamera.',
+    note:'Die vergrößerten Ausschnitte zeigen eine unterschiedliche Drehung. Wie genau die Handfläche steht, bleibt aus dieser Perspektive offen.'
+  },
+  plain:{
+    a:'Die Faust geht schon während des Hakens schräg unter den Ellenbogen. Kurz darauf kommt sie vor der Brust vorbei.',
+    b:'Der Arm zieht länger quer vor dem Gesicht entlang. Schau auf die Unterkante des Handschuhs und auf die Schulter.',
+    note:'Hier beginnen die Reihen an einer ähnlichen Bildposition. Im Video oben laufen die beiden Folgen ab der rechten Geraden synchron.'
+  }
+}
+function initDetails(){
+  for(const [i,p] of PASSAGES.entries()){
+    const letter=i?'B':'A'
+    const ink=i?'#68e0ff':'#ffbf59'
+    const row=document.createElement('div')
+    row.className='detailRow '+letter.toLowerCase()
+    row.innerHTML=`<div class="detailCaption"><b>${letter}</b> Folge ${pad(p.id)} <span>${i?'Quer vor der Stirn':'Schräg nach unten'}</span></div>`
+    const points=p.elbows.map((_,j)=>TRACES[p.anchor].find(([offset])=>p.anchor+offset===p.first+j).slice(1))
+    for(const [j,[ex,ey]] of p.elbows.entries()){
+      const f=p.first+j
+      const [x,y]=points[j],y0=points[0][1]
+      const path=points.slice(0,j+1).map(([xx,yy])=>xx+','+yy).join(' ')
+      const arm=`<path d="M${ex} ${ey} L${x} ${y}"/><circle cx="${ex}" cy="${ey}" r="8" fill="#0b1017"/><circle cx="${x}" cy="${y}" r="13" fill="#0b1017"/>`
+      const glove=`<path d="M150 ${y0}H566" stroke-dasharray="14 14"/><polyline points="${path}"/><circle cx="${x}" cy="${y}" r="13" fill="#0b1017"/>`
+      const line=(mode,shape)=>`<g class="guide-${mode}"><g stroke="#08111f" stroke-width="10" opacity=".8">${shape}</g><g stroke="${ink}" stroke-width="5">${shape}</g></g>`
+      const b=document.createElement('button')
+      b.className='detailShot'
+      b.dataset.frame=f
+      b.setAttribute('aria-label',`Variante ${letter}, Folge ${p.id}, ${timeAt(f)}. ${p.desc} Im Film öffnen.`)
+      b.innerHTML=`<span class="shotArea"><img alt="" width="440" height="440" src="${asset('bahn-'+f+'.jpg')}">
+      <svg viewBox="136 120 440 440" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${line('arm',arm)}${line('path',glove)}</svg></span>
+      <span class="shotStamp">${icon('play')}${sec(f)} s</span>`
+      b.addEventListener('click',()=>goEvent(p.id,f))
+      row.append(b)
+    }
+    $('rows').append(row)
+  }
+  for(const button of $('detailModes').children)button.onclick=()=>setDetail(button.dataset.mode)
+  click('slideBack',()=>goPair(0))
+  // Gleiche Bildspalte und gleiches Zeitfenster im letzten Teil des Hinwegs.
+  // Auf einen gemeinsamen Startpunkt verschoben, ohne die Länge zu normieren.
+  PAIRS.forEach(p=>{
+    const row=document.createElement('div')
+    const frames=[]
+    const vectors=[p.a,p.b].map((anchor,i)=>{
+      const trace=TRACES[anchor]
+      const n=trace.findIndex(([,x])=>x!==null&&x>=475)
+      const [,x0,y0]=trace[n-1], [,x1,y1]=trace[n+1]
+      frames.push(anchor+trace[n][0])
+      const dx=x1-x0,dy=y1-y0
+      const color=i?'#68e0ff':'#ffbf59'
+      return `<g stroke="${color}" fill="${color}" stroke-width="8"><path d="M20 17l${dx} ${dy}"/><circle cx="${20+dx}" cy="${17+dy}" r="6"/></g>`
+    })
+    row.innerHTML=`<svg viewBox="0 0 182 196" aria-hidden="true"><path d="M20 182V17H180" fill="none" stroke="#64758c" stroke-width="4"/>${vectors.join('')}</svg>
+      <div></div>`
+    p.ids.forEach((id,i)=>{
+      const b=document.createElement('button')
+      b.className=i?'b':'a'
+      b.textContent=pad(id)
+      b.title='Folge '+id+' bei '+timeAt(frames[i])+' öffnen'
+      b.setAttribute('aria-label',b.title)
+      b.addEventListener('click',()=>goEvent(id,frames[i]))
+      row.lastElementChild.append(b)
+    })
+    $('directions').append(row)
+  })
+  setDetail('arm')
+}
+function setDetail(mode){
+  const copy=detailModes[mode]
+  $('rows').dataset.mode=mode
+  $('crossCheck').hidden=mode!=='path'
+  for(const b of $('detailModes').children)pressed(b,b.dataset.mode===mode)
+  $('detailText').innerHTML=`<p class="a"><b>A</b><span>${copy.a}</span></p><p class="b"><b>B</b><span>${copy.b}</span></p><p class="detailNote">${copy.note}</p>`
+}
+initDetails()
+
+
 // Training in Originalreihenfolge. Die erste Gerade bestimmt das Videodrittel.
 const groups=[['Erstes Drittel','0 bis 17,53 s',0],['Mittleres Drittel','17,53 bis 35,05 s',526],['Letztes Drittel','35,05 bis 52,58 s',1052]]
 const kind=e=>e.jab===null?'c':e.id<=5?'a':'b'
-const kindText=e=>({a:'Tiefer Auslauf',b:'Hoher Rückweg',c:'Einzelbogen'})[kind(e)]
-const word=e=>e.jab===null?'Bogen':'Folge'
+const kindText=e=>({a:'Variante A',b:'Variante B',c:'Einzelhaken'})[kind(e)]
+const word=e=>e.jab===null?'Haken':'Folge'
 const tag=e=>word(e)+' '+pad(e.id)
 function eventFor(frame){
   let e=EVENTS[0]
@@ -376,9 +468,9 @@ function describe(e){
   linkedPair=PAIRS.findIndex(p=>p.ids.includes(e.id))
   $('jumpPair').hidden=linkedPair<0
   if(linkedPair>=0)$('jumpPair').title='Vergleich '+(linkedPair+1)+' öffnen'
-  stops=[[e.start,'Start']]
+  stops=[]
   if(e.jab)stops.push([e.jab,'Gerade'])
-  stops.push([e.cross,'Bogen'],[e.hold,'Endlage'],[e.back,'Rückweg'])
+  stops.push([e.wind,'Ansatz'],[e.cross,'Bogen'],[e.drive,'Durchzug'],[e.hold,'Endlage'],[e.back,'Rückweg'])
   $('stops').style.setProperty('--count',stops.length)
   $('stops').replaceChildren()
   stops.forEach(([f,name])=>{
@@ -525,11 +617,13 @@ click('closeBig',closePlayer)
 click('expandPair',()=>togglePlayer($('dualPlayer'),$('expandPair')))
 click('expandOrig',()=>togglePlayer($('originalPlayer'),$('expandOrig')))
 
-let seriesPhase='hold'
+let seriesPhase='drive'
 const notes={
-  jab:'Bei der Geraden gibt es zwischen 05 und 06 keinen klaren Bruch. Vergleiche auch 04 mit 14. Bei 08 und 09 fehlt die Gerade, deshalb bleiben die zwei Plätze frei.',
-  hold:'Vergleiche 05 und 06. In den ersten fünf Zweierfolgen zieht die Faust unter das Kinn. In den elf weiteren Zweierfolgen bleibt der sichtbare Unterarm am Ende vor dem Gesicht oder höher. Die beiden Einzelbögen 08 und 09 sind separat markiert.',
-  back:'In den ersten fünf Bildern steigt die Faust von unten zurück. Ab 06 wandert sie meist vor der Stirn entlang. Bei 09 liegt sie tiefer. Bei 18 siehst du noch den hohen Arm, bevor du beide Hände absetzt.'
+  jab:'Die rechte Gerade sieht bei 04 und 14 sehr ähnlich aus. Achte auf den linken Handschuh neben dem Kopf. Bei 08 und 09 fehlt eine klare Gerade, deshalb bleiben zwei Plätze frei.',
+  wind:'In den ersten fünf Folgen öffnest du den linken Arm weit zur Seite. Schau jetzt auf 11 und 12. Auch bei Variante B kann der Ansatz breit sein.',
+  drive:'Vergleiche 04 und 14. Bei A sinkt die Faust am Ellenbogen vorbei. Bei B zieht der Unterarm länger quer oder leicht aufwärts vor dem Kopf entlang. 05 und 06 zeigen den Wechsel.',
+  hold:'In den ersten fünf Folgen geht die Faust bis unter das Kinn. Ab 06 steht der linke Unterarm bei den Zweierfolgen auf Gesichtshöhe oder höher. Die Einzelhaken 08 und 09 sind separat markiert.',
+  back:'Bei A steigt die Faust von unten zurück. Bei B wandert sie meist vor der Stirn entlang. Beim Einzelhaken 09 kommt sie tiefer zurück. Bei 18 endet die Übung mit dem Absetzen beider Hände.'
 }
 const cells=EVENTS.map((e,i)=>{
   const tile=document.createElement('button')
@@ -545,19 +639,19 @@ function series(which){
   $('seriesRead').textContent=notes[which]
   const image=asset('serie-'+which+'.jpg')
   $('contact').style.setProperty('--sheet','url("'+image+'")')
-  const name={jab:'Gerade',hold:'Endlage',back:'Rückweg'}[which]
+  const name={jab:'Gerade',wind:'Ansatz',drive:'Durchzug',hold:'Endlage',back:'Rückweg'}[which]
   for(const b of $('seriesPhases').children)pressed(b,b.dataset.phase===which)
   cells.forEach((c,i)=>{
     const e=EVENTS[i],f=e[which]
     c.disabled=f===null
-    c.lastElementChild.textContent=f===null?'Einzelbogen':sec(f)+' s'
+    c.lastElementChild.textContent=f===null?'Einzelhaken':sec(f)+' s'
     c.setAttribute('aria-label',f===null?tag(e)+' ohne Gerade':`${tag(e)}, ${name} bei ${timeAt(f)}, ${kindText(e)}`)
     c.title=c.getAttribute('aria-label')
   })
 }
 for(const b of $('seriesPhases').children)b.addEventListener('click',()=>series(b.dataset.phase))
 click('toGrid',()=>{vM.pause();bring($('serie'))})
-series('hold')
+series('drive')
 
 
 function setLens(i){lensIndex=i}
@@ -603,6 +697,10 @@ addEventListener('scroll',onScroll,{passive:true})
 addEventListener('resize',onScroll)
 function linkState(){
   updateChapter()
+  if(visibleChapter==='vergleich'&&$('schlagbahn').getBoundingClientRect().top<=Math.min(innerHeight*.42,$('top').offsetHeight+180)){
+    const mode=$('rows').dataset.mode
+    return mode==='arm'?'schlagbahn':'schlagbahn-'+mode
+  }
   if(visibleChapter==='vergleich')return `vergleich-${pairIndex+1}-${rel-pair().lo}${isOn($('wide'))?'-ganz':''}${isOn($('trail'))?'':'-ohne'}`
   if(visibleChapter==='film'&&$('serie').getBoundingClientRect().top<innerHeight*.45)return 'serie-'+seriesPhase
   if(visibleChapter==='film')return `aktion-${curEvent.id}-${mainFrame}`
@@ -642,7 +740,10 @@ function readLink(first=false){
     selectLens(Number(lens[1])-1)
     if(lens[1]==='4'&&lens[2])$('changeStep').click()
     bring($('lenses'),first)
-  }else if(/^serie-(jab|hold|back)$/.test(h)){
+  }else if(/^schlagbahn(?:-(path|arm|glove|plain))?$/.test(h)){
+    setDetail(h.split('-')[1]||'arm')
+    bring($('schlagbahn'),first)
+  }else if(/^serie-(jab|wind|drive|hold|back)$/.test(h)){
     series(h.slice(6))
     bring($('serie'),first)
   }else if(h==='rhythmus')bring(document.querySelector('.tempo'),first)

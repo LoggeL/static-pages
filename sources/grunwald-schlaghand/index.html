@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#0b1017">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Der zweite Schlag · Alex Grunwald | Blaue Ecke</title>
-<meta name="description" content="Was sich beim Schattenboxen nach dem ersten Drittel ändert. Vier synchrone Vergleiche, 18 einzelne Aktionen und ein Trainingsauftrag für Alex Grunwald.">
+<title>Der linke Haken · Alex Grunwald | Blaue Ecke</title>
+<meta name="description" content="Alex Grunwald zeigt zwei Varianten des linken Hakens. Vergleiche Armführung und Faustdrehung in Zeitlupe und in 18 Einzelszenen.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Der zweite Schlag · Alex Grunwald">
-<meta property="og:description" content="Erstes Drittel gegen den Rest. Vier synchrone Vergleiche zeigen, wie sich die Bahn der Schlaghand verändert.">
+<meta property="og:title" content="Der linke Haken · Alex Grunwald">
+<meta property="og:description" content="Zwei Varianten des linken Hakens im direkten Vergleich. Sechs Einzelbilder zeigen, wie sich die Faust schon beim Durchziehen bewegt.">
 <meta property="og:url" content="https://loggel.github.io/static-pages/grunwald-schlaghand/">
-<meta property="og:image" content="https://loggel.github.io/static-pages/grunwald-schlaghand/media/vorschau.jpg">
+<meta property="og:image" content="https://loggel.github.io/static-pages/grunwald-schlaghand/media/vorschau.jpg?v=haken2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Alex beim Schattenboxen, mit markierter Handschuhbahn bei 16,17 und 40,17 Sekunden.">
+<meta property="og:image:alt" content="Alex beim Schattenboxen, mit markierter Handschuhbahn bei 16,07 und 40,07 Sekunden.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="ansicht.css">
 </head>
@@ -59,8 +59,10 @@
   <div class="wrap topgrid">
    <div class="intro">
     <div class="kicker"><i></i> Alex Grunwald <span></span> Schattenboxen</div>
-    <h1>Der zweite <em>Schlag.</em></h1>
-    <p class="lead">Alex, der Bogen geht beide Male hoch. Der Unterschied liegt im <strong>Rückweg.</strong> In den ersten fünf Folgen schwingst du bis vor die Brust durch. Später ziehst du die Schlaghand meist auf Kopfhöhe zurück.</p>
+    <h1>Der linke <em>Haken.</em></h1>
+
+    <p class="lead">Alex, du zeigst <strong>zwei Varianten des linken Hakens.</strong> Bei A zieht die Faust am noch hohen Ellenbogen schräg nach unten vorbei. Bei B zieht der Unterarm länger quer vor der Stirn entlang. Auch der Handschuh ist anders gedreht.</p>
+    <a class="jump toDetail" href="#schlagbahn">{{grid}} Den Unterschied in sechs Bildern sehen {{arrow}}</a>
    </div>
    <div class="choice">
     <div class="rowLabel"><span>Vier Vergleiche</span><span id="pairCount">01 / 04</span></div>
@@ -75,16 +77,16 @@
        <svg viewBox="0 0 1152 1024" id="traces" class="traceSvg" aria-hidden="true"></svg>
       </div>
       <div class="splitRule"></div>
-      <span class="filmLabel a"><b>A</b><span id="labelA">Früh</span></span>
-      <span class="filmLabel b"><b>B</b><span id="labelB">Spät</span></span>
-      <button id="stampA" class="stamp a" title="Diese Stelle in der Aufnahme öffnen">{{play}}<span>00:16,17</span></button>
-      <button id="stampB" class="stamp b" title="Diese Stelle in der Aufnahme öffnen">{{play}}<span>00:40,17</span></button>
+      <span class="filmLabel a"><b>A</b><span id="labelA">Folge 4</span></span>
+      <span class="filmLabel b"><b>B</b><span id="labelB">Folge 14</span></span>
+      <button id="stampA" class="stamp a" title="Diese Stelle in der Aufnahme öffnen">{{play}}<span>00:16,07</span></button>
+      <button id="stampB" class="stamp b" title="Diese Stelle in der Aufnahme öffnen">{{play}}<span>00:40,07</span></button>
       <button class="expand" id="expandPair" title="Vergleich vergrößern" aria-label="Vergleich vergrößern">{{expand}}</button>
       <p class="alert" id="pError" hidden></p>
      </div>
      <div class="deck">
       <div class="phases" id="phaseBtns" role="group" aria-label="Bewegungsphase anspringen"></div>
-      <div class="track"><div id="phaseMarks" class="detents"></div><input type="range" min="0" max="63" value="35" step="1" id="pairSeek" aria-label="Bild im Vergleich"></div>
+      <div class="track"><div id="phaseMarks" class="detents"></div><input type="range" min="0" max="63" value="32" step="1" id="pairSeek" aria-label="Bild im Vergleich"></div>
       <div class="controls">
        <button class="play" id="playPair" aria-label="Vergleich abspielen">{{play}}</button>
        <button id="prevP" class="step" title="Ein Bild zurück" aria-label="Vergleich ein Bild zurück">{{back}}</button>
@@ -97,16 +99,43 @@
       </div>
      </div>
     </div>
-    <div class="readout"><span class="labelIcon">{{aim}}</span><div><b id="pName">Endhöhe</b><p id="pInfo">Die Schlaghand kehrt in den beiden Versuchen auf unterschiedlicher Höhe um.</p></div></div>
+    <div class="readout"><span class="labelIcon">{{aim}}</span><div><b id="pName">Durchzug</b><p id="pInfo">Die linke Faust ist bei A bereits unter dem Ellenbogen. Bei B zieht der Unterarm fast waagerecht vor der Stirn vorbei.</p></div></div>
    </div>
   </div>
-  <div class="wrap smallLine"><div>{{trace}}<span>Die Spur folgt dem Handschuh, der links im Bild startet. Wo seine Mitte nicht sichtbar ist, hat die Linie eine Lücke. Tippe auf eine Zeit, um die Stelle im Film zu öffnen.</span></div><div>{{clock}}<span id="sync"></span></div></div>
+  <div class="wrap smallLine"><div>{{trace}}<span>Die Spur folgt dem linken Handschuh. Wo seine Mitte nicht sichtbar ist, hat die Linie eine Lücke. Tippe auf eine Zeit, um die Stelle im Film zu öffnen.</span></div><div>{{clock}}<span id="sync"></span></div></div>
+  <div id="schlagbahn" class="wrap detail" aria-labelledby="detailTitle" role="region">
+   <div class="detailHeading">
+    <div class="eyebrow"><span>04 &amp; 14</span> Bild für Bild</div>
+    <h2 id="detailTitle">Wie zieht die Linke durch?</h2>
+    <p>Im ersten Bild jeder Reihe ist die Faust fast am selben Ort. Zwei Bilder später, nach rund 0,07 Sekunden, hat sie sich beide Male noch ein Stück nach rechts bewegt.</p>
+   </div>
+   <div class="detailFilm">
+    <div class="detailModes" id="detailModes" role="group" aria-label="Ansicht der sechs Bilder">
+     <button data-mode="arm" aria-pressed="true">Unterarm</button>
+     <button data-mode="path" aria-pressed="false">Faustbahn</button>
+     <button data-mode="glove" aria-pressed="false">Handschuh</button>
+     <button data-mode="plain" aria-pressed="false">Ohne Linien</button>
+    </div>
+    <div id="rows" data-mode="arm"></div>
+    <p class="detailHint">{{play}} Tippe auf ein Bild, um die Stelle im Video zu öffnen.</p>
+   </div>
+   <div class="detailRead">
+    <div id="detailText" aria-live="polite"></div>
+    <details id="crossCheck" hidden>
+     <summary>Wie ist es in den anderen Paaren?</summary>
+     <p>Bei allen vier Paaren fällt die Bahn von A in diesem Abschnitt steiler ab. In Folge 12 sinkt auch B. Tippe auf eine Nummer, um die Stelle im Film zu prüfen.</p>
+     <div id="directions"></div>
+     <p>Die Linien starten am selben Punkt. Orange zeigt A, Blau zeigt B. Sie zeigen den Weg vom Bild vor bis zum Bild nach dem ersten Überschreiten der Bildspalte 475. Für Folge 4 und 14 beginnt dieser Vergleich jeweils ein Bild früher als die Bildreihe.</p>
+    </details>
+    <div class="proofLinks"><button id="slideBack" class="jump">{{left}} Im Vergleich ansehen</button><a href="#serie-drive" class="jump">Alle 18 Haken {{arrow}}</a></div>
+   </div>
+  </div>
  </section>
  <section class="chapter film" id="film">
   <div class="wrap">
    <div class="sectionLead">
     <div><div class="eyebrow"><span>01</span> Die Aufnahme</div><h2>Wann wechselt die Technik?</h2></div>
-    <p>Das erste Drittel endet bei <button data-jump="526" class="time">17,53 s</button>. In Folge 5 schwingst du bei <button data-jump="559" class="time">18,63 s</button> noch tief durch. Die sechste Gerade steht bei <button data-jump="636" class="time">21,20 s</button> vorn. Bei <button data-jump="671" class="time">22,36 s</button> kommt die Faust oben zurück.</p>
+    <p>Das erste Drittel endet bei <button data-jump="526" class="time">17,53 s</button>. In Folge 5 zieht die Faust bei <button data-jump="555" class="time">18,50 s</button> noch schräg nach unten. In Folge 6 steigt sie ab <button data-jump="652" class="time">21,74 s</button> enger an. Bei <button data-jump="658" class="time">21,94 s</button> siehst du die zweite Variante.</p>
    </div>
    <div class="filmGrid">
     <div id="originalPlayer" class="orig" role="region" aria-label="Training in Originalreihenfolge" tabindex="0">
@@ -135,7 +164,7 @@
       <button id="allFilm" class="miniButton" aria-pressed="false">{{play}}Durchlauf ab Beginn</button>
      </div>
      <div id="thirds" aria-label="Wiederholungen nach Videodrittel"></div>
-     <div class="key"><span class="a">Tiefer Auslauf</span><span class="b">Hoher Rückweg</span><span class="c">Einzelbogen</span></div>
+     <div class="key"><span class="a">Variante A</span><span class="b">Variante B</span><span class="c">Einzelhaken</span></div>
      <div class="event" id="event">
       <div class="eventTop"><span class="evtTag" id="evtTag"></span><span id="kind"></span><div class="spacer"></div><button id="evtPrev" aria-label="Vorige Aktion">{{left}}</button><button id="evtNext" aria-label="Nächste Aktion">{{right}}</button></div>
       <h3 id="eventTitle"></h3>
@@ -146,23 +175,23 @@
      </div>
     </div>
    </div>
-   <div class="filmFootnote"><strong>16 Zweierfolgen und 2 Einzelbögen.</strong> Die Zeitmarken beziehen sich auf das 52,58 Sekunden lange Original. Für die Einteilung zählt die erste Gerade oder beim Einzelbogen der Bogen selbst. Der Film hier endet bei 48,60 Sekunden nach der letzten Aktion. Er ist stumm und behält die gespiegelte Kameraansicht bei.</div>
+   <div class="filmFootnote"><strong>16 Zweierfolgen und 2 Einzelhaken.</strong> Die Zeitmarken beziehen sich auf das 52,58 Sekunden lange Original. Für die Einteilung zählt die rechte Gerade oder bei den beiden Einzelhaken der Haken selbst. Der Film hier endet bei 48,60 Sekunden nach der letzten Aktion. Er ist stumm und behält die gespiegelte Kameraansicht bei.</div>
    <div class="series" id="serie">
     <div class="seriesHead">
-     <h3>Alle 18 Aktionen im Bild</h3>
+     <h3>Alle 18 linken Haken</h3>
      <div id="seriesPhases" role="group" aria-label="Bildphase für alle Aktionen">
-      <button data-phase="jab">Gerade</button><button data-phase="hold">Endlage</button><button data-phase="back">Rückweg</button>
+      <button data-phase="jab">Gerade</button><button data-phase="wind">Ansatz</button><button data-phase="drive">Durchzug</button><button data-phase="hold">Endlage</button><button data-phase="back">Rückweg</button>
      </div>
     </div>
     <p id="seriesRead" aria-live="polite"></p>
     <div class="contact" id="contact"></div>
-    <p class="seriesNote">Tippe auf ein Bild, um die Stelle im Video zu prüfen. Die Standbilder zeigen jeweils dieselbe Phase. Wie lange es bis dahin dauert, unterscheidet sich von Versuch zu Versuch.</p>
+    <p class="seriesNote">Tippe auf ein Bild, um die Stelle im Video zu prüfen. Die Bilder jeder Ansicht zeigen eine ähnliche Bewegungsphase. Der zeitliche Abstand zur Geraden kann variieren.</p>
    </div>
   </div>
  </section>
  <section class="chapter coach" id="trainerblick">
   <div class="wrap">
-   <div class="sectionLead"><div><div class="eyebrow"><span>02</span> Trainerblick</div><h2>Was sich wirklich ändert</h2></div><p>Am einfachsten erkennst du den Wechsel an der Höhe der Hand am Ende des Bogens. Was verändert sich beim Ausholen, bei der Drehung und auf der anderen Seite der Deckung?</p></div>
+   <div class="sectionLead"><div><div class="eyebrow"><span>02</span> Trainerblick</div><h2>Was bewegt sich mit?</h2></div><p>Die linke Schulter dreht bei beiden Haken vor. Beobachte, wie der Oberarm am Kopf vorbeizieht. Vergleiche dann die Höhe der rechten Hand in zwei Wiederholungen derselben Variante.</p></div>
    <div class="focusTabs" id="lenses" role="group" aria-label="Merkmal untersuchen"></div>
    <div class="lens">
     <div>
@@ -172,12 +201,12 @@
      </div>
      <div class="lensOption"><span id="picCaption"></span><button id="changeStep" class="miniButton" hidden></button></div>
     </div>
-    <div class="lensCopy"><div class="rowLabel" id="criterion"></div><h3 id="focusTitle"></h3><p id="focusObs"></p><div class="tip"><span id="focusKey">Mein Urteil</span><p id="focusResult"></p></div><button class="jump" id="focusGo"></button></div>
+    <div class="lensCopy"><div class="rowLabel" id="criterion"></div><h3 id="focusTitle"></h3><p id="focusObs"></p><div class="tip"><span id="focusKey">Worauf ich achte</span><p id="focusResult"></p></div><button class="jump" id="focusGo"></button></div>
    </div>
    <div class="tempo">
     <div class="clockcopy"><div class="rowLabel">{{clock}} Rhythmus</div><h3>Du setzt früher wieder an.</h3>
      <p>Am Ende liegen meist zwei Sekunden zwischen den Geraden. Das sieht man am Abstand der Wiederholungen. Wie schnell sich die Faust im Raum bewegt, lässt sich daraus nicht ableiten.</p>
-     <p class="example">Vergleiche <button data-id="4" class="time">Folge 4</button> und <button data-id="16" class="time">Folge 16</button>. Bis der zweite Handschuh vor dem Kopf vorbeizieht, vergehen rund 0,40 und 0,43 Sekunden. Danach dauert es bis zur nächsten Geraden 2,00 und 1,57 Sekunden.</p>
+     <p class="example">Vergleiche <button data-id="4" class="time">Folge 4</button> und <button data-id="16" class="time">Folge 16</button>. Bis der linke Handschuh vor dem Kopf vorbeizieht, vergehen rund 0,40 und 0,43 Sekunden. Danach dauert es bis zur nächsten Geraden 2,00 und 1,57 Sekunden.</p>
     </div>
     <div class="intervals">
      <div class="chartHead"><span>Abstand zwischen zwei Geraden</span><span>Median</span></div>
@@ -189,7 +218,7 @@
  </section>
  <section class="chapter practice" id="training">
   <div class="wrap">
-   <div class="sectionLead"><div><div class="eyebrow"><span>03</span> Nächste Einheit</div><h2>Ein Auftrag für die nächste Serie</h2></div><p>Alex, für die Rückkehr in die Deckung würde ich <button data-id="14" class="time">Folge 14</button> nehmen. Da sparst du dir den Umweg über die Brust. Kombiniere diesen Rückweg mit der höheren Gegenhand aus <button data-id="17" class="time">Folge 17</button>.</p></div>
+   <div class="sectionLead"><div><div class="eyebrow"><span>03</span> Nächste Einheit</div><h2>Beide Varianten im Wechsel</h2></div><p>Alex, nimm <button data-id="4" class="time">Folge 4</button> als Beispiel für A und <button data-id="14" class="time">Folge 14</button> für B. Kannst du die beiden Haken schon unterscheiden, wenn du den Film vor dem Rückweg anhältst?</p></div>
    <div class="drills">
     <div class="workout">
      <div class="exerciseHead"><span class="rowLabel">Drei kurze Aufgaben</span><button class="reset" id="reset">Zurücksetzen</button></div>
@@ -204,10 +233,10 @@
    <details class="method" id="basis">
     <summary>{{book}} So liest du die Bilder und Zeiten <span>{{right}}</span></summary>
     <div class="methodCols">
-     <div><h4>Welches Drittel?</h4><p>Die Grenzen der vollständigen Aufnahme liegen bei 17,53 und 35,05 Sekunden. In die drei Abschnitte fallen vier, sieben und sieben Aktionen. Die ersten Sekunden brauchst du für die Handschuhe. Zählt man ab der ersten Aktion bei etwa 7,70 Sekunden bis zum Absetzen bei 48,30 Sekunden, endet das erste aktive Drittel bei rund 21,23 Sekunden. Das passt besser zum Wechsel.</p></div>
-     <div><h4>Welche Hand?</h4><p>Die Schrift auf der Hose erscheint spiegelverkehrt. Führhand meint hier die Hand, die rechts im Bild startet und den ersten geraden Schlag zeigt. Schlaghand meint die Hand links im Bild, die den Bogen zieht. Die Position bezieht sich jeweils auf die Ausgangsstellung.</p></div>
+     <div><h4>Welches Drittel?</h4><p>Die Grenzen der vollständigen Aufnahme liegen bei 17,53 und 35,05 Sekunden. In die drei Abschnitte fallen vier, sieben und sieben Aktionen. In den ersten Sekunden richtest du die Handschuhe. Zählt man ab der ersten Aktion bei etwa 7,70 Sekunden bis zum Absetzen bei 48,30 Sekunden, endet das erste aktive Drittel bei rund 21,23 Sekunden. Kurz danach beginnt der erste Haken der Variante B.</p></div>
+     <div><h4>Welche Hand?</h4><p>Alex zeigt zwei Varianten des linken Hakens. Wir nennen sie hier A und B, in der Reihenfolge, in der sie im Video vorkommen. Die Schrift auf der Hose ist spiegelverkehrt. In dieser Ansicht startet seine Linke links im Bild. Die Gerade davor schlägt er mit rechts.</p></div>
      <div><h4>Wie genau?</h4><p>Die Aufnahme hat etwa 30 Bilder pro Sekunde. Die Zeitwerte folgen den ursprünglichen Bildzeitstempeln. Wir zählen ab Bild 0. Die Zeitmarken zeigen ausgewählte Bewegungsphasen, die sich je nach Beurteilung um ein bis zwei Bilder verschieben können. Die farbigen Spuren verbinden von Hand gesetzte Bildpunkte. Schnelle Bewegungen sind teils unscharf.</p></div>
-     <div><h4>Was bleibt offen?</h4><p>Die Kamera steht niedrig und frontal. Die Füße sind bei den Schlägen abgeschnitten. Zu sehen ist die Bahn im Bild. Aus der Aufnahme ohne Partner oder Pratze ergeben sich keine sichere Trefferhöhe, Schlagkraft, Fußdrehung oder Gewichtsverteilung. Auch die genaue Faustdrehung und zwei klar getrennte Schlagarten lassen sich so nicht belegen.</p></div>
+     <div><h4>Was bleibt offen?</h4><p>Die Kamera steht niedrig und frontal. Je nach Variante sehen wir eine andere Seite des Handschuhs. Den genauen Winkel der Handfläche und die Bewegung in die Tiefe können wir daraus nicht bestimmen. Ohne Ziel fehlt ein Kontaktmoment. Die Füße sind abgeschnitten. Eine Bewertung nach Wirkung oder Schlagkraft wäre spekulativ.</p></div>
     </div>
    </details>
   </div>

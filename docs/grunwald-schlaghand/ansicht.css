@@ -600,3 +600,105 @@ dialog::backdrop{background:#050a12e8}
 @media(max-width:980px){.stops button{padding-inline:6px}.stops b{font-size:13px}}
 @media(max-width:520px){.stops button{padding-inline:4px;align-items:center}.stops b{font-size:clamp(10.5px,3vw,13px)}.stops small{font-size:clamp(10px,2.7vw,12px)}}
 @media(max-width:370px){.stops button{padding-inline:1px}}
+
+/* Der gleiche Ausschnitt aus sechs Originalbildern, mit zwei Messhilfen. */
+.toDetail{margin-top:7px;line-height:1.35}
+.toDetail .icon:last-child{transform:rotate(90deg)}
+.detail{display:grid;grid-template-columns:minmax(0,.785fr) minmax(0,1.215fr);grid-template-rows:auto 1fr;gap:22px clamp(36px,5.6vw,86px);align-items:start;border-top:1px solid var(--rule);padding-block:clamp(34px,4.2vw,64px) clamp(36px,5vw,84px)}
+.detailHeading{grid-column:1;align-self:end}
+.detailHeading p{color:var(--lighter);font-size:clamp(16px,1.23vw,18px);line-height:1.6;text-wrap:pretty;margin-top:18px}
+.detailFilm{grid-column:2;grid-row:1/3;align-self:center;min-width:0}
+.detailRead{grid-column:1}
+.detailModes{display:flex;gap:4px;padding:4px;border:1px solid #35445a;background:#090f19;border-radius:9px}
+.detailModes button{flex:1;min-height:40px;color:#c5d2e6;border-radius:5px;font-size:14px;font-weight:650;white-space:nowrap}
+.detailModes button[aria-pressed=true]{color:white;background:#2253c9}
+.detailModes button:hover:not([aria-pressed=true]),#seriesPhases button:hover:not([aria-pressed=true]){background:#1b2b40;color:white}
+.detailRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px}
+.detailCaption{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:730}
+.detailCaption span{color:var(--side);font-size:13px;font-weight:600;margin-left:auto}
+.detailCaption b,#detailText b{display:grid;place-items:center;width:25px;height:24px;flex-shrink:0;border-radius:4px;font:820 14px/1 Inter,sans-serif;background:var(--side);color:#09101c}
+.detailShot{display:flex;flex-direction:column;gap:0;align-items:stretch;border:1px solid #2e3948;border-radius:8px;overflow:hidden;background:#131d2b}
+.detailShot:hover,.detailShot:focus-visible{border-color:var(--side)}
+.shotArea{display:block;position:relative;width:100%;aspect-ratio:1;overflow:hidden}
+.shotArea img,.shotArea svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+.shotArea img{filter:contrast(1.055) saturate(.95);transform-origin:100% 51%}
+[data-mode=glove] .shotArea img{transform:scale(1.42)}
+#rows:not([data-mode=arm]) .guide-arm,#rows:not([data-mode=path]) .guide-path{display:none}
+.shotStamp,.detailHint{display:flex;align-items:center;justify-content:center;gap:7px}
+.shotStamp{padding:9px 0;font:650 13px/1.2 var(--mono)}
+.shotStamp .icon{color:var(--side);width:13px;height:13px}
+.detailHint{color:var(--muted);font-size:13px;justify-content:flex-start;margin-top:10px}
+.detailHint .icon{width:13px;height:13px}
+#detailText p:not(.detailNote){display:flex;align-items:flex-start;gap:14px;margin:0 0 16px;font-size:16px;line-height:1.56;color:#e3eaf5;text-wrap:pretty}
+.detailNote{font-size:14px;line-height:1.6;color:var(--muted);border-top:1px solid var(--rule);padding-top:17px}
+.proofLinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px;margin-top:12px}
+#seriesPhases button{padding-inline:clamp(10px,1.24vw,18px)}
+#stops{gap:5px}
+#stops button{padding-inline:4px;align-items:center}
+@media(min-width:761px) and (max-width:1100px){
+ #seriesPhases button{padding-inline:10px;font-size:13px}
+ .seriesHead h3{font-size:22px}
+ #stops button{padding-inline:1px}
+ #stops small{font-size:11px}
+ #stops b{font-size:12px}
+}
+@media(max-width:980px){
+ .detail{display:block;padding:36px 0 44px}
+ .detailHeading p{margin:12px 0 18px;font-size:16px}
+ .detailRow{margin-top:17px;gap:7px}
+ .detailRead{margin-top:18px}
+ .toDetail{font-size:14px;min-height:32px}
+ .demo{margin-top:15px}
+}
+@media(max-width:760px){
+ .detail{padding-block:25px 33px}
+ .detailHeading p{font-size:15px;line-height:1.48}
+ .detailModes{gap:2px;padding:3px}
+ .detailModes button{font-size:clamp(11px,3.04vw,14px);min-height:37px}
+ .detailRow{gap:5px;margin-top:14px}
+ .detailCaption{gap:7px;font-size:13px;margin-bottom:2px}
+ .detailCaption b,#detailText b{width:21px;height:21px;font-size:12px}
+ .detailCaption span{font-size:12px}
+ .detailHint,.detailNote{font-size:12px}
+ #detailText p:not(.detailNote){gap:11px;margin-bottom:12px;font-size:14px}
+ .detailNote{padding-top:12px}
+ .shotStamp{font-size:12px;padding:7px 0;gap:4px}
+ .proofLinks{gap:0 16px}
+ .proofLinks .jump{font-size:13px}
+ #seriesPhases{gap:1px;padding:3px}
+ #seriesPhases button{font-size:clamp(10px,2.93vw,14px);padding:0 2px}
+ #stops{gap:3px}
+ #stops button{padding-inline:1px}
+}
+@media(max-width:480px){
+ .toDetail{font-size:13px}
+ #stops{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:17px}
+ #stops button{padding:7px 2px}
+ #stops small{font-size:11.5px}
+ #stops b{font-size:13px}
+ .detailHeading h2{font-size:clamp(27px,7.44vw,35px)}
+}
+@media(max-width:365px){
+ .detailModes button{font-size:10px}
+ .proofLinks .jump,.toDetail{font-size:12px;gap:4px}
+ .toDetail .icon:first-child{display:none}
+ .shotStamp{font-size:11px}
+ .detailCaption span{font-size:11px}
+ #seriesPhases{gap:0;padding:2px}
+ #seriesPhases button{padding:0;font-size:10px}
+}
+
+
+#crossCheck{margin-top:11px;padding:0 12px;border:1px solid #2e3e52;border-radius:8px}
+#crossCheck summary{padding:12px 0;font-size:14px;color:#a8c6ff;line-height:1.35}
+#crossCheck summary::after{content:'+';margin-left:auto;font-size:18px}
+#crossCheck[open] summary::after{content:'−'}
+#crossCheck p{font-size:13px;line-height:1.56;margin-bottom:12px;color:var(--lighter)}
+#crossCheck p:last-child{font-size:12px;color:var(--muted)}
+#directions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+#directions>div{background:#121c2c;padding:6px 0 0;border-radius:6px}
+#directions svg{width:min(100%,72px);margin:auto}
+#directions>div>div{display:flex}
+#directions button{flex:1;min-height:37px;font:650 13px var(--mono);color:var(--side);text-decoration:underline;text-underline-offset:3px}
+#directions button:hover{background:#203149}
+@media(min-width:981px){.detail:has(#crossCheck[open]:not([hidden])) .detailFilm{align-self:start}}

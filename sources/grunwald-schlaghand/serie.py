@@ -1,4 +1,4 @@
-"""Drei Bildtafeln aus exakt den in studie.js ausgewählten Trainingsbildern."""
+"""Fünf Bildtafeln aus exakt den in studie.js ausgewählten Trainingsbildern."""
 import json
 from pathlib import Path
 import subprocess
@@ -10,7 +10,7 @@ def sheets(folder):
     script = (Path(__file__).parent / 'studie.js').read_text() + '\nconsole.log(JSON.stringify(EVENTS))'
     events = json.loads(subprocess.check_output(['node', '-e', script], text=True))
     assert len(events) == 18
-    keys = ('jab','hold','back')
+    keys = ('jab','wind','drive','hold','back')
     frames = {e[k] for e in events for k in keys if e[k] is not None}
     cap = cv2.VideoCapture(str(folder/'training.mp4'))
     cuts = {}

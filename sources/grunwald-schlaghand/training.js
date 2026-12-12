@@ -1,5 +1,5 @@
 function initTraining() {
-  const key = 'blaue-ecke:grunwald-schlaghand:drills:v1'
+  const key = 'blaue-ecke:grunwald-schlaghand:drills:v2'
   const list = $('drillList')
   const readout = $('drillRead')
   const progress = $('progress')
@@ -59,9 +59,9 @@ function initTraining() {
   showProgress()
 
   const descriptions = {
-    341: 'Alex ist seitlich eingedreht. Die Schlaghand liegt vor der Brust.',
-    1077: 'Die Schlaghand holt bis zum linken Bildrand aus. Der andere Handschuh steht am Kinn.',
-    750: 'Ein Arm reicht schräg nach oben. Der freie Handschuh liegt vor der Brust.'
+    341: 'Alex ist seitlich eingedreht. Die linke Faust liegt vor der Brust.',
+    1077: 'Die linke Faust holt bis zum linken Bildrand aus. Der andere Handschuh steht am Kinn.',
+    750: 'Der linke Arm reicht schräg nach oben. Unter der glatten dunklen Fläche des Handschuhs sieht man eine helle Kante.'
   }
   const image = $('quizImg')
   const question = $('qTitle')

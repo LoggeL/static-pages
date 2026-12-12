@@ -10,7 +10,7 @@ function initTrainer() {
     1267: [310, 287, 65, 'Die Schulter dreht vor, der Oberarm bleibt neben dem Kopf.'],
     468:  [119, 491, 44, 'Position des Beins links im Bild bei der Geraden.'],
     1188: [118, 491, 44, 'Position des Beins links im Bild bei der Geraden.'],
-    483:  [211, 491, 44, 'Beim zweiten Schlag ist das Bein zur Bildmitte gewandert.'],
+    483:  [211, 491, 44, 'Beim linken Haken ist das Bein zur Bildmitte gewandert.'],
     1203: [213, 491, 44, 'Auch hier verschiebt sich das Bein zur Bildmitte.'],
     819:  [406, 405, 66, 'Die freie Hand steht unter dem Kinn.'],
     885:  [381, 550, 68, 'Die freie Hand bleibt auf Höhe des Jackenbunds.']
@@ -64,7 +64,7 @@ function initTrainer() {
     step.hidden = !lens.alt
     let phase = ''
     if (lens.alt) {
-      phase = before ? 'Gerade. ' : 'Zweiter Schlag. '
+      phase = before ? 'Gerade. ' : 'Linker Haken. '
       step.innerHTML = before ? 'Nachher' + icon('right') : icon('left') + 'Vorher'
       step.onclick = () => showPictures(lens, !before)
     }
