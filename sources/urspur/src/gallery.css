@@ -44,7 +44,7 @@ h1{font:800 clamp(32px,3.8vw,72px)/1 var(--display);text-transform:uppercase;let
 @media(max-width:480px){#jointTip span{white-space:normal;width:max-content;max-width:38vw;font-size:12px;padding:5px 8px}}
 #animationbar{height:var(--lower);padding:15px var(--pad) 18px;border-top:1px solid var(--edge);background:#0e1e20}
 .tabs{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
-.tabs button{font:600 15px var(--font);color:#bccecc;background:#cbe1df08;border-radius:3px;border:1px solid #d5efea21;min-width:80px;height:40px;padding:0 clamp(12px,1.7vw,32px);flex:1}
+.tabs button{font:600 15px var(--font);color:#bccecc;background:#cbe1df08;border-radius:3px;border:1px solid #d5efea21;min-width:max-content;height:40px;padding:0 clamp(12px,1.7vw,32px);flex:1}
 .tabs button:hover{background:#fff1;color:#fff}
 .tabs button.on{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
 #timeline{display:flex;gap:18px;align-items:center;margin-top:16px}
@@ -55,10 +55,14 @@ h1{font:800 clamp(32px,3.8vw,72px)/1 var(--display);text-transform:uppercase;let
 @media(max-width:620px){#fallSide{padding:0 3px}#fallSide span{display:none}}
 #scrub{flex:1;min-width:90px;appearance:none;background:linear-gradient(90deg,var(--gold) var(--pos),#98afa846 var(--pos)) center/100% 4px no-repeat;height:20px}
 #scrub::-webkit-slider-thumb{appearance:none;background:var(--gold);height:12px;width:12px;border-radius:50%}
-#time{font-variant-numeric:tabular-nums;color:#c0ceca;font-size:14px}
+#time{font-variant-numeric:tabular-nums;color:#c0ceca;font-size:14px;white-space:nowrap}
 #speed{border:1px solid var(--edge);border-radius:3px;cursor:pointer;background:#172b2e;padding:5px 9px;font-weight:600;font-size:14px}
 @media(min-width:1900px){#foot,.tabs button,#time,.sectionName,#gameLink{font-size:18px}.tabs button{height:48px}:root{--lower:149px;--head:84px}}
-@media(max-width:1110px){:root{--aside:206px;--pad:20px}#foot .mouse{display:none}.top-tools span{display:none}.top-tools button:not(.square){padding:0 10px}.tabs button{min-width:60px;padding:0 11px}#list button{font-size:16px;padding:0 3%;gap:3px}}
+@media(min-width:831px) and (max-height:750px){
+  .caption{height:48px;padding-block:12px}
+  #list{grid-auto-rows:minmax(47px,1fr);padding-bottom:8px}
+}
+@media(max-width:1110px){:root{--aside:206px;--pad:20px}#foot .mouse{display:none}.top-tools span{display:none}.top-tools button:not(.square){padding:0 10px}.tabs button{padding:0 8px}#list button{font-size:16px;padding:0 3%;gap:3px}}
 @media(max-width:830px),(max-height:590px){
 :root{--head:54px;--pad:16px;--lower:104px}
 header{gap:12px}.brand{font-size:24px}.square,.top-tools button:not(.square){width:34px;height:34px;padding:0}
@@ -75,13 +79,24 @@ h1{font-size:clamp(23px,4.6vw,32px)}
 #timeline{margin-top:7px;gap:10px}.tabs{gap:5px}.tabs button{height:35px;font-size:14px}
 }
 @media(max-width:535px){.sectionName,.rule,#gameLink svg:last-child{display:none}.top-tools{top:auto;bottom:11px;gap:5px}.tabs button{flex:1 0 auto}#about{max-width:95%}#subheading{display:none}#list button{flex-basis:98px}#foot{bottom:19px}#spec{font-size:11px}#tools{right:8px}.mouse{display:none}}
+@media(max-width:650px) and (min-height:560px){
+  :root{--lower:140px}
+  .tabs{display:grid;grid-template-columns:.87fr 1fr 1.3fr .87fr}
+  .tabs button{min-width:0;padding:0 3px;height:34px;font-size:clamp(12px,3.8vw,15px)}
+  .tabs button:last-child{grid-column:span 2}
+  #tools{transform:translateY(-50%)}
+}
+@media(max-width:365px){#timeline{gap:7px}#scrub{min-width:50px}#speed{padding:5px}}
 @media(max-height:550px) and (orientation:landscape){
 :root{--head:42px;--lower:78px}
-#gallery{display:grid;grid-template-columns:151px 1fr}#collection{height:100%}#list{flex-direction:column;overflow-y:auto}
+#gallery{display:grid;grid-template-columns:clamp(122px,22vw,151px) 1fr}#collection{height:100%}#list{flex-direction:column;overflow-y:auto}
 #list button{flex:1 0 43px;flex-direction:row;align-items:center;justify-content:flex-start;font-size:13px;padding:0;gap:5px}.silhouette{width:35%;height:38px}
-.tabs button{height:28px;font-size:13px;padding:3px;min-width:52px}
+.tabs button{height:28px;font-size:13px;padding:3px}
 #timeline{margin-top:3px;height:30px}
-#foot,#subheading,.top-tools{display:none}#tools{display:flex;top:5px;bottom:auto;transform:none;gap:2px}
+#foot,#subheading,.top-tools span{display:none}#tools{display:flex;top:5px;bottom:auto;transform:none;gap:2px}
+.top-tools,#tools{right:8px}
+.top-tools{top:auto;bottom:6px;gap:3px}
+.top-tools button:not(.square){width:29px;height:29px}
 #about{top:4px}#about h1{font-size:20px;margin-top:0}#animationbar{padding:6px 12px}.square{width:29px;height:29px}
 }
 #views{height:100%;display:flex;gap:clamp(15px,2.1vw,38px)}

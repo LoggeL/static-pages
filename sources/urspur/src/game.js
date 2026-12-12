@@ -12,6 +12,7 @@ import {createFlora} from './flora.js'
 import {createCamps} from './camps.js'
 import {dinosaurScene} from './dinosaurs.js'
 import {Herd} from './animals.js'
+import {hullGap} from './swim-space.js'
 import {createBears,BEARS} from './bears.js'
 import {makeBear} from './bears-model.js'
 import {Soundscape} from './audio.js'
@@ -323,6 +324,8 @@ class Game{
       this.damageYaw=Math.atan2(-e.dx,e.dz)
       this.charge=0;this.controls.fire=false;this.controls.shot=false
       if(this.player.hp<=0){this.player.hp=0;this.sourceOfDeath=a}
+    }else if(key==='recovered'){
+      this.hitMeta.delete(a.id)
     }else if(key==='expired'){
       this.hitMeta.delete(a.id)
       if(this.marked===a)this.marked=null
@@ -485,7 +488,7 @@ class Game{
         closest=score;sight=a
         this.onBody=delta.lengthSq()-along*along<reach*reach*.68
       }
-      scorePoint(a.x,a.y+(a.state==='fallen'?.42:1)*r,a.z,r*.629)
+      scorePoint(a.x,a.y+(a.state==='fallen'&&!S.aquatic?.42:1)*r,a.z,r*.629)
       if(distance<138||player.binocular){
         d.rig.head.getWorldPosition(location)
         scorePoint(location.x,location.y,location.z,r*.523)
@@ -558,7 +561,8 @@ class Game{
     for(const a of this.herd.animals)if(a.visible){
       const d=dist(p,a)
       if(ready(a)){
-        if(!p.tower&&d<5.43+species[a.kind].radius*1.35)put(-15+d,'claim',a,a.state==='fallen'?'Trophäe sichern':'Probe nehmen und freilassen')
+        const s=species[a.kind],near=d<5.43+s.radius*1.35||s.aquatic&&hullGap(a,p.x,p.z)<1.9
+        if(!p.tower&&near)put(-15+d,'claim',a,a.state==='fallen'?'Trophäe sichern':'Probe nehmen und freilassen')
         collecting++;if(!tag||dist(p,tag)>d)tag=a
       }
       if(a.kind==='rex'&&!ready(a)&&a.state!=='released'&&a.state!=='dazed'){
@@ -572,7 +576,7 @@ class Game{
       if((a.state==='charge'||a.state==='stalk')&&d<attackRange){
         nearestAttack=a;attackRange=d
       }
-      if(d<47&&a.speed>.19){
+      if(d<47&&a.speed>.19&&!species[a.kind].aquatic){
         const beat=((this.t*(1.15+Math.min(3,a.speed*.33)))|0)
         if(a._lastBeat!==beat&&this.stompTime<=0&&species[a.kind].mass>900){
           this.stompTime=.19;this.sound.play('stomp',{animal:a,power:clamp(.19+a.speed*.104)})
@@ -687,7 +691,7 @@ class Game{
       this.observe(dt)
     }
     this.fx.update(dt,t,p,animals,this.dinos.all,menu?[]:this.herd.tracks,menu?0:this.ping,menu?-1:this.trace?.animalId)
-    this.debris.update(dt,p,this.quad.riding,t,menu)
+    this.debris.update(dt,p,this.quad.riding,t,menu,this.dinos.all)
     this.water.reflect(this.renderer,p,animals,this.dinos.all)
     const s=this.sight
     const focus=menu?14.6:s?Math.max(1,dist(pl,s)):26

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {Herd} from '../src/animals.js'
+import {Herd,aquaticPopulations} from '../src/animals.js'
 import {Explorer,makeSpace} from '../src/player.js'
 import {Rover} from '../src/vehicle.js'
 import {snapshot,restore} from '../src/save-world.js'
@@ -183,4 +183,45 @@ test('Invalid saves, stale rewards and death trigger fallback without altering t
   assert.equal(restore(b,null),false)
   assert.equal(restore(b,{}),false)
   assert.equal(digest(b),before)
+})
+
+test('The previous land-only world keeps active finds and timers, adding only water territories',()=>{
+  const g=game(829),[a,h]=g.herd.animals
+  hit(g,a,true);hit(g,h,true)
+  a._next=a.remaining=137
+  assert.ok(g.herd.claim(h))
+  g.hitMeta.delete(h.id)
+  g.trace=g.herd.tracks[0]
+  const old=save(g)
+  old.version=1
+  old.herd.animals.splice(-aquaticPopulations.length)
+  old.herd.attackAt.splice(-aquaticPopulations.length)
+  assert.equal(old.herd.animals.length,78)
+  const b=resume(old),upgraded=save(b)
+  assert.equal(upgraded.version,2)
+  assert.deepEqual(upgraded.herd.animals.slice(0,78),old.herd.animals)
+  assert.deepEqual(upgraded.herd.animals.slice(78).map(a=>a.kind),aquaticPopulations.map(p=>p[0]))
+  assert.deepEqual(upgraded.herd.tracks,old.herd.tracks)
+  assert.equal(b.trace.id,g.trace.id)
+  assert.equal(b.herd.animals[0].remaining,137)
+  assert.deepEqual(upgraded.hits,old.hits)
+  assert.deepEqual(save(resume(upgraded)),upgraded)
+})
+
+test('Unclaimed contact history is independent of play after capture or reload',()=>{
+  const g=game(731),a=g.herd.animals.at(-1)
+  hit(g,a,true)
+  const one={zone:'flipper',range:11,level:4,glance:false,start:[0,1.3,-1],end:[.2,1.25,-1],before:0,after:121,pose:btoa('A'.repeat(620))}
+  const two={...one,zone:'heart',range:8,start:[0,0,1],end:[.23,0,1],before:121,after:1000}
+  g.hitMeta.get(a.id).shots=[one,two]
+  const data=snapshot(g)
+  one.start[0]=23
+  assert.equal(data.hits[0].shots[0].start[0],0)
+  const b=resume(data)
+  assert.deepEqual(b.hitMeta.get(a.id).shots,data.hits[0].shots)
+  data.hits[0].shots[0].zone='unknown'
+  assert.equal(b.hitMeta.get(a.id).shots[0].zone,'flipper')
+  const fallback=resume(data)
+  assert.equal(fallback.hitMeta.get(a.id).shots,undefined)
+  assert.equal(fallback.herd.animals.at(-1).state,'fallen')
 })

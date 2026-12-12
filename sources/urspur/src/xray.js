@@ -63,7 +63,7 @@ export function createXray(scene,env={}){
   const contact=u.contact.value,dir=u.pathDir.value,centre=u.centre.value,star=u.star.value
   let captured=null,oldCamera=null,unit=1,radius=1,scale=1,arrival=1,hand=1,bend=0
   let stature=0,midHeight=0
-  function begin(d,impact,direction,origin){
+  function begin(d,impact,direction,origin,endpoint){
     end()
     const {mesh}=d
     const inside=internalCast(d)
@@ -84,7 +84,8 @@ export function createXray(scene,env={}){
     unit=u.unit.value=inside.unit
     contact.copy(impact).applyMatrix4(inverse)
     dir.copy(direction).transformDirection(inverse)
-    centre.copy(resonance(cast,contact,dir,unit))
+    if(endpoint)centre.fromArray(endpoint)
+    else centre.copy(resonance(cast,contact,dir,unit))
     const distance=contact.distanceTo(centre)
     radius=u.radius.value=clamp(.24*unit+.739*distance,.35*unit,.849*unit)
     const length=u.spindle.value=(d.kind==='raptor'||d.kind==='hypsi'?.117:.18)/scale

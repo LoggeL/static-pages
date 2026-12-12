@@ -3,13 +3,20 @@ import {ids,species} from './species.js'
 import {el,icon,brand} from './symbols.js'
 import {createDinosaur,dinosaurMaterial,pose} from './dinosaurs.js'
 import {gpu,loading,fail,fullscreen,portraits,cameraControl} from './platform.js'
-import {clamp,smooth,damp,fmt,v3,col,PI,TAU,sphereTexture} from './math.js'
+import {clamp,smooth,fmt,v3,col,PI,TAU,sphereTexture} from './math.js'
 import {createLens} from './lens.js'
 import {comparison} from './comparison.js'
 
 const motionList=[['idle','Ruhe',10],['eat','Fressen',8],['walk','Gehen',6],['run','Rennen',5],['call','Rufen',4],['attack','Angriff',3.65],['fall','Erlegt',4.25]]
+const swimLabels={walk:'Schwimmen',run:'Flucht'}
+const defaultView={
+  hypsi:{snout:.18,detail:2.29},
+  brachio:{angle:.324,tilt:.109},
+  plesio:{angle:.61,tilt:.451,snout:.28,detail:1.8},
+  mosa:{angle:.44,tilt:.29,snout:1.04,detail:5.7}
+}
 // Preserve the familiar number keys while automatically appending new species.
-const featured=['rex','tri','raptor','stego','brachio','spino','para']
+const featured=['rex','tri','raptor','stego','brachio','spino','para','hypsi','plesio','mosa']
 const order=[...new Set([...featured,...ids])].filter(id=>ids.includes(id))
 const hint={
   hypsi:'Achte auf den schlanken Schwanz. Beim Beschleunigen gleicht er die schnellen Schritte auf den Hinterbeinen aus.',
@@ -19,7 +26,9 @@ const hint={
   para:'Beim Rufen hebt der Parasaurolophus den Kopf. Von der Seite siehst du die Form des langen Knochenkamms.',
   stego:'Der Stegosaurus dreht dem Gegner die Flanke zu und holt mit dem stacheligen Schwanz weit aus.',
   brachio:'Die Halsgelenke bewegen sich nacheinander. Achte beim Gehen darauf, wie sich das Gewicht zwischen den vier Füßen verlagert.',
-  spino:'In der Seitenansicht erkennst du die einzelnen Rippen des Rückensegels. Beim Angriff schnellt der lange Kiefer vor.'
+  spino:'In der Seitenansicht erkennst du die einzelnen Rippen des Rückensegels. Beim Angriff schnellt der lange Kiefer vor.',
+  plesio:'Schau von oben auf die vier Flossen. Die vorderen schlagen etwas früher als die hinteren.',
+  mosa:'Die Schwanzflosse schlägt seitlich aus. Achte beim Beschleunigen darauf, wie die Bewegung den ganzen Schwanz erfasst.'
 }
 const joints={
   torso:'Rumpf',neck:'Halsansatz',cervical:'Hals',hyCervix:'Hals',head:'Kopf',jaw:'Unterkiefer',
@@ -28,13 +37,16 @@ const joints={
   hand:'Hand',fingers:'Finger',sickle:'Sichelkralle',eye:'Auge',stegoEye:'Auge',gaze:'Blick',iris:'Iris',
   rim:'Unterlid',lower:'Unterlid',lid:'Oberlid',naris:'Nasenloch',nostril:'Nasenloch',stegoNose:'Nasenloch',
   gular:'Kehlhaut',throat:'Kehle',ribs:'Brustkorb',stegoRibs:'Brustkorb',chest:'Brustkorb',hyBreath:'Brustkorb',
-  lungs:'Brustkorb',tongue:'Zunge',tongueTip:'Zungenspitze',hyTongue:'Zunge',upperLid:'Oberlid',lowerLid:'Unterlid'
+  lungs:'Brustkorb',tongue:'Zunge',tongueTip:'Zungenspitze',hyTongue:'Zunge',upperLid:'Oberlid',lowerLid:'Unterlid',
+  mosaChest:'Brustkorb',mosaThroat:'Kehle',mosaFluke:'Schwanzflosse',mosaLower:'Untere Flossenspitze',mosaUpper:'Obere Flossenspitze'
 }
-function jointLabel(name){
+function jointLabel(name,aquatic){
   const leg=/^([bf])([lr])(hip|knee|ankle|toes|digit(\d))$/.exec(name)
   if(leg){
     const front=leg[1]==='f'
-    const part={hip:front?'Schulter':'Hüfte',knee:front?'Ellenbogen':'Knie',ankle:front?'Handgelenk':'Fußgelenk',toes:front?'Finger':'Zehen'}
+    const part=aquatic?
+      {hip:'Flossenansatz',knee:'Flossengelenk',ankle:'Flossenblatt',toes:'Flossenspitze'}:
+      {hip:front?'Schulter':'Hüfte',knee:front?'Ellenbogen':'Knie',ankle:front?'Handgelenk':'Fußgelenk',toes:front?'Finger':'Zehen'}
     return [part[leg[3]]||'Zehe '+(Number(leg[4])+1),(front?'Vorne ':'Hinten ')+(leg[2]==='l'?'links':'rechts')]
   }
   if(/^cervical\d+$/.test(name))return ['Halsgelenk '+name.slice(8),'Hals']
@@ -48,7 +60,7 @@ let kind=order.includes(urlKind)?urlKind:order[0]
 el('app').innerHTML=`
 <header>${brand}<div class="rule"></div>
 <nav id="views" aria-label="Ansicht">
-  <button id="solo" aria-controls="gallery" aria-pressed="true">${icon('orbit')}<span><span class="longTitle">Dinosaurier in </span>3D</span></button>
+  <button id="solo" aria-controls="gallery" aria-pressed="true">${icon('orbit')}<span><span class="longTitle">Arten in </span>3D</span></button>
   <button id="compare" aria-controls="comparison" aria-pressed="false">
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20v12H2zM6 6v5m4-5v3m4-3v5m4-5v3"/></svg>
     <span>Größenvergleich</span>
@@ -63,7 +75,7 @@ el('app').innerHTML=`
   </div>
 </section>
 <div id="gallery">
-  <nav id="collection" aria-label="Dinosaurier">
+  <nav id="collection" aria-label="Dinosaurier und Meeresreptilien">
     <div class="caption"><small>Arten</small><span>${String(order.length).padStart(2,'0')}</span></div>
     <div id="list">${order.map((id,i)=>`<button data-id="${id}" title="${species[id].name}"><span class="silhouette"><img alt="" id="thumb-${id}"/></span><span>${species[id].short}</span></button>`).join('')}</div>
   </nav>
@@ -76,8 +88,8 @@ el('app').innerHTML=`
         <div id="subheading"></div>
       </div>
       <div class="top-tools">
-        <button id="skeleton" title="Gelenke einblenden">${icon('rig')}<span>Rig</span></button>
-        <button id="rare" title="Helle Variante">${icon('skin')}<span>Selten</span></button>
+        <button id="skeleton" title="Gelenke einblenden" aria-label="Gelenke anzeigen" aria-pressed="false">${icon('rig')}<span>Rig</span></button>
+        <button id="rare" title="Helle Variante" aria-label="Helle Variante" aria-pressed="false">${icon('skin')}<span>Selten</span></button>
         ${button('photo','camera','Aktuelle Ansicht als PNG speichern')}
       </div>
       <div id="tools">
@@ -116,13 +128,14 @@ async function init(){
   const soft=new T.DirectionalLight(0xffbf94,.64);soft.position.set(3.2,3.8,-7.2)
   scene.add(key,key.target,rim,hemi,soft)
   scene.background=col(0x1e3338)
-  const stageU={radius:{value:10},centre:{value:v3()}}
+  const stageU={radius:{value:10},centre:{value:v3()},underwater:{value:false},clock:env.time}
   const floor=new T.Mesh(new T.PlaneGeometry(450,450).rotateX(-PI*.5),new T.MeshStandardMaterial({roughness:.7,metalness:.05,color:0x2d3e40}))
   floor.receiveShadow=true
   floor.material.onBeforeCompile=shader=>{
     shader.uniforms.unit=stageU.radius;shader.uniforms.center3=stageU.centre
+    shader.uniforms.underwater=stageU.underwater;shader.uniforms.studioClock=stageU.clock
     shader.vertexShader='varying vec3 vStage;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStage=position;')
-    shader.fragmentShader='varying vec3 vStage; uniform float unit; uniform vec3 center3;\n'+shader.fragmentShader
+    shader.fragmentShader='varying vec3 vStage; uniform float unit,studioClock; uniform bool underwater; uniform vec3 center3;\n'+shader.fragmentShader
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec2 uv=(vStage.xz-center3.xz)/unit;
       float radius=length(uv);
@@ -133,15 +146,36 @@ async function init(){
       float jitter=fract(sin(dot(floor(vStage.xz*177.),vec2(12.58,4.28)))*3489.834)-.5;
       vec3 dark=vec3(.006,.021,.023);
       outgoingLight*=.95+.13*grid+.034*jitter;
+      if(underwater){
+        // Bright folds where the projected wave field compresses the light.
+        // The studio clock also stops when pausing or scrubbing the pose.
+        float t=studioClock*.47;
+        vec2 p=uv*36.;
+        p+=.77*vec2(sin(.68*p.y+t)+.7*cos(.59*p.x-.29*p.y-t),
+                    cos(.51*p.x-t)+.6*sin(.62*p.y+.34*p.x+t));
+        vec3 w=cos(vec3(p.x+.41*t,p.y-.58*t,.74*(p.x-p.y)+.79*t));
+        w+=.16*cos(1.68*vec3(p.y-p.x,p.y+p.x,1.3*p.x+.47*p.y)-t);
+        float d=abs((1.-w.x-.41*w.z)*(1.-w.y-.41*w.z)-.1681*w.z*w.z);
+        float blur=min(1.,fwidth(d));
+        float caustic=(1.-smoothstep(.0,.21+.38*blur,d))/(1.+1.8*blur);
+        outgoingLight*=vec3(.33,.74,.92)*(.78+.46*caustic+.056*(w.x+w.y));
+        dark=vec3(.003,.026,.037);
+      }
       outgoingLight=mix(outgoingLight,dark,smoothstep(.22,1.16,radius));
       outgoingLight+=vec3(.16,.196,.183)*(.73*stripe+.34*mark);
       #include <opaque_fragment>
     `)
   }
   scene.add(floor)
-  const dome=new T.Mesh(new T.SphereGeometry(160,28,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
+  const dome=new T.Mesh(new T.SphereGeometry(160,28,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{underwater:stageU.underwater},
     vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 vP; void main(){vec3 dir=normalize(vP);float e=smoothstep(.0,.46,dir.y);gl_FragColor=vec4(mix(vec3(.006,.021,.023),vec3(.002,.006,.009),e),1.);}`}))
+    fragmentShader:`varying vec3 vP; uniform bool underwater;
+    void main(){
+      vec3 dir=normalize(vP);float e=smoothstep(.0,.46,dir.y);
+      vec3 light=underwater ? mix(vec3(.003,.026,.037),vec3(.007,.062,.082),e)
+                            : mix(vec3(.006,.021,.023),vec3(.002,.006,.009),e);
+      gl_FragColor=vec4(light,1.);
+    }`}))
   scene.add(dome)
   const disc=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI*.5),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.83,map:sphereTexture(1.6),depthWrite:false}))
   scene.add(disc)
@@ -154,7 +188,7 @@ async function init(){
     if(index===joint)return
     joint=index
     if(joint<0){tip.hidden=true;return}
-    const [label,part]=jointLabel(d.mesh.skeleton.bones[joint].name)
+    const [label,part]=jointLabel(d.mesh.skeleton.bones[joint].name,d.spec.aquatic)
     tip.firstElementChild.textContent=label+(part?' · '+part:'')
   }
   function projectJoint(index){
@@ -207,12 +241,14 @@ async function init(){
   }
   el('solo').onclick=()=>view(false)
   el('compare').onclick=()=>view(true)
+  const tabs=[...document.querySelectorAll('[data-move]')]
   function changePose(id){
     move=motionList.findIndex(e=>e[0]===id);t=0;seek=true;bodyClock=0
     run=true;el('play').innerHTML=icon('pause')
     el('fallSide').hidden=id!=='fall'
-    for(const b of document.querySelectorAll('[data-move]')){
+    for(const b of tabs){
       b.classList.toggle('on',b.dataset.move===id)
+      b.setAttribute('aria-pressed',String(b.dataset.move===id))
       if(b.dataset.move===id)b.scrollIntoView({block:'nearest',inline:'nearest'})
     }
   }
@@ -222,7 +258,7 @@ async function init(){
     else seek=true
   }
   function home(){
-    zoom=1;axis=kind==='brachio'?.324:.533;vertical=kind==='brachio'?.109:.155;pan.set(0,0,0)
+    zoom=1;axis=defaultView[kind]?.angle??.533;vertical=defaultView[kind]?.tilt??.155;pan.set(0,0,0)
     head=false;el('head').classList.remove('on')
   }
   function select(id,keep=false){
@@ -232,6 +268,7 @@ async function init(){
       if(rig)el('skeleton').click()
       rare=spin=false
       el('rare').classList.remove('on')
+      el('rare').setAttribute('aria-pressed','false')
       el('orbit').classList.remove('on')
     }
     if(d){
@@ -247,9 +284,16 @@ async function init(){
     const size=geo.boundingBox.getSize(v3()).multiplyScalar(spec.size)
     R=size.z;H=size.y
     ctr=geo.boundingBox.getCenter(v3()).multiplyScalar(spec.size)
-    ctr.x=0;ctr.y=H*.49
+    ctr.x=0
+    if(!spec.aquatic)ctr.y=H*.49
+    if(kind==='mosa')ctr.z+=R*.041
     stageU.radius.value=R;stageU.centre.value.copy(ctr)
-    disc.scale.set(size.x*2.28,1,R*.844);disc.position.set(0,.01,0)
+    stageU.underwater.value=!!spec.aquatic
+    // Let the whole span of a rolled flipper clear the floor.
+    floor.position.y=spec.aquatic?-Math.max(.4*H,size.x*.52-spec.hind[1]+.23):0
+    rim.color.setHex(spec.aquatic?0x94f3ff:0xbde9ff)
+    disc.material.opacity=spec.aquatic?.38:.83
+    disc.scale.set(size.x*2.28,1,R*.844);disc.position.set(0,floor.position.y+.01,0)
     key.position.set(R*1.35,R*1.434,R*.813)
     key.target.position.set(0,H*.437,ctr.z)
     const s=R*.78
@@ -271,11 +315,16 @@ async function init(){
     lines.frustumCulled=false;lines.renderOrder=9;lines.visible=rig;scene.add(lines)
     el('type').textContent=spec.type+'   /   '+String(order.indexOf(id)+1).padStart(2,'0')
     document.querySelector('h1').textContent=spec.name
+    canvas.setAttribute('aria-label','Drehbares 3D-Modell von '+spec.name)
     el('subheading').textContent=spec.range
     el('spec').textContent=fmt(geo.index.count/3)+' Dreiecke   ·   '+d.mesh.skeleton.bones.length+' Gelenke'
     el('spec').title=hint[id]||spec.tip||''
+    for(const [i,b] of tabs.entries()){
+      b.textContent=spec.aquatic&&swimLabels[b.dataset.move]||motionList[i][1]
+    }
     for(const b of document.querySelectorAll('[data-id]')){
       b.classList.toggle('on',b.dataset.id===id)
+      b.setAttribute('aria-pressed',String(b.dataset.id===id))
       if(b.dataset.id===id)b.scrollIntoView({block:'nearest',inline:'nearest'})
     }
     if(!keep){home();changePose('idle')}
@@ -353,9 +402,13 @@ async function init(){
     target.copy(ctr)
     const settle=move===6?smooth(.84,1.86,t):0
     if(head){
-      d.rig.head.getWorldPosition(target)
-      target.z+=(kind==='hypsi'?.18:.43)*s.size
-    }else if(settle){
+      const snout=defaultView[kind]?.snout??.43
+      if(s.aquatic)d.rig.head.localToWorld(target.set(0,0,snout))
+      else{
+        d.rig.head.getWorldPosition(target)
+        target.z+=snout*s.size
+      }
+    }else if(settle&&!s.aquatic){
       // Follow the centre of mass to keep a falling animal in frame.
       d.rig.torso.getWorldPosition(output)
       target.x+=output.x*settle*.7
@@ -367,13 +420,26 @@ async function init(){
     const wideAttack=move===5&&['brachio','stego','para'].includes(kind)
     const framing=jump?1.27:wideAttack?1.19:kind==='brachio'&&move===4?1.16:
       move===6?1.08+settle*.042:move===4||move===5?1.065:1
-    const detail=(kind==='hypsi'?2.29:4.75)*s.size*Math.max(1,.78/camera.aspect)
-    const length=(head?detail:z*framing)/zoom
+    const detail=(defaultView[kind]?.detail??4.75)*s.size*Math.max(1,.78/camera.aspect)
+    const swim=s.aquatic&&!head,compact=canvas.clientWidth<540&&canvas.clientHeight>canvas.clientWidth*.68
+    // The plesiosaur extends its neck beyond the standing profile when
+    // dashing or dipping for food. Leave space below the head on a dive.
+    const clearance=!swim?1:compact?1.09:kind==='plesio'?1.065:1
+    const length=(head?detail:z*framing*clearance)/zoom
     scale=length*2*tangent/canvas.clientHeight
-    const lift=head?0:Math.min(H*.15,length*tangent*.087)
+    if(swim&&compact){
+      // Leave room for the vertical controls beside the full fin span.
+      center.x+=Math.sin(axis)*scale*10
+      center.z-=Math.cos(axis)*scale*10
+    }
+    let lift=head?0:Math.min(H*.15,length*tangent*.087)
+    if(swim){
+      lift=move===4?H*.167:0
+      if(kind==='plesio'&&move>=1&&move<=3)lift=-H*(move===1?.165:.118)
+    }
     center.y+=lift+(!head&&jump?s.size*.59:0)
     camera.position.set(Math.cos(axis)*Math.cos(vertical),Math.sin(vertical),Math.sin(axis)*Math.cos(vertical)).multiplyScalar(length).add(center)
-    camera.position.y=Math.max(camera.position.y,.069)
+    camera.position.y=Math.max(camera.position.y,floor.position.y+.069)
     camera.lookAt(center);camera.updateMatrixWorld()
     showJoint()
     dome.position.copy(camera.position)
@@ -430,10 +496,11 @@ async function init(){
   canvas.ondblclick=()=>el('head').click()
   el('skeleton').onclick=()=>{
     rig=!rig;dots.visible=lines.visible=helper.visible=rig;el('skeleton').classList.toggle('on',rig)
+    el('skeleton').setAttribute('aria-pressed',String(rig))
     chooseJoint(-1);el('stage').classList.toggle('showRig',rig)
     material.transparent=rig;material.opacity=rig?.52:1;material.needsUpdate=true
   }
-  el('rare').onclick=()=>{rare=!rare;el('rare').classList.toggle('on',rare);select(kind,true)}
+  el('rare').onclick=()=>{rare=!rare;el('rare').classList.toggle('on',rare);el('rare').setAttribute('aria-pressed',String(rare));select(kind,true)}
   el('play').onclick=()=>{run=!run;el('play').innerHTML=icon(run?'pause':'play')}
   el('scrub').oninput=e=>{if(run)el('play').click();t=e.target.value*.001*motionList[move][2];seek=true}
   el('full').onclick=fullscreen
@@ -442,8 +509,11 @@ async function init(){
   el('zoomIn').onclick=()=>zoomBy(1.26);el('zoomOut').onclick=()=>zoomBy(.797)
   el('photo').onclick=()=>{tick(0);cameraControl(canvas,'Urspur-'+species[kind].short)}
   el('home').onclick=home
-  for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>select(b.dataset.id)
-  for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>changePose(b.dataset.move)
+  for(const [i,b] of document.querySelectorAll('[data-id]').entries()){
+    b.onclick=()=>select(b.dataset.id)
+    if(i<10)b.setAttribute('aria-keyshortcuts',String((i+1)%10))
+  }
+  for(const b of tabs)b.onclick=()=>changePose(b.dataset.move)
   window.onkeydown=e=>{
     if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return
     const code=e.code

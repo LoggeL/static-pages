@@ -8,7 +8,9 @@ import * as rex from './dino/rex.js'
 import * as brachio from './dino/brachio.js'
 import * as spino from './dino/spino.js'
 import * as hypsi from './dino/hypsi.js'
-const designs={tri,para,stego,raptor,rex,brachio,spino,hypsi}
+import * as plesio from './dino/plesio.js'
+import * as mosa from './dino/mosa.js'
+const designs={tri,para,stego,raptor,rex,brachio,spino,hypsi,plesio,mosa}
 import * as T from 'three'
 import {col,hexMix,smooth,mix,clamp,TAU,rand,noise,PI,damp} from './math.js'
 import {species} from './species.js'
@@ -321,9 +323,31 @@ function plant(limb,rig,phase,weight,run,bob,deltaY,down){
   rig[key+'toes'].rotation.x=ankle-c+lift*weight*.56
 }
 export function pose(d,a,time,dt,preview=false){
+  if(d.spec.aquatic)return swimPose(d,a,time,dt,preview)
   if(a.state==='fallen')return ragdoll(d,a,time,dt,preview,poseSkeleton)
   releaseRagdoll(d)
   poseSkeleton(d,a,time,dt,preview)
+}
+// Swimmers pivot about their centre of buoyancy. Rolling a whole rig about
+// the model origin would throw the animal sideways and down through the lake.
+function swimPose(d,a,time,dt,preview){
+  const {mesh,spec:S,rig:r}=d,sz=S.size*a.size
+  const fallen=a.state==='fallen',tired=fallen||a.state==='dazed'||a.state==='stasis'
+  const seed=time*.97+a.id*2.813,rate=clamp(a.speed/(S.speed*a.size))
+  d.walk=damp(d.walk,smooth(.01,.46,rate),7,dt)
+  d.down=fallen?smooth(.012,1.05,a.age):damp(d.down,tired?1:0,4.4,dt)
+  d.grazing=damp(d.grazing,a.state==='graze'?1:0,2,dt)
+  d.phase=(d.phase+dt*(.24+rate*1.12)*(1-.94*d.down))%1
+  const dir=a.fall?Math.sign(a.fall.dx*Math.cos(a.yaw)-a.fall.dz*Math.sin(a.yaw))||1:1
+  const roll=fallen?-dir*smooth(0,1.37,a.age)*(1.36+.29*Math.sin(a.age*4.74)*Math.exp(-a.age*.76)):0
+  const wave=preview?0:.029*Math.sin(seed*1.91)+.018*Math.cos(seed*2.63)
+  const H=S.hind[1]*sz,off=H*Math.sin(roll)
+  mesh.position.set(a.x+Math.cos(a.yaw)*off,a.y+wave+H*(1-Math.cos(roll))+(fallen?.047*d.down:0),a.z-Math.sin(a.yaw)*off)
+  mesh.rotation.set(wave*.34,a.yaw,roll+wave*.69,'YXZ')
+  mesh.scale.setScalar(sz)
+  r.torso.position.set(0,S.hind[1],0)
+  for(const name of ['torso','neck','head','jaw','tail','tip','end'])r[name].rotation.set(0,0,0)
+  designs[d.kind].animate(d,a,time,dt,preview)
 }
 function poseSkeleton(d,a,time,dt,preview=false){
   const {mesh,rig:r,limbs,kind}=d,S=d.spec,factor=S.size*a.size
@@ -405,7 +429,7 @@ export function dinosaurScene(scene,env){
       if(a.visible===false||a.state==='hidden'){if(d)d.mesh.visible=false;continue}
       if(d&&(d.kind!==a.kind||d.rare!==!!a.rare)){scene.remove(d.mesh);d.mesh.skeleton.dispose();all.delete(a.id);d=null}
       bounds.center.set(a.x,a.y+S.view*a.size,a.z)
-      bounds.radius=S.view*(a.kind==='brachio'?3.39:3.1)*a.size
+      bounds.radius=(S.aquatic?S.view*5.7:S.view*(a.kind==='brachio'?3.39:3.1))*a.size
       if(r2>Math.min(495,229+S.view*59)**2||r2>225&&!frustum.intersectsSphere(bounds)){
         if(d)d.mesh.visible=false
         continue
@@ -421,17 +445,24 @@ export function dinosaurScene(scene,env){
     }
   }
   function trace(origin,dir,limit=220){
-    raycaster.set(origin,dir);raycaster.far=limit
+    // Keep both faces of the intersected skin, including the far side of
+    // swimmers, but only accept a first contact in front of water or terrain.
+    raycaster.set(origin,dir);raycaster.far=limit+25
     let nearest=null
     for(const d of all.values()){
       if(!d.mesh.visible)continue
       const a=d.a,S=species[a.kind],r=S.view*a.size
-      bounds.center.set(a.x,a.y+r,a.z);bounds.radius=r*3.18
+      bounds.center.set(a.x,a.y+r,a.z);bounds.radius=r*(S.aquatic?5.7:3.39)
       if(!raycaster.ray.intersectsSphere(bounds))continue
       d.mesh.updateMatrixWorld(true)
-      const hits=raycaster.intersectObject(d.mesh,false)
-      if(hits.length&&(!nearest||hits[0].distance<nearest.distance)){
-        nearest={animal:a,point:hits[0].point,distance:hits[0].distance}
+      const {material}=d.mesh,side=material.side
+      let hits
+      try{
+        material.side=T.DoubleSide
+        hits=raycaster.intersectObject(d.mesh,false)
+      }finally{material.side=side}
+      if(hits.length&&hits[0].distance<=limit&&(!nearest||hits[0].distance<nearest.distance)){
+        nearest={animal:a,point:hits[0].point,distance:hits[0].distance,contact:hits[0],hits,model:d}
       }
     }
     return nearest

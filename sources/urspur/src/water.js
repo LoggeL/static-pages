@@ -84,7 +84,7 @@ const fragmentShader=swell+`
   uniform mat4 mirrorMat;
   uniform float uDay,refl;
   uniform vec3 uSun,uHaze,uZenith;
-  uniform vec4 wake[6],actors[3],feet[8];
+  uniform vec4 wake[6],actors[3],swim[3],feet[8];
   uniform vec2 facing[3];
   uniform int actorCount,footCount;
   varying vec3 vSurface;
@@ -125,23 +125,73 @@ const fragmentShader=swell+`
       if(i>=actorCount)break;
       vec4 body=actors[i];
       vec2 q=(p-body.xy)/body.z;
-      float along=dot(q,facing[i]);
-      float r2=max(.0,dot(q,q)-.75*along*along);
-      occlusion=max(occlusion,body.w*(1.-smoothstep(.0,3.8,r2)));
+      vec2 axis=facing[i],across=vec2(axis.y,-axis.x);
+      float along=dot(q,axis);
+      vec4 keel=swim[i];
+      if(keel.x<=0.){
+        float r2=max(.0,dot(q,q)-.75*along*along);
+        occlusion=max(occlusion,body.w*(1.-smoothstep(.0,3.8,r2)));
+        continue;
+      }
+      if(dot(q,q)>484.||level<.016)continue;
+      // The moving waterline hugs the shoulders. Its capillary waves
+      // are still visible when the only motion is the animal breathing.
+      float side=dot(q,across),span=keel.x,pace=keel.y;
+      float hull=length(vec2(side,along/span));
+      float splash=.45*(h-.51)+.14*(flecks.g-.5)+.055*chop;
+      float rim=hull-.98+splash;
+      float lift=sin(14.*rim-uClock*4.85+1.6*h);
+      float collar=1.-smoothstep(.05,.46,abs(rim-.05));
+      float press=.59+.41*smoothstep(-span,.71*span,along);
+      float amp=(.056+.146*pace)*press*(1.-smoothstep(.02,1.15,abs(rim)));
+      vec2 radial=across*side+axis*along/(span*span);
+      slope+=radial/max(.08,length(radial))*amp*(lift+.61*collar);
+      occlusion=max(occlusion,body.w*(1.-smoothstep(.71,1.53,hull)));
+      float wash=collar*(.18+1.02*pace)*press*(.33+.67*bubbles);
+      // The previous path of the animal keeps the stern wake pointing
+      // along the water it crossed, rather than rotating with the snout.
+      if(pace>.015){
+        float reach=length(keel.zw);
+        vec2 trail=keel.zw/max(.1,reach);
+        float fade=smoothstep(.04,1.7,reach);
+        float turn=fade*smoothstep(-.4,6.,-along);
+        vec2 aft=mix(-axis,trail,turn);
+        aft/=max(.1,length(aft));
+        float s=dot(q,aft)+span*.5;
+        vec2 edge=vec2(-aft.y,aft.x);
+        float crossWake=dot(q,edge);
+        float lengthWake=3.+1.53*reach;
+        float crestGain=pace*smoothstep(-1.,1.4,s)*(1.-smoothstep(.21*lengthWake,lengthWake,s));
+        float surge=sin(1.81*s-uClock*3.86+1.62*crossWake+3.9*h);
+        float gap=abs(crossWake)-.716-.31*s+splash*2.+.17*surge;
+        float vPhase=7.6*gap+.84*s-2.23*uClock+1.33*h;
+        float ridge=1.-smoothstep(.03,.57+.043*max(.0,s),abs(gap));
+        float ripples=1.-smoothstep(.0,2.57,abs(gap+.74));
+        slope+=(edge*sign(crossWake)-aft*.31)*crestGain*(ridge*.12+.104*ripples*sin(vPhase));
+        // Fine bubbles in turbulent water behind the paddles, brightest
+        // on the crests. Use existing weather noise, without texture taps.
+        float churn=(1.-smoothstep(.1,1.38,abs(crossWake+.26*surge)-.094*s))*bubbles;
+        float foam=(.18+.53*bubbles)*ridge+(.23+.2*surge)*churn;
+        wash=max(wash,crestGain*foam*(.72+.28*sin(vPhase)));
+        slope+=(fine*.168*churn+.087*surge*aft*ripples)*crestGain;
+      }
+      spindrift=max(spindrift,wash*smoothstep(.03,.56,level));
+      detail=max(detail,.72*smoothstep(.08,.72,wash));
     }
     for(int i=0;i<8;i++){
       if(i>=footCount)break;
       vec4 foot=feet[i];
       vec2 q=p-foot.xy;
       float r=length(q);
-      float u=r-foot.z;
+      float u=r-abs(foot.z);
       if(u<2.1){
         float rim=u+.25*(h-.51)+.058*(flecks.g-.5);
         float rip=sin(rim*16.-uClock*6.6);
         float k=(1.-smoothstep(.0,2.1,u))*foot.w;
         slope+=(q/max(.03,r))*rip*k*.066*detail;
         spindrift=max(spindrift,k*(1.-smoothstep(.007,.158,abs(rim-.04)))*(.36+.35*rip)*(.32+.68*bubbles));
-        occlusion=max(occlusion,.68*(1.-smoothstep(.0,.48+foot.z,abs(u))));
+        float shade=foot.z<0.?.31*foot.w:.68;
+        occlusion=max(occlusion,shade*(1.-smoothstep(.0,.48+abs(foot.z),abs(u))));
       }
     }
     // Wave packets remain at their world-space origin as the swimmer moves.
@@ -239,8 +289,39 @@ const fragmentShader=swell+`
 `
 
 const vecs=n=>Array.from({length:n},()=>new T.Vector4(0,0,0,0))
-function disturbances(uniforms){
+function disturbances(uniforms,splash){
   const pulses=uniforms.wake.value,feet=uniforms.feet.value,bodies=uniforms.actors.value,faces=uniforms.facing.value
+  const trails=new WeakMap(),swim=uniforms.swim.value
+  const paddles=['flankle','frankle'],fluke=['mosaFluke']
+  function swimmer(i,a,d,t){
+    const large=d.spec.waterline>.8,width=a.size*(large?.932:.76)
+    const dir=faces[i],shift=a.size*(large?.14:-.146)
+    bodies[i].set(a.x+shift*dir.x,a.z+shift*dir.y,width,.54)
+    let tail=trails.get(a)
+    // Exponentially weighted past positions approximate a short track,
+    // without storing a trail of points or an extra render target.
+    if(!tail||t<tail.t||t-tail.t>.45||tail.generation!==a.generation){
+      tail={x:a.x,z:a.z,t,generation:a.generation,fallen:false,sip:-10}
+      trails.set(a,tail)
+    }
+    const ahead=1-Math.exp(-(t-tail.t)*1.21)
+    tail.x+=ahead*(a.x-tail.x);tail.z+=ahead*(a.z-tail.z);tail.t=t
+    const dx=(tail.x-a.x)/width,dz=(tail.z-a.z)/width
+    const motion=Math.max(.65*Math.hypot(dx,dz),a.speed||0)
+    swim[i].set(large?4.41:1.98,smooth(.05,large?8.8:6.1,motion)**.64,dx,dz)
+    if(a.state==='fallen'&&!tail.fallen&&a.age>.32){
+      tail.fallen=true
+      if(a.age<.8)splash(a.x,a.z,large?1.52:1.17,width)
+    }
+    // Sample a point near the tip of the moving lower jaw. A feeding dip
+    // or a sudden strike can disturb the lake well ahead of the chest.
+    lo.set(0,0,large?1.86:.54).applyMatrix4(d.rig.jaw.matrixWorld)
+    if(lo.y<0&&tail.jaw>=0&&t-tail.sip>1.18&&a.state!=='fallen'){
+      tail.sip=t
+      splash(lo.x,lo.z,a.strike>.1?.89:.39,large?.32:.126)
+    }
+    tail.jaw=lo.y
+  }
   let next=0,wet=false,last=-10,lastX=0,lastZ=0,lastT=-1
   const nearby=[],lo=v3(),hi=v3()
   return (t,p,animals,rigs)=>{
@@ -272,9 +353,23 @@ function disturbances(uniforms){
       const a=nearby[i],d=rigs?.get(a.id)
       bodies[i].set(a.x,a.z,a.radius||1,.54*smooth(.28,-.38,a.y))
       faces[i].set(Math.sin(a.yaw),Math.cos(a.yaw))
+      swim[i].x=0
       if(!d)continue
       speed=Math.max(speed,a.state==='fallen'&&a.age<1.26?4:a.speed||0)
       d.mesh.updateMatrixWorld(true)
+      if(d.spec?.aquatic){
+        swimmer(i,a,d,t)
+        // A paddle only stirs the surface as the animated blade crosses it.
+        // A negative radius marks a thin fin, with less shadow than a leg.
+        for(const name of d.rig.mosaFluke?fluke:paddles){
+          if(!d.rig[name]||f>=feet.length)continue
+          lo.setFromMatrixPosition(d.rig[name].matrixWorld)
+          const fin=name==='mosaFluke'
+          const touch=smooth(fin?.89:.28,.04,Math.abs(lo.y)/a.size)
+          if(touch>0)feet[f++].set(lo.x,lo.z,-a.size*(fin?.34:.24),touch*(.29+swim[i].y))
+        }
+        continue
+      }
       for(const l of d.limbs){
         if(f>=feet.length)break
         const bone=key=>d.rig[l.prefix+key].matrixWorld
@@ -320,11 +415,11 @@ export function createWater(scene,env){
   target.texture.name='Bernsteinsee'
   const uniforms={...env.uni,mirrorTex:{value:target.texture},mirrorMat:{value:project},refl:{value:0},
     impactRadius:{value:new Float32Array(4)},impacts:{value:vecs(4)},wake:{value:vecs(6)},actors:{value:vecs(3)},feet:{value:vecs(8)},facing:{value:Array.from({length:3},()=>new T.Vector2())},
-    actorCount:{value:0},footCount:{value:0}}
+    swim:{value:vecs(3)},actorCount:{value:0},footCount:{value:0}}
   const {geometry,bounds}=basin()
   const lake=new T.Mesh(geometry,new T.ShaderMaterial({uniforms,transparent:true,depthWrite:true,vertexShader,fragmentShader}))
   lake.name='Bernsteinsee';lake.renderOrder=-15;scene.add(lake)
-  const disturb=disturbances(uniforms)
+  const disturb=disturbances(uniforms,splash)
   const frustum=new T.Frustum(),vp=new T.Matrix4(),visible=box=>frustum.intersectsBox(box)
   let lastTime=-44,prevFov=0,prevQuality=-1,prevAspect=0,nextImpact=0
   function splash(x,z,strength=1,radius=0){

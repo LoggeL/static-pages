@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {MeshStandardMaterial,Vector3} from 'three'
 import {createDinosaur,pose} from '../src/dinosaurs.js'
 import {height} from '../src/terrain.js'
-import {ids} from '../src/species.js'
+import {ids,species} from '../src/species.js'
 
 const point=()=>new Vector3()
 const position=b=>b.getWorldPosition(point())
@@ -42,8 +42,8 @@ function orientation(d){
   return point().set(0,1,0).applyQuaternion(d.mesh.quaternion)
 }
 
-test('All species preserve the live rig at impact, settle on their side and sleep',()=>{
-  for(const [i,kind] of ids.entries()){
+test('Land species preserve the live rig at impact, settle on their side and sleep',()=>{
+  for(const [i,kind] of ids.filter(id=>!species[id].aquatic).entries()){
     const dir=i%2?1:-1
     const {d,tick}=setup(kind,{dir})
     const joints=['head','torso','tail','tip','end','brhip','bltoes']

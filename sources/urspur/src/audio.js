@@ -8,6 +8,7 @@ const tune=(param,value,time,smooth=.044)=>param.setTargetAtTime(value,time,smoo
 // Relative mass, footfall rate and acoustic radius in metres.
 const voices={
   brachio:[1.29,.75,45],rex:[1.34,.83,41],spino:[1.17,.9,36],
+  plesio:[.76,1.15,32],mosa:[1.16,.85,42],
   tri:[1,1,29],para:[.78,1.12,26],stego:[.97,1.01,28],raptor:[.43,1.73,15],hypsi:[.35,1.95,19]
 }
 const score=[
@@ -133,7 +134,7 @@ export class Soundscape{
     // Warm up the nearest voices and the costliest cinematic sample in idle
     // slots. A busy renderer can still create each sound on first use.
     if(globalThis.requestIdleCallback && c.close){
-      const queue=['hypsi','tri','brachio','para','rex']
+      const queue=['hypsi','tri','brachio','para','rex','plesio','mosa']
       const warm=deadline=>{
         if(this.ctx!==c || deadline.timeRemaining()<11) return
         const kind=queue.shift()
@@ -347,21 +348,40 @@ export class Soundscape{
     this._tone(out,f*3.71,f*3.62,length*.38,vol*.13,delay+.006)
   }
   _crystal(){
-    const out=this.film
+    // Keep the crystal in front of the slow-motion mix. The tail has no
+    // feedback loop, so another shot cannot build up a continuous rumble.
+    const out=this._gain(1.23,this.film)
     this.charge=0
     tune(this.chargeGain.gain,0,this.ctx.currentTime,.015)
-    this._tone(out,187,39,.384,.219,0,'sine',.003,.34)
-    this._tone(out,354,62,.227,.12,.002,'triangle')
-    this._air(out,4070,515,.83,.25,.237,.004,.002)
-    this._air(out,523,190,.81,.41,.27,.005,.006)
+    this._tone(out,187,39,.384,.238,0,'sine',.003,.37)
+    this._tone(out,354,62,.227,.162,.002,'triangle')
+    this._tone(out,103,42,.49,.182,.014,'sine',.019,.41)
+    this._air(out,4070,515,.83,.25,.262,.004,.002)
+    this._air(out,523,190,.81,.41,.53,.005,.006)
+    this._air(out,1540,275,.96,.62,.345,.011,.013)
+    this._air(out,339,110,.74,.71,.42,.013,.024)
     this._tone(out,578,2558,.102,.069,.012,'sine',.008,.46)
     this._gem(out,pitch(31),.071,.563,.032)
     this._gem(this._pan(.31,out),pitch(36),.054,.43,.048)
-    for(const [delay,pan,gain] of [[.147,-.63,.32],[.282,.62,.18],[.399,-.31,.084]]){
-      const echo=this._pan(pan,out)
-      this._air(echo,1510,322,.81,.316,gain*.29,delay)
-      this._tone(echo,318,81,.255,gain*.11,delay,'triangle',.012)
-      this._gem(echo,pitch(31),gain*.041,.42,delay+.013)
+    // Reflections of the actual attack, darkening as they cross the valley.
+    const field=this._filter('highpass',188,.4)
+    out.connect(field)
+    this._gainFrom(field,.42,this.wet)
+    for(const [time,pan,level,hz] of [[.153,-.59,.31,2180],[.296,.64,.203,1670],
+        [.528,-.33,.133,1160],[.824,.38,.064,815]]){
+      const echo=this.ctx.createDelay(1)
+      echo.delayTime.value=time
+      field.connect(echo)
+      echo.connect(this._filter('lowpass',hz,.42,this._gain(level,this._pan(pan,this.film))))
+    }
+  }
+  _surfaceVoice(out,heavy,level){
+    // Breath at the waterline followed by a few irregular droplets.
+    this._air(out,heavy?460:1240,279,.64,heavy?.55:.31,level*(heavy?.95:.53),0,.017)
+    const delay=heavy?.23:.08
+    for(let i=0;i<5;i++){
+      const f=rand(371,984)*(heavy?.58:1)
+      this._tone(out,f,f*1.82,.094,level*rand(.038,.082),delay+rand(.01,.24))
     }
   }
   _recharge(duration){
@@ -987,6 +1007,7 @@ export class Soundscape{
         const speed=rand(.906,1.084)
         if(kind==='rex') this.roarEnd=t+voice.duration*.8/speed
         this._sample(out,voice,strength*Math.sqrt(mass),speed)
+        if(kind==='plesio'||kind==='mosa')this._surfaceVoice(out,kind==='mosa',strength)
         this._air(out,440,209,.94,voice.duration*.86,strength*.54,.008,.072)
         if(type==='roar'){
           this._air(out,2310,730,.92,voice.duration*.98,strength*.312,.055,.14)
@@ -999,7 +1020,8 @@ export class Soundscape{
         const out=world(radius*.68,.27)
         if(!out) break
         const level=mass*(.112+.112*power)
-        this._sample(out,this.bank.foot(mass<.5?'grass':'stomp'),level,rate*rand(.88,1.1))
+        const surface=kind==='mosa'||kind==='plesio'?'water':mass<.5?'grass':'stomp'
+        this._sample(out,this.bank.foot(surface),level,rate*rand(.88,1.1))
         if(mass>.7) this._tone(out,88*rate,33,.52,level*.46,0,'sine',.009)
         break
       }

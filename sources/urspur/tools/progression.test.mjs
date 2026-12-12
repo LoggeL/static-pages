@@ -66,7 +66,7 @@ test('Fresh profiles unlock only the two small species. Each later rank adds the
   const p=data().profile
   assert.equal(p.version,version)
   assert.deepEqual([p.level,p.marks,p.total,p.featured],[1,0,0,null])
-  const unlocks=[['hypsi','raptor'],['para'],['tri','stego'],['brachio','spino'],['rex']]
+  const unlocks=[['hypsi','raptor'],['para','plesio'],['tri','stego'],['brachio','spino','mosa'],['rex']]
   assert.equal(ranks.length,5)
   assert.deepEqual(new Set(unlocks.flat()),new Set(ids))
   assert.deepEqual(Object.keys(p.records).sort(),[...ids].sort())
@@ -306,11 +306,11 @@ test('Long collections preserve older trophies, their display pose and the favou
   assert.deepEqual(copy.trophies.at(-1),favourite)
 })
 
-test('The all-species reward is paid only once after acquiring the eighth species',t=>{
+test('The original eight land species retain their achievement independently of the new aquatic pair',t=>{
   browser(t)
   const d=data(),p=d.profile
   const all=contracts.find(c=>c.id==='every')
-  assert.equal(all.goal,ids.length)
+  assert.equal(all.goal,ids.filter(id=>!species[id].aquatic).length)
   for(const id of ids.filter(id=>id!=='hypsi'))record(p,id)
   d.award()
   assert.ok(!p.rewards.includes(all.id))

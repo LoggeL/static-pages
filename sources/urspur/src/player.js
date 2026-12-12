@@ -2,6 +2,7 @@ import * as T from 'three'
 import {height,biome,camps} from './terrain.js'
 import {clamp,damp,wrap,smooth,mix,dist,v3,DEG} from './math.js'
 import {species} from './species.js'
+import {hullGap} from './swim-space.js'
 
 export const zoneNames={ridge:'Roter Grat',lake:'Bernsteinsee',forest:'Farnhain',swamp:'Nebelsumpf',valley:'Breittal'}
 
@@ -79,7 +80,7 @@ export class Explorer{
     this.space=space;this.flora=flora;this.fx=fx;this.reset()
   }
   reset(){
-    Object.assign(this,{x:0,z:0,y:height(0,0),yaw:.187,pitch:-.129,vy:0,dx:0,dz:0,speed:0,bob:0,
+    Object.assign(this,{x:0,z:0,y:height(0,0),yaw:.18,pitch:-.128,vy:0,dx:0,dz:0,speed:0,bob:0,
       crouch:false,low:false,sprint:false,water:false,swim:false,grounded:true,exhausted:false,
       stamina:100,hp:100,noise:0,cover:0,energy:1,damageFlash:0,blink:0,timeSinceDamage:100,
       shake:0,lean:0,eye:1.715,swayF:0,aim:0,binocular:false,optic:0,zoom:3,reticle:0,tower:null,
@@ -144,7 +145,17 @@ export class Explorer{
       const valid=(x,z)=>{
         if(Math.max(Math.abs(x),Math.abs(z))>498||height(x,z)>this.y+.428||this.space.blocked(x,z,.301,this.y))return false
         for(const a of animals){
-          if(!a.visible||a.state==='fallen')continue
+          if(!a.visible)continue
+          if(species[a.kind]?.aquatic){
+            // The head and the tail extend well beyond the centre sphere.
+            // Always allow a swimmer already inside that arc to move out.
+            if((x-a.x)**2+(z-a.z)**2<144){
+              const next=hullGap(a,x,z)
+              if(next<0&&next<hullGap(a,this.x,this.z))return false
+            }
+            continue
+          }
+          if(a.state==='fallen')continue
           const rr=.81*a.radius+.19
           if((a.x-x)**2+(a.z-z)**2<rr*rr&&(a.x-x)**2+(a.z-z)**2<(a.x-ox)**2+(a.z-oz)**2)return false
         }

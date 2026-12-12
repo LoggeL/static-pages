@@ -1,11 +1,12 @@
-import {Herd} from './animals.js'
+import {Herd,aquaticPopulations} from './animals.js'
+import {validReport} from './impact.js'
 import {biome,height} from './terrain.js'
 import {species} from './species.js'
 import {dist,wrap} from './math.js'
 
 // The world and permanent profile have independent formats. A world can be
 // rejected without losing the journal, purchases, settings or camp unlocks.
-const version=1
+const version=2
 const states=new Set(['graze','roam','alert','stalk','charge','recover','flee',
   'stasis','dazed','released','fallen','hidden'])
 const timers=['readyIn','recharging','hintAge','ping','pingReady','traceTime','tagTime']
@@ -43,6 +44,7 @@ function hitRow([id,r]){
   const hit={id,generation:r.generation,pulses:r.pulses,range:r.range,alerted:!!r.alerted,tracked:!!r.tracked}
   if(r.epic!=null)hit.epic=!!r.epic
   if(r.level!=null)hit.level=r.level
+  if(validReport(r.shots))hit.shots=structuredClone(r.shots)
   return hit
 }
 export function snapshot(g){
@@ -94,6 +96,7 @@ function loadAnimal(a,v){
   a.y=height(a.x,a.z)
   a.generation=int(v.generation)
   a.size=num(v.size,.6,1.4)
+  if(species[a.kind].aquatic)a.y=-species[a.kind].waterline*a.size
   a.radius=species[a.kind].radius*a.size
   a.rare=bool(v.rare)
   a.state=v.state
@@ -137,7 +140,7 @@ function loadPrint(h,row){
   num(age,0,151);num(size,.6,1.4);requireValid(side===1||side===-1)
   return {id,animalId,kind:a.kind,x,z,y:height(x,z),yaw,age,side,size,pulse:bool(pulse),read:bool(read)}
 }
-function loadHerd(g,v){
+function loadHerd(g,v,old){
   const seed=int(v.seed,0,0xffffffff)
   const {blocked,occluded,emit}=g.herd
   // Regenerate the same population first. The family list then points at the
@@ -148,9 +151,13 @@ function loadHerd(g,v){
   h.safeZone=bool(v.safeZone??false)
   h.nextTrack=int(v.nextTrack);h.nextCall=num(v.nextCall)
   h.invulnerable=num(v.invulnerable,0,60)
-  list(v.attackAt,h.families.length);list(v.animals,h.animals.length)
-  h.families.forEach((f,i)=>{f.attackAt=num(v.attackAt[i],0)})
-  h.animals.forEach((a,i)=>loadAnimal(a,v.animals[i]))
+  // The new water slots are appended. Retain the old land slots and their
+  // exact generation, tracks and timers, creating only the missing swimmers.
+  const extra=old?aquaticPopulations.length:0
+  list(v.attackAt,h.families.length-extra);list(v.animals,h.animals.length-extra)
+  v.attackAt.forEach((value,i)=>{h.families[i].attackAt=num(value,0)})
+  v.animals.forEach((entry,i)=>loadAnimal(h.animals[i],entry))
+  if(old)for(const a of h.animals.slice(v.animals.length))a.rare=false
   h.tracks.length=0
   let prev=0
   for(const row of list(v.tracks,0,340)){
@@ -169,6 +176,7 @@ function loadHits(h,hits){
       tracked:bool(r.tracked),alerted:bool(r.alerted)}
     if(r.epic!=null)record.epic=bool(r.epic)
     if(r.level!=null)record.level=int(r.level,1,5)
+    if(validReport(r.shots)&&r.shots.length<=r.pulses)record.shots=structuredClone(r.shots)
     map.set(a.id,record)
   }
   for(const a of h.animals){
@@ -203,9 +211,9 @@ function loadQuad(q,p,v){
     viewYaw:num(v.viewYaw,-4,4),viewTilt:num(v.viewTilt,-.2,1.1),driveNoise:num(v.driveNoise??0,-1,1)}
 }
 function decode(g,s){
-  requireValid(s?.version===version)
+  requireValid(s?.version===version||s?.version===1)
   const player=loadPlayer(g,s.player),quad=loadQuad(g.quad,player,s.quad)
-  const herd=loadHerd(g,s.herd)
+  const herd=loadHerd(g,s.herd,s.version===1)
   // A read print can outlive the fixed-size renderer list. Keep the bookmark
   // without re-inserting an old print or issuing another discovery reward.
   const bookmark=row=>{

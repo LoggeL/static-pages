@@ -1,6 +1,29 @@
 import {clamp, damp, mix, rand, smooth, TAU, wrap} from './math.js'
 import {species} from './species.js'
-import {height, camps} from './terrain.js'
+import {height, camps, biome} from './terrain.js'
+import {hullGap,snoutRange,turnRadius} from './swim-space.js'
+
+// Each water territory owns one slot, always appended to keep existing
+// journals, active hunts and track IDs valid when adding the new species.
+export const aquaticPopulations=[
+  ['plesio',-23,-52,1,1.24,2.4], ['plesio',-258,155,1,-1.24],
+  ['plesio',191,211,1,.62], ['plesio',-218,-283,1,1.86],
+  ['plesio',255,50,1,2.26],
+  ['mosa',-145,-121,1,.91], ['mosa',-337,-343,1,1.03], ['mosa',-378,-178,1,-1.86]
+]
+
+// The open lake shores refill first. The same species takes longer to
+// reach isolated forest ponds, marshes and the high ridge. The clock follows
+// the home range even after a chase that ended in another district.
+const regionDelay={lake:0,valley:3,forest:6,swamp:9,ridge:11}
+export const homeRegion=a=>biome(a.home.x,a.home.z)
+export function respawnWindow(a){
+  const delay=regionDelay[homeRegion(a)]
+  if(a.kind==='rex')return [110,145]
+  if(a.kind==='hypsi')return [30+delay,44+delay]
+  if(a.kind==='mosa')return [61+delay,74+delay]
+  return [50+delay,74+delay]
+}
 
 // Entries with a facing direction stage the opening meadow and the hidden
 // ridge clearing. Elsewhere these waypoints mark the centres of home ranges.
@@ -22,7 +45,8 @@ const populations = [
   ['rex',236,-307,1,1.37],
   ['brachio',-48,-238,2],    ['brachio',-223,42,1],    ['brachio',-290,293,1],
   ['spino',-184,-215,1],     ['spino',-392,-245,1],    ['spino',-303,-95,1],
-  ['para', 304,274,3],       ['tri',207,53,2],         ['tri',145,326,2]
+  ['para', 304,274,3],       ['tri',207,53,2],         ['tri',145,326,2],
+  ...aquaticPopulations
 ]
 
 // Fictional pulse mechanics, locomotion and behaviour, all in seconds/metres.
@@ -35,7 +59,9 @@ const behavior = {
   brachio:{turn:.9,   depth:2.5, stride:3.17, reach:5.7, damage:30},
   rex:    {turn:1.89, depth:.9,  stride:2.6,  reach:4.8,  damage:100},
   spino:  {turn:1.8,  depth:1.3, stride:2.1,  reach:5.5,  damage:28},
-  raptor: {turn:4.3,  depth:.36, stride:1.14, reach:1.96, damage:14}
+  raptor: {turn:4.3,  depth:.36, stride:1.14, reach:1.96, damage:14},
+  plesio: {turn:1.83, damage:13},
+  mosa:   {turn:1.31, damage:36}
 }
 
 const sq = (x,z)=>x*x+z*z
@@ -46,12 +72,34 @@ const campNear = (x,z,r)=>camps.some(c=>sq(c.x-x,c.z-z)<r*r)
 const STASIS = 90, PICKUP = 240, TRACE_TTL = 150, TRACE_LIMIT = 340
 const noWind = {x:0,z:0}
 
+// Test a turning circle, not just the centre. Both the tip of a long tail
+// and the front paddles must stay clear of a bank as the swimmer pivots.
+const circle=Array.from({length:8},(_,i)=>[Math.cos(i*TAU/8),Math.sin(i*TAU/8)])
+function canFloat(kind,size,x,z){
+  const bottom=-species[kind].waterline*size-.08
+  if(height(x,z)>bottom)return false
+  const r=turnRadius(kind,size)
+  for(const [dx,dz] of circle)if(height(x+r*dx,z+r*dz)>bottom)return false
+  return true
+}
+
+// Keep a school in the same body of water and never let a bite pass
+// through a strip of dry ground, even if the player is in water beyond it.
+function continuousWater(from,x,z,depth){
+  const steps=Math.ceil(Math.hypot(x-from.x,z-from.z))
+  for(let i=1;i<=steps;i++){
+    if(height(mix(from.x,x,i/steps),mix(from.z,z,i/steps))>-depth)return false
+  }
+  return true
+}
+
 /**
- * Simulation independent of rendering. Positions use ground y, feet planted at
- * height(x,z). Dinosaur yaw is measured from local +Z, wind points downwind.
+ * Simulation independent of rendering. Terrestrial animals stand on the terrain.
+ * Swimmers hang below the water plane according to their waterline and scale.
+ * Dinosaur yaw is measured from local +Z, wind points downwind.
  * blocked(x,z,r) handles solid scenery, occluded(from,to) takes absolute eyes.
  * Consumers may retain animals/tracks arrays. A reset replaces their contents.
- * emit(type,data) reports call, alert, attack, wake, expired and respawn.
+ * emit(type,data) reports call, alert, attack, wake, recovered, expired and respawn.
  * remaining counts down the current stasis, pickup or repopulation window.
  */
 export class Herd {
@@ -103,7 +151,8 @@ export class Herd {
     const size=kind==='rex'?1.115:group<3?1:mix(.86,1.14,rng())
     const radius=s.radius*size, home={x:family.x,z:family.z}
     let {x,z}=home
-    if(!fixed || (group>=3 && this.blocked(x,z,radius+.25))){
+    if(!fixed || (group>=3 && this.blocked(x,z,radius+.25)) ||
+         (s.aquatic && !canFloat(kind,size,x,z))){
       // A retry ring absorbs changes in the procedural tree and rock scatter.
       for(let k=0;;k++){
         if(k===200)return // avoid embedding an animal in an obstructed reserve
@@ -112,14 +161,16 @@ export class Herd {
         x=home.x+Math.sin(angle)*reach
         z=home.z+Math.cos(angle)*reach
         const y=height(x,z)
-        if(y<.08 || this.blocked(x,z,radius+.45) || campNear(x,z,17))continue
-        if(Math.abs(y-height(x+2,z))>1.1 || Math.abs(y-height(x,z+2))>1.1)continue
+        if(this.blocked(x,z,radius+.45) || campNear(x,z,17))continue
+        if(s.aquatic){
+          if(!canFloat(kind,size,x,z)||!continuousWater(home,x,z,s.waterline*size))continue
+        }else if(y<.08 || Math.abs(y-height(x+2,z))>1.1 || Math.abs(y-height(x,z+2))>1.1)continue
         if(this.animals.some(b=>sq(x-b.x,z-b.z)<(s.radius+species[b.kind].radius+4)**2))continue
         break
       }
     }
     const a={
-      id,kind,x,z,y:height(x,z),yaw:yaw??rng()*TAU,
+      id,kind,x,z,y:s.aquatic?-s.waterline*size:height(x,z),yaw:yaw??rng()*TAU,
       group,slot,home,size,rare:false,radius,state:'graze',speed:0,age:0,visible:true,generation:0,
       alert:0,call:0,strike:0,lean:0,progress:0,remaining:0,
       _hold:hold,_next:rng()*10+1,
@@ -134,6 +185,7 @@ export class Herd {
   }
 
   initialTracks(a){
+    if(species[a.kind].aquatic)return
     // Leave a curving trail onto the first meadow, ending at the starter.
     const first=a.id===1&&a.generation===0, length=first?12:7
     let x=a.x,z=a.z,angle=a.yaw
@@ -247,7 +299,8 @@ export class Herd {
     // Claimed and abandoned finds use the same path back into the reserve.
     a.visible=false
     a.progress=a._pulse=a.alert=a._far=a._counter=0
-    a.remaining=a.kind==='hypsi'?30+25*this.rng():(a.kind==='rex'?110:50)+35*this.rng()
+    const [early,late]=respawnWindow(a)
+    a.remaining=mix(early,late,this.rng())
     this.change(a,'hidden',a.remaining)
     for(let i=this.tracks.length-1;i>=0;i--){
       if(this.tracks[i].animalId===a.id)this.tracks.splice(i,1)
@@ -256,6 +309,7 @@ export class Herd {
 
   spawnSite(a,player,size,radius){
     const small=a.kind==='hypsi',rex=a.kind==='rex',s=species[a.kind]
+    const district=homeRegion(a)
     const minPlayer=small?14:rex?42:25
     const minCamp=small?12:rex?47:17
     const reach=small?22:rex?37:55
@@ -271,10 +325,15 @@ export class Herd {
       const vx=x-player.x,vz=z-player.z,dd=sq(vx,vz)
       if(dd<minPlayer*minPlayer || sq(x-a.x,z-a.z)<(small?8:18)**2)return null
       if(Math.abs(x)>474||Math.abs(z)>474||campNear(x,z,minCamp))return null
-      const y=height(x,z)
-      if(y<(a.kind==='brachio'?-2.2:small?.38:.05))return null
-      for(const delta of [-2,2]){
-        if(Math.abs(y-height(x+delta,z))>1.1 || Math.abs(y-height(x,z+delta))>1.1)return null
+      if(biome(x,z)!==district)return null
+      const y=s.aquatic?-s.waterline*size:height(x,z)
+      if(s.aquatic){
+        if(!canFloat(a.kind,size,x,z)||!continuousWater(a.home,x,z,-y))return null
+      }else{
+        if(y<(a.kind==='brachio'?-2.2:small?.38:.05))return null
+        for(const delta of [-2,2]){
+          if(Math.abs(y-height(x+delta,z))>1.1 || Math.abs(y-height(x,z+delta))>1.1)return null
+        }
       }
       if(this.blocked(x,z,radius+clearance*.1))return null
       if(this.animals.some(b=>b.visible && sq(x-b.x,z-b.z)<(radius+b.radius+clearance)**2))return null
@@ -396,8 +455,8 @@ export class Herd {
       if(!free(a) || a._counter>0 || a._ignore>0 || (!passive(a)&&a.state!=='alert'))continue
       const d=Math.sqrt(sq(x-a.x,z-a.z))
       if(d>=radius)continue
-      // The first pulse should not scatter every beginner target. An actual
-      // hit or close miss bypasses this grace period through counter().
+      // Quiet, local disturbances such as the quad engine leave the opening
+      // group in place for a few seconds. A loud report uses startle().
       if(a.kind==='hypsi' && a._hold>0 && this.elapsed<18 && d>3.1)continue
       a._hold=0
       a._last.x=x
@@ -406,6 +465,34 @@ export class Herd {
       a.alert=Math.max(a.alert,mix(1,.32,d/radius))
       if(a.alert>.7)this.react(a,this.player)
       else if(passive(a))this.alert(a)
+    }
+  }
+
+  // Unlike the moving quad, the report of one crystal sends even the quiet
+  // opening meadow running. Keep the struck animal's reaction independent.
+  startle(x,z,radius=70,except=null){
+    const exclude=except?.id??except
+    for(const a of this.animals){
+      if(a.id===exclude || !free(a) || a._counter>0 ||
+          !(passive(a)||a.state==='alert'||a.state==='flee'))continue
+      const d=Math.hypot(x-a.x,z-a.z)
+      if(d>=radius+20)continue
+      const strength=1-smooth(radius,radius+20,d)
+      a._hold=0
+      a._last.x=x
+      a._last.z=z
+      a._known=3+3*strength
+      a._pack=0
+      a.alert=Math.max(a.alert,.26+.74*strength)
+      if(strength<.55){
+        if(passive(a))this.alert(a)
+        continue
+      }
+      // Remember the source long enough to finish the initial turn even if
+      // the player immediately runs off or changes direction.
+      a._ignore=Math.max(a._ignore,1.58)
+      this.change(a,'flee',(3.7+this.rng()*2.9)*strength)
+      if(this.nextCall<=0)this.notify(a,'alarm')
     }
   }
 
@@ -451,7 +538,7 @@ export class Herd {
         }else this.change(a,'stalk',this.rng()*1.4+.88)
         if(a.slot===0)this.notify(a,'roar')
       }
-    }else if(a.id!==2 && s.temper>0 && s.temper<1 && danger<13 && !this.safeZone &&
+    }else if(!s.aquatic && a.id!==2 && s.temper>0 && s.temper<1 && danger<13 && !this.safeZone &&
       this.rng()<s.temper){
       this.change(a,'stalk',.78)
       this.notify(a,'alarm')
@@ -525,7 +612,10 @@ export class Herd {
       if(a._next<=1e-7)this.change(a,'flee',4.6)
       return
     }
-    if(a.progress>0&&a._pulse<=0)a.progress=Math.max(0,a.progress-dt*.032)
+    if(a.progress>0&&a._pulse<=0){
+      a.progress=Math.max(0,a.progress-dt*.032)
+      if(!a.progress)this.emit('recovered',{animal:a})
+    }
     if(a._hold>0){
       const nearby=a.kind==='hypsi'?d<3.65:d<12
       const leftMeadow=sq(player.x,player.z)>81
@@ -540,7 +630,8 @@ export class Herd {
     a._sense-=dt
     if(a._sense<=0){
       const period=d<75?.135:d<140?.35:.95
-      if((d<97 || a._counter>0) && a._ignore<=0 && a.state!=='recover' && !(this.safeZone&&s.temper===1)){
+      const dryBank=s.aquatic&&s.temper===1&&a._counter<=0&&height(player.x,player.z)>-.35
+      if((d<97 || a._counter>0) && a._ignore<=0 && a.state!=='recover' && !dryBank && !(this.safeZone&&s.temper===1)){
         this.sense(a,player,wind,d,Math.min(.25,period-a._sense))
       }else{
         a._seen=false
@@ -564,6 +655,12 @@ export class Herd {
         yaw=Math.atan2(a._target.x-a.x,a._target.z-a.z)
         speed=s.walk*(distance(a,a.home)>34?1.6:1)
         if(distance(a,a._target)<1)this.change(a,'graze',2+this.rng()*10)
+      }else if(s.aquatic){
+        // Glide in a gentle arc between stronger strokes. Only the feeding
+        // swimmers drift this way, so finds stay where they were marked.
+        const tide=this.elapsed*.61+a.id*2.39
+        yaw+=.09*Math.sin(tide)
+        speed=s.walk*((s.temper===1 ? .37 : .16)+.09*Math.cos(tide))
       }
     }else if(a.state==='alert'){
       yaw=Math.atan2(a._last.x-a.x,a._last.z-a.z)
@@ -600,7 +697,7 @@ export class Herd {
     }
     // A pulse makes the next one easier. Wading slows a fleeing herbivore.
     speed*=1-(a.kind==='rex'?.13:a._counter>0?.25:.4)*a.progress
-    if(a.y<0 && a.kind!=='spino')speed*=mix(1,a._counter>0?.82:.6,clamp(-a.y))
+    if(!s.aquatic && a.y<0 && a.kind!=='spino')speed*=mix(1,a._counter>0?.82:.6,clamp(-a.y))
     this.move(a,dt,yaw,speed,d)
   }
 
@@ -629,7 +726,8 @@ export class Herd {
   hasSight(a,target){
     const from={x:a.x,y:a.y+species[a.kind].view*a.size,z:a.z}
     const eye=species[target.kind]?species[target.kind].view*target.size:target.crouch?.8:1.55
-    const to={x:target.x,y:Math.max(target.y,0)+eye,z:target.z}
+    const level=species[target.kind]?.aquatic||target.swim?target.y:Math.max(target.y,0)
+    const to={x:target.x,y:level+eye,z:target.z}
     return !this.occluded(from,to)
   }
 
@@ -679,13 +777,16 @@ export class Herd {
       cx=leader.x
       cz=leader.z
     }
+    const swimming=species[a.kind].aquatic
     const range=a.kind==='hypsi'?13:a.kind==='rex'?20:a===leader?26:14
     for(let i=0;i<8;i++){
       const direction=this.rng()*TAU
       const length=mix(6,range,this.rng())
       const x=cx+Math.sin(direction)*length
       const z=cz+Math.cos(direction)*length
-      if(height(x,z)<-behavior[a.kind].depth*(a.y<0?1:.68) || campNear(x,z,12) || this.blocked(x,z,a.radius))continue
+      if(swimming){
+        if(!this.valid(a,x,z,a.radius)||!continuousWater(a,x,z,-a.y))continue
+      }else if(height(x,z)<-behavior[a.kind].depth*(a.y<0?1:.68) || campNear(x,z,12) || this.blocked(x,z,a.radius))continue
       a._target.x=x
       a._target.z=z
       this.change(a,'roam',5+this.rng()*17)
@@ -723,7 +824,7 @@ export class Herd {
   pursue(a,dt,player,d){
     const family=this.families[a.group],s=species[a.kind],b=behavior[a.kind]
     const raptor=a.kind==='raptor',rex=a.kind==='rex'
-    const reach=b.reach*a.size
+    const reach=s.aquatic?snoutRange(a):b.reach*a.size
     const angle=Math.atan2(a._last.x-a.x,a._last.z-a.z)
     const counter=a._counter>0
     if(this.safeZone || a._known<=0 || distance(a,a.home)>(counter?a._leash:103) || (!counter&&d>(rex?88:74))){
@@ -757,12 +858,13 @@ export class Herd {
       a._stalled=0
       a._bank=false
     }else a._stalled+=dt
-    if(a._stalled>2.6 && d>reach+1 && a.y<.36 &&
-        height(a.x+2.2*Math.sin(angle),a.z+2.2*Math.cos(angle))<-b.depth){
+    const dry=s.aquatic && (player.tower||height(player.x,player.z)>-.35)
+    if(a._stalled>2.6 && (d>reach+1||dry) && a.y<.36 &&
+        (s.aquatic||height(a.x+2.2*Math.sin(angle),a.z+2.2*Math.cos(angle))<-b.depth)){
       if(!a._bank)this.notify(a,s.temper===1?'roar':'alarm')
       a._bank=true
     }
-    if(a._bank&&d>reach+1){
+    if(a._bank&&(d>reach+1||dry)){
       if(a._next<=0||a._stalled>6.2){
         a._counter=0
         a._ignore=6
@@ -785,13 +887,17 @@ export class Herd {
       this.change(a,'recover',1.45)
       return [actual,0]
     }
-    if(a._swing>0 || (offset<(rex?.21:.39) && d<reach+.45 && a._seen && (!(counter||rex)||this.elapsed>=a._ready-.24))){
+    // At full pace a swimmer glides several metres while closing its jaws.
+    // Start braking before contact instead of carrying the camera inside.
+    const braking=s.aquatic?Math.max(.45,a.speed*.235):.45
+    if(a._swing>0 || (!dry && offset<(rex?.21:.39) && d<reach+braking && a._seen && (!(counter||rex)||this.elapsed>=a._ready-.24))){
       // Commit to the lunge before checking contact, leaving time to sidestep.
       if(!a._swing)a._swing=rex?.64:raptor?.27:.45
       a._swing-=dt
       a.strike=clamp(1.2-a._swing*(rex?1.66:raptor?3.5:2))
       if(a._swing<=0){
-        if(!a._hit && this.invulnerable<=0 && d<=reach+.82 && aligned && a._seen && this.hasSight(a,player)){
+        if(!a._hit && this.invulnerable<=0 && d<=reach+.82 && aligned && a._seen && this.hasSight(a,player) &&
+            (!s.aquatic||(!dry&&continuousWater(a,player.x,player.z,.18)))){
           this.invulnerable=1.37
           a._hit=true
           this.emit('attack',{animal:a,damage:b.damage,dx:Math.sin(actual),dz:Math.cos(actual)})
@@ -809,6 +915,7 @@ export class Herd {
 
   valid(a,x,z,r){
     if(Math.abs(x)>484||Math.abs(z)>484||campNear(x,z,8.5+r))return false
+    if(species[a.kind].aquatic)return canFloat(a.kind,a.size,x,z)&&!this.blocked(x,z,r)
     const y=height(x,z)
     if(y<-behavior[a.kind].depth || Math.abs(y-a.y)>.025+.72*Math.sqrt(sq(x-a.x,z-a.z)))return false
     return !this.blocked(x,z,r)
@@ -831,7 +938,8 @@ export class Herd {
       avoidanceX+=fz*amount
       avoidanceZ-=fx*amount
     }
-    if(d<a.radius+.9 && a.state!=='charge'){
+    const passing=species[a.kind].aquatic&&d<11&&a.state!=='stalk'&&hullGap(a,this.player.x,this.player.z)<2.1
+    if((d<a.radius+.9||passing) && a.state!=='charge'){
       avoidanceX+=(a.x-this.player.x)*2
       avoidanceZ+=(a.z-this.player.z)*2
     }
@@ -898,13 +1006,40 @@ export class Herd {
       }
       yaw=a._heading
     }
-    const angle=wrap(yaw-a.yaw)
-    a.yaw=wrap(a.yaw+clamp(angle,-turn*dt,turn*dt))
+    const angle=wrap(yaw-a.yaw),nextYaw=wrap(a.yaw+clamp(angle,-turn*dt,turn*dt))
     a.lean=damp(a.lean,clamp(angle*1.6,-1,1),6,dt)
     const desired=a._detour&&Math.abs(angle)>.21?0:targetSpeed*smooth(1.86,.42,Math.abs(angle))
-    a.speed=damp(a.speed,desired,desired>a.speed?3.5:7.5,dt)
+    const swimming=species[a.kind].aquatic
+    const near=swimming&&d<turnRadius(a.kind,a.size)+1.4,p=this.player
+    const limit=near?Math.min(0,hullGap(a,p.x,p.z)):0
+    if(near&&hullGap(a,p.x,p.z,nextYaw)<limit){
+      // A long snout or fluke could sweep through a swimmer even at zero
+      // forward speed. Give ground until there is room to turn.
+      const step=Math.min(2.42*dt,.14)/Math.max(d,.001)
+      const x=a.x+(a.x-p.x)*step,z=a.z+(a.z-p.z)*step
+      if(this.valid(a,x,z,a.radius)&&!this.overlap(a,x,z,d)){a.x=x;a.z=z}
+      a._steer=0
+      a.speed=damp(a.speed,0,9,dt)
+      return
+    }
+    a.yaw=nextYaw
+    a.speed=damp(a.speed,desired,swimming?3.2:desired>a.speed?3.5:7.5,dt)
     if(a.speed<.015){a.speed=0;return}
-    const step=a.speed*dt, x=a.x+Math.sin(a.yaw)*step,z=a.z+Math.cos(a.yaw)*step
+    const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw)
+    let step=a.speed*dt
+    if(near&&hullGap(a,p.x-fx*step,p.z-fz*step)<limit){
+      // Only shorten the inward part of the last step. Sideways motion and
+      // retreat remain possible if restoring a save from before hull checks.
+      let lo=0,hi=step
+      for(let i=0;i<9;i++){
+        const mid=(lo+hi)*.5
+        if(hullGap(a,p.x-fx*mid,p.z-fz*mid)<limit)hi=mid
+        else lo=mid
+      }
+      step=lo
+      a.speed=a._steer=0
+    }
+    const x=a.x+fx*step,z=a.z+fz*step
     if(!this.valid(a,x,z,a.radius) || this.overlap(a,x,z,d)){
       a._steer=0
       a.speed=0
@@ -913,6 +1048,7 @@ export class Herd {
     }
     a.x=x
     a.z=z
+    if(swimming)return
     a.y=height(x,z)
     a._step+=step
     if(a._step>=b.stride*a.size){

@@ -19,7 +19,7 @@ for(const [id,weights] of [['barlow',[500,600,700]],['barlow-condensed',[600,700
 const licenses=await Promise.all(['three','@fontsource/barlow','@fontsource/barlow-condensed'].map(id=>text('node_modules/'+id+'/LICENSE')))
 const ambient=process.env.FAST?{}:tables()
 const logo='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#192d30"/><path fill="#ffc257" d="M25 51 9 21 24 29 33 3 39 29 59 19 39 53 31 58Z"/></svg>'
-const pages=[['gallery','Urspur-Dinos','Urspur | Dinosaurier in 3D'],['game','Urspur','Urspur | Jagd im Nebeltal']]
+const pages=[['gallery','Urspur-Dinos','Urspur | Arten in 3D'],['game','Urspur','Urspur | Jagd im Nebeltal']]
 for(const [id,file,title] of pages){
   if(process.env.ONLY&&process.env.ONLY!==id)continue
   const bundle=await build({entryPoints:['src/'+id+'.js'],define:{__OCCLUSION__:JSON.stringify(ambient),__DEV__:String(!!process.env.DEV)},bundle:true,format:'iife',platform:'browser',write:false,target:['es2021'],minify:true,legalComments:'none'})

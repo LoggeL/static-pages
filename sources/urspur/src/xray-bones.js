@@ -7,6 +7,7 @@ const sides=[-1,1]
 const {sin,cos,hypot,min,max,abs,round}=Math
 const tag=s=>s<0?'L':'R'
 const cache=new WeakMap()
+const organCache=new WeakMap()
 const bone=0,cartilage=1,crystal=2,petal=3,vein=4,teeth=5,plate=6,ventricle=7,rib=8,nerve=9
 const cast=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k))
 const offset=([x,y,z],a,b,c)=>[x+a,y+b,z+c]
@@ -23,8 +24,7 @@ function context(d){
   })
   const R=Math.max(...S.body.map(p=>p[3])), h=S.hind[0], f=S.front?.[0]??S.neck
   const paint=(type,v=.9)=>new T.Color(type,v*(.89+.152*rng()),rng())
-  function section(z){
-    const path=S.body
+  function section(z,path=S.body){
     const j=clamp(path.findLastIndex(p=>p[0]<z),0,path.length-2)
     const a=path[j],b=path[j+1]
     return spline(path,j+clamp((z-a[0])/(b[0]-a[0])))
@@ -38,6 +38,10 @@ function context(d){
   let upper=[['torso',neck*.59],['neck',.5*(neck+head)],['head',head+.243]]
   if(points.hyCervix)upper=[['torso',.716],['neck',1.216],['hyCervix',1.55],['head',1.924]]
   if(points.cervical)upper=[['torso',.695],['neck',1.46],['cervical',2.103],['head',2.52]]
+  if(id==='plesio'){
+    caudal.splice(0,caudal.length,...[['end',-2.376],['tip',-1.88],['tail',-1.404],['torso',-.702]])
+    upper=[['torso',.82],['neck',1.31],['cervical1',1.88],['cervical2',2.45],['cervical3',3.055],['head',3.391]]
+  }
   if(points.cervical5){
     const map=zones=>zones.map(([name,t])=>[name,spline(S.body,t)[0]])
     caudal.splice(0,caudal.length,...map([['tailWhip',1.27],['end',2.5],['tip',4],['tail',6.23],['torso',8.923]]))
@@ -45,6 +49,7 @@ function context(d){
       ['cervical4',21],['cervical5',22.625],['head',24.12]])
   }
   function bind(x,y,z){
+    if(d.extra?.fluke&&z< -4.85)return d.extra.fluke.weights(x,y,z)
     // Project raised neck samples onto the centreline. Using Z alone would
     // stretch a vertebra as the animal turns the vertical part of its neck.
     if(id==='brachio'&&z>2.9&&y>5.4){
@@ -167,6 +172,7 @@ function axial({S,P,J,id,R,h,f,bind,section,line,oval,nub,shaft}){
     }
   }
   line(stern.slice(2),bind,bone,.912,7)
+  if(S.aquatic)return
   const pelvis=P.blhip,shoulder=P.flhip||P.armL
   for(const s of sides){
     const x=abs(pelvis[0])*.78,y=pelvis[1],z=pelvis[2]
@@ -189,6 +195,8 @@ function axial({S,P,J,id,R,h,f,bind,section,line,oval,nub,shaft}){
 // Separate upper arch and mandible, both parented to the actual face rig.
 // Each cranial profile specifies orbit, nasal bridge, upper bill and chin.
 const profiles={
+  plesio: [[.158,2.104,3.546,.052],[.092,2.068,3.819],[.088,2.045,4.031],1.921],
+  mosa:   [[.505,1.726,3.019,.129],[.312,1.648,3.66],[.141,1.39,4.832],.962],
   tri:    [[.48,2.44,2.833,.183],[.221,2.233,3.54],[.106,1.87,4.087],1.661],
   stego:  [[.17,1.305,3.173,.073],[.114,1.194,3.52],[.087,1.08,3.708],.995],
   para:   [[.208,3.448,2.64,.097],[.125,3.254,3.153],[.111,3.038,3.47],3.012],
@@ -198,13 +206,77 @@ const profiles={
   raptor: [[.181,2.536,2.194,.091],[.125,2.454,2.536],[.077,2.289,2.901],2.181],
   hypsi:  [[.169,2.823,2.066,.084],[.128,2.73,2.354],[.084,2.612,2.593],2.577]
 }
-function skull({id,P,J,line,nub,oval,S,shaft}){
+// The narrow upper and lower arches follow the skin profiles separately.
+// The mosasaur measures depth from the lip, the plesiosaur from the centre.
+function marineSkull({id,d,P,J,section,line,nub,oval,shaft}){
+  const jaws=d.extra.jaws,large=id==='mosa',[[x,y,z,orb]]=profiles[id]
+  const A=J.head,B=J.jaw
+  oval(offset(P.head,0,.146*x,.167*x),.756*x,.647*x,.969*x,A,plate,.91,18,10,.239*x)
+  oval(offset(P.head,0,.537*x,.297*x),.39*x,.269*x,.66*x,A,nerve,.7,14,9)
+  for(const s of sides){
+    const ring=[]
+    for(let i=0;i<=24;i++){
+      const a=i/24*TAU
+      ring.push([s*(x*.881-orb*.283*cos(a)),y+orb*sin(a),z+orb*1.24*cos(a),orb*(.391+.082*sin(a))])
+    }
+    line(ring,A,bone,1,10,1)
+    oval([s*x*.677,y,z],orb*.214,orb*.694,orb*.82,A,ventricle,.886,14,9)
+    shaft(offset(P.head,s*.232*x,.391*x,0),ring[12].slice(0,3),orb*.48,A,plate)
+    shaft(offset(P.head,s*x*.199,.3*x,-.39*x),offset(P.jaw,s*x*.84,0,0),orb*.611,A)
+    oval(offset(P.jaw,s*x*.836,-x*.138,0),orb*.737,orb*.946,orb*.981,B,bone,.83)
+    for(const upper of [true,false]){
+      const rows=upper?jaws.upper:jaws.lower,j=upper?A:B,sign=upper?1:-1
+      const a=P.jaw[2]-.06*x,b=rows.at(-2)[0]-.053*x
+      const bed=[],arch=[]
+      for(let i=0;i<=22;i++){
+        const t=i/22,Z=mix(a,b,t),[,cy,w,h]=section(Z,rows)
+        const r=large?h*.5:h,mid=cy+(large?sign*r:0)
+        const radius=min(w*.219,orb*.582)
+        bed.push([s*w*.727,mid-r*.437*sign,Z,radius,r*.433])
+        arch.push([s*w*.467,mid+r*.413*sign,Z,radius,r*.493])
+        if(i%5===1)shaft(bed.at(-1).slice(0,3),arch.at(-1).slice(0,3),radius*.565,j,plate)
+      }
+      if(upper){
+        shaft(ring[6].slice(0,3),arch[11].slice(0,3),orb*.301,A)
+        shaft(ring[18].slice(0,3),bed[4].slice(0,3),orb*.371,A)
+        const [,cy,cz]=P.head
+        arch.unshift([s*x*.196,cy+.119*x,cz-.601*x,.084*x,.103*x],
+          [s*x*.417,cy+.544*x,cz-.302*x,.163*x,.341*x])
+        bed.unshift([s*x*.29,cy-.075*x,cz-.381*x,.139*x,.244*x])
+        for(const row of [arch[5],arch[13],arch[21]]){
+          const [X,Y,Z,r]=row
+          shaft([X,Y,Z],[0,Y-.42*r,Z-.627*r],r*.627,A,plate,.821)
+        }
+      }
+      line(bed,j,bone,1.08,11,2,'z')
+      line(arch,j,upper?bone:plate,.962,11,2,'z')
+      const [X,Y,Z,r]=bed.at(-1)
+      if(s>0)line([[X,Y,Z,r],[0,Y,Z+r,r],[-X,Y,Z,r]],j,bone,.98,9)
+      const total=large?(upper?15:14):17
+      for(let i=0;i<total;i++){
+        const t=i/(total-1)
+        const Z=large?2.997+(i+(upper?0:.481))*1.742/14:3.583+.0262*i+(upper?.012:.002)
+        const [,cy,w,h]=section(Z,rows)
+        const X=s*w*(upper?.804:.716),tip=smooth(.671,1,t)
+        const depth=large?.15+.124*sin(PI*t)+.017*sin(4.5*i):.049+.023*tip
+        const size=large?.043+.011*sin(PI*t):.0072+.0017*tip
+        const root=cy+(large?.183:-.513)*h*sign
+        const end=(large?cy+.026*sign:root)-depth*sign*(upper?1:.832)
+        nub([X,root,Z],[X-s*.37*size,end,Z-depth*.143],size,j,teeth,1.23,[0,0,.41*size],8)
+      }
+    }
+  }
+}
+
+function skull(ctx){
+  const {id,P,J,line,nub,oval,S,shaft}=ctx
+  if(S.aquatic)return marineSkull(ctx)
   const [[x,y,z,orb],[u,ny,nz],[w,ty,tz],chin]=profiles[id]||profiles.hypsi
   const [,hy,hz]=P.head, [,my,mz]=P.jaw
-  const A=J.head,B=J.jaw,bite=!!S.temper&&S.temper>=1
+  const A=J.head,B=J.jaw,bite=S.temper>=1
   const thick=x*.24
   oval([0,hy+.18*x,hz+.15*x],x*.762,x*.92,x*1.058,A,plate,.91,18,10,.39*x)
-  oval([0,hy+.59*x,hz+.277*x],x*.39,x*.33,x*.66,A,crystal,.7,14,9)
+  oval([0,hy+.59*x,hz+.277*x],x*.39,x*.33,x*.66,A,nerve,.7,14,9)
   for(const s of sides){
     const U=(X,Y,Z,F,H=F)=>[s*X,Y,Z,thick*F,thick*H]
     const bony=(path,j=A,v=1)=>line(path,j,bone,v,11,2)
@@ -303,7 +375,54 @@ function skull({id,P,J,line,nub,oval,S,shaft}){
   }
 }
 
-function appendages({id,P,J,S,d,R,line,nub,oval,shaft}){
+// The same profile samples and blend intervals that sweep the paddle skin
+// also drive the paired forearm bones, wrist and five jointed rays inside it.
+function paddles({d,J,m,R,section,paint,shaft,line,oval}){
+  for(const {rows,weights} of Object.values(d.extra.paddles)){
+    const sample=t=>spline(rows,t*(rows.length-1))
+    const tip=(t,chord=0)=>{
+      const [x,y,z,w]=sample(t)
+      const bank=d.kind==='mosa'?.084*smooth(.306,.621,t):.046+.074*chord
+      return [x,y+bank*w*chord,z+w*chord]
+    }
+    const [x,y,z]=tip(.104),[,cy,w,h]=section(z)
+    const root=t=>[x*t,mix(cy-.41*h,y,t),z]
+    const r=sample(.26)[4]*.51
+    // Broad girdles stay under the ribs while their outer sockets rotate.
+    for(const dir of sides){
+      line([[...offset(root(.06),0,0,dir*r*1.63),r*.45],
+        [...offset(root(.47),0,-.52*r,dir*r*2.35),r*.916],
+        [...offset(root(.81),0,0,dir*r*1.13),r*.81],[x,y,z,r*.55]],J.torso,plate,.96,8,2)
+    }
+    shaft(root(.74),[Math.sign(x)*w*.36,cy+h*.425,z-.252*R],r*.72,J.torso)
+    oval([x,y,z],r*1.36,r,r*1.45,weights(.104),bone,.97)
+    function segment(a,b,l,r,width,type=bone){
+      const profile=[.11,1.16,.71,1.09,.1].map((k,i)=>{
+        const q=i*.25,t=mix(a,b,q),girth=sample(t)[4]
+        const size=k*min(width,girth*.527)
+        return [...tip(t,mix(l,r,q)),size]
+      })
+      m.loft(profile,paint(type,.983),(_x,_y,_z,_s,_v,t)=>weights(mix(a,b,t)),8,1)
+    }
+    segment(.11,.302,0,0,r)
+    for(const sign of sides)segment(.299,.495,.116*sign,.355*sign,r*.61)
+    for(let i=-2;i<=2;i++){
+      const v=i/2,place=v*.547,pt=tip(.486+.01*v*v,place)
+      oval(pt,r*.418,r*.392,r*.55,weights(.491),cartilage,.88,8,5)
+      const n=5-Math.floor(abs(v)*2)
+      const span=.47-.114*abs(v)
+      const chord=t=>v*(.572+.157*sin(t*PI))
+      for(let j=0;j<n;j++){
+        const a=j/n,b=(j+1)/n
+        segment(.494+a*span,.494+b*span,chord(a),chord(b),r*(.344-.179*a))
+      }
+    }
+  }
+}
+
+function appendages(ctx){
+  const {id,P,J,S,d,R,line,nub,oval,shaft}=ctx
+  if(S.aquatic)return paddles(ctx)
   for(const l of d.limbs){
     const {prefix:key,side:s,long}=l
     const radius=l.r
@@ -367,7 +486,23 @@ function appendages({id,P,J,S,d,R,line,nub,oval,shaft}){
 }
 
 
-function fins({id,line,shaft,nub,oval,bind,section}){
+function fins({id,d,line,shaft,nub,oval,bind,section}){
+  if(d.extra?.fluke){
+    const {section:rows,weights}=d.extra.fluke
+    for(const s of sides){
+      const fin=(t,f)=>{
+        const [y,z,,w]=spline(rows,(.5+s*.476*t)*(rows.length-1))
+        return [0,y,z+f*w]
+      }
+      // Flex the upper and lower lobes independently of the trailing tail.
+      for(let i=0;i<9;i++){
+        const t=i/9,r=(s<0?.045:.035)*(1-.82*t)
+        const q=fin(t,.23),next=fin((i+1)/9,.23)
+        shaft(q,next,r,weights,s<0?bone:cartilage)
+        nub(q,fin(.244+.756*t,-.742),r*.662,weights,cartilage,.91,[0,.034*s,.008])
+      }
+    }
+  }
   if(id==='spino'){
     // Stiff rays trace the scalloped outline of the eight-metre sail.
     const edge=[[-3.59,2.52],[-2.85,3.239],[-1.95,4.387],[-1.31,4.898],[-.544,4.849],[.63,5.25],[1.318,4.907],[1.807,4.092],[2.329,3.026]]
@@ -401,10 +536,76 @@ function fins({id,line,shaft,nub,oval,bind,section}){
   }
 }
 
-// A stylised luminous core and paired breathing lobes. Their colors pulse
-// independently of the skeleton and a separate network carries a light wave.
-function organs({S,R,id,P,J,f,h,bind,m,line,oval,paint,section}){
+// Heart and lungs have their own contiguous index ranges. The curved
+// surfaces used in the inspection are also the closed meshes used for
+// crystal contact. Keep even the two polar vertices sealed.
+function vitals({S,J,m,line,paint},mid,u,y,w,H,contactOnly){
+  const [cx,cy,cz,rx,ry,rz]=S.core??[0,y-.072*H,mid+.232*u,.329*w,.239*H,.138*u]
+  function shell(type,intensity,point,n=24,rings=16){
+    const material=paint(type,intensity),pole=m.p.length/3
+    const vertex=(x,y,z)=>m.point(...point(x,y,z),material,J.torso)
+    vertex(0,0,-1)
+    for(let i=1;i<rings;i++){
+      const a=i*PI/rings,r=sin(a)
+      for(let j=0;j<n;j++){
+        const phi=TAU*j/n
+        vertex(cos(phi)*r,sin(phi)*r,-cos(a))
+      }
+      if(i>1)m.join(m.p.length/3-2*n,n)
+    }
+    const end=m.p.length/3,last=end-n
+    vertex(0,0,1)
+    for(let j=0;j<n;j++){
+      const k=(j+1)%n
+      m.indices.push(pole,pole+1+k,pole+1+j,last+j,last+k,end)
+    }
+  }
+  // Two round shoulders, an asymmetric groove and a tapered lower tip.
+  // Rotate the parametric sphere so its poles point up and down.
+  const surface=(x,q,t)=>{
+    const z=-q,d=smooth(-.04,-.985,t),ridge=z+.16*x+.045
+    const cleft=Math.exp(-25*ridge*ridge)*smooth(.21,1,t)
+    return [cx+rx*x*(1-.178*d-.04*cleft),cy+ry*t*(1-.205*cleft),
+      cz+rz*(z*(1-.235*d)-.109*d)]
+  }
+  const heart={start:m.indices.length}
+  shell(crystal,1.176,surface,36,24)
+  heart.count=m.indices.length-heart.start
+  const lungs={start:m.indices.length}
+  for(const s of sides)for(const secondary of [false,true]){
+    shell(petal,secondary?.717:.911,(X,Y,Z)=>{
+      const x=w*(s*(secondary?.351:.288)+X*(secondary?.207:.268)*(1+.091*Z))
+      const b=secondary?.104:.253
+      const l=y+H*(b+Y*(secondary?.147:.226)*(1-.11*Z)+.024*Z)
+      // Recess the lobes around the heart. The marine species carry their
+      // core higher, so their two lungs reach farther back into the hull.
+      const a=((x-cx)/rx)**2+((l-cy)/ry)**2
+      const z=mid+(S.aquatic?-.127:-.079)*u
+      const extent=(secondary?.205:.283)*u
+      const front=cz-rz*1.14*Math.exp(-.649*a)
+      return [x,l,z+Z*(Z<0?extent:min(extent,front-z))]
+    })
+  }
+  lungs.count=m.indices.length-lungs.start
+  if(contactOnly)return {heart,lungs}
+  for(const s of sides){
+    const radius=min(rx,ry,rz)
+    const path=[]
+    for(let i=0;i<13;i++){
+      const t=i/12,q=.563-1.304*t,z=-.549+.794*t+.128*sin(TAU*t)
+      const x=s*Math.sqrt(1-z*z-q*q)
+      path.push([...surface(x,-z,q),radius*mix(.068,.017,t)])
+    }
+    line(path,J.torso,vein,1.02,6)
+  }
+  return {heart,lungs}
+}
+
+function organs(ctx,contactOnly=false){
+  const {S,R,f,h,bind,m,line,paint,section}=ctx
   const u=(f-h),mid=mix(h,f,.537),[,y,w,H]=section(mid)
+  const ranges=vitals(ctx,mid,u,y,w,H,contactOnly)
+  if(contactOnly)return ranges
   const pos=(x,dy,dz)=>[x*w,y+dy*H,mid+dz*u]
   const wire=(points,v=1,kind=vein)=>line(points.map(([x,dy,z,r])=>[...pos(x,dy,z),r*R]),bind,kind,v,6,2)
   const shape=(center,rx,ry,rz,t,turn,v,skew=0)=>{
@@ -420,9 +621,6 @@ function organs({S,R,id,P,J,f,h,bind,m,line,oval,paint,section}){
     })
   }
   for(const s of sides){
-    shape(pos(.246*s,.242,.014),.286,.234,.368,petal,.029,.84,-.13*s)
-    shape(pos(.339*s,.104,.036),.224,.156,.238,petal,-.024,.62,-.09*s)
-    shape(pos(.149*s,-.072,.232),.211,.205,.135,crystal,.052,1.14,-.141*s)
     shape(pos(.219*s,-.232,-.091),.258,.213,.283,ventricle,-.043,.835,.113*s)
     const z0=.049
     const channelZ=mid+.46*u
@@ -442,8 +640,7 @@ function organs({S,R,id,P,J,f,h,bind,m,line,oval,paint,section}){
       wire([[.422*s,-.189,z,.017],[.462*s,-.244,z+.054,.013],[.365*s,-.387,z+.09,.007],[.184*s,-.434,z+.098,.003]],.712)
     }
   }
-  shape(pos(-.046,-.186,.218),.207,.227,.098,crystal,.122,1.061,-.053)
-  shape(pos(-.06,-.136,-.321),.358,.261,.137,petal,.018,.642,.149)
+  shape(pos(-.06,-.136,-.321),.358,.261,.137,ventricle,.018,.642,.149)
   const water=[]
   for(let n=0;n<37;n++){
     const t=n/36,a=t*TAU*4.5
@@ -457,17 +654,35 @@ function organs({S,R,id,P,J,f,h,bind,m,line,oval,paint,section}){
     for(let j=0;j<2;j++)tubes[j].push([(j?-.17:.17)*width,yc+r*(.183+.061*sin(i)),z,min(.028*R,width*.104)])
   }
   line(tubes[0],bind,vein,.87,8);line(tubes[1],bind,nerve,.727,8)
+  return ranges
+}
+
+// A normal hit only needs the two organ surfaces in bind space. Avoid
+// constructing an entire skinned skeleton until the player actually sees it.
+export function organCast(d){
+  const key=d.mesh.geometry
+  const known=cache.get(key)||organCache.get(key)
+  if(known)return known
+  const ctx=context(d),ranges=organs(ctx,true)
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(ctx.m.p,3))
+  geometry.setIndex(ctx.m.indices)
+  const result={geometry,unit:ctx.R,...ranges}
+  organCache.set(key,result)
+  return result
 }
 
 export function internalCast(d){
   const key=d.mesh.geometry
   if(cache.has(key))return cache.get(key)
   const ctx=context(d)
-  axial(ctx);appendages(ctx);skull(ctx);fins(ctx);organs(ctx)
+  axial(ctx);appendages(ctx);skull(ctx);fins(ctx)
+  const ranges=organs(ctx)
   const geometry=ctx.m.finish().geo
   const [,y,z]=profiles[d.kind][2]
   const snout=v3(0,y-ctx.P.head[1],z-ctx.P.head[2])
-  const result={geometry,unit:ctx.R,snout}
+  const result={geometry,unit:ctx.R,snout,...ranges}
+  organCache.delete(key)
   cache.set(key,result)
   return result
 }

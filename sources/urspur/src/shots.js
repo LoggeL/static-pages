@@ -4,7 +4,8 @@ import {rexFinale,finaleDuration} from './rex-finale.js'
 import {goodTarget,nearShot} from './player.js'
 import {gearOf,canHunt,crystalPower,highlights,tierFor} from './progression.js'
 import {species} from './species.js'
-import {clamp,smooth,dist,v3} from './math.js'
+import {evaluateImpact,zoneName,maxShots} from './impact.js'
+import {clamp,smooth,v3} from './math.js'
 import {el,icon} from './symbols.js'
 
 export class Shots{
@@ -32,7 +33,7 @@ export class Shots{
     const result=g.dinos.trace(start,dir,cap)
     const end=result?.point??start.clone().addScaledVector(dir,cap)
     const hit=result?.animal
-    const distance=Math.max(1,Math.round(hit?dist(hit,p):cap))
+    const distance=Math.max(1,Math.round(result?.distance??cap))
     const shot={start,end,dir,lethal,hit,distance,water:!hit&&cap===surface,almost:!hit?nearShot(g.herd.animals,start,dir,cap):null,
       generation:hit?.generation,power:crystalPower(g.p,distance),time:0,duration:.122+.282*clamp(distance/232)}
     if(hit&&goodTarget(hit)){
@@ -42,9 +43,17 @@ export class Shots{
         {generation:hit.generation,pulses:1,range:distance,tracked:g.trace?.animalId===hit.id,alerted:hit.alert>.62||['charge','stalk','flee'].includes(hit.state)}
       const r=shot.record
       r.level=g.p.level
-      const final=canHunt(g.p,hit.kind)&&hit.progress+shot.power/species[hit.kind].resistance>=1-1.e-6
-      r.epic=!!(final&&lethal&&highlights(g.s.cinema,g.p,hit,r))
+      if(canHunt(g.p,hit.kind)){
+        const {report,power}=evaluateImpact(result,dir,shot.power,r.level,distance)
+        shot.power=power
+        r.shots=[...(r.shots||[]),report].slice(-maxShots)
+        const final=hit.progress+power/species[hit.kind].resistance>=1-1.e-6
+        r.epic=!!(final&&lethal&&highlights(g.s.cinema,g.p,hit,r))
+      }
     }
+    // The sound carries even on a complete miss. The animal directly
+    // involved responds to the actual hit or near miss at the end of flight.
+    g.herd.startle(start.x,start.z,70,hit||shot.almost)
     const epic=shot.record?.epic
     const launch=epic||p.aim>.75?start:g.gear.tip()
     if(launch!==start){launch.z=.82;launch.unproject(g.camera)}
@@ -68,7 +77,7 @@ export class Shots{
   }
   impact(shot){
     const g=this.g,p=g.player
-    const {hit,distance,almost,end,dir,power,record,lethal,start}=shot
+    const {hit,distance,almost,end,dir,power,record,lethal}=shot
     if(shot.water){
       g.water.splash(end.x,end.z,.92)
       g.debris.burst(end.x,end.z,.72,true)
@@ -77,6 +86,9 @@ export class Shots{
     if(hit&&record&&hit.generation===shot.generation&&goodTarget(hit)){
       const id=hit.kind,name=species[id].short
       g.p.hits++
+      if(species[id].aquatic&&end.y<.35){
+        g.water.splash(end.x,end.z,.66,.28);g.debris.burst(end.x,end.z,.32,true)
+      }
       if(!canHunt(g.p,id)){
         g.herd.provoke(hit,p)
         g.flash=.6
@@ -86,15 +98,18 @@ export class Shots{
       }else{
         const speed=hit.speed||0
         g.hitMeta.set(hit.id,record)
+        const detail=record.shots.at(-1)
+        detail.before=Math.min(999,Math.round(hit.progress*1000))
         const finished=g.herd.hit(hit,power,p,lethal)
+        detail.after=finished?1000:Math.min(999,Math.round(hit.progress*1000))
         g.flash=1;g.lastHit=hit;g.marked=hit;g.tagTime=finished?241:45
         if(finished){
           if(lethal)hit.fall={x:end.x,y:end.y,z:end.z,dx:dir.x,dy:dir.y,dz:dir.z,speed}
           g.sound.play(lethal?'impact':'stasis',{...end,power:1})
-          g.notify(name+(lethal?' erlegt':' in Stasis')+' · '+distance+' m',lethal?'medal':'stasis',3.3)
+          g.notify(name+(lethal?' erlegt':' in Stasis')+' · '+zoneName(detail)+' · '+distance+' m',lethal?'medal':'stasis',3.3)
         }else{
           g.sound.play('impact',{...end,power:.74})
-          g.notify('Treffer · '+name+' greift an','danger',2.45)
+          g.notify(zoneName(detail)+' · '+name+' überlebt und greift an','danger',2.65)
         }
       }
     }else if(!hit){
@@ -104,7 +119,7 @@ export class Shots{
       }else if(!shot.water)g.notify('Daneben','cross',1.18)
       if(!shot.water)g.sound.play('miss',end)
     }
-    g.herd.scare(start.x,start.z,26);g.herd.scare(end.x,end.z,18)
+    g.herd.scare(end.x,end.z,18)
     if(!g.ammo)g.reload()
     g.data.save()
   }
@@ -154,9 +169,10 @@ export class Shots{
       const s=f.shot,t=f.t-f.duration
       if(!f.cutaway){
         f.cutaway=true;this.crystal.end()
-        this.xray.begin(f.d,s.end,s.dir,s.start)
+        const report=s.record.shots.at(-1)
+        this.xray.begin(f.d,s.end,s.dir,s.start,report.end)
         g.sound.play('xray',{duration:xrayDuration})
-        el('cutText').querySelector('small').textContent='Röntgenansicht'
+        el('cutText').querySelector('small').textContent='Röntgenansicht · '+zoneName(report)
       }
       this.xray.update(c,t,dt)
       el('cutBurn').style.opacity=smooth(.212,0,t)

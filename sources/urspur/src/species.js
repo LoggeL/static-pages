@@ -1,9 +1,12 @@
 import {hypsi} from './dino/hypsi-spec.js'
+import {plesio} from './dino/plesio-spec.js'
+import {mosa} from './dino/mosa-spec.js'
 // Rings run along +Z from the tail tip to the base of the skull.
 // Each section gives z, centre height, width radius and height radius.
 export const species={
   hypsi,
   tri:{
+    core:[0,1.86,.627,.332,.26,.293],
     name:"Triceratops",short:"Triceratops",type:"Pflanzenfresser",range:"Seeufer und Wiesen",tip:"Achte auf den breiten Nackenschild im Gras. In der Nähe seiner Herde geht der Dreihornträger zum Gegenangriff über.",
     mass:7400, speed:6.4, walk:.62, sense:1, temper:.5, resistance:1, points:260, size:1, view:2.1, radius:1.04,
     palette:[0x638278,0x243b3d,0xc2b887,0xd78f49,0x131f25],
@@ -12,6 +15,7 @@ export const species={
     hind:[-.94,2.15,.66,.47,.135],front:[1.21,1.94,.64,.417,.086],
   },
   para:{
+    core:[0,1.991,.649,.247,.24,.254],
     name:"Parasaurolophus",short:"Parasaurolophus",type:"Pflanzenfresser",range:"Schilf und Auen",tip:"Sein tiefer Ruf trägt weit über das Wasser. Die ganze Gruppe flieht, sobald ein Tier die Pirsch bemerkt.",
     mass:2600, speed:9, walk:1.05,sense:1.16,temper:0,resistance:.83,points:220,size:1,view:2.34,radius:.86,
     palette:[0xc78b45,0x723931,0xf0cd88,0xe65a32,0x402834],
@@ -20,6 +24,7 @@ export const species={
     hind:[-.79,2.34,.53,.45,.32],front:[1.16,1.85,.44,.2,.13]
   },
   stego:{
+    core:[0,1.761,.669,.307,.268,.324],
     name:"Stegosaurus",short:"Stegosaurus",type:"Pflanzenfresser",range:"Farnwald und Felshänge",tip:"Zwischen den Farnen sind die roten Rückenplatten gut zu erkennen. Weiche seinem stacheligen Schwanz aus.",
     mass:4750,speed:5.7,walk:.52,sense:.9,temper:.36,resistance:1.4,points:360,size:1,view:1.94,radius:1,
     palette:[0x66886a,0x314733,0xdac989,0xd35233,0x202c2b],
@@ -28,6 +33,7 @@ export const species={
     hind:[-1.08,2.28,.6,.51,.19],front:[1.36,1.65,.5,.32,.11]
   },
   raptor:{
+    core:[0,1.727,.588,.135,.123,.18],
     name:"Deinonychus",short:"Deinonychus",type:"Räuber",range:"Flussbett und Unterholz",tip:"Ein leises Keckern verrät das Rudel. Die kleinen Jäger wechseln schnell die Richtung und umkreisen dich.",
     mass:82,speed:11.5,walk:1.28,sense:1.22,temper:1,resistance:.65,points:290,size:.54,view:1.02,radius:.49,
     palette:[0x397778,0x182940,0xc6ceab,0xff8844,0x152330],
@@ -36,6 +42,7 @@ export const species={
     hind:[-.37,1.85,.38,.33,.41]
   },
   rex:{
+    core:[0,2.705,.843,.314,.29,.261],
     name:"Tyrannosaurus rex",short:"T. rex",type:"Großräuber",range:"Roter Grat und Hochland",tip:"Er wacht über den Roten Grat. Sein Brüllen kündigt den Angriff an. Ein Biss genügt, um dich zurück ins Lager zu schicken.",
     mass:8650,speed:10,walk:1.19,sense:1.28,temper:1,resistance:5.72,points:730,size:1,view:3.26,radius:1.15,
     palette:[0xaa5e36,0x452a29,0xe0b580,0xefac39,0x281e27],
@@ -44,6 +51,7 @@ export const species={
     hind:[-.72,3.06,.762,.667,.43]
   },
   brachio:{
+    core:[0,4.044,1.177,.541,.508,.538],
     name:"Brachiosaurus",short:"Brachiosaurus",type:"Pflanzenfresser",range:"Nebelbucht und Waldlichtungen",tip:"Über den Wipfeln ragt sein Kopf aus dem Nebel. Du erkennst sie zwischen den Bäumen oft zuerst am langen Hals.",
     mass:42000,speed:4,walk:.57,sense:.93,temper:0,resistance:2.65,points:620,size:1,view:4.42,radius:1.85,
     palette:[0x677d8d,0x35485e,0xd4bf90,0xe0a766,0x202c36],
@@ -52,12 +60,14 @@ export const species={
     hind:[-1.86,3.96,1.05,.72,.112],front:[2.35,4.5,1.08,.693,.048]
   },
   spino:{
+    core:[0,2.303,1.223,.279,.28,.364],
     name:"Spinosaurus",short:"Spinosaurus",type:"Großräuber",range:"Sumpf und Nordufer",tip:"Das hohe Segel ragt auch im Schilf weit hervor. Am Wasser nähert sich der Räuber besonders schnell.",
     mass:7900,speed:8.1,walk:1.04,sense:1.16,temper:1,resistance:1.9,points:560,size:1,view:2.54,radius:1.12,
     palette:[0x557578,0x253545,0xd5c598,0xde6635,0x172b32],
     tail:-1.53,neck:1.88,head:[3.48,3.41],jaw:[3.68,3.41],
     body:[[-7.9,1.52,.015,.029],[-7.36,1.61,.12,.33],[-6.32,1.73,.21,.54],[-5.04,1.81,.29,.651],[-3.79,1.86,.42,.71],[-2.25,2.24,.61,.794],[-1.08,2.48,.792,.98],[.15,2.42,.911,1.13],[1.29,2.42,.824,.98],[2.12,2.54,.59,.63],[2.7,2.86,.459,.55],[3.2,3.35,.379,.46],[3.69,3.51,.39,.35],[4.06,3.4,.24,.21]],
     hind:[-.876,2.4,.662,.52,.34]
-  }
+  },
+  plesio,mosa
 }
 export const ids=Object.keys(species)

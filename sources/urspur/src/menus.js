@@ -8,10 +8,13 @@ import {rank,contracts,contractFor} from './expedition.js'
 import {fmt,dist,clockText,clamp} from './math.js'
 import {createMap} from './cartography.js'
 import {fullscreen} from './platform.js'
+import {quality,zoneName,maxShots} from './impact.js'
+import {homeRegion,respawnWindow} from './animals.js'
+import {zoneNames} from './player.js'
 
 const click=(act,key,label,extra='')=>`<button class="item ${extra}" data-action="${act}">${icon(key,21)}<span>${label}</span>${icon('right',17)}</button>`
 const square=(act,key,name)=>`<button class="square" title="${name}" aria-label="${name}" data-action="${act}">${icon(key,20)}</button>`
-const galleryLink=`<a class="item" href="./Urspur-Dinos.html" target="_blank" rel="noopener">${icon('orbit',22)}<span>Dinosaurier in 3D</span>${icon('right',17)}</a>`
+const galleryLink=`<a class="item" href="./Urspur-Dinos.html" target="_blank" rel="noopener">${icon('orbit',22)}<span>Arten in 3D</span>${icon('right',17)}</a>`
 const row=(label,value)=>`<div class="detail"><span>${label}</span><b>${value}</b></div>`
 const action=(act,text,symbol='right',mode='gold')=>`<button class="primary ${mode}" data-action="${act}">${text}${icon(symbol,21)}</button>`
 const pad=n=>String(n).padStart(2,'0')
@@ -23,9 +26,10 @@ const controlGroups=[
 ]
 function help(){
   return `<div class="helpbody">
-  <article class="brief"><b>Am Bernsteinsee</b> Der kleine Hypsilophodon steht vor dir auf dem Weg. Lies seine Spur mit E. Mit B öffnest du das Fernglas und markierst das Tier mit E. Setze das Fernglas mit B ab und schieße per Linksklick. Gehe zum Tier und sichere den Fund mit E. Für Stufe 2 brauchst du ${markText(ranks[1].price)}. Ein Hypsilophodon bringt eine Marke, ein Deinonychus zwei.</article>
+  <article class="brief"><b>Am Bernsteinsee</b> Der kleine Hypsilophodon steht vor dir auf dem Weg. Lies seine Spur mit E. Mit B öffnest du das Fernglas und markierst das Tier mit E. Setze das Fernglas mit B ab und schieße per Linksklick. Gehe zum Tier und sichere den Fund mit E. Für Stufe 2 brauchst du ${markText(ranks[1].price)}. Die Grundbelohnung beträgt beim Hypsilophodon eine Marke, beim Deinonychus zwei.</article>
   <div class="helpgrid">${controlGroups.map(([title,list])=>`<div><h3>${title}</h3>${list.map(([k,label])=>`<div><kbd>${k}</kbd>${label}</div>`).join('')}</div>`).join('')}</div>
-  <article class="brief"><b>Gegenangriff</b> Bei einem knappen Fehlschuss oder einem Treffer, den er überlebt, greift der Dino an. Sprinten kostet Ausdauer. In einem Lager kannst du dich erholen. Ein abgeschlossener Auftrag bringt Zusatzpunkte.</article>
+  <article class="brief"><b>Treffer und Trophäen</b> Mit dem ersten Treffer ins Herz erhältst du „Perfekt“ und zusätzliche Marken. Volle Treffer ergeben „Sauber“. Streifschüsse und schwache Treffer senken die Wertung auf „Einfach“. Du bekommst immer mindestens eine Marke. Mit T kannst du neu gesicherte Funde in der Halle inspizieren und die letzten ${maxShots} Treffer pro Fund in der ursprünglichen Haltung abspielen.</article>
+  <p>Der Knall verscheucht Tiere in der Nähe. Überlebt ein Tier oder verfehlst du es knapp, kann es dich angreifen. Schwimmer bleiben im Wasser. Erlegte Tiere treiben an der Oberfläche, bis du mit E die Trophäe sicherst. Nach vier Minuten verfällt ein ungesicherter Fund.</p>
   <p>Dein Kristallgewehr hat fünf Stufen. Die erste erlaubt die Jagd auf Hypsilophodon und Deinonychus. Mit U öffnest du die Werkstatt. Die Trophäen bleiben nach dem Kauf im Trophäenraum (T). In der Werkstatt kannst du über den Namen einer Art ihr Revier markieren. Am Roten Grat lebt ein T. rex. Ein Biss schickt dich zurück ins Lager.</p>
   <p>Mit X steigst du aufs Quad. Steht es zu weit weg, erscheint es bei dir auf festem Boden. W und S fahren vorwärts und rückwärts, A und D lenken und die Leertaste bremst. Mit X steigst du wieder ab. Der Motor kann Dinos aufscheuchen.</p>
   <p>Mit M öffnest du die Karte. Klicke in der Liste unter Schnellreise direkt auf den Namen eines Lagers. Alle fünf Lager sind von Anfang an erreichbar. Ein Klick auf ein Zelt in der Karte bietet zusätzlich einen Wegpunkt an.</p>
@@ -62,7 +66,8 @@ export class Menus{
       case 'cutresume':g.resume();break
       case 'cutskip':g.resume();g.endFilm(true);break
       case 'cinema':s.cinema=arg;g.data.save();this.draw(true);break
-      case 'hall':this.requested=arg==null?null:Number(arg);g.menu('hall');break
+      case 'inspect':
+      case 'hall':this.inspect=cmd==='inspect';this.requested=arg==null?null:Number(arg);g.menu('hall');break
       case 'find':g.findSpecies(arg);break
       case 'resume':g.resume();break
       case 'back':g.back();break
@@ -116,7 +121,7 @@ export class Menus{
     <p>${s.mode==='hunt'?'Du hast vier Minuten Spielzeit, um die Trophäe mit E zu sichern. Danach kehrt ein neues Tier ins Revier zurück. In der Werkstatt tauschst du Marken gegen Upgrades ein.':'Die Kristalle betäuben Dinos. Du hast 90 Sekunden, um eine Probe zu nehmen.'}</p>
     <h3>Zeitlupe und Röntgenansicht</h3>
     <div class="choose">${[['epic','Episch'],['all','Immer'],['off','Aus']].map(([value,label])=>`<button data-action="cinema:${value}" class="${s.cinema===value?'on':''}">${label}</button>`).join('')}</div>
-    <p>„Episch“ zeigt die Zeitlupe bei der ersten Jagd auf eine Art, bei seltenen Tieren, beim T. rex, bei weiten Treffern und bei einer lautlosen Jagd mit gelesener Fährte. „Immer“ zeigt jeden Abschuss im Jagdmodus.</p>
+    <p>„Episch“ zeigt die Zeitlupe bei der ersten Jagd auf eine Art, bei seltenen Tieren, beim T. rex, bei Herztreffern, bei weiten Treffern und bei einer unbemerkten Jagd mit gelesener Fährte. „Immer“ zeigt jeden Abschuss im Jagdmodus.</p>
     ${check('frights','T. rex · Schreckmoment beim Biss')}
     <h3>Grafik</h3>
     <div class="choose">${['Automatisch','Sparsam','Mittel','Hoch'].map((name,i)=>`<button class="${i===0?s.auto?'on':'':!s.auto&&s.quality===i-1?'on':''}" data-action="${i===0?'auto':'quality:'+(i-1)}">${name}</button>`).join('')}</div>
@@ -162,14 +167,21 @@ export class Menus{
     let body=''
     if(this.tab==='Arten'){
       const id=this.id,s=species[id],r=p.records[id]
+      const local=g.herd.animals.filter(a=>a.kind===id).sort((a,b)=>dist(g.player,a.home)-dist(g.player,b.home))
+      const region=homeRegion(local[0]),within=local.filter(a=>homeRegion(a)===region)
+      const [earliest,latest]=respawnWindow(local[0])
+      const waiting=within.filter(a=>a.state==='hidden')
+      const comeback=waiting.length?Math.ceil(Math.min(...waiting.map(a=>a.remaining))):null
       body=`<div class="fieldgrid">
         <div class="fieldlist">${ids.map(k=>`<button data-action="species:${k}" class="${k===id?'on':''}"><img src="${g.thumbs.get(k)}" alt=""><span>${species[k].short}</span>${p.records[k].count?icon('medal',18):p.seen.includes(k)?icon('eye',18):''}</button>`).join('')}</div>
         <div class="calldata">
           <div class="animalheading"><div><small class="kicker">${s.type} · Stufe ${tierFor(id)}</small><h3>${s.name}</h3></div><a href="Urspur-Dinos.html#${id}" target="_blank" rel="noopener" class="mini">${icon('orbit')} 3D</a></div>
           <div class="paperpic"><img alt="${s.name}" src="${g.thumbs.get(id)}"></div>
           <p>${s.tip}</p>
-          <div class="huntRoute"><span>${icon(canHunt(p,id)?'check':'lock',16)}${canHunt(p,id)?'Freigeschaltet':'Ab Stufe '+tierFor(id)} · ${markText(bounty(id))}</span>${g.playing?`<button data-action="find:${id}" class="mini">${icon('pin',17)} Revier markieren</button>`:''}</div>
-          ${row('Lebensraum',s.range)}${row('Trophäen',fmt(r.count))}${row('Bestwertung',r.best?fmt(r.best)+' Pkt.':'Noch offen')}${row('Größte Distanz',r.distance?r.distance+' m':'Noch offen')}
+          <div class="huntRoute"><span>${icon(canHunt(p,id)?'check':'lock',16)}${canHunt(p,id)?'Freigeschaltet':'Ab Stufe '+tierFor(id)} · ${markText(bounty(id))} Grundwert</span>${g.playing?`<button data-action="find:${id}" class="mini">${icon('pin',17)} Revier markieren</button>`:''}</div>
+          ${row('Lebensraum',s.range)}
+          ${g.playing?`<div class="territory">${row('Nächstes Revier',zoneNames[region])}${row('Rückkehr nach Fund',earliest+' bis '+latest+' s')}${comeback?row('Nächste Rückkehr','in '+comeback+' s Spielzeit'):''}</div>`:''}
+          ${row('Trophäen',fmt(r.count))}${row('Bestwertung',r.best?fmt(r.best)+' Pkt.':'Noch offen')}${row('Größte Distanz',r.distance?r.distance+' m':'Noch offen')}
         </div></div>`
     }else if(this.tab==='Aufträge'){
       body=`<div class="tasks">${contracts.map(c=>{
@@ -179,7 +191,7 @@ export class Menus{
     }else if(this.tab==='Trophäen'){
       body=`<div class="bookShelf">${action('hall','Trophäenraum','cup')}${action('open:shop','Werkstatt','settings','ghost')}</div><div class="bookstats">${row('Trophäen',fmt(p.total))}${row('Guthaben',markText(p.marks))}${row('Schüsse',fmt(p.shots))}${row('Epische Treffer',fmt(p.epic))}${row('Trefferquote',p.shots?Math.round(p.hits/p.shots*100)+' %':'0 %')}${row('Unterwegs',((p.walked+p.driven)/1000).toFixed(2).replace('.',',')+' km')}</div>
         ${p.trophies.length?`<div class="trophylog">${p.trophies.map((item,k)=>`<article data-action="hall:${k}" title="In der Halle ansehen">
-          <img alt="" src="${g.thumbs.get(item.kind)}"><div><h3>${species[item.kind].name}${item.rare?' · Selten':''}</h3><p>${item.place}, ${item.time} Uhr · ${item.range} m · ${fmt(item.mass)} kg · ${item.lethal?'Jagd':'Stasis'} · +${markText(item.reward)}</p></div><span class="stars">${'★'.repeat(item.tier)}</span><b>${fmt(item.score)} Pkt.</b>
+          <img alt="" src="${g.thumbs.get(item.kind)}"><div><h3>${species[item.kind].name}${item.rare?' · Selten':''}</h3><p>${item.shots?quality(item)+' · '+zoneName(item.shots.at(-1))+' · ':''}${item.place}, ${item.time} Uhr · ${item.range} m · ${fmt(item.mass)} kg · ${item.lethal?'Jagd':'Stasis'} · +${markText(item.reward)}</p></div><span class="stars">${'★'.repeat(item.tier)}</span><b>${fmt(item.score)} Pkt.</b>
         </article>`).join('')}</div>`:`<div class="empty">${icon('medal',46)}<h3>Deine erste Trophäe</h3><p>Gehe nach dem Treffer bis zum Dino. Drücke E, um die Trophäe in dein Feldbuch zu übernehmen.</p></div>`}`
     }else{
       body=`<article class="brief"><b>Seltene Begegnung</b> Die Gummibärenbande jagt mit der RPG-7 in ihrer eigenen Bonbonversion. Ihre Sternenraketen machen Dinos kurz benommen. Schau dir jeden Bären kurz an, um ihn hier einzutragen.</article>
@@ -212,6 +224,7 @@ export class Menus{
     const progress=next?`<div class="nextRank"><div><span>Stufe ${g.p.level+1} · ${next.name}</span><b>${due>0?'Noch '+markText(due):'Upgrade verfügbar'}</b></div><i><em style="width:${100*ratio}%"></em></i></div>`:''
     return section(species[kind].name,`<div class="paperpic"><img alt="" src="${g.thumbs.get(kind)}"><span class="stars">${'★'.repeat(o.tier)}</span></div>
       <div class="resultScore">+${fmt(o.score)} <small>Punkte</small></div>
+      ${o.shots?`<button class="viewReport" data-action="inspect:0">${icon('rig',20)}<span><b>${quality(o)} · ${zoneName(o.shots.at(-1))}</b>Treffer inspizieren</span>${icon('right',18)}</button>`:''}
       ${row('Ort',o.place+' · '+o.time+' Uhr')}${row('Distanz',o.range+' m')}${row('Gewicht',fmt(o.mass)+' kg')}${row('Schüsse',o.pulses)}${row('Trophäenmarken','+'+o.reward+' · Guthaben '+g.p.marks)}
       ${o.quiet?row('Pirsch','Unentdeckt'):''}${o.tracked?row('Fährte','Gelesen'):''}
       <div class="bookShelf resultActions">${action('hall:0','Ansehen','cup','ghost')}${action('open:shop','Werkstatt','settings','ghost')}</div>
@@ -232,7 +245,8 @@ export class Menus{
     const before=keepScroll?this.layer.querySelector('.scrollArea')?.scrollTop:0
     if(g.mode==='hall'||g.mode==='shop'){
       if(!g.room)g.room=new Showroom(g)
-      this.layer.innerHTML=g.room.open(g.mode,this.requested)
+      this.layer.innerHTML=g.room.open(g.mode,this.requested,this.inspect)
+      this.inspect=false
       this.requested=null;g.room.link()
       return
     }

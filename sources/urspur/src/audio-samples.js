@@ -15,6 +15,8 @@ const voices = {
   raptor: [422,  .98, .51, [790, 1630, 2570, 4290],[.54, 1.24, 1.57, 1.24, .81, .92, .48] ],
   hypsi:  [326, 1.09, .12, [495, 1150, 1880, 3490],[.66, 1.07, 1.21, 1.14, 1.08, .89, .78] ],
   rex:    [ 71, 2.65, .95, [202, 442, 827, 1660], [.56, 1.22, 1.37, 1.24, .92, .74, .41] ],
+  plesio: [213, 2.19, .08, [405, 810, 1610, 2840], [.71, .87, 1.24, 1.56, 1.81, 1.57, .82, .93, 1.25, 1.08, .73] ],
+  mosa:   [ 56, 2.39, .86, [152, 319, 658, 1340], [.55, .91, 1.42, 1.29, .71, .86, 1.02, .72, .49] ],
   brachio:[ 44, 3.28, .23, [129, 281, 415, 1050], [.72, .93, 1.23, 1.26, 1.11, .83, .67] ],
   spino:  [ 89, 2.31, .76, [244, 545, 1030, 2290], [.55, .96, 1.29, .83, 1.14, .82, .67] ]
 }
@@ -26,6 +28,8 @@ const phrasing = {
   stego:  [[0,.77,.94,.64,.41,.69,.97,.71,.39,.2,0], [0,1,.87,.62,.34,.81,.94,.56,.46,.27,0]],
   raptor: [[0,.68,1,.81,.73,.92,.72,.49,.25,0], [0,.92,1,.71,.68,.85,.58,.35,.19,0]],
   hypsi:  [[0,.41,.81,1,.88,.79,.64,.36,.15,0], [0,.72,.97,.99,.87,.68,.53,.27,.12,0]],
+  plesio: [[0,.28,.84,.97,.85,.91,.73,.39,.04,.32,.82,.92,.72,.32,0], [0,.26,.88,1,.91,.95,.77,.31,.06,.36,.79,.86,.64,.27,0]],
+  mosa:   [[0,.41,.94,1,.98,.79,.74,.46,.54,.73,.57,.34,.19,0], [0,.58,.94,1,.82,.96,.78,.62,.44,.74,.84,.62,.29,0]],
   rex:    [[0,.24,.92,1,.99,.78,.71,.89,.85,.78,.81,.73,.67,.41,.52,.36,.19,.09,0],
            [0,.21,.95,1,.91,.74,.66,.92,.96,.91,.96,.72,.63,.36,.44,.28,.27,.12,0]],
   brachio:[[0,.32,.61,.89,.92,.97,.98,.94,.86,.74,.55,.42,.19,0], [0,.51,.73,.82,.98,1,.97,.91,.76,.72,.59,.53,.21,0]],
@@ -77,8 +81,8 @@ function vocal(ctx,kind,type){
   const rough = grit * (mild ? .68 : 1)
   const pitch = base * (mild ? .77 : alarm ? 1.22 : loud ? 1 : 1.4)
   const fast = kind === 'raptor'
-  const chestLevel = kind === 'rex' ? .14 : kind==='brachio' ? .086 : .073
-  const horn = kind === 'para' || kind === 'brachio' || kind === 'hypsi'
+  const chestLevel = kind === 'rex' ? .14 : kind==='mosa' ? .185 : kind==='brachio' ? .086 : .073
+  const horn = kind === 'para' || kind === 'brachio' || kind === 'hypsi' || kind==='plesio'
   const close = fast ? .127 : horn ? .082 : .033
   const callSteps = alarm || (mild && (fast || kind === 'tri' || kind === 'stego' || kind === 'hypsi')) ? 2 : 1
   const wobble = 4.3 + base*.009
@@ -101,6 +105,7 @@ function vocal(ctx,kind,type){
       }
       amp = contour(pressure,u)
       if(kind==='spino') amp *= .83 + .17*sine(t*15.3+sine(2.4*t))
+      if(kind==='mosa') amp *= .79+.21*sine(t*10.4+.68*sine(1.43*t))
       if(fast) amp *= .86+.14*sine(t*22.2)
     }
     envelope += (amp-envelope)*.011
@@ -119,11 +124,15 @@ function vocal(ctx,kind,type){
     const fold = sine(p)
     const sub = sine(q)
     const turbulence = breath*(.16+1.23*rough)*(1.12-.33*open+rough*.36*sub)
-    const source = (closure+.17*rough*sub)*rasp+turbulence
+    const source = (closure+.17*rough*sub)*rasp*(kind==='plesio'?.31:1)+turbulence
     const f0 = throat[0].sample(source), f1 = throat[1].sample(source)
     const f2 = throat[2].sample(source), f3 = throat[3].sample(source)
     const chest = chestLevel*(fold+.62*sub)*rasp
+    // A clear, gliding overtone for the long neck and a rattling undertone
+    // for the heavy swimmer. Follow the moving pitch in both mouth shapes.
     const howl = kind === 'rex' ? .19*sine(q*3.7+.23*sine(16*t))*open
+      : kind==='plesio' ? (.31*fold+.36*sine(p*1.99+.12*sine(4*t))+.15*sine(p*3.006))*open
+      : kind==='mosa' ? .17*sine(1.57*p+.61*sine(19.2*t))*rasp*open
       : fast ? .127*sine(p*2.7+.08*sine(19*t))*open : 0
     const voiced = chest + 1.41*f0 + 1.35*f1 + (horn ? 1.38 : 1.1)*f2 + .55*f3 + howl
     const output = Math.tanh(voiced*(.82+rough*.43))

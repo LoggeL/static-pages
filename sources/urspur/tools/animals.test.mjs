@@ -8,14 +8,16 @@ const player=(x=0,z=0,more={})=>({x,z,y:height(x,z),speed:0,noise:0,cover:0,crou
 const wind={x:0,z:1}
 const close=(a,b)=>Math.abs(a-b)<1e-5
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+const surface=a=>species[a.kind].aquatic?-species[a.kind].waterline*a.size:height(a.x,a.z)
 const respawnWindow=a=>{
   const [lo,hi]=a.kind==='hypsi'?[30,55]:a.kind==='rex'?[110,145]:[50,85]
   return a.remaining>=lo && a.remaining<=hi
 }
 
-test('Seed, eight species, starter positions, route and one pale specimen',()=>{
+test('Seed, ten species, starter positions, route and one pale specimen',()=>{
   const h=new Herd({seed:361})
-  assert.equal(h.animals.length,78)
+  assert.equal(h.animals.filter(a=>!species[a.kind].aquatic).length,78)
+  assert.equal(h.animals.length,86)
   assert.deepEqual(new Set(h.animals.map(a=>a.kind)),new Set(ids))
   assert.equal(h.animals.filter(a=>a.rare).length,1)
   const [hypsi,tri,brachio]=h.animals
@@ -191,7 +193,7 @@ test('All simulation states stay finite and respect obstacles, world edges and t
     assert.ok(h.tracks.length<=340)
     for(const a of h.animals){
       assert.ok(Math.abs(a.x)<500 && Math.abs(a.z)<500)
-      assert.ok(close(a.y,height(a.x,a.z)))
+      assert.ok(close(a.y,surface(a)))
       assert.ok(!blocked(a.x,a.z,a.radius))
       assert.ok(Number.isFinite(a.yaw+a.lean+a.speed+a.alert+a.progress+a.age))
       assert.ok(a.alert>=0 && a.alert<=1)
@@ -392,7 +394,7 @@ test('The starting prints and the animated Hypsilophodon are under the opening v
   d.mesh.skeleton.dispose()
 })
 
-test('One short pulse completes the first hunt and leaves other beginner animals nearby',()=>{
+test('A direct first hit and local impact alone leave other beginner animals nearby',()=>{
   const h=new Herd()
   const p=player(),a=h.animals[0]
   h.update(6.7,p,wind)
@@ -450,7 +452,7 @@ test('The random sequence resumes at the stored cursor on a running or reset her
   }
 })
 
-test('Uncollected finds expire exactly once after four minutes across all eight species',()=>{
+test('Uncollected finds expire exactly once after four minutes across all ten species',()=>{
   const expired=[],respawned=[]
   const h=new Herd({emit:(name,{animal:a})=>{
     if(name==='expired'){
@@ -486,7 +488,7 @@ test('Uncollected finds expire exactly once after four minutes across all eight 
   assert.ok(targets.every(a=>a.visible && a.generation===1))
 })
 
-test('All 78 slots survive repeated claim and expiry cycles with coarse elapsed-time updates',()=>{
+test('All 86 slots survive repeated claim and expiry cycles with coarse elapsed-time updates',()=>{
   const blocked=(x,z,r)=>Math.hypot(x-25,z-32)<14+r || Math.hypot(x+275,z-220)<11+r
   let count=0,expired=0,p=player()
   const h=new Herd({blocked,emit:(name,{animal:a})=>{
@@ -496,7 +498,7 @@ test('All 78 slots survive repeated claim and expiry cycles with coarse elapsed-
     assert.ok(!blocked(a.x,a.z,a.radius))
     assert.ok(a.visible && a.state==='graze')
     assert.ok(dist(a,p)>=(a.kind==='hypsi'?14:a.kind==='rex'?42:25))
-    assert.ok(close(a.y,height(a.x,a.z)))
+    assert.ok(close(a.y,surface(a)))
     assert.equal(h.animals[a.id-1],a)
     assert.ok(h.families[a.group].members.includes(a))
     assert.equal(a.progress+a.remaining+a.speed,0)
@@ -514,10 +516,10 @@ test('All 78 slots survive repeated claim and expiry cycles with coarse elapsed-
       }
     }
     h.update(collect?146:386,p,wind)
-    assert.equal(h.animals.length,78)
+    assert.equal(h.animals.length,86)
     assert.ok(h.animals.every(a=>a.visible && a.generation===n))
-    assert.equal(count,n*78)
-    assert.equal(expired,Math.floor(n/4)*78)
+    assert.equal(count,n*86)
+    assert.equal(expired,Math.floor(n/4)*86)
     assert.ok(h.tracks.length<=340)
   }
 })

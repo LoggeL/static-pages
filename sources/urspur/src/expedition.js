@@ -4,6 +4,8 @@ import {zoneNames} from './player.js'
 import {clamp,fmt,clockText} from './math.js'
 
 import {bounty,ranks} from './progression.js'
+import {grade,validReport} from './impact.js'
+const original=ids.filter(id=>!species[id].aquatic)
 const OLD='urspur.nebeltal.profile.v1',KEY='urspur.nebeltal.profile.v2'
 export const version=2
 export const defaults={quality:2,fov:66,sensitivity:1,motion:56,invert:false,volume:.61,music:.38,tips:true,hud:true,mode:'hunt',auto:true,cinema:'epic',frights:true}
@@ -18,7 +20,9 @@ export const contracts=[
   {id:'careful',name:'Leise Schritte',text:'Sichere drei Trophäen, nachdem du unentdeckt geblieben bist.',goal:3,value:p=>p.quiet,bonus:260},
   {id:'ridge',name:'Der rote Grat',text:'Spüre einen T. rex auf und schließe die Jagd ab.',goal:1,value:p=>p.records.rex.count,bonus:450},
   {id:'explorer',name:'Alle Wege',text:'Schalte alle fünf Lager frei.',goal:5,value:p=>p.unlocked.length,bonus:320},
-  {id:'every',name:'Alle acht Arten',text:'Sichere eine Trophäe von jeder Dinoart.',goal:ids.length,value:p=>ids.filter(id=>p.records[id].count).length,bonus:800},
+  {id:'every',name:'An Land',text:'Sichere einen Fund von jeder der acht Landarten.',goal:original.length,value:p=>original.filter(id=>p.records[id].count).length,bonus:800},
+  {id:'water',name:'Unter der Oberfläche',text:'Sichere einen Fund von Plesiosaurus und Mosasaurus.',goal:2,value:p=>ids.filter(id=>species[id].aquatic&&p.records[id].count).length,bonus:420},
+  {id:'precise',name:'Volltreffer',text:'Sichere eine Trophäe mit der Wertung „Perfekt“.',goal:1,value:p=>Number(p.trophies.some(o=>o.shots&&o.tier===3&&o.lethal)),bonus:260},
   {id:'pale',name:'Das helle Tier',text:'Finde die seltene, helle Variante und sichere ihre Trophäe.',goal:1,value:p=>p.rare,bonus:1200}
 ]
 function fresh(){
@@ -49,6 +53,9 @@ export function data(){
       setup.trophies=p.trophies.filter(o=>ids.includes(o.kind)).map((o,i)=>({
         ...o,serial:o.serial??p.total-i,reward:o.reward??bounty(o.kind,o.rare)
       }))
+      for(const trophy of setup.trophies){
+        if(!validReport(trophy.shots))delete trophy.shots
+      }
       // Earlier saves earned trophies before the workshop existed.
       setup.marks=p.version===1?ids.reduce((sum,id)=>sum+bounty(id,false)*(records[id].count+records[id].rare),0):Math.max(0,Math.trunc(p.marks)||0)
       settings=Object.assign(settings,old.settings)
@@ -85,12 +92,22 @@ export function data(){
 export function collect(p,a,stats,time){
   const s=species[a.kind]
   const lethal=a.state==='fallen',quiet=!stats.alerted
-  const tier=1+Number(quiet||stats.pulses<=Math.ceil(s.resistance/1.16))+Number((quiet&&stats.tracked)||a.rare||stats.range>65)
-  const score=Math.round(s.points*(1+.1*(tier-1)+(quiet?.175:0)+(stats.tracked?.2:0)+Math.min(.4,stats.range/357))*(a.rare?2.35:1)*a.size)
+  // An unclaimed find from an older save keeps the earlier award rules.
+  const shots=validReport(stats.shots)?stats.shots:null
+  const tier=shots?grade(shots,stats.pulses):
+    1+Number(quiet||stats.pulses<=Math.ceil(s.resistance/1.16))+Number((quiet&&stats.tracked)||a.rare||stats.range>65)
+  const value=shots?[0,.69,1.1,1.65][tier]:1+.1*(tier-1)
+  const score=Math.round(s.points*(value+(quiet?.175:0)+(stats.tracked?.2:0)+Math.min(.4,stats.range/357))*(a.rare?2.35:1)*a.size)
   const record=p.records[a.kind]
   const mass=Math.round(s.mass*(a.size**3))
   const item={serial:p.total+1,level:stats.level||p.level,epic:!!stats.epic,reward:bounty(a.kind,a.rare),kind:a.kind,rare:a.rare,lethal,tier,quiet,score,range:stats.range,pulses:stats.pulses,tracked:stats.tracked,
     mass,place:zoneNames[biome(a.x,a.z)],time:clockText(time),newBest:score>record.best}
+  if(shots){
+    item.shots=shots
+    const base=bounty(a.kind,false)
+    const change=tier===3?Math.max(1,Math.round(base*.35)):tier===1?-1:0
+    item.reward=Math.max(1,base+change)*(a.rare?2:1)
+  }
   p.marks+=item.reward;if(item.epic)p.epic++
   p.score+=score;p.total++;p.rare+=a.rare?1:0;p.quiet+=quiet?1:0;p.lethal+=lethal?1:0
   record.count++;record.best=Math.max(record.best,score);record.largest=Math.max(record.largest,mass)

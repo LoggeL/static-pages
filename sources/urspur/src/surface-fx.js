@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {rand,clamp,TAU} from './math.js'
+import {rand,clamp,smooth,TAU} from './math.js'
 import {height} from './terrain.js'
 
 // A short-lived spray of ballistic drops and a slower, wind-driven cloud
@@ -71,8 +71,46 @@ export function surfaceFX(scene,env){
       particles.push({x:xx,z:zz,y:(reach&&!water?height(xx,zz):y)+.031,vx:u*v0,vz:v*v0,vy,life,water,radius,seed:random()*2-1,age:0})
     }
   }
-  function update(dt,player,riding,time,menu){
+  const trails=new WeakMap()
+  function spray(dt,player,time,rigs){
+    for(const d of rigs.values()){
+      if(!d.spec.aquatic||!d.mesh.visible)continue
+      const a=d.a
+      if(!a?.visible||(a.x-player.x)**2+(a.z-player.z)**2>72*72)continue
+      const large=d.spec.waterline>.8
+      let trail=trails.get(a)
+      if(!trail||trail.time>time||time-trail.time>.45||trail.generation!==a.generation){
+        trail={fraction:0,generation:a.generation,fallen:false}
+        trails.set(a,trail)
+      }
+      trail.time=time
+      if(a.state==='fallen'&&!trail.fallen&&a.age>.32){
+        trail.fallen=true
+        if(a.age<.8)burst(a.x,a.z,large?.86:.68,true,a.radius,a.yaw)
+      }
+      const push=smooth(1.2,.89*d.spec.speed,a.speed)
+      if(!push)continue
+      // Emit droplets at the two shoulders of the bow wave. Keeping the
+      // fractional count avoids tying the rate of spray to the frame rate.
+      trail.fraction+=dt*push*(large?243:176)*(env.quality===0?.53:1)
+      let count=Math.floor(trail.fraction)
+      trail.fraction-=count
+      const s=Math.sin(a.yaw),c=Math.cos(a.yaw),size=a.size
+      while(count-->0&&particles.length<max){
+        const side=random()<.5?-1:1
+        const reach=(large?2.36:.77)*(1+random()*.91)
+        const across=side*((large?.683:.61)+.31*random())
+        const x=a.x+size*(s*reach+c*across),z=a.z+size*(c*reach-s*across)
+        const rise=(.82+2.42*random())*push*(large?1:.86)
+        const vx=side*(.4+1.79*random())*push,vz=a.speed*(.04+random()*.23)
+        particles.push({x,y:.038,z,vx:s*vz+c*vx,vy:rise,vz:c*vz-s*vx,
+          life:.214*rise,water:true,radius:(.014+.079*random()**3)*size,seed:random()*2-1,age:0})
+      }
+    }
+  }
+  function update(dt,player,riding,time,menu,rigs){
     if(menu||time<last){particles.length=0;nextStroke=0}
+    if(!menu&&rigs&&time>last)spray(dt,player,time,rigs)
     last=time
     if(!menu&&!riding&&player.water&&player.speed>.54&&time>=nextStroke){
       const pace=clamp(player.speed/3.5)

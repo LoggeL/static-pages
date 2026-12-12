@@ -1,5 +1,6 @@
 // Bind-space dimensions. One sculpt unit is 38 cm in the valley.
 export const hypsi={
+  core:[0,1.832,.676,.125,.123,.182],
   name:'Hypsilophodon',short:'Hypsilophodon',type:'Pflanzenfresser',range:'Seeufer und Waldsäume',
   tip:'Im Gras verrät ihn der kupferrote Kopf mit dem hellen Augenstreif. Der kleine Zweibeiner hält beim Fressen oft inne. Fühlt er sich bedrängt, springt er vor und tritt zu.',
   mass:38,speed:7.5,walk:1.04,sense:.73,temper:0,resistance:.44,points:155,size:.38,view:.72,radius:.39,

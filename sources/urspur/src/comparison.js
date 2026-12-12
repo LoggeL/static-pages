@@ -24,11 +24,11 @@ function profiles(renderer){
     for(const id of ids){
       const d=createDinosaur(id,false,material)
       const a={id:5,kind:id,size:1,x:0,y:0,z:0,speed:0,state:'alert',call:0,lean:0,strike:0,yaw:0,age:1.12,rare:false,alert:0,progress:0}
-      // Settle into a staggered standing pose to keep both legs visible
-      // in profile. The camera, axes and model proportions stay unchanged.
+      // Stagger the legs in a standing profile, and let swimmers settle in
+      // a horizontal glide. Neither pose changes the scale of the model.
       d.phase=.061
       for(let j=1;j<=51;j++){
-        d.walk=.50
+        if(!d.spec.aquatic)d.walk=.50
         pose(d,a,j*1.12/51,1.12/51,true)
       }
       scene.add(d.mesh);d.mesh.updateMatrixWorld(true)
@@ -63,14 +63,19 @@ const human='M29 0C37 0 42 5 41 13Q41 20 37 22L37 27 47 33Q51 36 52 46L55 70 57 
 function layout(items,width,height){
   const ratio=width/height
   const narrow=width<510||ratio<.78||(width<640&&ratio<1.38),flat=!narrow&&height<516
-  const small=narrow&&height<612
+  const small=narrow&&height<700
+  // Keep the marine reptiles together. A fourth row on portrait tablets
+  // gives the long swimmers enough room without shrinking the land animals.
   const preferred=narrow?
-    [['brachio','person'],['tri','hypsi','raptor'],['rex','stego'],['spino','para']]:
-    ratio<1.38?
-      [['person','hypsi','brachio'],['spino','rex','raptor'],['tri','para','stego']]:
-      [['spino','raptor','person','hypsi','brachio'],['rex','stego','para','tri']]
+    [['brachio','person'],['tri','hypsi','raptor'],['rex','stego'],['spino','para'],['mosa','plesio']]:
+    ratio<1.2?
+      [['person','hypsi','brachio'],['spino','tri','raptor'],['rex','stego'],['para','mosa','plesio']]:
+    ratio<1.88?
+      [['raptor','person','hypsi','brachio'],['rex','stego','spino'],['tri','para','mosa','plesio']]:
+      [['rex','tri','raptor','person','hypsi','brachio'],['spino','stego','para','mosa','plesio']]
   const rows=preferred.map(row=>row.filter(id=>items[id])).filter(row=>row.length)
-  const slot=id=>id==='person'?3.18:Math.max(items[id].w+.95,6.26)
+  const tight=flat&&width<700
+  const slot=id=>id==='person'?(tight?4.8:3.58):Math.max(items[id].w+.95,tight?7.53:6.26)
   const extent=row=>row.reduce((sum,id)=>sum+slot(id),0)
   // Keep the intended composition but include future models automatically.
   for(const id of Object.keys(items)){
@@ -79,7 +84,7 @@ function layout(items,width,height){
     if(extent(row)+slot(id)>(narrow?27:ratio<1.38?36:54))rows.push([id])
     else row.push(id)
   }
-  const titleAbove=narrow||!items.brachio
+  const titleAbove=narrow||ratio<1.2||!items.brachio
   const size=clamp(Math.min(width/1450,height/796),.74,2)
   const margin=narrow?10:flat?14:Math.round(34*size)
   const startX=margin+(narrow?28:flat?30:42*size),span=width-startX-margin
@@ -87,12 +92,12 @@ function layout(items,width,height){
     const members=row.map(id=>({...items[id],id,slot:slot(id)}))
     return {members,h:Math.ceil(Math.max(...members.map(d=>d.h))),w:members.reduce((n,d)=>n+d.slot,0)}
   })
-  const gap=small?44:narrow?57:flat?42:Math.max(58,78*size)
-  const top=small?79:titleAbove?93:flat?15:31*size
+  const gap=small?clamp(height*.073,38,49):narrow?55:flat?42:Math.max(55,70*size)
+  const top=small?73:titleAbove?93:flat?15:31*size
   const bottom=narrow?3:flat?0:6*size
   const available=height-bottom-top-pack.length*gap
   const total=pack.reduce((n,row)=>n+row.h,0)
-  const ppm=Math.min(span/Math.max(...pack.map(row=>row.w)),Math.max(available/total,small?8.5:narrow?10:flat?9.8:17))
+  const ppm=Math.min(span/Math.max(...pack.map(row=>row.w)),Math.max(available/total,small?8:narrow?10:flat?9:13))
   const extra=Math.max(0,available-ppm*total),space=extra/(pack.length+1)
   let y=top+space
   for(const row of pack){
@@ -151,7 +156,7 @@ function draw(canvas,chart,ratio,hover='',exporting=false){
         c.fillStyle=gold;c.fill(new Path2D(human));c.restore()
       }else c.drawImage(d.surface,d.x-w/2,y-h,w,h)
       c.textBaseline='top';c.textAlign='center'
-      font(small?14:narrow?17:flat?16:Math.max(18,23*size),700)
+      font(small||flat&&width<700?14:narrow?17:flat?16:Math.max(18,23*size),700)
       c.fillStyle=lit||isHuman?gold:ink
       c.fillText(d.name,d.x,y+(small?4:narrow?7:flat?5:12*size),d.hitWidth-6)
       const ty=small?21:narrow?28:flat?23:Math.max(30,39*size)
@@ -207,7 +212,7 @@ export function comparison(renderer,select){
       if(d.id==='person')continue
       const b=inner.querySelector('[data-model='+d.id+']')
       const h=d.h*chart.ppm
-      Object.assign(b.style,{left:(d.x-d.hitWidth/2)+'px',width:d.hitWidth+'px',top:(d.y-h)+'px',height:(h+(chart.flat||chart.small?39:chart.narrow?48:Math.max(51,64*chart.size)))+'px'})
+      Object.assign(b.style,{left:(d.x-d.hitWidth/2)+'px',width:d.hitWidth+'px',top:(d.y-h)+'px',height:(h+(chart.small?36:chart.flat?39:chart.narrow?48:Math.max(51,64*chart.size)))+'px'})
     }
     paint()
   }

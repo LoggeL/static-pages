@@ -443,15 +443,20 @@ body{background:#0d1d1b}
 .trophy .resultScore{font-size:clamp(28px,4.25vh,39px);margin:1vh 0 .65vh}
 .trophy .paneHead{padding:2vh 0}.trophy .paneHead h2{font-size:clamp(28px,4.1vh,41px)}
 .trophy .nextRank{text-align:center}
-@media(min-width:740px) and (max-height:746px) {
-  .trophy{width:min(840px,92vw)}
-  .trophy .scrollArea{display:grid;grid-template-columns:42% 1fr;gap:0 22px;align-items:center}
+@media(min-width:740px) and (max-height:970px){
+  .trophy{width:min(846px,92vw)}
+  .trophy .scrollArea{display:grid;grid-template-columns:42% 1fr;gap:0 24px;align-items:center}
   .trophy .scrollArea>*{grid-column:2}
   .trophy .scrollArea .paperpic{grid-column:1;grid-row:1/7;align-self:stretch;height:auto;min-height:144px}
   .trophy .scrollArea .resultScore{grid-area:7 / 1 / 9 / 2}
-  .trophy .resultActions{grid-area:9 / 1 / 10 / 2;margin:9px 0}
-  .trophy .nextRank{grid-area:10 / 1 / 11 / 2;margin:0}
-  .trophy .actions{grid-area:9 / 2 / 11 / 3}
+  .trophy .scrollArea .resultActions{grid-area:9 / 1 / 10 / 2;margin:9px 0}
+  .trophy .scrollArea .nextRank{grid-area:10 / 1 / 11 / 2;margin:0}
+  .trophy .scrollArea .actions{grid-area:9 / 2 / 11 / 3}
+  .trophy .viewReport{margin:0 0 7px}
+}
+@media(min-width:740px) and (max-height:700px){
+  .trophy .viewReport{padding:7px 10px}
+  .trophy .viewReport b{font-size:16px}
 }
 @media(min-width:935px) and (max-width:1070px){#actions span:first-child{display:none}}
 @media(max-height:600px){.trophy .detail{font-size:14px;padding:3px 0}.trophy .primary{min-height:38px}}

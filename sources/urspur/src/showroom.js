@@ -7,6 +7,8 @@ import {species,ids} from './species.js'
 import {ranks,tierFor,markText,upgrade,bounty} from './progression.js'
 import {clamp,fmt,v3,DEG,smooth} from './math.js'
 import {cameraControl} from './platform.js'
+import {Inspection} from './inspection.js'
+import {quality,zoneName,zones} from './impact.js'
 
 const row=(k,v)=>`<div class="detail"><span>${k}</span><b>${v}</b></div>`
 const square=(button,svg,title)=>`<button data-room="${button}" class="square" title="${title}" aria-label="${title}">${icon(svg,21)}</button>`
@@ -26,12 +28,14 @@ export class Showroom{
     this.stage=createLodge(this.scene)
     this.auto=false;this.t=0;this.specimen=null
     this.views=new Map()
+    this.unreadable=new WeakSet()
     this.last=0;this.pointers=new Map()
   }
-  open(mode,index){
+  open(mode,index,inspect=false){
     const p=this.g.p
     this.shop=mode==='shop'
     this.index=this.shop?(index??Math.min(4,p.level)):(index??Math.max(0,p.trophies.findIndex(o=>o.serial===p.featured)))
+    this.inspectIndex=!this.shop&&inspect&&this.hasReport?this.item.shots.length-1:null
     this.g.ui.requested=null
     this.auto=false
     this.reset()
@@ -39,15 +43,39 @@ export class Showroom{
   }
   reset(){
     this.yaw=(this.shop?14:64)*DEG;this.tilt=(this.shop?6:10)*DEG;this.zoom=1
+    if(this.currentHit){this.yaw=this.inspection?.angle??Math.PI*.5;this.tilt=.115}
     this.pointers.clear()
   }
   get item(){return this.g.p.trophies[this.index]}
+  get hasReport(){return !!this.item?.shots?.length&&!this.unreadable.has(this.item)}
+  get currentHit(){return this.inspectIndex==null?null:this.item?.shots?.[this.inspectIndex]}
   get kind(){return this.shop?ranks[this.index].species[0]:this.item?.kind}
+  report(o){
+    const h=this.currentHit,n=o.pulses-o.shots.length+this.inspectIndex+1
+    const percent=n=>(n/10).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'
+    const bonus=o.reward-bounty(o.kind,o.rare)
+    const weak=o.shots.find(q=>q.glance||['leg','arm','flipper','crest','tail'].includes(q.zone))
+    const desc=o.tier===3?'Dein erster Treffer ging ins Herz.':o.tier===2?
+      o.pulses===1?'Voller Treffer. Für „Perfekt“ zählt ein Herztreffer beim ersten Versuch.':'Mehrere volle Treffer. Für „Perfekt“ muss der erste ins Herz gehen.':
+      weak?.glance?'Ein Streifschuss senkt die Wertung.':weak?'Der Treffer '+(weak.zone==='flipper'?'an der Flosse':'am '+zones[weak.zone])+' senkt die Wertung.':'Die Anzahl der Treffer senkt die Wertung.'
+    return `<div class="reportTop"><small class="kicker">Nr. ${pad(o.serial)} · ${o.lethal?'Jagdtrophäe':'Probe'}</small>
+      <h2>${species[o.kind].short}</h2>
+      <div class="reportGrade"><span class="stars">${'★'.repeat(o.tier)}</span> ${quality(o)} <small>${fmt(o.score)} Pkt.</small></div></div>
+      <div class="reportFacts">
+      <div class="hitNav">${square('earlier','left','Vorheriger Treffer')}<b>Treffer ${n} von ${o.pulses}</b>${square('later','right','Nächster Treffer')}</div>
+      <div class="hitName">${zoneName(h)}<span>${h.range} m</span></div>
+      <div class="meter" aria-hidden="true"><i style="width:${h.before/10}%"></i><b style="width:${(h.after-h.before)/10}%"></b></div>
+      <div class="hitStat"><span>Wirkung ${percent(h.after-h.before)}</span><b>${h.after===1000?o.lethal?'Erlegt':'In Stasis':percent(1000-h.after)+' übrig'}</b></div>
+      <p>${desc}</p>
+      <div class="hitIncome">${medal(o.reward)}<span>${bonus>0?'inkl. '+bonus+' Bonus':bonus<0?markText(-bonus)+' Abzug':'Grundwert'}${o.rare?' · Selten':''}</span></div>
+      </div>
+      ${gold('exhibit','Zur Trophäe','cup')}`
+  }
   template(){
     const {g,shop,index}=this,p=g.p
     const n=p.trophies.length
     const now=this.item
-    const title=shop?'Werkstatt':'Trophäenraum'
+    const title=shop?'Werkstatt':this.currentHit?'Trefferanalyse':'Trophäenraum'
     const trophies=p.trophies,kind=this.kind,s=species[kind]
     let detail,strip
     if(shop){
@@ -69,9 +97,10 @@ export class Showroom{
     }else if(now){
       const rare=now.rare?'Seltene Variante':now.lethal?'Jagdtrophäe':'Forschungsprobe'
       const featured=p.featured===now.serial
-      detail=`<small class="kicker">Nr. ${pad(now.serial)} · ${rare}</small>
+      detail=this.currentHit?this.report(now):`<small class="kicker">Nr. ${pad(now.serial)} · ${rare}</small>
         <h2>${s.name}</h2>
-        <div class="hallScore"><span class="stars">${'★'.repeat(now.tier)}</span>${fmt(now.score)} Punkte</div>
+        <div class="hallScore"><span class="stars">${'★'.repeat(now.tier)}</span>${quality(now)} ${fmt(now.score)} Punkte</div>
+        ${this.hasReport?`<button data-room="inspect" class="viewReport">${icon('rig',19)}Treffer inspizieren ${icon('right',17)}</button>`:`<p class="archive">${now.shots?'Diese Trefferaufnahme ist nicht mehr lesbar.':'Für diesen älteren Fund gibt es keine Trefferaufnahme.'}</p>`}
         <div class="hallStats">${row('Fundort',now.place)}${row('Tageszeit',now.time+' Uhr')}${row('Gewicht',fmt(now.mass)+' kg')}${row('Entfernung',now.range+' m')}${row('Schüsse',now.pulses)}
         ${row('Belohnung','+'+markText(now.reward))}</div>
         <h3>Pose</h3>
@@ -89,20 +118,28 @@ export class Showroom{
     }
     const header=shop?'Ausrüstung · Stufe '+p.level:fmt(p.total)+' '+(p.total===1?'Fund':'Funde')+' · '+ids.filter(id=>p.records[id].count).length+' von '+ids.length+' Arten'
     const canSwitch=shop||n>1
-    return `<section class="showroom ${shop?'workshop':'exhibit'}">
+    return `<section class="showroom ${shop?'workshop':this.currentHit?'analysis':'exhibit'}">
       <div class="showHeader">
         <div><small class="kicker">${header}</small><h1>${title}</h1></div>
-        <div class="currency">${medal(p.marks)}</div>
+        <div class="currency" aria-label="${markText(p.marks)}">${icon('cup',18)}<b>${p.marks}</b>${p.marks===1?'Marke':'Marken'}</div>
         <button data-room="switch" class="mini">${icon(shop?'cup':'settings',18)}<span>${shop?'Trophäenraum':'Werkstatt'}</span></button>
         ${square('back','close','Schließen')}
       </div>
       <div class="hallViewport" id="hallViewport" aria-label="Ansicht drehen und zoomen"></div>
+      ${this.currentHit?`<div class="scanTools">
+        <button data-room="radiograph" class="on">${icon('rig',16)}Röntgen</button>
+        <button data-room="outer">${icon('skin',16)}Haut</button>
+        <button data-room="enlarge" aria-label="Trefferstelle vergrößern" title="Trefferstelle vergrößern">${icon('zoom',17)}</button>
+        <button data-room="replay" aria-label="Treffer abspielen" title="Treffer abspielen">${icon('play',16)}<span>Abspielen</span></button>
+      </div><span class="hitPin" hidden><span>${zones[this.currentHit.zone]}</span></span>`:''}
       <div class="showTools">${square('home','back','Ansicht zurücksetzen')}${square('spin','spin','Automatisch drehen')}${square('photo','camera','Foto speichern')}</div>
       <aside class="plaque">${detail}</aside>
       <div class="showFooter">${canSwitch?arrow('prev','left'):''}<div class="showSlides">${strip}</div>${canSwitch?arrow('next','right'):''}</div>
     </section>`
   }
   exhibit(){
+    this.inspection?.dispose()
+    this.inspection=null
     if(this.specimen){
       this.scene.remove(this.specimen.mesh);this.specimen.mesh.skeleton.dispose();this.specimen=null
     }
@@ -118,6 +155,17 @@ export class Showroom{
     }
     const id=this.kind
     if(!id){this.height=1.6;return}
+    if(this.currentHit){
+      this.inspection=new Inspection(this.item,this.currentHit,this.material)
+      if(this.inspection.readable){this.reset();return}
+      // A damaged or incompatible pose must not lock the player out of the hall.
+      this.inspection.dispose()
+      this.inspection=null
+      this.unreadable.add(this.item)
+      this.inspectIndex=null
+      this.reset()
+      this.g.ui.layer.innerHTML=this.template()
+    }
     const d=createDinosaur(id,!this.shop&&this.item.rare,this.material)
     this.specimen=d
     const mesh=d.mesh
@@ -144,6 +192,7 @@ export class Showroom{
     const n=this.shop?ranks.length:this.g.p.trophies.length
     if(!n)return
     this.index=(index+n)%n
+    if(this.inspectIndex!=null)this.inspectIndex=this.hasReport?this.item.shots.length-1:null
     this.g.sound.play('click')
     this.reset()
     this.showAgain()
@@ -152,12 +201,43 @@ export class Showroom{
     const g=this.g,p=g.p
     const [cmd,arg]=command.split(':')
     switch(cmd){
+      case 'earlier':
+      case 'later':
+        if(this.currentHit){
+          const index=this.inspectIndex+(cmd==='earlier'?-1:1)
+          if(!this.item.shots[index])break
+          const {skin,close}=this.inspection
+          this.inspectIndex=index;this.showAgain()
+          if(!this.inspection)break
+          this.inspection.skin=skin;this.inspection.close=close
+          this.syncButtons()
+        }
+        break
+      case 'inspect':
+        if(!this.hasReport)break
+        this.inspectIndex=this.item.shots.length-1
+        this.auto=false;this.showAgain();break
+      case 'exhibit':
+        this.inspectIndex=null;this.reset();this.auto=false;this.showAgain();break
+      case 'outer':case 'radiograph':
+        this.inspection.replayTime=null
+        this.inspection.setPath()
+        this.inspection.skin=cmd==='outer';this.syncButtons();break
+      case 'replay':
+        this.inspection.skin=false;this.inspection.replayTime=0
+        this.syncButtons();break
+      case 'enlarge':
+        this.inspection.close=!this.inspection.close;this.zoom=1;this.syncButtons();break
       case 'back':g.back();break
       case 'return':g.begin();break
       case 'switch':g.menu(this.shop?'hall':'shop',true);break
       case 'next':this.navigate(this.index+1);break
       case 'prev':this.navigate(this.index-1);break
-      case 'home':this.auto=false;this.reset();this.update(0);break
+      case 'home':
+        this.auto=false;this.reset()
+        if(this.inspection){this.inspection.close=false;this.syncButtons()}
+        this.g.ui.layer.querySelector('[data-room=spin]').classList.remove('on')
+        this.update(0);break
       case 'show':this.navigate(+arg);break
       case 'pose':this.item.pose=+arg;g.data.save();this.showAgain();break
       case 'favorite':
@@ -176,8 +256,20 @@ export class Showroom{
         this.auto=!this.auto;this.g.ui.layer.querySelector('[data-room=spin]').classList.toggle('on',this.auto);break
     }
   }
+  syncButtons(){
+    const v=this.inspection
+    if(!v)return
+    const find=key=>this.g.ui.layer.querySelector('[data-room="'+key+'"]')
+    for(const [key,on] of [['outer',v.skin],['radiograph',!v.skin],['enlarge',v.close],['replay',v.replayTime!=null]]){
+      find(key).classList.toggle('on',on);find(key).setAttribute('aria-pressed',String(on))
+    }
+    find('earlier').disabled=this.inspectIndex===0
+    find('later').disabled=this.inspectIndex===this.item.shots.length-1
+    this.g.ui.layer.querySelector('.hitPin span').textContent=v.skin?'Eintritt':zones[this.currentHit.zone]
+  }
   link(rebuild=true){
     if(rebuild)this.exhibit()
+    this.syncButtons()
     const glass=el('hallViewport'),ui=this.g.ui.layer
     this.viewport=glass
     const hands=this.pointers;hands.clear()
@@ -196,16 +288,17 @@ export class Showroom{
       a.x=e.clientX;a.y=e.clientY
       if(before){this.zoom=clamp(this.zoom*gap()/before,.74,1.66);return}
       this.yaw-=dx*.0091
-      this.tilt=clamp(this.tilt+dy*.0068,.004,.603)
+      this.tilt=this.inspection?clamp(this.tilt+dy*.0068,-1.35,1.35):clamp(this.tilt+dy*.0068,.004,.603)
     }
     glass.onwheel=e=>{e.preventDefault();this.zoom=clamp(this.zoom*Math.exp(-e.deltaY*.0019),.74,1.66)}
-    glass.ondblclick=()=>this.reset()
+    glass.ondblclick=()=>this.act(this.inspection?'enlarge':'home')
     ui.querySelector('.showSlides .on')?.scrollIntoView({block:'nearest',inline:'nearest'})
     this.update(0)
   }
   update(dt,photo=false){
     this.t+=dt;this.stage.update(this.t);this.env.time.value=this.t
     if(this.auto)this.yaw+=dt*.246
+    if(this.inspection){this.inspection.draw(this,this.viewport.getBoundingClientRect(),photo,dt);return}
     if(this.prop){this.prop.userData.update(dt);this.prop.position.y=1.38+.04*Math.sin(this.t*1.52)}
     const r=this.g.renderer,cam=this.camera
     const w=innerWidth,h=innerHeight,b=this.viewport.getBoundingClientRect()
