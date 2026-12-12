@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createGroundOcclusion } from './groundOcclusion';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
@@ -77,6 +78,7 @@ const FINAL_FRAG = /* glsl */ `
   uniform sampler2D tScene;
   uniform highp sampler2D tDepth;
   uniform sampler2D tAO;
+  uniform sampler2D uGroundOcclusion;
   uniform sampler2D uSkyLUT;
   uniform mat4 uProjInv;
   uniform mat4 uCamWorld;
@@ -170,6 +172,14 @@ const FINAL_FRAG = /* glsl */ `
         // faded out in the distance, where it is sub-pixel anyway and depth precision would turn it into streaks.
         float k = uAoIntensity * (1.0 - 0.65 * smoothstep(0.45, 1.5, sceneLuma)) * (1.0 - smoothstep(180.0, 420.0, dist));
         hdr *= mix(1.0, ao, k);
+      }
+      // Neighbouring walls and foliage block skylight even when the occluder
+      // is outside the camera frustum. Fade up the plinth, clear of the roof.
+      if (max(abs(wp.x), abs(wp.z)) < 1024.0 && dist < 560.0) {
+        vec2 occ = texture2D(uGroundOcclusion, wp.xz / 2048.0 + 0.5).rg;
+        float contact = occ.r * (1.0 - smoothstep(0.35, 2.4, abs(wp.y - occ.g * 127.5)));
+        float sunlit = smoothstep(0.4, 1.5, dot(hdr, vec3(0.2126, 0.7152, 0.0722)));
+        hdr *= 1.0 - mix(0.44, 0.16, sunlit) * contact * (1.0 - smoothstep(290.0, 560.0, dist));
       }
       vec3 dir = ray / max(dist, 1e-3);
       hdr = khAerialPerspective(hdr, dir, dist, uCamPos.y);
@@ -340,6 +350,7 @@ export class RenderPipeline {
         uCamWorld: { value: new THREE.Matrix4() },
         uCamPos: { value: new THREE.Vector3() },
         uAoIntensity: { value: 1 },
+        uGroundOcclusion: { value: createGroundOcclusion() },
         uBetaR: sky.uniforms.uBetaR,
         uMieExt: sky.uniforms.uMieExt,
         uHazeH: sky.uniforms.uHazeH,

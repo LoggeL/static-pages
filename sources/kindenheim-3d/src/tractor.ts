@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './modelLoader';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import type { BuildingCollider } from './collision';
 import { getBridgeDeckSurfaceHeight } from './roads';
@@ -559,12 +558,6 @@ export class TractorController {
       this.trackWidth = Math.max(1.2, Math.abs(this.wheelFLPos.x - this.wheelFRPos.x));
     }
 
-    const loader = new GLTFLoader();
-    // tractor.glb / trailer.glb are exported with EXT_meshopt_compression (keeps the hero vehicle < 10 MB)
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    let tractorScene: THREE.Object3D;
-    let trailerScene: THREE.Object3D;
-
     // Required assets: no placeholder vehicle. A missing manifest or GLB stops the boot with URL and cause.
     if (!manifest) {
       throw new Error('[tractor] vehicle manifest (assets/models/tractor/manifest.json) is missing or invalid');
@@ -574,20 +567,20 @@ export class TractorController {
     }
     const loadGlb = async (url: string): Promise<THREE.Object3D> => {
       try {
-        const gltf = await loader.loadAsync(url);
+        const gltf = await loadModel(url);
         dedupeModelTextures(gltf.scene);
         return gltf.scene;
       } catch (err) {
         throw new Error(`[tractor] failed to load ${url}: ${err instanceof Error ? err.message : String(err)}`);
       }
     };
-    tractorScene = await loadGlb(manifest.tractorGlb);
-    trailerScene = await loadGlb(manifest.trailerGlb);
+    const [tractorScene, trailerScene, tractorBake, trailerBake] = await Promise.all([
+      loadGlb(manifest.tractorGlb),
+      loadGlb(manifest.trailerGlb),
+      manifest.tractorBakeMap ? this.loadBakeMap(manifest.tractorGlb, manifest.tractorBakeMap) : null,
+      manifest.trailerBakeMap ? this.loadBakeMap(manifest.trailerGlb, manifest.trailerBakeMap) : null,
+    ]);
     this.usingBlenderModels = true;
-
-    // Baked AO / cavity / edge atlases live next to the GLBs (see blender/tractor/bake_utils.py)
-    const tractorBake = manifest.tractorBakeMap ? await this.loadBakeMap(manifest.tractorGlb, manifest.tractorBakeMap) : null;
-    const trailerBake = manifest.trailerBakeMap ? await this.loadBakeMap(manifest.trailerGlb, manifest.trailerBakeMap) : null;
 
     this.mountTractorModel(tractorScene, tractorBake);
     this.mountTrailerModel(trailerScene, trailerBake);

@@ -2,11 +2,13 @@ import './style.css';
 import * as THREE from 'three';
 import { TractorAudio } from './audio';
 import { BenchmarkOverlay, type ReferencePoseOverride } from './benchmarkOverlay';
+import { addStreetscape } from './streetscape';
 import { loadAllBuildings } from './buildings';
 import { buildKindenheimBookmarks, CameraRig, isFormControlTarget } from './camera';
 import { readTouchDriveInput } from './touchControls';
 import { BuildingCollider } from './collision';
 import { loadAllDatasetMetadata } from './dataLoader';
+import { startModelLoading, finishModelLoading, streamModelDetails } from './modelLoader';
 import { buildAgriculturalFields, type FieldsSystemResult } from './fields';
 import { WeinleseTourGame } from './game';
 import { LightingSystem } from './lighting';
@@ -21,7 +23,7 @@ import {
 } from './renderQuality';
 import { buildRecreationAreas, type RecreationSystemResult } from './recreation';
 import { buildRoadNetwork } from './roads';
-import { buildSceneryAndProps } from './scenery';
+import { buildSceneryAndProps, updateVegetationLod } from './scenery';
 import { setTextureBudgetLevel, assertTextureDedupeConsistent } from './sharedAssets';
 import { TerrainSystem } from './terrain';
 import { PedestrianSystem } from './pedestrians'; // NPC pedestrians
@@ -90,6 +92,7 @@ const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimation
 /** Every texture referenced by a material below `root` that already has pixel data. */
 function collectSceneTextures(root: THREE.Object3D): THREE.Texture[] {
   const found = new Set<THREE.Texture>();
+  const visited = new Set<THREE.Material>();
   const consider = (value: unknown): void => {
     const tex = value as THREE.Texture | null;
     if (!tex || tex.isTexture !== true) return;
@@ -102,6 +105,8 @@ function collectSceneTextures(root: THREE.Object3D): THREE.Texture[] {
     if (!mesh.material) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
+      if (visited.has(mat)) continue;
+      visited.add(mat);
       for (const value of Object.values(mat)) consider(value);
       const uniforms = (mat as THREE.ShaderMaterial).uniforms;
       if (uniforms) {
@@ -150,6 +155,7 @@ declare global {
 }
 
 async function bootstrap(): Promise<void> {
+  startModelLoading();
   const loadTimings: Record<string, number> = {};
   let phaseStart = performance.now();
   const endPhase = (name: string): void => {
@@ -186,6 +192,9 @@ async function bootstrap(): Promise<void> {
   // Texture resolution is capped by quality while the GLBs load, so this has to be known before any of them.
   setTextureBudgetLevel(quality.level);
 
+  // Let the network work while the sky and post-processing GPU resources are created.
+  const metadata = loadAllDatasetMetadata();
+
   const shadowQuality = (q: typeof quality) => ({
     mapSizes: q.shadowMapSizes,
     farRadius: q.shadowFarRadius,
@@ -197,8 +206,8 @@ async function bootstrap(): Promise<void> {
   const lighting = new LightingSystem(scene, renderer, quality.shadowMapSizes);
   lighting.shadows.setQuality(shadowQuality(quality));
   const pipeline = new RenderPipeline(renderer, scene, camera, lighting.sky, quality);
-  pipeline.setSize(window.innerWidth, window.innerHeight);
   lighting.attachPipeline(pipeline);
+  pipeline.setSize(window.innerWidth, window.innerHeight);
   if (new URLSearchParams(window.location.search).get('drs') === '0') pipeline.dynamicResolution = false;
 
   // Window size and pixel ratio are followed from the very start (also while assets are still loading).
@@ -237,6 +246,11 @@ async function bootstrap(): Promise<void> {
     showFatal('Die Grafikkarte hat die 3D-Ansicht beendet (WebGL-Kontext verloren). Bitte die Seite neu laden.');
   });
   const audio = new TractorAudio();
+  const volume = document.querySelector<HTMLInputElement>('#slider-volume')!;
+  volume.addEventListener('input', () => {
+    document.getElementById('val-volume')!.textContent = volume.value + ' %';
+    audio.setVolume(volume.valueAsNumber / 100);
+  });
 
   let bookmarks: CameraBookmark[] = [];
   let terrain: TerrainSystem | null = null;
@@ -308,7 +322,7 @@ async function bootstrap(): Promise<void> {
   const qualityTargets: QualityAware[] = [];
   const applyModuleQuality = (): void => {
     for (const target of qualityTargets) target.setQuality?.(quality.level);
-    // modules may have changed LODs, instance counts or cast flags: take stock of the casters again
+    // Modules may have changed LODs, instance counts or cast flags: take stock of the casters again.
     scene.updateMatrixWorld(true);
     lighting.shadows.refreshCasters(scene);
   };
@@ -491,63 +505,12 @@ async function bootstrap(): Promise<void> {
   ui.syncSunSliders(lighting.elevationDeg, lighting.azimuthDeg);
   ui.setQualityChoice(qualityChoice, quality.level);
 
-  // 1. Load metadata, heightmap, OSM scene, Brave reference manifest & Blender manifests
-  const dataset = await loadAllDatasetMetadata((stage, pct, text) => {
-    ui.setLoadingProgress(stage, pct, text);
-  });
-
+  ui.setLoadingProgress('terrain', 8, 'Lade Geodaten & Höhenmodell…');
+  const dataset = await metadata;
   endPhase('metadata');
-  // 2. Build real terrain mesh + orthophoto + close-range detail-splat shader
-  terrain = new TerrainSystem(dataset.meta, dataset.heightmap);
-  scene.add(terrain.mesh);
-
-  cameraRig = new CameraRig(camera, canvas, terrain);
-
-  ui.setLoadingProgress('orthophoto', 36, 'Lade DOP20-Luftbild & Bodentexturen…');
-  await terrain.loadTextures(maxAnisotropy);
-  ui.setImageryAttribution(terrain.imageryAttribution);
-
-  endPhase('terrain');
-  // 3. Build draped roads
-  ui.setLoadingProgress('orthophoto', 48, 'Erstelle Straßennetz, Hauptstraße & Feldwege…');
-  roadGroup = buildRoadNetwork(dataset.scene.roads, terrain, maxAnisotropy);
-  scene.add(roadGroup);
-
-  // 4. Load Blender 3D landmarks, village building chunks & Playable Tractor + Grape Trailer!
-  ui.setLoadingProgress('buildings', 56, 'Lade 3D-Gebäude, Wahrzeichen & Pfälzer Traktor…');
   if (!(dataset.meta.mapSizeM > 0)) {
     throw new Error(`data/meta.json: mapSizeM must be a positive number, got ${String(dataset.meta.mapSizeM)}`);
   }
-  const collider = new BuildingCollider(dataset.scene.buildings, dataset.meta.mapSizeM);
-  tractor = new TractorController(terrain, collider, maxAnisotropy);
-  // Kerb / sidewalk lift for every wheel contact (required by src/tractor.ts; provided by src/roads.ts).
-  tractor.setSurfaceLiftSampler(roadGroup.userData.getSurfaceLift);
-
-  const [buildingRes] = await Promise.all([
-    loadAllBuildings(
-      dataset.landmarksManifest,
-      dataset.villageManifest,
-      terrain,
-      maxAnisotropy,
-      (done, total, label) => {
-        const pct = total > 0 ? 56 + (done / total) * 24 : 78;
-        ui.setLoadingProgress('buildings', pct, label);
-      }
-    ),
-    tractor.loadModels(dataset.tractorManifest),
-  ]);
-  scene.add(buildingRes.group);
-  scene.add(tractor.group);
-  // Landmark colliders (public/assets/models/landmarks/colliders.json): open estate yards, church terrace,
-  // memorial. Must run before driving starts; the camera uses the same solids to stay out of walls.
-  await collider.loadLandmarkColliders(dataset.landmarksManifest);
-  collider.measureLandmarkSolidHeights(buildingRes.landmarks);
-  cameraRig.setObstacles(collider, [...buildingRes.landmarks.values()].map((l) => l.object));
-
-  endPhase('buildingsAndTractor');
-  // Street View / aerial reference shots are shipped data: scenery and fields keep vegetation off their camera
-  // spots and the comparison mode shows them. dataLoader fetches the manifest as optional (404 -> null), so the
-  // requirement is enforced here, with the file named.
   if (!dataset.braveRefs) {
     throw new Error('Data: /data/references/brave/manifest.json is missing (HTTP 404 or an HTML fallback page)');
   }
@@ -556,35 +519,64 @@ async function bootstrap(): Promise<void> {
   }
   const references = dataset.braveRefs.references;
 
-  // 5. Populate Palatinate vineyards, trees, Ortsschilder, streetlamps, hay bales, barrels, fields & recreation areas
-  ui.setLoadingProgress('scenery', 84, 'Pflanze Pfälzer Weinberge, Felder, Sport- & Spielplatz…');
-  const [sceneryRes, fieldsRes, recreationRes] = await Promise.all([
-    buildSceneryAndProps(
-      dataset.scene,
-      dataset.villageManifest,
-      buildingRes.landmarks,
-      terrain,
-      maxAnisotropy,
-      references
-    ),
-    buildAgriculturalFields(
-      dataset.fieldsLayout,
-      dataset.fieldsManifest,
-      dataset.scene,
-      terrain,
-      maxAnisotropy,
-      references
-    ),
-    buildRecreationAreas(terrain, collider, maxAnisotropy),
+  ui.setLoadingProgress('terrain', 22, 'Höhenmodell bereit, erstelle Gelände…');
+  const map = new TerrainSystem(dataset.meta, dataset.heightmap);
+  terrain = map;
+  scene.add(map.mesh);
+  cameraRig = new CameraRig(camera, canvas, map);
+  const collider = new BuildingCollider(dataset.scene.buildings, dataset.meta.mapSizeM);
+
+  // Only the roads need the ground texture arrays. Start the rest of the world as soon as the
+  // height field exists. The tractor needs the road sampler before placing its wheels.
+  const loadRoadsAndTractor = async () => {
+    await map.loadTextures(maxAnisotropy);
+    ui.setImageryAttribution(map.imageryAttribution);
+    ui.setLoadingProgress('orthophoto', 48, 'Erstelle Straßennetz, Hauptstraße & Feldwege…');
+    const roads = buildRoadNetwork(dataset.scene.roads, map, maxAnisotropy);
+    scene.add(roads);
+    roadGroup = roads;
+    endPhase('terrain');
+
+    ui.setLoadingProgress('buildings', 56, 'Lade 3D-Gebäude, Wahrzeichen & Pfälzer Traktor…');
+    const vehicle = new TractorController(map, collider, maxAnisotropy);
+    vehicle.setSurfaceLiftSampler(roads.userData.getSurfaceLift);
+    await vehicle.loadModels(dataset.tractorManifest);
+    return { roads, vehicle };
+  };
+
+  ui.setLoadingProgress('orthophoto', 36, 'Lade DOP20-Luftbild & Bodentexturen…');
+  const [buildingRes, { roads, vehicle }, fieldsRes, recreationRes] = await Promise.all([
+    loadAllBuildings(dataset.landmarksManifest, dataset.villageManifest, map, maxAnisotropy, (done, total, label) => {
+      // Buildings may finish while the overlay is still on the terrain step.
+      if (roadGroup) ui.setLoadingProgress('buildings', 56 + (done / total) * 24, label);
+    }, dataset.scene.buildings),
+    loadRoadsAndTractor(),
+    buildAgriculturalFields(dataset.fieldsLayout, dataset.fieldsManifest, dataset.scene, map, maxAnisotropy, references),
+    buildRecreationAreas(map, collider, maxAnisotropy),
+    collider.loadLandmarkColliders(dataset.landmarksManifest),
   ]);
-  scene.add(sceneryRes.group);
-  scene.add(fieldsRes.group);
-  scene.add(recreationRes.group);
+  tractor = vehicle;
+  addStreetscape(buildingRes.group);
+  scene.add(buildingRes.group, vehicle.group);
+  collider.measureLandmarkSolidHeights(buildingRes.landmarks);
+  cameraRig.setObstacles(collider, [...buildingRes.landmarks.values()].map((l) => l.object));
+  endPhase('buildingsAndTractor');
+
+  // Field floors and ground-cover exclusions are now known, and all static colliders are in
+  // place for the footpath graph and parking. Neither NPC system depends on vegetation.
+  ui.setLoadingProgress('scenery', 84, 'Pflanze Weinberge und starte den Dorfverkehr…');
+  const [sceneryRes, pedestrianSystem, trafficSystem] = await Promise.all([
+    buildSceneryAndProps(dataset.scene, dataset.villageManifest, buildingRes.landmarks, map, maxAnisotropy, references),
+    PedestrianSystem.create({ scene, sceneData: dataset.scene, terrain: map, roadGroup: roads, collider, quality: quality.level }),
+    TrafficSystem.create({ roads: dataset.scene.roads, terrain: map, roadGroup: roads, collider, tractor: vehicle, maxAnisotropy }),
+  ]);
+  scene.add(sceneryRes.group, fieldsRes.group, recreationRes.group);
   recreationSystem = recreationRes;
   const fieldsSystem: FieldsSystemResult = fieldsRes;
+  finishModelLoading();
+  endPhase('sceneryAndNpcs');
 
-  endPhase('sceneryFieldsRecreation');
-  // 6. Initialize Pfälzer Weinlese-Tour checkpoints + Reality-vs-3D Benchmark overlay
+  // Set up the tour and comparison overlay before the initial HUD sync.
   ui.setLoadingProgress('scenery', 94, 'Starte Pfälzer Weinlese-Tour & Vergleichs-Modus…');
   tourGame = new WeinleseTourGame(terrain);
   scene.add(tourGame.group);
@@ -597,48 +589,19 @@ async function bootstrap(): Promise<void> {
   if (heroShotIdx >= 0) benchmarkOverlay.selectShot(heroShotIdx);
   ui.populateReferenceShots(allShots);
 
-  // 7. Build Drone bookmarks & start in DEFAULT 3rd-Person Chase Tractor Mode on Hauptstraße!
+  // Start in chase mode on Hauptstraße.
   bookmarks = buildKindenheimBookmarks(terrain, buildingRes.landmarks, sceneryRes);
   cameraRig.attachTractor(tractor);
   cameraRig.setMode('chase');
   ui.setActiveCameraMode('chase');
 
-  // Lighting hand-over: haze reference level, horizon colour, quality + time-of-day contracts.
-  pipeline.fog.groundY = terrain.getTerrainHeight(0, 0);
-  scene.updateMatrixWorld(true);
-  lighting.attachGround();
-  // NPC pedestrians: villagers on the sidewalks, paths and squares (src/pedestrians.ts)
-  ui.setLoadingProgress('scenery', 94.5, 'Dorfbewohner machen sich auf den Weg…');
-  const pedestrianSystem = await PedestrianSystem.create({
-    scene,
-    sceneData: dataset.scene,
-    terrain,
-    roadGroup,
-    collider,
-    quality: quality.level,
-  });
-  scene.add(pedestrianSystem.group);
-  qualityTargets.push(pedestrianSystem);
-  timeOfDayTargets.push(pedestrianSystem);
+  scene.add(pedestrianSystem.group, trafficSystem.group);
+  qualityTargets.push(pedestrianSystem, trafficSystem);
+  timeOfDayTargets.push(pedestrianSystem, trafficSystem);
   pedestrians = pedestrianSystem;
-  endPhase('pedestrians');
-  // NPC pedestrians (end)
-  // NPC traffic: driving + parked cars on the OSM lane graph (src/traffic.ts); registers the tractor/trailer actors
-  ui.setLoadingProgress('scenery', 95, 'Autos fahren los…');
-  const trafficSystem = await TrafficSystem.create({
-    roads: dataset.scene.roads,
-    terrain,
-    roadGroup,
-    collider,
-    tractor,
-    maxAnisotropy,
-  });
-  scene.add(trafficSystem.group);
-  qualityTargets.push(trafficSystem);
-  timeOfDayTargets.push(trafficSystem);
   traffic = trafficSystem;
-  endPhase('traffic');
-  // NPC traffic (end)
+  pipeline.fog.groundY = terrain.getTerrainHeight(0, 0);
+  lighting.attachGround();
   qualityTargets.push(
     buildingRes as QualityAware,
     sceneryRes as QualityAware,
@@ -646,7 +609,7 @@ async function bootstrap(): Promise<void> {
     recreationRes as QualityAware,
     tractor as QualityAware,
     terrain as QualityAware,
-    roadGroup.userData as QualityAware
+    roads.userData as QualityAware
   );
   applyModuleQuality();
   const contractSystems: { system: TimeOfDayAware; root: THREE.Object3D | null; genericGlow: boolean }[] = [
@@ -657,7 +620,7 @@ async function bootstrap(): Promise<void> {
     // The tractor has its own light switch (L / B keys); its lamps are never driven generically.
     { system: tractor as TimeOfDayAware, root: tractor.group, genericGlow: false },
     { system: terrain as TimeOfDayAware, root: terrain.mesh, genericGlow: true },
-    { system: roadGroup.userData as TimeOfDayAware, root: roadGroup, genericGlow: true },
+    { system: roads.userData as TimeOfDayAware, root: roads, genericGlow: true },
   ];
   for (const entry of contractSystems) {
     timeOfDayTargets.push(entry.system);
@@ -667,6 +630,12 @@ async function bootstrap(): Promise<void> {
     }
   }
   applyTimeOfDayContract(true);
+  pedestrianSystem.update(0, camera);
+  trafficSystem.update(0, camera);
+  // The initial fill creates instance colours, which affect the compiled shader variant.
+  // Run after static shadow indexing so mobile pools stay out of the static proxy set.
+  camera.updateMatrixWorld();
+  updateVegetationLod(camera, renderer.info.render.frame);
 
   // Initial HUD sync
   const bldgTotal = Math.max(
@@ -923,38 +892,37 @@ async function bootstrap(): Promise<void> {
     }),
   };
 
-  // 8. Warm-up while the loading overlay is still up, so the first visible frame does not stall:
-  //    shader programs compile in parallel, textures go to the GPU in slices, then one hidden frame renders.
+  // Warm up the GPU behind the loading overlay.
   endPhase('assembly');
   // Every GLB is loaded and de-duplicated by now: a name/pixel collision fails inside the loading overlay.
   assertTextureDedupeConsistent();
-  ui.setLoadingProgress('scenery', 95, 'Kompiliere Shader…');
+  // The actual environment must be bound before compiling MeshStandardMaterial variants.
+  ui.setLoadingProgress('scenery', 95, 'Berechne Himmel, Wolken & Umgebungslicht…');
   await nextFrame();
-  renderer.setRenderTarget(pipeline.sceneRenderTarget);
-  await renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(null);
-  endPhase('compileShaders');
+  lighting.flush();
+  endPhase('skyAndEnvironment');
 
+  ui.setLoadingProgress('scenery', 96, 'Kompiliere Shader…');
+  renderer.setRenderTarget(pipeline.sceneRenderTarget);
+  const shadersReady = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  endPhase('dispatchShaders');
+
+  // Browsers with KHR_parallel_shader_compile can finish linking while textures are uploaded.
   const textures = collectSceneTextures(scene);
   for (let i = 0; i < textures.length; ) {
     const sliceStart = performance.now();
     while (i < textures.length && performance.now() - sliceStart < 12) {
-      renderer.initTexture(textures[i]);
-      i++;
+      renderer.initTexture(textures[i++]);
     }
-    ui.setLoadingProgress(
-      'scenery',
-      95 + (i / textures.length) * 4,
-      `Lade Texturen in die Grafikkarte… ${i} / ${textures.length}`
-    );
-    await nextFrame();
+    if (i < textures.length) {
+      ui.setLoadingProgress('scenery', 96 + (i / textures.length) * 3, `Lade Texturen in die Grafikkarte… ${i} / ${textures.length}`);
+      await nextFrame();
+    }
   }
   endPhase('uploadTextures');
-  // sky LUT, cloud panorama, image-based light and horizon colour: the biggest part of the first frame
-  ui.setLoadingProgress('scenery', 99, 'Berechne Himmel, Wolken & Umgebungslicht…');
-  await nextFrame();
-  lighting.flush();
-  endPhase('skyAndEnvironment');
+  await shadersReady;
+  endPhase('waitForShaders');
   ui.setLoadingProgress('scenery', 99.5, 'Erstes Bild…');
   await nextFrame();
   renderNow();
@@ -970,8 +938,15 @@ async function bootstrap(): Promise<void> {
     const withNpc = debugApi as KindenheimDebugApi & { npc?: Record<string, unknown> };
     withNpc.npc = { ...withNpc.npc, traffic: trafficSystem.debugApi(camera) };
   }
+  audio.setWorld({
+    paved: roads.userData.getPavedFraction,
+    wall: (x, z, radius) => collider.obstacleTopAt(x, z, radius, heightAt),
+    ground: heightAt,
+  });
   window.__KINDENHEIM__ = debugApi;
   ui.hideLoadingOverlay();
+  terrain.startStreaming();
+  void streamModelDetails(textures).then(() => performance.mark('kindenheim-model-details'));
 
   const clock = new THREE.Clock();
   let hudTimer = 0;
@@ -999,8 +974,7 @@ async function bootstrap(): Promise<void> {
       pedestrians?.update(cleanCaptureActive ? 0 : dt, camera); // NPC pedestrians
       traffic?.update(cleanCaptureActive ? 0 : dt, camera); // NPC traffic
 
-      // Synthesized Web Audio Diesel engine update
-      audio.updateEngine(tractor.rpmNorm, Math.abs(input.throttle), cameraRig.mode !== 'drone');
+      audio.updateEngine(tractor, input, cameraRig.mode, camera, lighting.nightFactor);
 
       // Weinlese-Tour checkpoint update
       const tourSnap = tourGame.update(
@@ -1055,7 +1029,8 @@ async function bootstrap(): Promise<void> {
     }
   }
 
-  animate();
+  // The complete first frame is already on the canvas. Do not redraw it in the same task.
+  requestAnimationFrame(animate);
 }
 
 bootstrap().catch((err: unknown) => {

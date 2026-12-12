@@ -75,52 +75,30 @@ export const WEINLESE_CHECKPOINTS: TourCheckpoint[] = [
   },
 ];
 
-/** Height of the light column above the ground and of the label that floats on it. */
-const BEAM_HEIGHT_M = 46;
-const LABEL_HEIGHT_M = 9.5;
-/**
- * Label height as a fraction of "one unit at distance 1" (sprite without size attenuation): with the 52°
- * chase camera this is ≈ 5 % of the viewport height, so the label reads the same at 10 m and at 600 m.
- */
-const LABEL_SCREEN_HEIGHT = 0.05;
-const LABEL_ASPECT = 560 / 120;
-
-function createCheckpointLabelSprite(num: number, title: string): THREE.Sprite {
+/** The full name and distance are already in the HUD. Anchor just the numbered pin over the route. */
+function createCheckpointLabelSprite(num: number): THREE.Sprite {
   const canvas = document.createElement('canvas');
-  canvas.width = 560;
-  canvas.height = 120;
+  canvas.width = 128;
+  canvas.height = 156;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('[tour] 2D canvas context unavailable for the checkpoint label');
 
-  // Dark pill with a hairline gold border: readable on bright sky and on dark roofs alike
   ctx.fillStyle = 'rgba(16, 22, 18, 0.88)';
-  ctx.strokeStyle = 'rgba(244, 205, 110, 0.9)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#f2c56c';
+  ctx.lineWidth = 6;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.roundRect(5, 5, 550, 110, 55);
+  ctx.moveTo(64, 149);
+  ctx.arc(64, 61, 54, Math.PI * 0.77, Math.PI * 2.23);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#f2c14e';
-  ctx.beginPath();
-  ctx.arc(60, 60, 40, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#141a15';
-  ctx.font = '800 46px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillStyle = '#fff4d8';
+  ctx.font = '800 73px system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(num), 60, 63);
-
-  // Title: shrink until it fits the pill
-  ctx.fillStyle = '#f7f8f4';
-  ctx.textAlign = 'left';
-  let fontPx = 40;
-  do {
-    ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    fontPx -= 2;
-  } while (ctx.measureText(title).width > 412 && fontPx > 20);
-  ctx.fillText(title, 116, 62);
+  ctx.fillText(String(num), 64, 64);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -137,56 +115,10 @@ function createCheckpointLabelSprite(num: number, title: string): THREE.Sprite {
     fog: false,
   });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(LABEL_SCREEN_HEIGHT * LABEL_ASPECT, LABEL_SCREEN_HEIGHT, 1);
+  sprite.center.set(0.5, 0.04);
+  sprite.scale.set(0.052, 0.064, 1);
   sprite.renderOrder = 50;
   return sprite;
-}
-
-/**
- * Soft light column: additive, brightest along its axis, fading to nothing at the silhouette and towards
- * the top. Unlike a tinted glass cylinder it adds a little light and never recolours what stands inside.
- */
-function createBeamMaterial(strength: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(1.0, 0.74, 0.28) },
-      uStrength: { value: strength },
-      uTime: { value: 0 },
-    },
-    vertexShader: /* glsl */ `
-      varying float vHeight;
-      varying vec3 vNormalView;
-      varying vec3 vToEye;
-      void main() {
-        vHeight = uv.y;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vNormalView = normalize(normalMatrix * normal);
-        vToEye = -mv.xyz;
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uStrength;
-      uniform float uTime;
-      varying float vHeight;
-      varying vec3 vNormalView;
-      varying vec3 vToEye;
-      void main() {
-        float facing = abs(dot(normalize(vNormalView), normalize(vToEye)));
-        float core = pow(facing, 2.2);
-        float rise = pow(1.0 - vHeight, 2.4) * smoothstep(0.0, 0.03, vHeight);
-        float drift = 0.88 + 0.12 * sin(vHeight * 55.0 - uTime * 2.2);
-        gl_FragColor = vec4(uColor * (core * rise * drift * uStrength), 1.0);
-      }
-    `,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false,
-  });
 }
 
 /**
@@ -239,8 +171,6 @@ export class WeinleseTourGame {
   private readonly checkpointNodes: {
     group: THREE.Group;
     ring: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-    beams: THREE.ShaderMaterial[];
-    sprite: THREE.Sprite;
   }[] = [];
   private arrowMaterial: THREE.MeshBasicMaterial | null = null;
 
@@ -273,7 +203,7 @@ export class WeinleseTourGame {
 
       // Capture area: a soft ring lying on the ground at the radius that counts as "reached"
       const ring = new THREE.Mesh(
-        createGroundRingGeometry(this.terrain, cp.x, cp.z, gy, cp.radiusM * 0.72, 0.85),
+        createGroundRingGeometry(this.terrain, cp.x, cp.z, gy, cp.radiusM, 0.5),
         new THREE.MeshBasicMaterial({
           color: new THREE.Color(1.0, 0.72, 0.24),
           vertexColors: true,
@@ -289,23 +219,12 @@ export class WeinleseTourGame {
       ring.renderOrder = 4;
       g.add(ring);
 
-      // Light column: a wide faint halo around a slim bright core, both fading out towards the top
-      const haloMat = createBeamMaterial(0.2);
-      const halo = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.3, BEAM_HEIGHT_M, 40, 1, true), haloMat);
-      halo.position.y = BEAM_HEIGHT_M * 0.5;
-      const coreMat = createBeamMaterial(0.62);
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, BEAM_HEIGHT_M, 24, 1, true), coreMat);
-      core.position.y = BEAM_HEIGHT_M * 0.5;
-      halo.renderOrder = 5;
-      core.renderOrder = 6;
-      g.add(halo, core);
-
-      const sprite = createCheckpointLabelSprite(cp.id, cp.name);
-      sprite.position.y = LABEL_HEIGHT_M;
+      const sprite = createCheckpointLabelSprite(cp.id);
+      sprite.position.y = 5;
       g.add(sprite);
 
       this.group.add(g);
-      this.checkpointNodes.push({ group: g, ring, beams: [haloMat, coreMat], sprite });
+      this.checkpointNodes.push({ group: g, ring });
     }
   }
 
@@ -347,6 +266,7 @@ export class WeinleseTourGame {
     // Tilted so the chevrons are seen as arrows from the chase camera behind and above the tractor
     const tilt = new THREE.Group();
     tilt.rotation.x = -0.5;
+    tilt.scale.setScalar(0.7);
     tilt.add(front, back);
     this.arrowGroup.add(tilt);
     this.arrowGroup.renderOrder = 7;
@@ -409,17 +329,15 @@ export class WeinleseTourGame {
       const dz = activeCp.z - tractorPos.z;
       distanceToNextM = Math.hypot(dx, dz);
 
-      // Animate the active checkpoint: slow breathing of the ring, drifting shimmer in the column
+      // Gently pulse the capture ring.
       const node = this.checkpointNodes[this.activeIndex];
       if (node) {
         const breathe = 0.5 + 0.5 * Math.sin(this.animTime * 2.1);
-        node.ring.material.opacity = 0.34 + 0.22 * breathe;
-        for (const beam of node.beams) beam.uniforms.uTime.value = this.animTime;
-        node.sprite.position.y = LABEL_HEIGHT_M + Math.sin(this.animTime * 1.4) * 0.18;
+        node.ring.material.opacity = 0.28 + 0.12 * breathe;
       }
 
       // Guide chevrons above the cab roof, fading in beyond the checkpoint's own ring
-      this.arrowGroup.visible = this.arrowEnabled && showArrowInView && distanceToNextM > 10;
+      this.arrowGroup.visible = this.arrowEnabled && showArrowInView && distanceToNextM > 30;
       if (this.arrowGroup.visible) {
         this.arrowGroup.position.set(
           tractorPos.x,
@@ -428,8 +346,8 @@ export class WeinleseTourGame {
         );
         this.arrowGroup.rotation.set(0, Math.atan2(dx, dz), 0);
         if (this.arrowMaterial) {
-          const fadeIn = THREE.MathUtils.smoothstep(distanceToNextM, 10, 22);
-          this.arrowMaterial.opacity = (0.74 + 0.16 * Math.sin(this.animTime * 2.6)) * fadeIn;
+          const fadeIn = THREE.MathUtils.smoothstep(distanceToNextM, 30, 60);
+          this.arrowMaterial.opacity = 0.62 * fadeIn;
         }
       }
 

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './modelLoader';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { BuildingCollider } from './collision';
 import type { QualityLevel } from './renderQuality';
@@ -1348,14 +1347,10 @@ export async function buildRecreationAreas(
   const missingKeys = REQUIRED_MODEL_KEYS.filter((k) => !models[k]?.glbPath);
   if (missingKeys.length) throw new Error(`[recreation] ${manifestUrl} is missing models: ${missingKeys.join(', ')}`);
 
-  const draco = new DRACOLoader();
-  draco.setDecoderPath(resolveAssetUrl('assets/models/village/draco/'));
-  const loader = new GLTFLoader();
-  loader.setDRACOLoader(draco);
   const loadGlb = async (path: string): Promise<THREE.Group> => {
     const url = resolveAssetUrl(path);
     try {
-      const gltf = await loader.loadAsync(url);
+      const gltf = await loadModel(url);
       dedupeModelTextures(gltf.scene);
       return gltf.scene;
     } catch (err) {
@@ -1363,16 +1358,10 @@ export async function buildRecreationAreas(
     }
   };
 
-  let libScene: THREE.Group;
-  let modelScenes: THREE.Group[];
-  try {
-    [libScene, ...modelScenes] = await Promise.all([
-      loadGlb(manifest.materialLibrary.glbPath),
-      ...REQUIRED_MODEL_KEYS.map((k) => loadGlb(models[k].glbPath)),
-    ]);
-  } finally {
-    draco.dispose();
-  }
+  const [libScene, ...modelScenes] = await Promise.all([
+    loadGlb(manifest.materialLibrary.glbPath),
+    ...REQUIRED_MODEL_KEYS.map((k) => loadGlb(models[k].glbPath)),
+  ]);
   const lib = extractLibrary(libScene, maxAnisotropy);
 
   const prototypes = new Map<ModelKey, THREE.Object3D>();

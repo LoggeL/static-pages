@@ -12,8 +12,7 @@
  * - Time of day: fewer people towards dusk, nobody in the fields at night. Despawn / respawn only out of view.
  */
 import * as THREE from 'three';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './modelLoader';
 import { queryActors, registerActor, type ActorBody } from './actors';
 import type { BuildingCollider } from './collision';
 import {
@@ -446,17 +445,11 @@ export class PedestrianSystem {
   public static async create(deps: PedestrianSystemDeps): Promise<PedestrianSystem> {
     const manifest = validateManifest(await fetchJson(MANIFEST_URL), MANIFEST_URL);
     const glbUrl = resolveAssetUrl(`assets/models/people/${manifest.glb}`);
-    const loader = new GLTFLoader();
-    const draco = new DRACOLoader();
-    draco.setDecoderPath(resolveAssetUrl('assets/models/village/draco/'));
-    loader.setDRACOLoader(draco);
     let gltf;
     try {
-      gltf = await loader.loadAsync(glbUrl);
+      gltf = await loadModel(glbUrl);
     } catch (err) {
       throw new Error(`[pedestrians] could not load ${glbUrl}: ${(err as Error).message}`);
-    } finally {
-      draco.dispose();
     }
     dedupeModelTextures(gltf.scene, glbUrl);
     gltf.scene.updateMatrixWorld(true);

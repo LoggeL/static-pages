@@ -11,8 +11,7 @@
  * lit car stands in for real lights (no THREE.Light per car), plus small additive halo billboards on the lamps.
  */
 import * as THREE from 'three';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './modelLoader';
 import type { QualityLevel } from './renderQuality';
 import { dedupeModelTextures } from './sharedAssets';
 import { resolveAssetUrl } from './url';
@@ -488,17 +487,13 @@ export class CarFleetRenderer {
     if (!manifest.types || Object.keys(manifest.types).length === 0) {
       throw new Error(`[traffic] ${manifestUrl} lists no car types`);
     }
-    const loader = new GLTFLoader();
-    const draco = new DRACOLoader();
-    draco.setDecoderPath(resolveAssetUrl('assets/models/village/draco/'));
-    loader.setDRACOLoader(draco);
     const glbUrl = resolveAssetUrl(manifest.glb);
     const texLoader = new THREE.TextureLoader();
     let gltf;
     let albedo: THREE.Texture, albedo1k: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture, mask: THREE.Texture;
     try {
       [gltf, albedo, albedo1k, normal, orm, mask] = await Promise.all([
-        loader.loadAsync(glbUrl),
+        loadModel(glbUrl),
         loadTexture(texLoader, manifest.textures.albedo),
         loadTexture(texLoader, manifest.textures.albedo1k),
         loadTexture(texLoader, manifest.textures.normal),
@@ -507,8 +502,6 @@ export class CarFleetRenderer {
       ]);
     } catch (err) {
       throw new Error(`[traffic] loading ${glbUrl} / atlas textures failed: ${(err as Error).message}`);
-    } finally {
-      draco.dispose();
     }
     dedupeModelTextures(gltf.scene, glbUrl);
     for (const t of [albedo, albedo1k, normal, orm, mask]) {

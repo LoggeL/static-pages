@@ -8,8 +8,8 @@ import type { RoadRecord } from './types';
  *
  * Every road is a decal draped on the RENDERED terrain surface (dense cross-sections, 3.5 cm lift, no depth
  * write), shaded with the same CC0 PBR ground layers as the terrain: real asphalt with normal/roughness,
- * patches, tar seams, cracks and wheel-polished lanes; white edge lines on the rural L 450, worn centre dashes
- * on Hauptstraße; sett gutters; flush paver bands and the Am Kirchrain centre channel on village streets;
+ * patches, tar seams, cracks and wheel-polished lanes; white edge lines on the rural L 450, flush gutters
+ * on Hauptstraße; flush paver bands and the Am Kirchrain centre channel on village streets;
  * gravel field tracks as two wheel ruts with the field's own grass between them. Edges are feathered into the
  * terrain instead of ending in a hard ribbon. Hauptstraße additionally gets real raised kerbs and herringbone
  * paver sidewalks (opaque mesh), dropped to road level wherever a side street or lane joins.
@@ -26,7 +26,7 @@ import type { RoadRecord } from './types';
 
 /** Shader profile ids (must match the `prof` branches in ROAD_FRAGMENT_COLOR). */
 const PROFILE = {
-  urban: 0, // Hauptstraße / L 450 inside the village: asphalt, sett gutter, worn centre dashes
+  urban: 0, // Hauptstraße / L 450 inside the village: unmarked asphalt and concrete drainage strip
   village: 1, // residential streets: asphalt with a flush paver band (optionally the Kirchrain centre channel)
   rural: 2, // L 450 outside the village: asphalt, solid white edge lines, feathered verge
   lane: 3, // K 26, Raiffeisenstraße: asphalt, no markings, feathered verge
@@ -361,19 +361,42 @@ function appendDecal(acc: RoadGeometryAccumulator, pts: [number, number][], spec
 
 /** Uniform grid over the centrelines of everything that can join Hauptstraße (to drop the kerb there). */
 class JunctionIndex {
-  private readonly cells = new Map<string, [number, number, number, number][]>();
+  // Segment direction lets a surface query project between the same samples used for junctions.
+  private readonly cells = new Map<string, [number, number, number, number, number, number][]>();
   private readonly cell = 8;
 
   public add(pts: [number, number][], halfWidth: number, roadIndex: number): void {
-    for (const [x, z] of pts) {
+    for (let i = 0; i < pts.length; i++) {
+      const [x, z] = pts[i];
+      const next = pts[i + 1] ?? pts[i];
       const key = `${Math.floor(x / this.cell)},${Math.floor(z / this.cell)}`;
       let list = this.cells.get(key);
       if (!list) {
         list = [];
         this.cells.set(key, list);
       }
-      list.push([x, z, halfWidth, roadIndex]);
+      list.push([x, z, halfWidth, roadIndex, next[0] - x, next[1] - z]);
     }
+  }
+
+  /** Signed distance inside the nearest paved strip, including its rounded end. */
+  public pavedMargin(x: number, z: number): number {
+    const cx = Math.floor(x / this.cell);
+    const cz = Math.floor(z / this.cell);
+    let margin = -Infinity;
+    for (let i = cx - 1; i <= cx + 1; i++) {
+      for (let j = cz - 1; j <= cz + 1; j++) {
+        const list = this.cells.get(`${i},${j}`);
+        if (!list) continue;
+        for (const [px, pz, hw, , dx, dz] of list) {
+          const rx = x - px;
+          const rz = z - pz;
+          const t = THREE.MathUtils.clamp((rx * dx + rz * dz) / (dx * dx + dz * dz || 1), 0, 1);
+          margin = Math.max(margin, hw - Math.hypot(rx - t * dx, rz - t * dz));
+        }
+      }
+    }
+    return margin;
   }
 
   /** True if the surface of any indexed road other than `exceptRoad` comes within `pad` metres of (x, z). */
@@ -556,6 +579,14 @@ class UrbanIndex {
     if (!n) return 1e3;
     const [o, across] = n;
     return Math.abs(across) - (across < 0 ? this.data[o + 4] : this.data[o + 5]);
+  }
+
+  /** The shifted Hauptstraße includes the sidewalk even where its kerb drops to road level. */
+  public pavedMargin(x: number, z: number): number {
+    const n = this.nearest(x, z);
+    if (!n) return -Infinity;
+    const [o, across] = n;
+    return this.data[o + (across < 0 ? 6 : 7)] - Math.abs(across);
   }
 
   /** Height of the raised sidewalk / kerb above the road bed at (x, z) (0 off the sidewalk). */
@@ -873,6 +904,12 @@ uniform vec2 uKdhRoadRange; // x = normal-map fade end (m), y = fine procedural 
 ${KDH_GROUND_GLSL}
 vec3 kdhWorldN;
 float kdhRough;
+
+// Filter a narrow feature by the road-space footprint of a pixel, preserving coverage at oblique angles.
+float kdhRoadLine(float d, float halfWidth, float pixel) {
+  float blur = max(0.002, 0.5 * pixel);
+  return (1.0 - smoothstep(halfWidth - blur, halfWidth + blur, abs(d))) * min(1.0, halfWidth / blur);
+}
 `;
 
 const ROAD_FRAGMENT_COLOR = /* glsl */ `
@@ -885,7 +922,8 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
   float hw = vKdhRoad.z;
   int prof = int(vKdhRoad.w + 0.5);
   float core = vKdhRoadB.x;
-  float seed = vKdhRoadB.y;
+  // Recover hashSeed's discrete value before hashing it again. Interpolation noise would move the cuts.
+  float seed = floor(vKdhRoadB.y * 10007.0 + 0.5) / 10007.0;
   float flag = vKdhRoadB.z;
   vec2 dirA = normalize(vKdhRoadDir);  // along the road (x, z)
   vec2 dirR = vec2(-dirA.y, dirA.x);   // to the right
@@ -895,6 +933,8 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
   vec2 rst = vec2(ac, al);
   vec2 rdx = dFdx(rst);
   vec2 rdy = dFdy(rst);
+  vec2 roadPixel = abs(rdx) + abs(rdy);
+  float footprint = max(roadPixel.x, roadPixel.y);
   vec2 vst = vec2(al, kP.y) * 3.0;     // for vertical faces (kerb face, skirt)
   vec2 vdx = dFdx(vst);
   vec2 vdy = dFdy(vst);
@@ -916,12 +956,15 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
   float scaleB = 1.0;
   float alpha = 1.0;
   float asphalt = 1.0;   // amount of asphalt-specific wear (patches, cracks, polish)
-  float crackAmt = 0.35;
+  float crackAmt = 0.56;
 
   if (prof == ${PROFILE.urban}) {
-    targetA = vec3(0.128, 0.128, 0.133);
-    mixB = smoothstep(core - 0.36, core - 0.33, aa) * bandK;               // 0.33 m sett gutter along the kerb
-    scaleB = 1.7;                                                          // 10-12 cm setts, three rows
+    targetA = vec3(0.115, 0.114, 0.112);
+    // Single row of concrete channel blocks, not the small cobbles on side streets.
+    layerB = ${GROUND_LAYER.asphalt};
+    targetB = vec3(0.216, 0.205, 0.182);
+    scaleB = 2.4;
+    mixB = smoothstep(core - 0.31, core - 0.29, aa + (nGrit - 0.5) * 0.018) * bandK;
     alpha = 1.0 - smoothstep(hw - 0.03, hw, aa);
   } else if (prof == ${PROFILE.village}) {
     // mid-grey residential asphalt (reference Triftstrasse / Neugasse), a little different on every street
@@ -955,7 +998,7 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
     mixB = max(band, rinne);
     alpha = 1.0 - smoothstep(hw - 0.07, hw, aa + (nEdge - 0.5) * 0.06);
   } else if (prof == ${PROFILE.rural} || prof == ${PROFILE.lane}) {
-    targetA = prof == ${PROFILE.rural} ? vec3(0.125, 0.126, 0.13) : vec3(0.135, 0.134, 0.134);
+    targetA = prof == ${PROFILE.rural} ? vec3(0.123, 0.122, 0.119) : vec3(0.135, 0.134, 0.134);
     alpha = 1.0 - smoothstep(core - 0.05, hw, aa + (nEdge - 0.5) * 0.4);
   } else if (prof == ${PROFILE.service}) {
     targetA = vec3(0.14, 0.135, 0.128);                                    // old, sun-bleached farm-track asphalt
@@ -995,7 +1038,7 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
     if (flag > 1.5 && flag < 2.5) {
       layerA = ${GROUND_LAYER.sidewalk};
       roadSpaceA = true;
-      targetA = vec3(0.265, 0.258, 0.245) * (0.9 + 0.2 * nBlot);
+      targetA = vec3(0.22, 0.211, 0.193) * (0.8 + 0.4 * nBlot);
     } else if (flag > 3.5 && flag < 4.5) {
       // dry-laid sandstone rubble: the sett scan at ~2.5x size reads as 20-35 cm field stones
       layerA = ${GROUND_LAYER.setts};
@@ -1034,90 +1077,112 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
     asphalt *= 1.0 - mixB;
   }
 
-  // ---- asphalt life: tone blotches, repair patches with tar seams, wheel-polished lanes, cracks ----
+  // A sewer cover lies in the utility trench every third section (about 36 m). Covers and cuts share
+  // road-space coordinates so they stay aligned on bends and when the carriageway narrows.
+  bool inTown = prof <= ${PROFILE.village};
+  vec2 mv = vec2(100.0);
+  // ---- aged asphalt and saw cuts -----------------------------------------------------------------
   if (asphalt > 0.01) {
-    float tone = 1.0 + (nBlot - 0.5) * 0.3 + (seed - 0.5) * 0.12;
-    // Repair patches: rounded, slightly wobbly cut-outs of different size in a 2.6 x 7 m cell grid (road space),
-    // a few centimetres of dark bitumen seal along the cut instead of a ruler-straight joint line.
-    vec2 pcs = vec2(2.6, 7.0);
-    vec2 pg = vec2(ac + 9.0 * pcs.x, al) / pcs;
-    vec2 pcell = floor(pg);
-    float isPatch = step(0.82, kdhHash(pcell + seed * 91.0));
-    float seam = 0.0;
-    if (isPatch > 0.5) {
-      vec2 h2 = vec2(kdhHash(pcell + 3.7), kdhHash(pcell + 8.1));
-      vec2 local = (fract(pg) - 0.5) * pcs - (h2 - 0.5) * vec2(0.5, 1.6);
-      vec2 halfSize = pcs * 0.5 - vec2(0.25, 0.6) - h2.yx * vec2(0.55, 2.2);
-      float rad = 0.25 + 0.35 * h2.x;
-      vec2 q = abs(local) - halfSize + rad;
-      float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
-      sd += (kdhNoise(wst * 1.1 + seed * 17.0) - 0.5) * 0.09 + (kdhNoise(wst * 6.0) - 0.5) * 0.03;
-      isPatch = 1.0 - smoothstep(-0.01, 0.01, sd);
-      seam = 1.0 - smoothstep(0.01, 0.035, abs(sd));
+    float tone = 1.0 + (nBlot - 0.5) * 0.4 + (seed - 0.5) * 0.09;
+    float defect = (nEdge - 0.5) * 0.075 + (nGrit - 0.5) * 0.035;
+    // Keep fine aggregate stable in motion. Reuse the mip-filtered asphalt scan and fade extra grit.
+    float grain = 1.0 - smoothstep(0.012, 0.06, footprint);
+    if (grain > 0.0) tone += (kdhNoise(wst * 43.0) - 0.5) * 0.62 * grain;
+    // Two broad wheel paths per lane. Narrow service roads carry one pair.
+    float laneCentre = smoothstep(1.65, 2.4, core) * core * 0.47;
+    float wheel = 1.0 - smoothstep(0.04, 0.51, abs(abs(aa - laneCentre) - 0.76 + (nBlot - 0.5) * 0.16));
+    tone *= 1.0 - 0.092 * wheel;
+
+    // Skewed utility repairs, including occasional long trenches in the village. Each cut stays in its cell.
+    float cut = 0.0;
+    float tar = 0.0;
+    if (fine > 0.0) {
+      float span = inTown ? 12.0 : 19.0;
+      float station = al / span + seed * 6.0;
+      vec2 cell = vec2(floor(station), seed * 77.0);
+      bool sewer = inTown && mod(cell.x, 3.0) == 1.0;
+      float kind = kdhHash(cell);
+      if (sewer || kind > (inTown ? 0.33 : 0.68)) {
+        vec2 rand = vec2(kdhHash(cell + 3.7), kdhHash(cell + 8.1));
+        vec2 halfSize = sewer ? vec2(0.82 + rand.y * 0.52, 4.1 + rand.x * 1.38)
+                              : vec2(0.56 + rand.y * 1.25, 0.35 + rand.x * 1.32);
+        vec2 offset = vec2(ac - (rand.x - 0.5) * (sewer ? 1.0 : 2.3), (fract(station) - 0.5) * span);
+        if (sewer) mv = offset - vec2(-0.15, 0.75 + (rand.y - 0.5) * 2.6);
+        else offset.y += (rand.y - 0.5) * 7.0;
+        offset.y += offset.x * (kind - 0.6) * 0.22;
+        vec2 edge = abs(offset) - halfSize;
+        float sd = max(edge.x, edge.y) + defect;
+        float blur = max(0.007, 0.5 * (edge.x > edge.y ? roadPixel.x : roadPixel.y));
+        cut = (1.0 - smoothstep(-blur, blur, sd)) * fine;
+        tar = kdhRoadLine(sd, 0.012 + nEdge * 0.012, blur * 2.0) * fine;
+        tone *= 1.0 - cut * (0.17 + rand.y * 0.2);
+      }
+      // Fine broken fissures interrupt the old surface and stop at new binder.
+      float cr = smoothstep(0.47, 0.69, nBlot) * (1.0 - cut);
+      if (cr > 0.0) {
+        float fissure = kdhNoise(wst * 0.57 + seed * 7.0) - 0.5 + defect;
+        tar = max(tar, kdhRoadLine(fissure, 0.007, footprint * 0.52) * cr * crackAmt * fine);
+      }
     }
-    tone -= isPatch * 0.14;
-    float lane = exp(-pow((aa - core * 0.47) / 0.42, 2.0)) * step(2.0, core);
-    tone *= 1.0 - 0.07 * lane;
-    float crackField = smoothstep(0.5, 0.72, kdhNoise(wst * 0.06 + seed * 13.0));
-    float crack = (1.0 - smoothstep(0.0, 0.014, abs(kdhNoise(wst * 0.55 + seed * 7.0) - 0.5))) * crackField * crackAmt;
-    float lines = max(seam * 0.4, crack * 0.6) * fine;
-    vec3 worn = col * tone;
-    worn = mix(worn, worn * 0.42, lines);
-    col = mix(col, worn, asphalt);
-    rough = mix(rough, rough - 0.1 * lane - 0.12 * isPatch + 0.05 * lines, asphalt);
+    col *= mix(1.0, tone * (1.0 - 0.55 * tar), asphalt);
+    rough = max(0.42, rough - asphalt * (0.072 * wheel + 0.07 * cut + 0.1 * tar));
   }
 
-  // ---- cast-iron street furniture: manhole covers in the lane, gully grates in the sett gutter --------------
-  if (prof <= ${PROFILE.village}) {
-    float iron = 0.0;
-    float collar = 0.0;
-    float ironTone = 1.0;
-    // one manhole per ~46 m, at a hashed spot in one of the lanes
-    float mCell = floor(al / 46.0 + seed * 7.0);
-    float mAlong = (mCell + 0.25 + 0.5 * kdhHash(vec2(mCell, seed * 53.0)) - seed * 7.0) * 46.0;
-    float mAcross = (kdhHash(vec2(mCell + 11.0, seed * 29.0)) - 0.5) * core * 1.1;
-    vec2 mv = vec2(ac - mAcross, al - mAlong);
+  if (prof == ${PROFILE.urban} && aa > core - 0.48) {
+    float edgeDist = core - aa;
+    float joint = kdhRoadLine((fract(al * 2.0) - 0.5) * 0.5, 0.005, roadPixel.y);
+    float stone = kdhHash(vec2(floor(al * 2.0 + 0.5), sign(ac) + seed));
+    float seam = kdhRoadLine(edgeDist - 0.30 + (nGrit - 0.5) * 0.018, 0.013, roadPixel.x);
+    float dirt = (1.0 - smoothstep(0.0, 0.18, edgeDist)) * (0.33 + nEdge * 0.31);
+    col *= 1.0 + mixB * ((stone - 0.5) * 0.16 - 0.53 * joint - dirt) - bandK * seam * 0.48 * fine;
+  }
+
+  // ---- iron covers, concrete insets and gully grates -------------------------------------------------
+  if (inTown && fine > 0.0) {
     float md = length(mv);
-    if (md < 0.5) {
-      iron = 1.0 - smoothstep(0.3, 0.312, md);
-      collar = (1.0 - smoothstep(0.36, 0.375, md)) * (1.0 - iron);
-      float rings = 0.5 + 0.5 * sin(md * 105.0);
-      float spokes = 0.5 + 0.5 * sin(atan(mv.y, mv.x) * 16.0);
-      ironTone = 0.75 + 0.5 * mix(rings, rings * spokes, smoothstep(0.08, 0.14, md)) * fine + 0.25 * (1.0 - fine);
+    if (md < 0.57) {
+      float blur = clamp(dot(roadPixel, abs(mv)) / max(md, 0.001) * 0.5, 0.003, 0.075);
+      float lid = (1.0 - smoothstep(0.366 - blur, 0.366 + blur, md)) * fine;
+      float apron = 1.0 - smoothstep(0.4, 0.5, md + (nEdge - 0.5) * 0.09);
+      col *= 1.0 - apron * fine * 0.34;
+      float inset = 1.0 - smoothstep(0.218 - blur, 0.218 + blur, md);
+      float rim = kdhRoadLine(md - 0.348, 0.011, blur * 2.0) + kdhRoadLine(md - 0.234, 0.009, blur * 2.0);
+      float groove = kdhRoadLine(md - 0.319, 0.008, blur * 2.0);
+      float holes = 0.0;
+      if (md > 0.225 && md < 0.34) {
+        float phase = atan(mv.y, mv.x) * 2.54648;
+        holes = kdhRoadLine(md - 0.275, 0.022, blur * 2.0) * (1.0 - smoothstep(0.16, 0.28, abs(fract(phase) - 0.5)));
+      }
+      vec3 iron = vec3(0.044, 0.037, 0.032) * (0.95 + 1.05 * rim - 0.65 * groove - 0.84 * holes);
+      vec3 cover = mix(iron, vec3(0.142, 0.13, 0.112), inset) * (0.68 + 0.64 * nGrit);
+      col = mix(col, cover, lid);
+      rough = mix(rough, 0.55 + 0.2 * inset, lid);
+      nW *= 1.0 - lid * 0.84;
     }
-    // gully grate every ~31 m in the sett gutter of Hauptstraße (alternating sides)
-    if (prof == ${PROFILE.urban} && bandK > 0.5) {
+    if (prof == ${PROFILE.urban} && bandK > 0.5 && aa > core - 0.42) {
       float gCell = floor(al / 31.0 + seed * 3.0);
       float gAlong = (gCell + 0.5 - seed * 3.0) * 31.0;
       float side = mod(gCell, 2.0) < 0.5 ? 1.0 : -1.0;
-      vec2 gv = vec2(ac * side - (core - 0.185), al - gAlong);
-      float grate = (1.0 - smoothstep(0.135, 0.145, abs(gv.x))) * (1.0 - smoothstep(0.235, 0.245, abs(gv.y)));
+      vec2 gv = vec2(ac * side - (core - 0.155), al - gAlong);
+      float grate = kdhRoadLine(gv.x, 0.135, roadPixel.x) * kdhRoadLine(gv.y, 0.24, roadPixel.y) * fine * bandK;
       if (grate > 0.0) {
-        float slots = step(0.5, fract(gv.y / 0.052)) * (1.0 - smoothstep(0.105, 0.11, abs(gv.x)));
-        iron = max(iron, grate);
-        ironTone = mix(1.0, 0.25, slots * fine);
+        float slots = kdhRoadLine((fract(gv.y / 0.052) - 0.5) * 0.052, 0.014, roadPixel.y) * kdhRoadLine(gv.x, 0.106, roadPixel.x);
+        col = mix(col, vec3(0.06, 0.054, 0.046) * (1.0 - 0.87 * slots), grate);
+        rough = mix(rough, 0.55, grate);
+        nW *= 1.0 - grate;
       }
-    }
-    if (iron + collar > 0.001) {
-      col = mix(col, vec3(0.2, 0.198, 0.19) * (0.85 + 0.3 * nGrit), collar);
-      col = mix(col, vec3(0.055, 0.052, 0.05) * ironTone * (0.8 + 0.4 * nGrit), iron);
-      rough = mix(rough, 0.55, iron);
-      nW *= 1.0 - iron;
     }
   }
 
-  // ---- markings -----------------------------------------------------------------------------------
-  float mark = 0.0;
+  // ---- worn L 450 edge lines and bitumen shoulder joint. Hauptstrasse has no centre markings. --------
   if (prof == ${PROFILE.rural}) {
-    mark = 1.0 - smoothstep(0.045, 0.055, abs(aa - (core - 0.2)));                // 12 cm solid edge lines (Fahrbahnbegrenzung)
-  } else if (prof == ${PROFILE.urban}) {
-    float dash = step(fract(al / 9.0), 1.0 / 3.0);                          // 3 m line, 6 m gap (Leitlinie innerorts)
-    mark = (1.0 - smoothstep(0.05, 0.06, aa)) * dash * 0.62;
-  }
-  if (mark > 0.001) {
-    float wornPaint = smoothstep(0.2, 0.55, kdhFbm(wst * 4.5) * 0.7 + nGrit * 0.45);   // paint flaked off by tyres
-    mark *= mix(1.0, wornPaint, prof == ${PROFILE.urban} ? 0.9 : 0.55);
-    col = mix(col, vec3(0.56, 0.56, 0.54) * (0.85 + 0.3 * nGrit), mark);
+    float d = aa - core + (nGrit - 0.5) * 0.025;
+    float shoulder = smoothstep(-0.09, 0.08, d + (nEdge - 0.5) * 0.1);
+    float seal = kdhRoadLine(d + 0.045 + (nEdge - 0.5) * 0.03, 0.018, roadPixel.x);
+    col *= 1.0 - shoulder * 0.18 - seal * 0.54 * fine;
+    float mark = kdhRoadLine(d + 0.235, 0.057, roadPixel.x);
+    mark *= 0.52 + 0.47 * smoothstep(0.21, 0.62, nGrit * 0.65 + nEdge * 0.35);
+    col = mix(col, vec3(0.56, 0.55, 0.51) * (0.8 + 0.4 * nGrit), mark);
     rough = mix(rough, 0.62, mark);
     nW *= 1.0 - 0.6 * mark;
   }
@@ -1125,12 +1190,13 @@ const ROAD_FRAGMENT_COLOR = /* glsl */ `
   // ---- kerb / sidewalk details ----------------------------------------------------------------------
   if (prof == ${PROFILE.kerb}) {
     if (flag < 1.5) {
-      float joint = 1.0 - smoothstep(0.004, 0.012, 0.5 - abs(fract(al) - 0.5));          // 1 m kerbstones
-      col *= 1.0 - 0.5 * joint * fine;
-      if (flag < 0.5) col *= 0.82;                                                          // face: dirt + self-shadow
+      float joint = kdhRoadLine(fract(al) - 0.5, 0.007, roadPixel.y);
+      col *= 1.0 - 0.53 * joint * fine + (kdhHash(vec2(floor(al + 0.5), seed)) - 0.5) * 0.14;
+      if (flag < 0.5) col *= 0.66 + 0.18 * nEdge;
     } else if (flag < 2.5) {
-      float toWall = smoothstep(core + 0.3, hw, aa);
-      col *= 1.0 - 0.14 * toWall * (0.5 + nEdge);                                           // grime gathers at the house wall
+      float toWall = 1.0 - smoothstep(0.0, 0.44, hw - aa);
+      float gap = 1.0 - smoothstep(0.0, 0.055, aa - core - ${KERB_WIDTH_M});
+      col *= 1.0 - 0.32 * toWall * (0.5 + nEdge) - 0.34 * gap * fine;
     }
   }
 
@@ -1206,7 +1272,7 @@ function createRoadMaterial(ground: GroundMaterialLibrary, decal: boolean): THRE
         normal = normalize((viewMatrix * vec4(kdhWorldN, 0.0)).xyz);`
       );
   };
-  mat.customProgramCacheKey = () => `kdh-road-v3-${decal ? 'decal' : 'solid'}`;
+  mat.customProgramCacheKey = () => `kdh-road-v4-${decal ? 'decal' : 'solid'}`;
   return mat;
 }
 
@@ -1476,7 +1542,7 @@ export function buildRoadNetwork(
     const runs = splitRuns(pts, (x, z) => (isInsideUrbanVillage(x, z) ? 'urban' : 'rural'));
     runs.forEach((run) => {
       if (run.tier === 'urban') {
-        // 7.2 m between the house fronts: 5.1 m carriageway incl. 2 x 0.33 m sett gutter, kerb, ~1.2 m sidewalks
+        // 7.2 m between the house fronts: 5.1 m carriageway incl. 2 x 0.3 m gutter, kerb, ~1.2 m sidewalks
         const core0 = THREE.MathUtils.clamp(widthM * 0.5 - 1.05, 2.2, 3.2);
         const relaxed = relaxPolyline(run.pts, 6);
         const lay = layoutUrbanRun(relaxed, core0, obstacles);
@@ -1599,6 +1665,9 @@ export function buildRoadNetwork(
 
   /** Height of the raised Hauptstraße sidewalk / kerb above `terrain.getTerrainHeight` (0 elsewhere), for wheels. */
   group.userData.getSurfaceLift = (x: number, z: number): number => urban.surfaceLift(x, z);
+  /** Crossfade rolling sound over the road edge, without raycasting or rebuilding a surface index. */
+  group.userData.getPavedFraction = (x: number, z: number): number =>
+    THREE.MathUtils.smoothstep(Math.max(urban.pavedMargin(x, z), paved.pavedMargin(x, z)), -0.5, 0.5);
   /** How much road geometry was moved / narrowed to keep clear of facades (metres of road, for reports). */
   group.userData.facadeClearance = stats;
   /**

@@ -658,3 +658,22 @@ if (typeof window !== 'undefined') {
     report: getTextureDedupeReport,
   };
 }
+
+/** Texture storage is immutable in WebGL2. Release every sampler sharing the old
+ * allocation before changing dimensions, and keep the shared Source for clones. */
+export function replaceTextureImage(textures: THREE.Texture[], bitmap: ImageBitmap): void {
+  const source = textures[0].source;
+  const entry = processedSources.get(source);
+  const cap = entry && resolveBudget().caps[entry.cls];
+  if (!entry || !cap || targetSizeFor(bitmap.width, bitmap.height, cap).steps > 0) {
+    bitmap.close();
+    return;
+  }
+  for (const tex of textures) tex.dispose();
+  closeImage(source.data);
+  source.data = bitmap;
+  entry.width = entry.originalWidth = bitmap.width;
+  entry.height = entry.originalHeight = bitmap.height;
+  entry.thumb = null;
+  for (const tex of textures) tex.needsUpdate = true;
+}

@@ -11,6 +11,7 @@ const MIME_TYPES: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.wasm': 'application/wasm',
   '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.glb': 'model/gltf-binary',
@@ -155,8 +156,8 @@ for name in files:
   }
 }
 
-function attachDataMiddleware(server: ViteDevServer | { middlewares: ViteDevServer['middlewares'] }, dataRoot: string): void {
-  server.middlewares.use('/data', (req, res, next) => {
+function attachAssetMiddleware(server: Pick<ViteDevServer, 'middlewares'>, mount: string, dataRoot: string): void {
+  server.middlewares.use(mount, (req, res, next) => {
     if (!req.url) {
       next();
       return;
@@ -169,7 +170,7 @@ function attachDataMiddleware(server: ViteDevServer | { middlewares: ViteDevServ
       // The benchmark summary is optional: answer with a stub. Everything else under /data is a real 404, so a
       // missing data file is reported by the loaders instead of being masked by the dev server's index.html.
       const optional = cleanUrl === '/benchmark/latest_summary.json';
-      const body = optional ? JSON.stringify({ available: false }) : `Not found: /data${cleanUrl}`;
+      const body = optional ? JSON.stringify({ available: false }) : `Not found: ${mount}${cleanUrl}`;
       res.statusCode = optional ? 200 : 404;
       res.setHeader('Content-Type', optional ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8');
       res.setHeader('Content-Length', String(Buffer.byteLength(body)));
@@ -188,30 +189,55 @@ function attachDataMiddleware(server: ViteDevServer | { middlewares: ViteDevServ
   });
 }
 
+// This repository keeps the generated Blender models and geodata in the
+// static export. A standalone Blender checkout supplies public/ and data/.
+const exported = path.resolve('../../public/kindenheim-3d');
+const modelRoot = fs.existsSync('public/assets/models') ? path.resolve('public') : exported;
+const dataRoot = fs.existsSync('data') ? path.resolve('data') : path.join(exported, 'data');
+
+function packForWeb(root: string, dist: string): void {
+  const script = (name: string) => execFileSync('python3', [path.join(root, 'scripts', name), dist], { encoding: 'utf8' });
+  const files: Record<string, string> = JSON.parse(script('pack_models.py'));
+  script('prepare_terrain.py');
+  // One manifest, one owner for each request. Link preloads were re-fetched
+  // on WebKit and could be discarded by Chromium on slower connections.
+  const meta = Object.entries(files).map(([name, file]) =>
+    `<meta data-model-pack="${name}" content="./assets/launch/${file}">`
+  );
+  const html = path.join(dist, 'index.html');
+  fs.writeFileSync(html, fs.readFileSync(html, 'utf8').replace('</head>', '  ' + meta.join('\n    ') + '\n  </head>'));
+}
+
 function serveAndCopyDataPlugin(): Plugin {
   let rootDir = process.cwd();
   let outDir = 'dist';
+  let isBuild = false;
 
   return {
     name: 'serve-and-copy-data',
     configResolved(config) {
+      isBuild = config.command === 'build';
       rootDir = config.root;
       outDir = config.build.outDir;
     },
     configureServer(server) {
-      const dataRoot = path.resolve(rootDir, 'data');
-      attachDataMiddleware(server, dataRoot);
+      attachAssetMiddleware(server, '/data', dataRoot);
+      if (modelRoot === exported) attachAssetMiddleware(server, '/assets', path.join(exported, 'assets'));
     },
     configurePreviewServer(server) {
       const distData = path.resolve(rootDir, outDir, 'data');
-      const fallbackData = path.resolve(rootDir, 'data');
-      attachDataMiddleware(server, fs.existsSync(distData) ? distData : fallbackData);
+      attachAssetMiddleware(server, '/data', fs.existsSync(distData) ? distData : dataRoot);
     },
     closeBundle() {
-      const srcData = path.resolve(rootDir, 'data');
-      const destData = path.resolve(rootDir, outDir, 'data');
-      if (fs.existsSync(srcData)) {
-        copySlimRuntimeData(srcData, destData);
+      if (!isBuild) return;
+      const dist = path.resolve(rootDir, outDir);
+      const destData = path.join(dist, 'data');
+      if (fs.existsSync(path.resolve(rootDir, 'data'))) copySlimRuntimeData(dataRoot, destData);
+      else fs.cpSync(dataRoot, destData, { recursive: true });
+      if (modelRoot === exported) {
+        for (const dir of ['assets/models', 'assets/textures']) {
+          fs.cpSync(path.join(exported, dir), path.join(dist, dir), { recursive: true });
+        }
       }
       // Model manifests the loaders require: a build without them would start as an empty world.
       for (const rel of ['landmarks', 'village', 'tractor', 'fields', 'people' /* NPC pedestrians */]) {
@@ -220,6 +246,7 @@ function serveAndCopyDataPlugin(): Plugin {
           throw new Error(`[serve-and-copy-data] ${manifest} is missing (public/assets/models/${rel}/manifest.json was not built)`);
         }
       }
+      packForWeb(rootDir, dist);
     },
   };
 }

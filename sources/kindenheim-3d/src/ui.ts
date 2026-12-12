@@ -4,6 +4,7 @@ import type { TractorTelemetry } from './tractor';
 import { isQualityChoice, type QualityChoice, type QualityLevel } from './renderQuality';
 import type { BenchmarkLayout, CameraMode, LoadStage, TimeOfDayPreset } from './types';
 import { resolveAssetUrl } from './url';
+import { loadTerrainOverview } from './terrain';
 import { isFormControlTarget } from './camera';
 import { initTouchControls, setTouchControlsVisible } from './touchControls';
 
@@ -47,18 +48,6 @@ export function showFatal(message: string): void {
 export function failLoud(message: string): never {
   showFatal(`Fehler: ${message}`);
   throw new Error(message);
-}
-
-/** Loads an image and fails loudly (overlay + exception) with the URL if it cannot be loaded. */
-export function loadRequiredImage(url: string, purpose: string, onLoad: (img: HTMLImageElement) => void): void {
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    if (img.naturalWidth === 0) failLoud(`${url} decoded to an empty image (${purpose})`);
-    onLoad(img);
-  };
-  img.onerror = () => failLoud(`${url} could not be loaded (${purpose})`);
-  img.src = url;
 }
 
 export interface UIHandlers {
@@ -186,7 +175,7 @@ export class UIController {
   private layout: BenchmarkLayout = 'pip';
   private compareValue = 50;
   private hasRefs = false;
-  private driveOrthoImg: HTMLImageElement | null = null;
+  private driveOrthoImg: ImageBitmap | null = null;
   private toastTimeout: number | null = null;
 
   /** Reference photo chosen while the benchmark panel was closed; loaded only once the panel opens. */
@@ -205,9 +194,8 @@ export class UIController {
   }
 
   private loadDriveMinimapImage(): void {
-    loadRequiredImage(resolveAssetUrl('data/terrain/orthophoto.jpg'), 'aerial image for the driving minimap', (img) => {
-      this.driveOrthoImg = img;
-    });
+    // TerrainSystem awaits this same promise and reports any errors through the loading overlay.
+    loadTerrainOverview().then((img) => { this.driveOrthoImg = img; }, () => {});
   }
 
   /** The reference photos are listed in the shipped manifest: one that does not load is a broken build. */

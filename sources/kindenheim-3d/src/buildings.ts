@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { GLTFLoader, type GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { facadeMaterials } from './facadeMaterials';
+import { loadModel } from './modelLoader';
 import type { TerrainSystem } from './terrain';
-import type { LandmarkManifest, LandmarkManifestEntry, TimeOfDayPreset, VillageManifest } from './types';
+import type { BuildingRecord, LandmarkManifest, LandmarkManifestEntry, TimeOfDayPreset, VillageManifest } from './types';
 import { dedupeModelTextures } from './sharedAssets';
-import { resolveAssetUrl } from './url';
 
 export interface LoadedLandmarkInfo {
   key: string;
@@ -52,10 +51,15 @@ interface LitWindowMaterial {
 
 /**
  * Generic post-load pass for every Blender-built GLB that goes through this loader (village chunks
- * AND hero landmarks): shadows + texture filtering only. Materials are trusted to be correct PBR as
+ * AND hero landmarks): shadows, facade shading and texture filtering. Materials are trusted to be correct PBR as
  * authored (no forced roughness / env intensity), so the lighting pass can treat everything alike.
  */
-function tuneLoadedModelMaterials(root: THREE.Object3D, maxAnisotropy: number, litOut?: LitWindowMaterial[]): void {
+function tuneLoadedModelMaterials(
+  root: THREE.Object3D,
+  maxAnisotropy: number,
+  applyFacade: ReturnType<typeof facadeMaterials>,
+  litOut?: LitWindowMaterial[]
+): void {
   const seen = new Set<THREE.Material>();
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -72,6 +76,7 @@ function tuneLoadedModelMaterials(root: THREE.Object3D, maxAnisotropy: number, l
       if (!mat || seen.has(mat)) continue;
       seen.add(mat);
       if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+      applyFacade(mat);
       if (/Decal/i.test(mat.name)) {
         // coplanar-ish overlays 8 mm in front of the plaster: never write depth, pull towards the camera
         mat.transparent = true;
@@ -97,137 +102,10 @@ function tuneLoadedModelMaterials(root: THREE.Object3D, maxAnisotropy: number, l
   });
 }
 
-/**
- * Village surface variation (material parts of the village look, see .gfx/review/POLISH.md):
- *  - roofs: the photo-scanned tile maps carry light / dark patches the size of a whole texture repeat; tiled
- *    over a roof plane they read as bands and a plaid from the drone height. The low-frequency part of the scan
- *    (coarser than a quarter repeat) is divided out against the map's mean, so only tile-scale detail repeats,
- *    and a non-repeating world-space variation (soot, lichen, replaced areas) is laid over it instead.
- *  - render: a faint world-space mottling so long walls are not one flat tone.
- * Both keep the authored mean colour (the aerial-sampled roof tone lives in the vertex colour).
- */
-const VILLAGE_ROOF_RE = /^Pfalz_Roof_(Clay_Red|Clay_Weathered|Tiles_Dark|Slate)/;
-const VILLAGE_PLASTER_RE = /^Pfalz_Plaster_(Smooth|Rough|Weathered)/;
-
-const VILLAGE_VARIATION_PARS = /* glsl */ `
-varying vec3 vKvWorld;
-float kvHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float kvNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(kvHash(i), kvHash(i + vec2(1.0, 0.0)), u.x), mix(kvHash(i + vec2(0.0, 1.0)), kvHash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-`;
-
-const VILLAGE_ROOF_MAP = /* glsl */ `
-#ifdef USE_MAP
-  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
-  float kvTop = log2( float( textureSize( map, 0 ).x ) );
-  vec3 kvLow = textureLod( map, vMapUv, kvTop - 2.0 ).rgb;
-  vec3 kvMean = textureLod( map, vMapUv, kvTop ).rgb;
-  sampledDiffuseColor.rgb *= clamp( kvMean / max( kvLow, vec3( 0.004 ) ), vec3( 0.55 ), vec3( 1.8 ) );
-  diffuseColor *= sampledDiffuseColor;
-#endif
-{
-  vec2 kvP = vKvWorld.xz;
-  float kvA = kvNoise( kvP * 0.17 ) * 0.55 + kvNoise( kvP * 0.61 + 17.3 ) * 0.30 + kvNoise( kvP * 2.3 + 5.1 ) * 0.15;
-  float kvB = kvNoise( kvP * 0.29 + 41.7 );
-  diffuseColor.rgb *= 0.90 + 0.17 * kvA;
-  float kvLum = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( kvLum ) * vec3( 0.95, 1.0, 0.92 ), 0.22 * smoothstep( 0.55, 0.95, kvB ) );
-}
-`;
-
-const VILLAGE_PLASTER_MAP = /* glsl */ `
-#include <map_fragment>
-{
-  vec2 kvP = vec2( vKvWorld.x + vKvWorld.z, vKvWorld.y );
-  float kvA = kvNoise( kvP * vec2( 0.45, 0.8 ) ) * 0.6 + kvNoise( kvP * vec2( 1.7, 2.4 ) + 9.1 ) * 0.4;
-  diffuseColor.rgb *= 0.955 + 0.075 * kvA;
-}
-`;
-
-function applyVillageSurfaceVariation(root: THREE.Object3D): void {
-  const seen = new Set<THREE.Material>();
-  root.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh)) return;
-    for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) {
-      if (!mat || seen.has(mat) || !(mat instanceof THREE.MeshStandardMaterial)) continue;
-      seen.add(mat);
-      const roof = VILLAGE_ROOF_RE.test(mat.name);
-      if (!roof && !VILLAGE_PLASTER_RE.test(mat.name)) continue;
-      if (roof && !mat.map) throw new Error(`[buildings] village roof material "${mat.name}" has no albedo map`);
-      mat.onBeforeCompile = (shader) => {
-        const vAnchor = '#include <worldpos_vertex>';
-        const fAnchor = '#include <map_fragment>';
-        if (!shader.vertexShader.includes(vAnchor) || !shader.fragmentShader.includes(fAnchor)) {
-          throw new Error(`[buildings] three.js shader chunks changed: cannot patch village material "${mat.name}"`);
-        }
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vKvWorld;')
-          .replace(vAnchor, `${vAnchor}\nvKvWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', `#include <common>\n${VILLAGE_VARIATION_PARS}`)
-          .replace(fAnchor, roof ? VILLAGE_ROOF_MAP : VILLAGE_PLASTER_MAP);
-      };
-      mat.customProgramCacheKey = () => (roof ? 'kv-village-roof-v1' : 'kv-village-plaster-v1');
-    }
-  });
-}
-
 function describeError(err: unknown): string {
   if (err instanceof Error) return err.message;
   if (err && typeof err === 'object' && 'target' in err) return 'network / decode error (see the browser console for the request)';
   return String(err);
-}
-
-/** URL -> texture promise, shared by every GLB parser of this page (external `uri` images only). */
-const sharedExternalTextures = new Map<string, Promise<THREE.Texture>>();
-
-/**
- * Makes a GLTFParser resolve external image URIs through one page-wide cache: the first parser that asks
- * for a URL loads it, every later one gets a clone that shares the same `Source` (one fetch, one decode,
- * one GPU upload; sampler state, colour space and texture name stay per clone).
- */
-function installSharedExternalTextures(parser: GLTFParser): void {
-  const original = parser.loadTextureImage.bind(parser);
-  // GLTFLoader turns a texture that fails to fetch / decode into `null` (material silently loses its map).
-  // Fail loud instead: the error reaches the chunk / landmark catch below, which names the GLB.
-  const required = (p: Promise<THREE.Texture | null>, what: string, url?: string): Promise<THREE.Texture> =>
-    p.then(async (tex) => {
-      if (tex) return tex;
-      if (!url) throw new Error(`texture ${what} could not be decoded`);
-      // GLTFLoader drops the cause; one diagnostic request names it (network error, HTTP status or decode).
-      let cause: string;
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        cause = res.ok ? `the file loads (HTTP ${res.status}) but could not be decoded` : `HTTP ${res.status}`;
-      } catch (err) {
-        cause = `network error: ${describeError(err)}`;
-      }
-      throw new Error(`texture ${what} could not be loaded (${cause})`);
-    });
-  parser.loadTextureImage = (textureIndex: number, sourceIndex: number, texLoader: THREE.Loader): Promise<THREE.Texture> => {
-    const sourceDef = (parser.json.images as Array<{ uri?: string; name?: string }> | undefined)?.[sourceIndex];
-    const uri = sourceDef?.uri;
-    if (typeof uri !== 'string' || uri.startsWith('data:')) {
-      return required(original(textureIndex, sourceIndex, texLoader), `embedded image #${sourceIndex} "${sourceDef?.name ?? ''}"`);
-    }
-    const basePath = (parser.options as { path?: string }).path ?? '';
-    const url = THREE.LoaderUtils.resolveURL(uri, basePath);
-    const cached = sharedExternalTextures.get(url);
-    if (!cached) {
-      const first = required(original(textureIndex, sourceIndex, texLoader), url, url);
-      sharedExternalTextures.set(url, first);
-      return first;
-    }
-    return cached.then((base) => {
-      const tex = base.clone();
-      tex.name = base.name;
-      parser.associations.set(tex, { textures: textureIndex });
-      return tex;
-    });
-  };
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -274,7 +152,8 @@ export async function loadAllBuildings(
   villageManifest: VillageManifest | null,
   terrain: TerrainSystem,
   maxAnisotropy: number,
-  onSubProgress?: (done: number, total: number, label: string) => void
+  onSubProgress?: (done: number, total: number, label: string) => void,
+  buildings: BuildingRecord[] = []
 ): Promise<BuildingLoadResult> {
   const group = new THREE.Group();
   group.name = 'KindenheimBuildings';
@@ -287,18 +166,7 @@ export async function loadAllBuildings(
   villageGroup.name = 'VillageChunks';
   group.add(villageGroup);
 
-  const loader = new GLTFLoader();
-  // Village chunks are Draco-compressed (≈300k triangles would otherwise be ~30 MB of vertex data).
-  // The decoder (three's own build) is served next to the chunks; non-Draco GLBs are unaffected.
-  const draco = new DRACOLoader();
-  draco.setDecoderPath(resolveAssetUrl('assets/models/village/draco/'));
-  loader.setDRACOLoader(draco);
-  // The four village chunks reference the same external texture files. Without this each chunk's parser
-  // fetches and decodes all of them again (the copies are then thrown away by the de-duplication).
-  loader.register((parser: GLTFParser) => {
-    installSharedExternalTextures(parser);
-    return { name: 'KINDENHEIM_shared_external_textures' };
-  });
+  const applyFacade = facadeMaterials(terrain, buildings);
   const litWindows: LitWindowMaterial[] = [];
   const villageDetailMeshes: THREE.Mesh[] = [];
   // Hero landmarks author their night-glow materials (leaded glass, clock dials, lanterns) dim, with
@@ -327,10 +195,10 @@ export async function loadAllBuildings(
     const url = entry.glbPath;
     if (!url) throw new Error(`[buildings] landmark #${idx} (${entry.key ?? entry.id ?? '?'}) has no glbPath in the landmarks manifest`);
     try {
-      const gltf = await loader.loadAsync(url);
+      const gltf = await loadModel(url);
       const model = gltf.scene;
       dedupeModelTextures(model);
-      tuneLoadedModelMaterials(model, maxAnisotropy);
+      tuneLoadedModelMaterials(model, maxAnisotropy, applyFacade);
       model.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh) return;
@@ -390,11 +258,10 @@ export async function loadAllBuildings(
     if (!url) throw new Error(`[buildings] village chunk #${idx} has no glbPath in the village manifest`);
     if (wipDir && /^[\w-]+$/.test(wipDir)) url = url.replace(/\/(village_[^/]+\.glb)$/, `/${wipDir}/$1`);
     try {
-      const gltf = await loader.loadAsync(url);
+      const gltf = await loadModel(url);
       const model = gltf.scene;
       dedupeModelTextures(model);
-      tuneLoadedModelMaterials(model, maxAnisotropy, litWindows);
-      applyVillageSurfaceVariation(model);
+      tuneLoadedModelMaterials(model, maxAnisotropy, applyFacade, litWindows);
       // `<chunk>_detail` node = small facade furniture; its meshes are the quality lever (see setQuality)
       model.traverse((obj) => {
         if (!/_detail$/.test(obj.name)) return;
@@ -417,7 +284,6 @@ export async function loadAllBuildings(
   // Every job is waited for (no decoder disposed under a running parse) and every failure is reported, not
   // only the first one.
   const settled = await Promise.allSettled([...landmarkTasks, ...villageTasks]);
-  draco.dispose();
   const failures = settled.flatMap((r) => (r.status === 'rejected' ? [r.reason] : []));
   if (failures.length > 0) {
     const lines = failures.map((reason) => `- ${reason instanceof Error ? reason.message : String(reason)}`);

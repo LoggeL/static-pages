@@ -542,8 +542,12 @@ body,
 
 /* Settings Popover */
 .settings-popover {
+  --settings-top: 52px;
   position: fixed;
-  top: 52px;
+  top: var(--settings-top);
+  max-height: calc(100dvh - var(--settings-top) - var(--safe-bottom) - var(--hud-gap));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   right: 12px;
   width: 248px;
   padding: 14px;
@@ -1226,6 +1230,10 @@ body,
 
 :root.touch-ui {
   --touch-clear: 168px;
+  --drive-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  --drive-gap: 8px;
+  --pedal-width: clamp(164px, var(--drive-width) - 186px, 198px);
+  --steer-width: min(150px, var(--drive-width) - var(--pedal-width) - 24px);
 }
 
 .touch-controls {
@@ -1257,10 +1265,11 @@ body,
 
 .touch-steer {
   position: fixed;
-  left: calc(var(--safe-left) + 14px);
+  left: calc(var(--safe-left) + var(--drive-gap));
   bottom: calc(var(--safe-bottom) + 16px);
-  width: 168px;
+  width: var(--steer-width);
   height: 92px;
+  overflow: hidden;
   border-radius: 46px;
   background: rgba(14, 20, 17, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1291,15 +1300,15 @@ body,
   letter-spacing: 0.1em;
   text-transform: uppercase;
   align-self: flex-end;
-  margin-bottom: 7px;
+  margin-bottom: 4px;
 }
 
 .touch-steer-knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 62px;
-  height: 62px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   background: radial-gradient(circle at 40% 35%, #f6dc98, var(--accent-gold) 60%, #b98a33);
@@ -1313,7 +1322,7 @@ body,
 
 .touch-right {
   position: fixed;
-  right: calc(var(--safe-right) + 14px);
+  right: calc(var(--safe-right) + var(--drive-gap));
   bottom: calc(var(--safe-bottom) + 16px);
   display: flex;
   flex-direction: column;
@@ -1322,16 +1331,23 @@ body,
   pointer-events: none;
 }
 
-.touch-aux,
-.touch-pedals {
+.touch-aux {
   display: flex;
   align-items: flex-end;
   gap: 8px;
 }
 
+.touch-pedals {
+  display: grid;
+  align-items: end;
+  width: var(--pedal-width);
+  grid-template-columns: 44px 1fr 1.14fr;
+  gap: 6px;
+}
+
 .touch-aux-btn {
   min-width: 58px;
-  height: 38px;
+  height: 42px;
   padding: 0 12px;
   border-radius: 19px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1364,7 +1380,6 @@ body,
 }
 
 .touch-pedal-hb {
-  width: 46px;
   height: 58px;
   background: rgba(14, 20, 17, 0.75);
   font-size: 16px;
@@ -1375,7 +1390,6 @@ body,
 }
 
 .touch-pedal-brake {
-  width: 64px;
   height: 80px;
   background: rgba(70, 32, 26, 0.78);
 }
@@ -1385,7 +1399,6 @@ body,
 }
 
 .touch-pedal-gas {
-  width: 72px;
   height: 104px;
   background: rgba(30, 70, 44, 0.8);
   font-size: 14px;
@@ -1452,10 +1465,8 @@ body,
   }
 
   .settings-popover {
-    top: calc(var(--safe-top) + 52px);
+    --settings-top: calc(var(--safe-top) + 52px);
     right: calc(var(--safe-right) + var(--hud-gap));
-    max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 64px);
-    overflow-y: auto;
   }
 
   /* Scrolling sheet: its blocks keep their natural height instead of being squeezed */
@@ -1560,7 +1571,7 @@ body,
   }
 
   .settings-popover {
-    top: calc(var(--safe-top) + 92px);
+    --settings-top: calc(var(--safe-top) + 92px);
   }
 
   .drive-minimap-box {
@@ -1590,10 +1601,6 @@ body,
     top: calc(var(--safe-top) + 96px);
   }
 
-  .touch-steer {
-    width: 150px;
-  }
-
   /* The bookmark dock wraps to two rows here: the benchmark sheet sits above it */
   .benchmark-panel {
     bottom: calc(var(--safe-bottom) + 130px);
@@ -1605,7 +1612,7 @@ body,
   }
 }
 
-/* Phone landscape: little height — tour card and minimap on the left, speed and dock between the thumbs */
+/* Short landscape viewports */
 @media (max-height: 560px) and (min-width: 601px) {
   .hud-brand {
     display: none;
@@ -1617,10 +1624,6 @@ body,
 
   .hud-topbar {
     max-width: calc(100vw - 236px - var(--safe-left) - var(--safe-right));
-  }
-
-  .settings-popover {
-    top: calc(var(--safe-top) + 52px);
   }
 
   .drive-minimap-box {
@@ -1639,15 +1642,6 @@ body,
     right: auto;
     transform: translateX(-50%);
     bottom: calc(var(--safe-bottom) + var(--hud-gap));
-  }
-
-  /* Centred above the speedometer (≈ 92 px tall), between the thumbs */
-  .drive-controls-dock {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 196px - 230px - var(--safe-left) - var(--safe-right));
-    bottom: calc(var(--safe-bottom) + 110px);
   }
 
   :root:not(.touch-ui) .drive-controls-dock {
@@ -1669,5 +1663,117 @@ body,
   .tour-toast {
     bottom: auto;
     top: calc(var(--safe-top) + 52px);
+  }
+}
+
+/* Keep the four auxiliary actions in the same footprint as the instruments. */
+:root.touch-ui .drive-controls-dock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 92px;
+  gap: 4px;
+  padding: 4px;
+}
+
+:root.touch-ui .ctrl-pill {
+  justify-content: center;
+  height: 100%;
+  padding-inline: 2px;
+}
+
+/* Place buttons by the left thumb and instruments by the right, with an open centre.
+   Account for both safe areas, including a cutout on the short side of a phone. */
+@media (min-width: 560px) {
+  :root.touch-ui {
+    --drive-gap: clamp(4px, (var(--drive-width) - 530px) / 16, 14px);
+    --steer-width: clamp(124px, var(--drive-width) * .218, 168px);
+    --pedal-width: clamp(164px, var(--drive-width) * .28, 198px);
+  }
+
+  :root.touch-ui .drive-controls-dock,
+  :root.touch-ui .tacho-card {
+    bottom: calc(var(--safe-bottom) + 16px);
+    transform: none;
+  }
+
+  :root.touch-ui .drive-controls-dock {
+    left: calc(var(--safe-left) + var(--steer-width) + 2 * var(--drive-gap));
+    right: auto;
+    width: clamp(132px, var(--drive-width) * .208, 150px);
+  }
+
+  :root.touch-ui .tacho-card {
+    left: auto;
+    right: calc(var(--safe-right) + var(--pedal-width) + 2 * var(--drive-gap));
+    width: clamp(120px, var(--drive-width) * .2, 150px);
+    padding: 8px 5px;
+  }
+
+  :root.touch-ui .tacho-kmh {
+    font-size: 28px;
+  }
+
+  :root.touch-ui .tacho-gear-box {
+    padding-inline: 4px;
+  }
+
+  :root.touch-ui .tacho-dot {
+    width: clamp(14px, var(--drive-width) * .024, 18px);
+  }
+
+  :root.touch-ui .tacho-badges {
+    gap: 2px;
+  }
+}
+
+@media (min-width: 560px) and (min-height: 561px) {
+  :root.touch-ui .drive-minimap-box {
+    bottom: calc(var(--safe-bottom) + 120px);
+  }
+}
+
+@media (min-width: 560px) and (max-width: 600px) and (max-height: 560px) {
+  :root.touch-ui .tour-card {
+    top: calc(var(--safe-top) + 8px);
+    width: 200px;
+  }
+
+  :root.touch-ui .hud-topbar {
+    left: auto;
+    max-width: calc(var(--drive-width) - 224px);
+    justify-content: flex-end;
+  }
+
+  :root.touch-ui .drive-minimap-box {
+    left: calc(var(--safe-left) + 8px);
+    right: auto;
+    top: calc(var(--safe-top) + 88px);
+  }
+}
+
+@media (max-width: 980px) {
+  :root.touch-ui .brand-badge {
+    display: none;
+  }
+}
+
+/* Avoid a third row of header controls on 320px phones. */
+@media (max-width: 359px) {
+  :root.touch-ui .seg-btn {
+    padding-inline: 4px;
+  }
+
+  :root.touch-ui .action-pill {
+    padding-inline: 5px;
+  }
+
+  :root.touch-ui .pill-indicator {
+    display: none;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 561px) {
+  :root.touch-ui .hud-topbar {
+    max-width: calc(var(--drive-width) - 236px);
   }
 }

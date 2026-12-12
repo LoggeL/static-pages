@@ -63,7 +63,7 @@ const PRESETS: Record<TimeOfDayPreset, LightingPresetConfig> = {
     cloudDensity: 0.9,
     cirrus: 0.45,
     contrast: 1.12,
-    saturation: 1.14,
+    saturation: 1.08,
     whiteBalance: [0.985, 1.0, 1.035],
     shadowTint: [0.985, 1.0, 1.02],
     highlightTint: [1.01, 1.0, 0.985],
@@ -80,10 +80,10 @@ const PRESETS: Record<TimeOfDayPreset, LightingPresetConfig> = {
     cloudCoverage: 0.29,
     cloudDensity: 1.0,
     cirrus: 0.3,
-    contrast: 1.16,
-    saturation: 1.18,
+    contrast: 1.12,
+    saturation: 1.07,
     whiteBalance: [1.0, 1.0, 1.0],
-    shadowTint: [1.0, 1.0, 1.0],
+    shadowTint: [1.045, 1.01, 0.96],
     highlightTint: [1.0, 1.0, 1.0],
     exposure: 1.0,
     bloom: 0.04,
@@ -98,10 +98,10 @@ const PRESETS: Record<TimeOfDayPreset, LightingPresetConfig> = {
     cloudCoverage: 0.3,
     cloudDensity: 0.95,
     cirrus: 0.5,
-    contrast: 1.16,
-    saturation: 1.16,
+    contrast: 1.13,
+    saturation: 1.08,
     whiteBalance: [0.975, 1.0, 1.05],
-    shadowTint: [0.98, 1.0, 1.03],
+    shadowTint: [1.035, 1.0, 0.97],
     highlightTint: [1.015, 1.0, 0.98],
     exposure: 1.0,
     bloom: 0.065,
@@ -260,11 +260,9 @@ export class LightingSystem {
       cloudDensity: 1,
       cirrus: 0.3,
     };
-
-    this.applyPreset('golden');
   }
 
-  /** The post pipeline receives haze + grade settings; attach it once it exists. */
+  /** Apply the initial preset once. The first flush waits for the selected cloud quality and ground. */
   public attachPipeline(pipeline: RenderPipeline): void {
     this.pipeline = pipeline;
     this.applyState();
@@ -513,6 +511,9 @@ export class LightingSystem {
     LightingSystem.direction(Math.max(elev, 2.5), this.azimuthDeg, this.lightDir);
     this.shadows.setSun(this.lightDir, color, active ? intensity : 0, active);
 
+    // The sky probe sees an open horizon. Account for the extra diffuse light
+    // bounced off pale village walls while the sun is up.
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(1.19, 1, twilight);
     this.nightFactor = computeNightFactor(elev);
 
     if (this.pipeline) {

@@ -4,7 +4,7 @@ import { resolveAssetUrl } from './url';
 
 /**
  * Terrain of Kindenheim: 4 m heightmap mesh shaded with
- *   1. the official DOP20 aerial photo — whole map at 0.5 m/px plus a streamed 768 m window at the
+ *   1. the official DOP20 aerial photo — 1 m/px overview, 0.5 m/px for high aerial views and a 768 m window at the
  *      native 0.2 m/px around the point the camera looks at (one fixed 3936² atlas, never more),
  *   2. photo-scanned PBR ground materials (grass, stubble, soil, gravel, pavers, asphalt) blended in near
  *      the camera, selected by a 1 m material map and tinted by the aerial photo,
@@ -15,7 +15,7 @@ import { resolveAssetUrl } from './url';
  *
  * `getTerrainHeight` is a bilinear sample of data/terrain/heightmap.bin, which carries graded, level road beds
  * (scripts/build_terrain_roadbed.py): the rendered ground under a paved road IS the road surface.
- * Every load fails loudly — a missing or broken data file aborts start-up with the file name in the error.
+ * Missing required data stops startup. Optional detail downloads retain the already rendered map on failure.
  */
 
 /** Layer indices of the shared ground texture arrays (order of public/assets/textures/ground/ground.json). */
@@ -47,6 +47,10 @@ const GROUND_ROUGHNESS: [number, number][] = [
 
 const ORTHO_DIR = 'data/terrain/ortho';
 const GROUND_DIR = 'assets/textures/ground';
+// Production exports include these extra maps (scripts/prepare_terrain.py). Dev uses the original sources.
+const PREVIEW_DIR = 'assets/terrain-fast';
+const usePreview = import.meta.env.PROD;
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 async function fetchChecked(path: string): Promise<Response> {
   const url = resolveAssetUrl(path);
@@ -86,6 +90,26 @@ async function loadBitmapChecked(path: string, expectW?: number, expectH?: numbe
     throw new Error(`Terrain: ${path} is ${bmp.width}x${bmp.height}, expected ${expectW}x${expectH}`);
   }
   return bmp;
+}
+
+// Keep the initial aerial image for both minimaps, including after the 3D terrain switches to 4096 px.
+let overview: Promise<ImageBitmap> | undefined;
+export function loadTerrainOverview(): Promise<ImageBitmap> {
+  return overview ??= loadBitmapChecked(usePreview ? `${PREVIEW_DIR}/base.webp` : `${ORTHO_DIR}/base.webp`);
+}
+
+async function groundAtlas(name: string): Promise<ImageBitmap[]> {
+  const size = 512;
+  const atlas = await loadBitmapChecked(`${PREVIEW_DIR}/${name}`, size * 4, size * 2);
+  try {
+    return await Promise.all(GROUND_LAYER_NAMES.map((_, i) =>
+      createImageBitmap(atlas, (i % 4) * size, Math.floor(i / 4) * size, size, size, {
+        colorSpaceConversion: 'none', premultiplyAlpha: 'none',
+      })
+    ));
+  } finally {
+    atlas.close();
+  }
 }
 
 function bitmapTexture(bmp: ImageBitmap, colorSpace: THREE.ColorSpace, anisotropy: number, mipmaps: boolean): THREE.Texture {
@@ -209,8 +233,14 @@ export class GroundMaterialLibrary {
     this.pendingNR = nr;
   }
 
-  public static async load(maxAnisotropy: number): Promise<GroundMaterialLibrary> {
-    const manifest = await loadJsonChecked<GroundTextureManifest>(`${GROUND_DIR}/ground.json`);
+  private static manifest?: Promise<GroundTextureManifest>;
+
+  public static async load(maxAnisotropy: number, preview = usePreview): Promise<GroundMaterialLibrary> {
+    const [manifest, atlasAlbedo, atlasNR] = await Promise.all([
+      this.manifest ??= loadJsonChecked<GroundTextureManifest>(`${GROUND_DIR}/ground.json`),
+      preview ? groundAtlas('ground.webp') : null,
+      preview ? groundAtlas('ground-nr.jpg') : null,
+    ]);
     if (!Array.isArray(manifest.layers) || manifest.layers.length !== GROUND_LAYER_COUNT) {
       throw new Error(`Terrain: ${GROUND_DIR}/ground.json lists ${manifest.layers?.length} layers, expected ${GROUND_LAYER_COUNT}`);
     }
@@ -219,6 +249,9 @@ export class GroundMaterialLibrary {
         throw new Error(`Terrain: ground layer ${i} is "${l.name}", expected "${GROUND_LAYER_NAMES[i]}" (layer order changed?)`);
       }
     });
+    if (atlasAlbedo && atlasNR) {
+      return new GroundMaterialLibrary({ ...manifest, size: atlasAlbedo[0].width }, atlasAlbedo, atlasNR, maxAnisotropy);
+    }
     const [albedo, nr] = await Promise.all([
       Promise.all(manifest.layers.map((l) => loadBitmapChecked(`${GROUND_DIR}/${l.albedo}`, manifest.size, manifest.size))),
       Promise.all(manifest.layers.map((l) => loadBitmapChecked(`${GROUND_DIR}/${l.normalRoughness}`, manifest.size, manifest.size))),
@@ -226,8 +259,23 @@ export class GroundMaterialLibrary {
     return new GroundMaterialLibrary(manifest, albedo, nr, maxAnisotropy);
   }
 
-  /** Copies the decoded layers into the GPU arrays. Needs the renderer, so it runs on the first rendered frame. */
+  /** Roads and terrain share these uniforms. Switch both to the new arrays only after every layer is uploaded. */
+  public async upgrade(renderer: THREE.WebGLRenderer): Promise<void> {
+    const full = await GroundMaterialLibrary.load(renderer.capabilities.getMaxAnisotropy(), false);
+    for (const _layer of full.uploadLayers(renderer)) await nextFrame();
+    for (const name of ['uKdhGroundAlbedo', 'uKdhGroundNR'] as const) {
+      this.uniforms[name].value.dispose();
+      this.uniforms[name].value = full.uniforms[name].value;
+    }
+  }
+
   public ensureUploaded(renderer: THREE.WebGLRenderer): void {
+    if (!this.pendingAlbedo) return;
+    // The small starter textures are needed together on the first frame.
+    for (const _layer of this.uploadLayers(renderer)) { /* upload synchronously */ }
+  }
+
+  private *uploadLayers(renderer: THREE.WebGLRenderer): Generator<void> {
     if (!this.pendingAlbedo || !this.pendingNR) return;
     const jobs: [ImageBitmap[], THREE.DataArrayTexture][] = [
       [this.pendingAlbedo, this.uniforms.uKdhGroundAlbedo.value],
@@ -237,14 +285,16 @@ export class GroundMaterialLibrary {
     this.pendingNR = null;
     const dst = new THREE.Vector3();
     for (const [bitmaps, array] of jobs) {
-      bitmaps.forEach((bmp, layer) => {
+      // Three allocates immutable mip storage on first use, before we defer mip generation to the last layer.
+      renderer.initTexture(array);
+      for (const [layer, bmp] of bitmaps.entries()) {
         const src = new THREE.Texture(bmp);
         array.generateMipmaps = layer === bitmaps.length - 1; // build the mip chain once, after the last layer
         renderer.copyTextureToTexture(src, array, null, dst.set(0, 0, layer));
         src.dispose();
         bmp.close();
-      });
-      array.generateMipmaps = true;
+        yield;
+      }
     }
   }
 }
@@ -401,13 +451,12 @@ class OrthoWindow {
           this.fade[tile] = 0;
         }
         if (this.uploaded[tile] === 0 && !this.loading.has(tile) && !this.ready.has(tile) && now >= this.retryAfterMs[tile]) {
-          this.startLoad(tile, r, c);
+          void this.startLoad(tile, r, c);
         }
       }
     }
 
-    // Upload what has arrived: everything on a teleport, otherwise one tile per frame (7 MB texSubImage + 5 tiny mips).
-    let budget = this.instantFill ? 9 : 1;
+    // Even on a fast connection, avoid copying 80 MB into the atlas in the first few driving frames.
     for (const [tile, levels] of this.ready) {
       const r = Math.floor(tile / this.perSide);
       const c = tile % this.perSide;
@@ -417,7 +466,6 @@ class OrthoWindow {
         this.ready.delete(tile);
         continue;
       }
-      if (budget-- <= 0) break;
       const sx = (slot % WINDOW_TILES) * this.imagePx;
       const sy = Math.floor(slot / WINDOW_TILES) * this.imagePx;
       levels.forEach((bmp, level) => {
@@ -430,6 +478,7 @@ class OrthoWindow {
       this.ready.delete(tile);
       this.uploaded[tile] = 1;
       if (this.instantFill) this.fade[tile] = 1;
+      break; // one tile and its mip chain per frame
     }
 
     let allIn = true;
@@ -441,34 +490,32 @@ class OrthoWindow {
     if (allIn) this.instantFill = false;
   }
 
-  private startLoad(tile: number, row: number, col: number): void {
+  private async startLoad(tile: number, row: number, col: number): Promise<void> {
     this.loading.add(tile);
     const path = `${ORTHO_DIR}/${this.filePattern.replace('{row}', String(row)).replace('{col}', String(col))}`;
-    loadBitmapChecked(path, this.imagePx, this.imagePx)
-      .then(async (bmp) => {
-        // Shrink level by level (2x box filter each) so the chain matches what generateMipmap would produce.
-        const levels = [bmp];
-        for (let i = 1; i < ATLAS_MIP_LEVELS; i++) {
-          const size = this.imagePx >> i;
-          levels.push(
-            await createImageBitmap(levels[i - 1], {
-              resizeWidth: size,
-              resizeHeight: size,
-              resizeQuality: 'medium',
-              colorSpaceConversion: 'none',
-              premultiplyAlpha: 'none',
-            })
-          );
-        }
-        this.loading.delete(tile);
-        this.ready.set(tile, levels);
-      })
-      .catch((err: Error) => {
-        // Reported as an error (never swallowed); that 256 m tile stays on the 0.5 m base layer and is retried.
-        this.loading.delete(tile);
-        this.retryAfterMs[tile] = performance.now() + 15000;
-        console.error(`[terrain] 0.2 m aerial tile row ${row} col ${col} failed, retry in 15 s: ${err.message}`);
-      });
+    const slot = (row % WINDOW_TILES) * WINDOW_TILES + (col % WINDOW_TILES);
+    const levels: ImageBitmap[] = [];
+    try {
+      levels.push(await loadBitmapChecked(path, this.imagePx, this.imagePx));
+      // Stop preparing evicted tiles, including when quality switches to low during a download.
+      for (let i = 1; i < ATLAS_MIP_LEVELS && this.slotTile[slot] === tile; i++) {
+        const size = this.imagePx >> i;
+        levels.push(await createImageBitmap(levels[i - 1], {
+          resizeWidth: size,
+          resizeHeight: size,
+          resizeQuality: 'medium',
+          colorSpaceConversion: 'none',
+          premultiplyAlpha: 'none',
+        }));
+      }
+      if (this.slotTile[slot] === tile) this.ready.set(tile, levels);
+    } catch (error) {
+      this.retryAfterMs[tile] = performance.now() + 15000;
+      console.error(`[terrain] 0.2 m aerial tile row ${row} col ${col} failed, retry in 15 s`, error);
+    } finally {
+      this.loading.delete(tile);
+      if (!this.ready.has(tile)) levels.forEach((bitmap) => bitmap.close());
+    }
   }
 }
 
@@ -596,7 +643,7 @@ const TERRAIN_FRAGMENT_COLOR = /* glsl */ `
   float kDist = distance(cameraPosition, kP);
   vec2 kUv = clamp(kP.xz / uKdhMapSize + 0.5, 0.0, 1.0); // u: west -> east, v: north -> south
 
-  // ---- aerial photo: 0.5 m base everywhere, 0.2 m streamed window around the focus point ----
+  // ---- aerial photo: full overview, 0.2 m streamed window around the focus point ----
   vec3 kAer = texture2D(uKdhBase, kUv).rgb;
   // Taken here, outside of every branch, because implicit derivatives are undefined inside them.
   vec3 kMid = kdhAerialTone(texture2D(uKdhBase, kUv, 3.0).rgb);   // ~4 m: parcel / lawn colour without blotches
@@ -782,6 +829,11 @@ export class TerrainSystem {
   public farMesh: THREE.Mesh | null = null;
 
   private orthoWindow: OrthoWindow | null = null;
+  private streaming = false;
+  private highDetail = false;
+  private nearUpgrade?: (renderer: THREE.WebGLRenderer) => Promise<void>;
+  private aerialUpgrade?: () => Promise<void>;
+  private pendingUpgrades = 0;
   private hiResWanted = true;
   private hiResUnsupported = false;
   private readonly onePixel: THREE.DataTexture;
@@ -912,23 +964,33 @@ export class TerrainSystem {
     };
   }
 
+  /** Also sampled by the vegetation placement code. The terrain owns the bitmap, callers must not close it. */
+  public get groundSplat(): ImageBitmap {
+    const texture = this.uniforms.uKdhSplat.value;
+    if (!texture) throw new Error('Terrain: groundSplat requires loadTextures() to finish first');
+    return texture.image as ImageBitmap;
+  }
+
   public async loadTextures(maxAnisotropy: number): Promise<void> {
-    const [manifest, baseBmp, splatBmp, reliefBmp, ground, farManifest] = await Promise.all([
+    const farMaps = loadJsonChecked<FarTerrainManifest>(`${FAR_DIR}/manifest.json`).then(async ({ layers }) => {
+      const inner = layers?.inner;
+      const outer = layers?.outer;
+      if (!inner || !outer || !(inner.sideM > this.mapSizeM) || !(outer.sideM >= 2 * FAR_RADIUS_M)) {
+        throw new Error(`Terrain: ${FAR_DIR}/manifest.json must list an inner layer wider than the map and an outer layer of at least ${2 * FAR_RADIUS_M} m`);
+      }
+      const [innerBmp, outerBmp] = await Promise.all([inner, outer].map((layer) =>
+        usePreview ? loadBitmapChecked(`${PREVIEW_DIR}/${layer.file}`, 1024, 1024)
+          : loadBitmapChecked(`${FAR_DIR}/${layer.file}`, layer.sizePx, layer.sizePx)
+      ));
+      return { inner, outer, innerBmp, outerBmp };
+    });
+    const [manifest, baseBmp, splatBmp, reliefBmp, ground, far] = await Promise.all([
       loadJsonChecked<OrthoTileManifest>(`${ORTHO_DIR}/manifest.json`),
-      loadBitmapChecked(`${ORTHO_DIR}/base.webp`),
-      loadBitmapChecked('data/terrain/ground_splat.png'),
-      loadBitmapChecked('data/terrain/relief.jpg'),
+      loadTerrainOverview(),
+      loadBitmapChecked(usePreview ? `${PREVIEW_DIR}/ground_splat.webp` : 'data/terrain/ground_splat.png'),
+      loadBitmapChecked(usePreview ? `${PREVIEW_DIR}/relief.jpg` : 'data/terrain/relief.jpg'),
       GroundMaterialLibrary.load(maxAnisotropy),
-      loadJsonChecked<FarTerrainManifest>(`${FAR_DIR}/manifest.json`),
-    ]);
-    const farInner = farManifest.layers?.inner;
-    const farOuter = farManifest.layers?.outer;
-    if (!farInner || !farOuter || !(farInner.sideM > this.mapSizeM) || !(farOuter.sideM >= 2 * FAR_RADIUS_M)) {
-      throw new Error(`Terrain: ${FAR_DIR}/manifest.json must list an inner layer wider than the map and an outer layer of at least ${2 * FAR_RADIUS_M} m`);
-    }
-    const [farInnerBmp, farOuterBmp] = await Promise.all([
-      loadBitmapChecked(`${FAR_DIR}/${farInner.file}`, farInner.sizePx, farInner.sizePx),
-      loadBitmapChecked(`${FAR_DIR}/${farOuter.file}`, farOuter.sizePx, farOuter.sizePx),
+      farMaps,
     ]);
     if (Math.abs(manifest.mapSizeM - this.mapSizeM) > 1e-6) {
       throw new Error(`Terrain: aerial manifest covers ${manifest.mapSizeM} m but the map is ${this.mapSizeM} m`);
@@ -938,41 +1000,71 @@ export class TerrainSystem {
     this.mesh.userData.imageryAttribution = manifest.attribution;
 
     this.ground = ground;
-    this.uniforms.uKdhBase.value = bitmapTexture(baseBmp, THREE.SRGBColorSpace, maxAnisotropy, true);
+    const photo = (image: ImageBitmap) => bitmapTexture(image, THREE.SRGBColorSpace, maxAnisotropy, true);
+    const base = photo(baseBmp);
+    const relief = bitmapTexture(reliefBmp, THREE.NoColorSpace, Math.min(4, maxAnisotropy), true);
+    const inner = photo(far.innerBmp);
+    const outer = photo(far.outerBmp);
+    this.uniforms.uKdhBase.value = base;
     this.uniforms.uKdhSplat.value = bitmapTexture(splatBmp, THREE.NoColorSpace, 1, false);
-    this.uniforms.uKdhRelief.value = bitmapTexture(reliefBmp, THREE.NoColorSpace, Math.min(4, maxAnisotropy), true);
-    this.uniforms.uKdhGroundAlbedo.value = ground.uniforms.uKdhGroundAlbedo.value;
-    this.uniforms.uKdhGroundNR.value = ground.uniforms.uKdhGroundNR.value;
-    this.uniforms.uKdhGroundMean.value = ground.uniforms.uKdhGroundMean.value;
-    this.uniforms.uKdhGroundCfg.value = ground.uniforms.uKdhGroundCfg.value;
+    this.uniforms.uKdhRelief.value = relief;
+    Object.assign(this.uniforms, ground.uniforms);
 
     const win = new OrthoWindow(manifest, this.mapSizeM, maxAnisotropy);
     this.orthoWindow = win;
-    this.uniforms.uKdhAtlas.value = this.hiResWanted ? win.atlas : this.onePixel;
+    this.uniforms.uKdhAtlas.value = this.onePixel;
     this.uniforms.uKdhTileFade.value = win.fade;
     this.uniforms.uKdhHiWin.value = win.windowUniform;
     this.uniforms.uKdhAtlasInfo.value = win.atlasInfo;
-    this.uniforms.uKdhHiParams.value.set(Math.max(1, maxAnisotropy), this.hiResWanted ? win.atlasPx : 0);
+    this.uniforms.uKdhHiParams.value.set(Math.max(1, maxAnisotropy), 0);
 
-    this.farMesh = this.buildFarRing(
-      bitmapTexture(farInnerBmp, THREE.SRGBColorSpace, maxAnisotropy, true),
-      bitmapTexture(farOuterBmp, THREE.SRGBColorSpace, maxAnisotropy, true),
-      farInner.sideM,
-      farOuter.sideM
-    );
+    this.farMesh = this.buildFarRing(inner, outer, far.inner.sideM, far.outer.sideM);
     this.mesh.add(this.farMesh);
     this.mesh.visible = true;
+
+    if (usePreview) {
+      // Preserve texture object identity: the sky and far ring sample the same outer image.
+      const upgrade = async (texture: THREE.Texture, path: string, side?: number): Promise<void> => {
+        const bmp = await loadBitmapChecked(path, side, side);
+        await nextFrame();
+        texture.dispose(); // changed dimensions require new WebGL storage
+        if (texture !== base) (texture.image as ImageBitmap).close();
+        texture.image = bmp;
+        texture.needsUpdate = true;
+      };
+      this.nearUpgrade = async (renderer) => {
+        await ground.upgrade(renderer);
+        await upgrade(relief, 'data/terrain/relief.jpg');
+      };
+      this.aerialUpgrade = async () => {
+        await upgrade(base, `${ORTHO_DIR}/${manifest.base.file}`, manifest.base.sizePx);
+        await upgrade(inner, `${FAR_DIR}/${far.inner.file}`, far.inner.sizePx);
+        await upgrade(outer, `${FAR_DIR}/${far.outer.file}`, far.outer.sizePx);
+      };
+    }
+  }
+
+  /** Called after the initial playable frame. Never reserve the 82 MB atlas on low quality. */
+  public startStreaming(): void {
+    this.streaming = true;
+    this.setHiResImagery(this.hiResWanted);
+  }
+
+  private trackUpgrade(work: Promise<void>): void {
+    this.pendingUpgrades++;
+    work.catch((error) => console.warn('[terrain] Keeping the available terrain detail:', error))
+      .finally(() => this.pendingUpgrades--);
   }
 
   /**
    * Turns the streamed 0.2 m aerial window on or off. Off frees its 3936 px atlas (~83 MB GPU memory) and leaves
-   * the 0.5 m base layer plus the close-range ground materials — meant for low-memory / low-quality devices.
+   * the base layer plus the close-range ground materials — meant for low-memory / low-quality devices.
    */
   public setHiResImagery(enabled: boolean): void {
     this.hiResWanted = enabled;
     const win = this.orthoWindow;
     if (!win) return;
-    if (enabled && !this.hiResUnsupported) {
+    if (enabled && this.streaming && !this.hiResUnsupported) {
       this.uniforms.uKdhHiParams.value.y = win.atlasPx;
       this.uniforms.uKdhAtlas.value = win.atlas;
     } else if (this.uniforms.uKdhHiParams.value.y > 0) {
@@ -998,28 +1090,44 @@ export class TerrainSystem {
     if (level !== 'low' && level !== 'medium' && level !== 'high' && level !== 'ultra') {
       throw new Error(`Terrain: unknown quality level "${level}"`);
     }
-    this.setHiResImagery(level !== 'low');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    this.highDetail = !saveData && (level === 'high' || level === 'ultra');
+    this.setHiResImagery(!saveData && level !== 'low');
     const range = level === 'low' ? [30, 140] : level === 'medium' ? [60, 260] : [90, 380];
     this.uniforms.uKdhDetailRange.value.set(range[0], range[1]);
   }
 
   /** True when the streamed 0.2 m aerial window around the current view is completely loaded. */
   public get imageryIdle(): boolean {
-    return this.orthoWindow !== null && this.uniforms.uKdhHiParams.value.y > 0 ? this.orthoWindow.idle : true;
+    if (this.pendingUpgrades > 0) return false;
+    return !this.hiResWanted || this.hiResUnsupported || (this.orthoWindow?.idle ?? false);
   }
 
   private beforeRender(renderer: THREE.WebGLRenderer, camera: THREE.Camera): void {
     this.ground?.ensureUploaded(renderer);
     const win = this.orthoWindow;
-    if (!win) return;
+    if (!win || !this.streaming) return;
     // Only the player's view steers the stream (not shadow, reflection-probe or cube cameras).
     const persp = camera as THREE.PerspectiveCamera;
     if (!persp.isPerspectiveCamera || persp.fov > 100 || (camera.parent && (camera.parent as THREE.Object3D & { isCubeCamera?: boolean }).isCubeCamera)) return;
+    if (this.highDetail && this.nearUpgrade) {
+      this.trackUpgrade(this.nearUpgrade(renderer));
+      this.nearUpgrade = undefined;
+    }
+    // Street views use the sharper 0.2 m tiles. The original 4K overview and far maps only
+    // help when flying above the rooftops or looking out beyond the edge of town.
+    if (this.highDetail && this.aerialUpgrade) {
+      const { x, y, z } = camera.position;
+      if (y - this.getTerrainHeight(x, z) > 18 || Math.max(Math.abs(x), Math.abs(z)) > this.halfSizeM - 220) {
+        this.trackUpgrade(this.aerialUpgrade());
+        this.aerialUpgrade = undefined;
+      }
+    }
     if (!this.hiResUnsupported && renderer.capabilities.maxTextureSize < win.atlasPx) {
-      // A hardware limit, reported once: the window atlas cannot exist on this GPU, the 0.5 m base layer is used.
+      // A hardware limit, reported once: the window atlas cannot exist on this GPU, the base layer is used.
       this.hiResUnsupported = true;
       console.warn(
-        `[terrain] 0.2 m aerial window disabled: this GPU's maxTextureSize is ${renderer.capabilities.maxTextureSize}, the window atlas needs ${win.atlasPx}. Using the 0.5 m base layer only.`
+        `[terrain] 0.2 m aerial window disabled: this GPU's maxTextureSize is ${renderer.capabilities.maxTextureSize}, the window atlas needs ${win.atlasPx}. Using the base layer only.`
       );
     }
     if (this.hiResUnsupported && this.uniforms.uKdhHiParams.value.y > 0) this.disableWindow(win);

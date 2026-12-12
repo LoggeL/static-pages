@@ -152,6 +152,7 @@ export function buildKindenheimBookmarks(
  * down ~0.6 s); only the hard distance limit acts at once, so the camera is never placed inside a wall.
  */
 const CHASE_PIVOT_HEIGHT_M = 2.0;
+const CHASE_START_PITCH_RAD = 0.14;
 /** Horizontal clearance kept between the boom and walls (covers roof overhangs and the near plane). */
 const CHASE_CLEAR_RADIUS_M = 0.9;
 /** Vertical clearance kept above an obstacle the boom passes over. */
@@ -215,8 +216,9 @@ export class CameraRig {
 
   // 3rd-person Chase camera state
   private chaseOrbitYaw = 0;
-  private chaseOrbitPitch = 0.23;
-  private chaseDistance = 10.2;
+  private chaseOrbitPitch = CHASE_START_PITCH_RAD;
+  private chaseDistance = 15;
+  private readonly compactHUD = window.matchMedia('(max-width: 600px), (max-height: 560px)');
   private isDraggingLook = false;
   /** Pointer that started the look-drag on the canvas (other fingers may be on the touch driving controls). */
   private lookPointerId: number | null = null;
@@ -236,8 +238,8 @@ export class CameraRig {
   private chaseProfilesUsed = 1;
   private chasePrevYaw: number | null = null;
   private chaseYawRate = 0;
-  private chaseBoomPitch = 0.22;
-  private chaseBoomDist = 10.2;
+  private chaseBoomPitch = this.chaseOrbitPitch;
+  private chaseBoomDist = this.chaseDistance;
   private readonly tmpPivot = new THREE.Vector3();
   private readonly tmpBoomDir = new THREE.Vector3();
   private readonly groundHeightAt = (x: number, z: number): number => this.terrain.getTerrainHeight(x, z);
@@ -375,9 +377,10 @@ export class CameraRig {
       this.controls.update();
     } else if (newMode === 'chase') {
       this.controls.enabled = false;
-      this.chaseOrbitYaw = 0;
-      this.chaseOrbitPitch = 0.22;
-      this.camera.fov = 52;
+      // Start slightly off-axis to see the tractor alongside the trailer. Driving recentres the view.
+      this.chaseOrbitYaw = 0.12;
+      this.chaseOrbitPitch = CHASE_START_PITCH_RAD;
+      this.camera.fov = 68;
       this.camera.updateProjectionMatrix();
       this.snapToCurrentMode();
     } else if (newMode === 'cab') {
@@ -679,7 +682,12 @@ export class CameraRig {
     const lookAhead = THREE.MathUtils.lerp(5.5, 6.0, steep);
     const lookX = this.tractor.x + Math.sin(this.tractor.headingRad) * lookAhead;
     const lookZ = this.tractor.z + Math.cos(this.tractor.headingRad) * lookAhead;
-    const lookY = this.tractor.y + THREE.MathUtils.lerp(2.45, 1.2, steep);
+    // Keep the skyline in frame on a long, low boom. Aim down again when zooming or backing into a wall.
+    const openView =
+      THREE.MathUtils.smoothstep(dist, 10, 15) * (1 - THREE.MathUtils.smoothstep(pitch, CHASE_START_PITCH_RAD, 0.27));
+    // Short screens put the steering controls and speedometer directly below the tractor.
+    const aimHeight = this.compactHUD.matches ? 1.1 : 2.45 + 3.55 * openView;
+    const lookY = this.tractor.y + THREE.MathUtils.lerp(aimHeight, 1.2, steep);
 
     this.tmpDesiredPos.set(camX, camY, camZ);
     this.tmpDesiredLook.set(lookX, lookY, lookZ);

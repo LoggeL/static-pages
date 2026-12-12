@@ -598,10 +598,8 @@ const CLOUD_PANO_FRAG = /* glsl */ `
   const float CIRRUS_ALT = ${(CIRRUS_ALT_KM - OBSERVER_ALT_KM).toFixed(3)};
   const float SHAPE_TILE = 6.4;     // km covered by one tile of the shape noise (x and z)
   const float DETAIL_TILE = 0.86;   // km covered by one tile of the detail noise
-  // Extinction per km at density 1. Real cumulus is optically dense (visibility inside a few tens of metres):
-  // a high view extinction gives the crisp, sharply bounded billows; the light march uses a lower value so
-  // the multiply scattered interior stays luminous instead of going grey.
-  const float SIGMA = 55.0;
+  // Extinction per km at density 1. Keep dense cores opaque, but let the sky through dissolving edges.
+  const float SIGMA = 39.0;
   const float SIGMA_LIGHT = 20.0;
   ${SKY_LUT_SAMPLE_GLSL}
 
@@ -622,16 +620,21 @@ const CLOUD_PANO_FRAG = /* glsl */ `
 
   // Weather at a ground position: x = coverage 0..1, y = height of this cloud's top (fraction of the slab),
   // z = height of its base (fraction of the slab). Fair-weather cumulus of mixed sizes with clear gaps.
-  vec3 khWeather(vec2 q) {
+  vec3 khWeather(vec2 q, float hf) {
     vec4 big = textureLod(uNoise, q * (1.0 / 47.0) + vec2(0.31, 0.67), 0.0);
     vec4 mid = textureLod(uNoise, q * (1.0 / 13.0), 0.0);
-    vec4 small = textureLod(uNoise, q * (1.0 / 4.6) + vec2(0.57, 0.19), 0.0);
     float region = smoothstep(0.3, 0.72, big.a);                    // fields of cloud vs. open sky
-    float cells = mid.r * 0.62 + small.r * 0.38;                    // big towers and small puffs
-    float amount = uCoverage * mix(0.35, 1.55, region);
-    float cov = clamp((cells - (1.0 - 0.52 * amount)) * 5.5, 0.0, 1.0);
-    float top = mix(0.42, 1.0, clamp(cov * 1.15 * (0.55 + 0.9 * mid.g), 0.0, 1.0));
-    float base = 0.04 + 0.2 * big.r;                                  // cloud groups condense at slightly different heights
+    float amount = uCoverage * mix(0.70, 1.58, region);
+    float threshold = 1.0 - 0.52 * amount;
+    float minBase = 0.025 + 0.21 * big.a + 0.09 * mid.a;
+    // The remaining RGBA8 sample can add at most 0.41 to the cell value and only raise the base.
+    if (hf <= minBase || mid.r * 0.59 + 0.41 <= threshold) return vec3(0.0);
+    vec4 small = textureLod(uNoise, q * (1.0 / 4.6) + vec2(0.57, 0.19), 0.0);
+    float cells = mid.r * 0.59 + small.r * 0.41;
+    float cov = clamp((cells - threshold) * 5.5, 0.0, 1.0);
+    // Break the cloud deck into shallow, wind-torn patches and taller convection cells.
+    float base = minBase + 0.06 * small.b;
+    float top = min(1.0, base + 0.14 + cov * (0.15 + 0.52 * mid.g + 0.18 * small.a));
     return vec3(cov, top, base);
   }
 
@@ -641,32 +644,28 @@ const CLOUD_PANO_FRAG = /* glsl */ `
     float hf = (pos.y - SLAB_BASE) / (SLAB_TOP - SLAB_BASE);
     float rel = (hf - weather.z) / max(weather.y - weather.z, 0.05);   // 0 at this cloud's base, 1 at its top
     if (rel <= 0.0 || rel >= 1.0 || weather.x <= 0.0) return 0.0;
-    // flat condensation base (cumulus bases are a nearly level, sharp line), rounded billowing top
-    float gradient = smoothstep(0.0, 0.035, rel) * (1.0 - smoothstep(0.5, 1.0, rel));
-    vec2 q = pos.xz + khWind();
+    float gradient = smoothstep(0.0, 0.17, rel) * (1.0 - smoothstep(0.38, 1.0, rel));
+    vec2 q = pos.xz + khWind() + hf * vec2(0.19, 0.075);
     vec3 uvw = vec3(q * (1.0 / SHAPE_TILE), pos.y * (4.0 / SHAPE_TILE));
     vec4 n = textureLod(uShape3D, uvw, lod);
     float fbm = n.g * 0.625 + n.b * 0.25 + n.a * 0.125;
     float shape = khRemap(n.r, fbm - 1.0, 1.0, 0.0, 1.0);
-    float d = khRemap(shape * gradient, 1.0 - weather.x * 0.9, 1.0, 0.0, 1.0) * weather.x;
+    float d = weather.x + (shape * gradient - 1.0) / 0.9;
     if (d <= 0.0) return 0.0;
     if (detail > 0) {
-      // Erode the edges with inverted Worley cells: round, bulging billows ("cauliflower") everywhere above
-      // the first few metres; only the very base keeps the softer, wispy fbm.
-      vec3 duvw = vec3(q, pos.y) * (1.0 / DETAIL_TILE) + vec3(n.gb * 0.12, 0.0);
-      // (lod is in shape-texture texels; the detail texels are ~4x and the fine ones ~10x smaller)
+      // Warp the fine detail with the larger eddies so the edge does not trace smooth Worley spheres.
+      vec3 duvw = vec3(q, pos.y) * (1.0 / DETAIL_TILE) + n.gba * vec3(0.35, 0.23, 0.16);
       vec3 e = textureLod(uDetail3D, duvw, max(lod - 1.9, 0.0)).rgb;
-      float efbm = e.r * 0.625 + e.g * 0.25 + e.b * 0.125;
+      float efbm = dot(e, vec3(0.48, 0.33, 0.19));
       if (detail > 1) {
         // a second, 2.7x finer octave of billows on the billows (prefiltered one level coarser)
         vec3 f = textureLod(uDetail3D, duvw * 2.71 + vec3(0.37, 0.11, 0.53), max(lod - 3.3, 0.0)).rgb;
-        efbm = efbm * 0.68 + (f.r * 0.6 + f.g * 0.4) * 0.32;
+        efbm = mix(efbm, dot(f, vec3(0.5, 0.32, 0.18)), 0.46);
       }
-      float modifier = mix(efbm, 1.0 - efbm, smoothstep(0.02, 0.14, rel));
-      d = khRemap(d, modifier * mix(0.3, 0.58, smoothstep(0.0, 0.2, rel)), 1.0, 0.0, 1.0);
+      float erosion = (1.0 - efbm) * 0.75 + (n.a - 0.5) * 0.20;
+      d = khRemap(d, erosion, 1.0, 0.0, 1.0);
     }
-    // steep density ramp: the visible surface of a cumulus is a sharp boundary, not a 50 m soft falloff
-    return clamp(d * 4.2, 0.0, 1.0) * uCloudDensity;
+    return smoothstep(0.0, 0.55, d) * uCloudDensity;
   }
 
   vec4 khClouds(vec3 dir, vec3 skyAmbientUp, vec3 skyAmbientDown, vec3 horizonGlow) {
@@ -694,7 +693,7 @@ const CLOUD_PANO_FRAG = /* glsl */ `
       vec3 pos = dir * (t0 + span * f);
       // flat-earth height inside the slab (curvature only matters for where the ray enters)
       pos.y = SLAB_BASE + slabH * f;
-      vec3 weather = khWeather(pos.xz + khWind());
+      vec3 weather = khWeather(pos.xz + khWind(), f);
       if (weather.x <= 0.001) continue;
       float d = khCloudDensity(pos, weather, lod, 2);
       if (d <= 0.002) continue;
@@ -706,7 +705,7 @@ const CLOUD_PANO_FRAG = /* glsl */ `
       for (int j = 0; j < 6; j++) {
         lp += lightDir * ls;
         if (lp.y < SLAB_TOP) {
-          vec3 lw = khWeather(lp.xz + khWind());
+          vec3 lw = khWeather(lp.xz + khWind(), (lp.y - SLAB_BASE) / slabH);
           tau += khCloudDensity(lp, lw, lod + 0.5 + float(j) * 0.35, j < 2 ? 1 : 0) * ls;
         }
         ls *= 1.7;
@@ -723,7 +722,7 @@ const CLOUD_PANO_FRAG = /* glsl */ `
       // ambient: sky from above, ground bounce from below; bases are darker and cooler than tops
       float relH = clamp((hf - weather.z) / max(weather.y - weather.z, 0.05), 0.0, 1.0);
       // (the flat base sees only the dark ground: noticeably darker than the sunlit flanks)
-      vec3 amb = mix(skyAmbientDown * 0.38, skyAmbientUp * 1.08, smoothstep(0.0, 0.55, relH)) * (0.5 + 0.5 * exp(-d * 2.5));
+      vec3 amb = mix(skyAmbientDown * 0.34 + skyAmbientUp * 0.24, skyAmbientUp * 1.08, smoothstep(0.0, 0.62, relH)) * (0.5 + 0.5 * exp(-d * 2.5));
       // after sunset the twilight arch still lights the undersides from the side
       amb += horizonGlow * (1.0 - relH) * 0.55;
       float a = 1.0 - exp(-d * SIGMA * dt);
@@ -738,19 +737,22 @@ const CLOUD_PANO_FRAG = /* glsl */ `
     float t = khShellDist(CIRRUS_ALT, dir.y);
     vec2 p = dir.xz * t + khWind() * 3.0;
     float lod = clamp(log2(max(t * uPanoTexelAngle / max(dir.y, 0.03) * (512.0 / 40.0), 1.0)), 0.0, 5.0);
-    // wispy fibres: a slowly curving flow direction stretches the noise
-    float bend = textureLod(uNoise, p * (1.0 / 190.0) + 0.53, 0.0).a - 0.5;
-    float ang = 0.55 + bend * 1.3;
-    vec2 ax = vec2(cos(ang), sin(ang));
+    // Stretch along the high wind and displace across it. Rotating the whole field at each point
+    // folds the streaks back on themselves at large distances near the horizon.
+    vec4 flow = textureLod(uNoise, p * (1.0 / 190.0) + 0.53, 0.0);
+    vec2 ax = vec2(0.8525, 0.5227);
     vec2 q = vec2(dot(p, ax), dot(p, vec2(-ax.y, ax.x)));
-    float fibre = textureLod(uNoise, q * vec2(1.0 / 95.0, 1.0 / 22.0), lod).a;
-    float wisp = textureLod(uNoise, q * vec2(1.0 / 41.0, 1.0 / 9.0) + 0.37, lod).r;
+    q.y += (flow.a - 0.5) * 10.0 + (flow.g - 0.5) * 1.35;
+    vec4 fibre = textureLod(uNoise, q * vec2(1.0 / 78.0, 1.0 / 18.0), lod);
+    q.y += (fibre.g - 0.5) * 0.75;
+    vec4 wisp = textureLod(uNoise, q * vec2(1.0 / 22.0, 1.0 / 4.7) + 0.37, lod);
     float region = textureLod(uNoise, p * (1.0 / 150.0) + 0.11, 0.0).a;
-    float d = smoothstep(0.42, 0.9, fibre * 0.55 + wisp * 0.5) * smoothstep(0.38, 0.72, region);
-    d = d * d * uCirrus;
+    float silk = fibre.a * 0.44 + wisp.a * 0.32 + wisp.g * 0.13 + fibre.b * 0.11;
+    float d = smoothstep(0.43, 0.71, silk) * smoothstep(0.32, 0.66, region);
+    d *= uCirrus;
     float muS = dot(dir, uSunDir);
     float phase = mix(khHG(muS, 0.5), 1.0 / (4.0 * PI), 0.7) * 4.0 * PI;
-    vec3 col = uCirrusSun * (0.2 / PI) * phase + skyAmbientUp * 0.55;
+    vec3 col = uCirrusSun * (0.32 / PI) * phase + skyAmbientUp * 0.72;
     return vec4(col * d, d);
   }
 
@@ -837,11 +839,7 @@ const SKY_DOME_FRAG = /* glsl */ `
       float az = atan(dir.z, dir.x);
       float el = asin(clamp(dir.y, 0.0, 1.0));
       vec4 clouds = texture2D(uCloudPano, vec2(az * 0.15915494 + 0.5, el * 0.63661977));
-      // The panorama is coarser than the screen: steepen the coverage ramp so magnified cloud rims read as
-      // crisp, eroded edges instead of a blur (premultiplied colour follows the new coverage).
-      float aSharp = mix(clouds.a, clouds.a * clouds.a * (3.0 - 2.0 * clouds.a), 0.7);
-      clouds.rgb *= clouds.a > 1e-4 ? aSharp / clouds.a : 0.0;
-      clouds.a = aSharp;
+      // Preserve the optical depth of translucent cirrus and ragged cumulus edges.
       sky = sky * (1.0 - clouds.a) + clouds.rgb;
     }
 
@@ -1058,7 +1056,6 @@ export class SkyAtmosphere {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.wrapR = THREE.RepeatWrapping;
-    tex.generateMipmaps = true;
     const mat = new THREE.ShaderMaterial({
       vertexShader: FULLSCREEN_VERT,
       fragmentShader,
@@ -1071,7 +1068,9 @@ export class SkyAtmosphere {
     const prevAutoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
     this.quad.material = mat;
+    // Each draw writes just one slice. Generate the 3D mip chain once the volume is complete.
     for (let layer = 0; layer < depth; layer++) {
+      tex.generateMipmaps = layer === depth - 1;
       mat.uniforms.uSlice.value = (layer + 0.5) / depth;
       this.renderer.setRenderTarget(target, layer);
       this.quad.render(this.renderer);

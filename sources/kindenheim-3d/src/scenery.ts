@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ExclusionGrid } from './polygonGrid';
+import { loadModel } from './modelLoader';
 import type { LoadedLandmarkInfo } from './buildings';
 import { LANDMARK_COLLIDERS_URL } from './collision';
 import { RECREATION_EXCLUSION_POLYS } from './recreation';
@@ -21,99 +22,6 @@ function mulberry32(seed: number): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/**
- * Fast 2m-cell spatial occupancy grid so vines, trees, streetlamps, and hay bales
- * never clip into buildings or roads.
- */
-class ExclusionGrid {
-  private readonly cellSize = 2.0;
-  private readonly halfMap: number;
-  private readonly dim: number;
-  private readonly cells: Uint8Array;
-
-  constructor(mapSizeM: number) {
-    this.halfMap = mapSizeM * 0.5;
-    this.dim = Math.ceil(mapSizeM / this.cellSize);
-    this.cells = new Uint8Array(this.dim * this.dim);
-  }
-
-  private toIdx(x: number, z: number): number {
-    const gx = Math.floor((x + this.halfMap) / this.cellSize);
-    const gz = Math.floor((z + this.halfMap) / this.cellSize);
-    if (gx < 0 || gx >= this.dim || gz < 0 || gz >= this.dim) return -1;
-    return gz * this.dim + gx;
-  }
-
-  public markCircle(x: number, z: number, radiusM: number, flag: number): void {
-    const rCells = Math.ceil(radiusM / this.cellSize);
-    const cx = Math.floor((x + this.halfMap) / this.cellSize);
-    const cz = Math.floor((z + this.halfMap) / this.cellSize);
-    const r2 = radiusM * radiusM;
-
-    for (let dz = -rCells; dz <= rCells; dz++) {
-      const gz = cz + dz;
-      if (gz < 0 || gz >= this.dim) continue;
-      for (let dx = -rCells; dx <= rCells; dx++) {
-        const gx = cx + dx;
-        if (gx < 0 || gx >= this.dim) continue;
-        const wx = (gx + 0.5) * this.cellSize - this.halfMap;
-        const wz = (gz + 0.5) * this.cellSize - this.halfMap;
-        if ((wx - x) * (wx - x) + (wz - z) * (wz - z) <= r2) {
-          this.cells[gz * this.dim + gx] |= flag;
-        }
-      }
-    }
-  }
-
-  public markPolygon(pts: [number, number][], padM: number, flag: number): void {
-    if (pts.length < 3) return;
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    for (const [x, z] of pts) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (z < minZ) minZ = z;
-      if (z > maxZ) maxZ = z;
-    }
-
-    const x0 = Math.max(0, Math.floor((minX - padM + this.halfMap) / this.cellSize));
-    const x1 = Math.min(this.dim - 1, Math.ceil((maxX + padM + this.halfMap) / this.cellSize));
-    const z0 = Math.max(0, Math.floor((minZ - padM + this.halfMap) / this.cellSize));
-    const z1 = Math.min(this.dim - 1, Math.ceil((maxZ + padM + this.halfMap) / this.cellSize));
-
-    for (let gz = z0; gz <= z1; gz++) {
-      const wz = (gz + 0.5) * this.cellSize - this.halfMap;
-      for (let gx = x0; gx <= x1; gx++) {
-        const wx = (gx + 0.5) * this.cellSize - this.halfMap;
-        if (pointInPolygon(wx, wz, pts) || distanceToPolygonEdgesSq(wx, wz, pts) <= padM * padM) {
-          this.cells[gz * this.dim + gx] |= flag;
-        }
-      }
-    }
-  }
-
-  public markPolyline(pts: [number, number][], halfWidthM: number, flag: number): void {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, z0] = pts[i];
-      const [x1, z1] = pts[i + 1];
-      const dist = Math.hypot(x1 - x0, z1 - z0);
-      const steps = Math.max(1, Math.ceil(dist / Math.max(1.5, halfWidthM * 0.6)));
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        this.markCircle(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, halfWidthM, flag);
-      }
-    }
-  }
-
-  public isBlocked(x: number, z: number, mask = 3): boolean {
-    const idx = this.toIdx(x, z);
-    if (idx < 0) return true;
-    return (this.cells[idx] & mask) !== 0;
-  }
 }
 
 const FLAG_BUILDING = 1;
@@ -269,6 +177,17 @@ function vegClipUniforms(clip: VegClipConfig): { uVegClipMask: { value: THREE.Te
 
 const VEG_NO_FADE = new THREE.Vector4(-2, -1, 1e8, 2e8);
 
+// All vine LODs carry a leaf mask in aVegData.y. Leave the trellis and fruit alone.
+// The small static displacement only affects loose shoots, not the ends of the wire.
+const VINE_CANOPY_VERT = `
+        float vineShoot = fract( dot( vegOrigin.xz, vec2( 0.317, 0.479 ) ) + dot( position, vec3( 0.71, 0.61, 0.32 ) ) ) - 0.5;
+        transformed.y += vineShoot * aVegData.x * aVegData.y * 0.21;
+        #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+          // Cool the sunlit crown and soften the baked occlusion at the base of the leaf wall.
+          vec3 vineTone = mix( vec3( 1.09, 1.09, 1.05 ), vec3( 0.77, 0.91, 1.12 ), smoothstep( 0.72, 1.94, position.y ) );
+          vColor.rgb *= mix( vec3( 1.0 ), vineTone * ( 1.0 + vineShoot * 0.34 ), aVegData.y );
+        #endif`;
+
 export function patchVegMaterial(mat: THREE.Material, opts: VegMaterialOptions): void {
   if (!(mat instanceof THREE.MeshStandardMaterial)) {
     throw new Error(`[vegetation] material "${mat.name}" is ${mat.type}; MeshStandardMaterial expected`);
@@ -278,11 +197,12 @@ export function patchVegMaterial(mat: THREE.Material, opts: VegMaterialOptions):
   const wind = { value: opts.wind ?? new THREE.Vector3(0, 0, 1) };
   const trans = { value: opts.translucency ?? new THREE.Color(0, 0, 0) };
   const foliage = opts.foliage;
+  const vine = mat.name === 'Veg_Vine';
   const reach = opts.instanceReach === true;
   const rowShade = opts.rowShade === true;
   const clipU = opts.clip ? vegClipUniforms(opts.clip) : null;
   mat.userData.vegUniforms = { uVegFade: fade, uVegKeepY: keepY, uVegWind: wind, uVegTrans: trans };
-  mat.customProgramCacheKey = () => `veg-lod-${foliage ? 'foliage' : 'solid'}${reach ? '-reach' : ''}${rowShade ? '-rowshade' : ''}${clipU ? '-clip' : ''}`;
+  mat.customProgramCacheKey = () => `veg-lod-${vine ? 'vine' : foliage ? 'foliage' : 'solid'}${reach ? '-reach' : ''}${rowShade ? '-rowshade' : ''}${clipU ? '-clip' : ''}`;
   mat.onBeforeCompile = (shader) => {
     if (clipU) Object.assign(shader.uniforms, clipU);
     shader.uniforms.uVegTime = vegUniforms.uVegTime;
@@ -325,6 +245,7 @@ export function patchVegMaterial(mat: THREE.Material, opts: VegMaterialOptions):
         vVegFadeOut = vegDist > 0.5 * ( uVegFade.y + uVegFade.z ) ? 1.0 : 0.0;
         ${reach ? 'float vegGrow = 1.0 - smoothstep( aVegReach * 0.7, aVegReach, vegDist ); transformed *= vegGrow; vVegFade = vegGrow > 0.02 ? 1.0 : 0.0;' : ''}
         vVegData = aVegData;
+        ${vine ? VINE_CANOPY_VERT : ''}
         float vegH = clamp( position.y / uVegWind.z, 0.0, 1.0 );
         float vegPhase = uVegTime * 1.35 + vegOrigin.x * 0.085 + vegOrigin.z * 0.062;
         float vegGust = sin( vegPhase ) * 0.65 + sin( vegPhase * 1.83 + 1.3 ) * 0.35;
@@ -360,6 +281,12 @@ export function patchVegMaterial(mat: THREE.Material, opts: VegMaterialOptions):
       );
     if (rowShade) {
       frag = frag.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix( 1.0, uVegFloorFar.x, 0.85 ) * 0.9;');
+    }
+    if (vine) {
+      // Cards represent several overlapping leaves. Soften the contrast between their sunny and shaded sides.
+      frag = frag.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= 1.0 - 0.28 * vVegData.y;
+        reflectedLight.indirectDiffuse *= 1.0 + 0.13 * vVegData.y;`);
     }
     if (foliage) {
       frag = frag
@@ -474,13 +401,12 @@ function tuneLoadedMaterial(mat: THREE.Material, maxAnisotropy: number): void {
 }
 
 const gltfCache = new Map<string, Promise<THREE.Group>>();
-const sharedGltfLoader = new GLTFLoader();
 
 /** Loads a GLB once per URL, de-duplicates its library textures and tunes the materials. */
 export function loadVegGltf(url: string, maxAnisotropy: number): Promise<THREE.Group> {
   let pending = gltfCache.get(url);
   if (!pending) {
-    pending = sharedGltfLoader.loadAsync(url).then((gltf) => {
+    pending = loadModel(url).then((gltf) => {
       dedupeModelTextures(gltf.scene);
       const seen = new Set<THREE.Material>();
       gltf.scene.traverse((obj) => {
@@ -611,6 +537,7 @@ export class InstancedLodLayer {
   private lastFill = new THREE.Vector3(1e9, 1e9, 1e9);
   private readonly tmpA = new THREE.Matrix4();
   private readonly tmpB = new THREE.Matrix4();
+  private readonly tmpColor = new THREE.Color();
   private readonly objRadius: number;
   private built = false;
 
@@ -756,7 +683,7 @@ export class InstancedLodLayer {
             this.tmpA.fromArray(this.matrices, list[k] * 16);
             this.tmpB.multiplyMatrices(this.tmpA, part.localMatrix);
             mesh.setMatrixAt(k, this.tmpB);
-            if (this.colors) mesh.setColorAt(k, new THREE.Color().fromArray(this.colors, list[k] * 3));
+            if (this.colors) mesh.setColorAt(k, this.tmpColor.fromArray(this.colors, list[k] * 3));
           }
           mesh.instanceMatrix.needsUpdate = true;
           if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -1655,13 +1582,9 @@ export function addGroundCoverPatch(poly: [number, number][], kind: RoughPatchKi
   pendingCover.patches.push({ poly, kind });
 }
 
-async function loadGroundSplat(): Promise<{ n: number; grass: Uint8Array; dry: Uint8Array }> {
-  // canonical lossless map (the terrain shader reads the same file); raw channel values, no colour management
-  const url = resolveAssetUrl('data/terrain/ground_splat.png');
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`[scenery] ${url} answered HTTP ${res.status} (ground material map, needed for the ground cover)`);
-  const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-  if (bmp.width !== bmp.height * 2) throw new Error(`[scenery] ${url} is ${bmp.width}x${bmp.height}; expected two square maps side by side`);
+function readGroundSplat(bmp: ImageBitmap): { n: number; grass: Uint8Array; dry: Uint8Array } {
+  // Read the same bitmap the terrain already decoded. It is still needed for the shader.
+  if (bmp.width !== bmp.height * 2) throw new Error('[scenery] expected two square ground maps side by side');
   const n = bmp.height;
   const canvas = document.createElement('canvas');
   canvas.width = n;
@@ -1669,7 +1592,6 @@ async function loadGroundSplat(): Promise<{ n: number; grass: Uint8Array; dry: U
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('[scenery] 2D canvas context unavailable for reading the ground material map');
   ctx.drawImage(bmp, 0, 0, n, n, 0, 0, n, n); // left half: R = grass, G = dry grass / stubble, B = soil
-  bmp.close();
   const data = ctx.getImageData(0, 0, n, n).data;
   const grass = new Uint8Array(n * n);
   const dry = new Uint8Array(n * n);
@@ -1835,13 +1757,17 @@ class GroundCoverSystem {
         while (kindRoll > acc && kind < 4) acc += mix[++kind];
         const tallish = kind === COVER_TALL || kind === COVER_REED || kind === COVER_FLOWER;
         const reach = (COVER_REACH_MIN + (COVER_REACH_MAX - COVER_REACH_MIN) * r1 * r1) * (tallish ? 1.25 : 1.0);
-        const dryness = d / (green + 1e-3);
-        const v = 1.04 + 0.3 * r2;
-        const sc = 0.7 + 0.75 * r3;
+        // Short, spreading grass on the verge, with taller clumps in the greener pockets.
+        // Vary height independently of width to keep the same carriageway clearance.
+        const growth = valueNoise(x + 24, z - 10, 3.8) - 0.5;
+        const dryness = THREE.MathUtils.clamp(d / (green + 1e-3) - growth * 0.8, 0, 1);
+        const v = 1.01 + 0.25 * r2 - 0.22 * growth;
+        const sc = verge ? 1.02 + 0.43 * r3 : 0.7 + 0.75 * r3;
+        const height = (verge ? 0.58 : 0.85) + 0.3 * r1 + growth * 0.48;
         lists[kind].push(
           x, this.terrain.getRenderedSurfaceHeight(x, z), z,
-          r2 * Math.PI * 2, sc, sc * (0.85 + 0.3 * r1), reach,
-          v * (1 + 0.3 * dryness), v * (1 + 0.14 * dryness), v * (1 - 0.25 * dryness),
+          r2 * Math.PI * 2, sc, sc * height, reach,
+          v * (0.80 + 0.52 * dryness), v * (1 + 0.06 * dryness), v * (1.18 - 0.32 * dryness),
           (r1 * 7.31 + r3 * 3.17) % 1
         );
       }
@@ -2229,27 +2155,25 @@ export async function buildSceneryAndProps(
   const vineEntry = propEntry(villageManifest, 'vine_row');
 
   // lane carpet: stops 1 m inside the parcel (grass headland), darkens where the rows no longer cast real shadows
-  const vineFloorMaterial = await loadFloorMaterial(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', maxAnisotropy, { insetM: 2.2, farShade: true }); // = row headland: the inter-row floor ends with the rows (no tan ladder of floor strips beyond the row ends along oblique tracks)
-  const [vineAsset, ortsschildProto, lampProto, hayProto, barrelProto, ...treeAssets] = await Promise.all([
+  const [vineFloorMaterial, vineAsset, ortsschildProto, lampProto, hayProto, barrelProto, treeAssets,
+    layout, coverScene, hedgeAssets, shrubAssets, coniferAssets, wildHedge, landmarkSolids] = await Promise.all([
+    loadFloorMaterial(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', maxAnisotropy, { insetM: 2.2, farShade: true }),
     loadLodAsset(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', ['LOD0', 'LOD1'], 'FAR', maxAnisotropy),
     loadSimpleProp('ortsschild'),
     loadSimpleProp('streetlamp'),
     loadSimpleProp('hay_bale'),
     loadSimpleProp('wine_barrel'),
-    ...TREE_SPECIES.map(loadTree),
-  ]);
-  const trees = Object.fromEntries(TREE_SPECIES.map((k, i) => [k, treeAssets[i]])) as Record<TreeSpecies, { asset: LodAsset; heightM: number; crownM: number }>;
-  const [layout, splat, coverScene, hedgeAssets, shrubAssets, coniferAssets, wildHedge, landmarkSolids] = await Promise.all([
+    Promise.all(TREE_SPECIES.map(loadTree)),
     loadVegetationLayout(),
-    loadGroundSplat(),
     loadVegGltf(coverUrl, maxAnisotropy),
     Promise.all(HEDGE_KINDS.map((k) => loadUnitAsset(gardenUrl, k))),
     Promise.all(SHRUB_KINDS.map((k) => loadUnitAsset(gardenUrl, k))),
     Promise.all(CONIFER_KINDS.map((k) => loadUnitAsset(gardenUrl, k))),
-    // field hedgerow bay built by blender/fields/build_fields.py (5 m long, 1.8 m wide, 2.4 m tall)
     loadUnitAsset(resolveAssetUrl('assets/models/fields/props/hedgerow_bay.glb'), 'hedgerow_bay', [5.0, 1.8, 2.4]),
     loadLandmarkSolids(),
   ]);
+  const splat = readGroundSplat(terrain.groundSplat);
+  const trees = Object.fromEntries(TREE_SPECIES.map((k, i) => [k, treeAssets[i]])) as Record<TreeSpecies, { asset: LodAsset; heightM: number; crownM: number }>;
   /** Detected vegetation never stands in a landmark solid (church terrace, walls, estate buildings) or touches it. */
   const inLandmark = (x: number, z: number, padM: number): boolean => inLandmarkSolid(landmarkSolids, x, z, padM);
 
@@ -2336,7 +2260,8 @@ export async function buildSceneryAndProps(
     translucency: new THREE.Color(1.15, 1.1, 0.42),
   });
   const vineFloors = new FloorCarpetBuilder(terrain, 256);
-  const vineFloorTint = new THREE.Color(0.86, 0.86, 0.86);
+  const vineFloorTint = new THREE.Color();
+  const vineTint = new THREE.Color();
   vineFloorShadeBase = 34;
   {
     const halfBound = terrain.halfSizeM - 6;
@@ -2363,7 +2288,10 @@ export async function buildSceneryAndProps(
         if (v > maxV) maxV = v;
       }
       // lane carpet: rows sit on the global 2 m grid, the texture holds two rows (green lane / tilled lane) per repeat
-      vineFloors.addParcel('vine', pts, dirX, dirZ, VINE_BAY_M, VINE_ROW_SPACING_M * 2, 0, 0, vineFloorTint, (x, z) => exclusion.isBlocked(x, z), 0.07);
+      // Separate cultivation and soil tones across adjacent parcels without shifting the rows.
+      const parcel = hash2(Math.round(pts[0][0]), Math.round(pts[0][1])) - 0.5;
+      vineFloorTint.setRGB(0.80 + 0.26 * parcel, 0.86 + 0.14 * parcel, 0.82 + 0.11 * parcel);
+      vineFloors.addParcel('vine', pts, dirX, dirZ, VINE_BAY_M, VINE_ROW_SPACING_M * 2, parcel, 0, vineFloorTint, (x, z) => exclusion.isBlocked(x, z), 0.22);
       let added = 0;
       let sumX = 0;
       let sumZ = 0;
@@ -2379,7 +2307,6 @@ export async function buildSceneryAndProps(
           if (va > v !== vb > v) cross.push(us[j] + ((v - va) / (vb - va)) * (us[i] - us[j]));
         }
         cross.sort((a, b) => a - b);
-        const mirror = Math.round(v / VINE_ROW_SPACING_M) % 2 === 0 ? 1 : -1;
         for (let c = 0; c + 1 < cross.length; c += 2) {
           // rows are cut to length at the parcel boundary (grass headland of 2.2 m): the bays of a row are stretched /
           // squeezed a little so the row ends exactly there - no staircase of whole bays along oblique edges
@@ -2429,7 +2356,14 @@ export async function buildSceneryAndProps(
             const hR = terrain.getTerrainHeight(wx + perpX, wz + perpZ);
             const slopeAlong = (hB - hA) / len;
             const slopeCross = (hR - hL) * 0.5;
-            const sy = 0.93 + rand() * 0.15;
+            // Share the floor's 34 m variation between adjacent rows and all LODs. Mirror across
+            // the wire only, since a bay has one post at its start and none at its end.
+            const growth = valueNoise(wx + 311, wz - 97, 34) - 0.5;
+            const bay = rand() - 0.5;
+            const mirror = bay > 0 ? 1 : -1;
+            const sy = 1.0 + growth * 0.13 + bay * 0.11;
+            const tone = 1 + bay * 0.12 - growth * 0.25;
+            vineTint.setRGB(tone + parcel * 0.31 - growth * 0.19, tone + parcel * 0.13, tone - parcel * 0.14 + growth * 0.22);
             // sheared basis: posts stay vertical, the bay follows the slope along and across the row
             m4.set(
               dirX * bsx, 0, perpX * mirror, wx,
@@ -2437,7 +2371,7 @@ export async function buildSceneryAndProps(
               dirZ * bsx, 0, perpZ * mirror, wz,
               0, 0, 0, 1
             );
-            vineLayer.add(m4);
+            vineLayer.add(m4, vineTint);
             added++;
             sumX += wx;
             sumZ += wz;

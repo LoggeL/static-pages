@@ -145,6 +145,11 @@
               <option value="ultra">Ultra</option>
             </select>
           </label>
+          <label class="control-row">
+            <span>Lautstärke</span>
+            <span id="val-volume" class="control-val">80 %</span>
+            <input id="slider-volume" type="range" min="0" max="100" step="1" value="80" />
+          </label>
           <div class="toggle-list">
             <label class="toggle-item">
               <input id="chk-arrow" type="checkbox" checked />
@@ -168,6 +173,10 @@
             </label>
           </div>
           <div id="imagery-credit" class="imagery-credit hidden"></div>
+          <div class="imagery-credit">
+            Motoraufnahme von Sami Laaksonen, Work With Sounds / Werstas (CC BY 4.0) ·
+            <a href="./audio/credits.txt" style="color:inherit" target="_blank" rel="noopener">Tonquellen und Lizenzen</a>
+          </div>
         </aside>
 
         <!-- Reality vs 3D Benchmark Side Panel -->
@@ -239,7 +248,7 @@
           <button id="btn-beacon" class="ctrl-pill active" title="Rundumleuchte umschalten (B)"><kbd>B</kbd>Leuchte</button>
           <button id="btn-trailer" class="ctrl-pill active" title="Weinlese-Anhänger an-/abkuppeln (T)"><kbd>T</kbd>Anhänger</button>
           <button id="btn-horn" class="ctrl-pill" title="Traktor-Hupe (H)"><kbd>H</kbd>Hupe</button>
-          <button id="btn-mute" class="ctrl-pill active" title="Motorton stummschalten (M)"><kbd>M</kbd>Ton</button>
+          <button id="btn-mute" class="ctrl-pill active" title="Ton umschalten (M)"><kbd>M</kbd>Ton</button>
           <button id="btn-reset" class="ctrl-pill" title="Zurück auf Hauptstraße (R)"><kbd>R</kbd>Reset</button>
         </div>
 

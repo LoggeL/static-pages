@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ExclusionGrid, rasterizePolygon } from './polygonGrid';
 import { RECREATION_EXCLUSION_POLYS } from './recreation';
 import {
   FloorCarpetBuilder,
@@ -76,36 +77,6 @@ function extractXZ(p: [number, number] | [number, number, number]): [number, num
   return p.length === 3 ? [p[0], p[2]] : [p[0], p[1]];
 }
 
-function pointInPolygon(px: number, pz: number, poly: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0];
-    const zi = poly[i][1];
-    const xj = poly[j][0];
-    const zj = poly[j][1];
-    const intersect = zi > pz !== zj > pz && px < ((xj - xi) * (pz - zi)) / (zj - zi + 1e-12) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-function distanceToPolygonEdgesSq(px: number, pz: number, poly: [number, number][]): number {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, az] = poly[i];
-    const [bx, bz] = poly[(i + 1) % poly.length];
-    const abx = bx - ax;
-    const abz = bz - az;
-    const lenSq = abx * abx + abz * abz;
-    const t = lenSq > 1e-8 ? THREE.MathUtils.clamp(((px - ax) * abx + (pz - az) * abz) / lenSq, 0, 1) : 0;
-    const dx = px - (ax + abx * t);
-    const dz = pz - (az + abz * t);
-    const d2 = dx * dx + dz * dz;
-    if (d2 < best) best = d2;
-  }
-  return best;
-}
-
 /**
  * Douglas-Peucker on a closed outline. Parcels traced from the land-use raster have 4 m stair steps along oblique
  * borders; real field borders are straight survey lines.
@@ -177,93 +148,6 @@ function estimateLongestEdgeAngle(poly: [number, number][]): number {
   return bestAngle;
 }
 
-class FieldOccupancyGrid {
-  private readonly cellSize = 2.0;
-  private readonly halfMap: number;
-  private readonly dim: number;
-  private readonly cells: Uint8Array;
-
-  constructor(mapSizeM: number) {
-    this.halfMap = mapSizeM * 0.5;
-    this.dim = Math.ceil(mapSizeM / this.cellSize);
-    this.cells = new Uint8Array(this.dim * this.dim);
-  }
-
-  private toIdx(x: number, z: number): number {
-    const gx = Math.floor((x + this.halfMap) / this.cellSize);
-    const gz = Math.floor((z + this.halfMap) / this.cellSize);
-    if (gx < 0 || gx >= this.dim || gz < 0 || gz >= this.dim) return -1;
-    return gz * this.dim + gx;
-  }
-
-  public markCircle(x: number, z: number, radiusM: number, flag: number): void {
-    const rCells = Math.ceil(radiusM / this.cellSize);
-    const cx = Math.floor((x + this.halfMap) / this.cellSize);
-    const cz = Math.floor((z + this.halfMap) / this.cellSize);
-    const r2 = radiusM * radiusM;
-    for (let dz = -rCells; dz <= rCells; dz++) {
-      const gz = cz + dz;
-      if (gz < 0 || gz >= this.dim) continue;
-      for (let dx = -rCells; dx <= rCells; dx++) {
-        const gx = cx + dx;
-        if (gx < 0 || gx >= this.dim) continue;
-        const wx = (gx + 0.5) * this.cellSize - this.halfMap;
-        const wz = (gz + 0.5) * this.cellSize - this.halfMap;
-        if ((wx - x) * (wx - x) + (wz - z) * (wz - z) <= r2) {
-          this.cells[gz * this.dim + gx] |= flag;
-        }
-      }
-    }
-  }
-
-  public markPolygon(pts: [number, number][], padM: number, flag: number): void {
-    if (pts.length < 3) return;
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    for (const [x, z] of pts) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (z < minZ) minZ = z;
-      if (z > maxZ) maxZ = z;
-    }
-    const x0 = Math.max(0, Math.floor((minX - padM + this.halfMap) / this.cellSize));
-    const x1 = Math.min(this.dim - 1, Math.ceil((maxX + padM + this.halfMap) / this.cellSize));
-    const z0 = Math.max(0, Math.floor((minZ - padM + this.halfMap) / this.cellSize));
-    const z1 = Math.min(this.dim - 1, Math.ceil((maxZ + padM + this.halfMap) / this.cellSize));
-
-    for (let gz = z0; gz <= z1; gz++) {
-      const wz = (gz + 0.5) * this.cellSize - this.halfMap;
-      for (let gx = x0; gx <= x1; gx++) {
-        const wx = (gx + 0.5) * this.cellSize - this.halfMap;
-        if (pointInPolygon(wx, wz, pts) || distanceToPolygonEdgesSq(wx, wz, pts) <= padM * padM) {
-          this.cells[gz * this.dim + gx] |= flag;
-        }
-      }
-    }
-  }
-
-  public markPolyline(pts: [number, number][], halfWidthM: number, flag: number): void {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, z0] = pts[i];
-      const [x1, z1] = pts[i + 1];
-      const dist = Math.hypot(x1 - x0, z1 - z0);
-      const steps = Math.max(1, Math.ceil(dist / Math.max(1.5, halfWidthM * 0.6)));
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        this.markCircle(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, halfWidthM, flag);
-      }
-    }
-  }
-
-  public isBlocked(x: number, z: number, mask = 7): boolean {
-    const idx = this.toIdx(x, z);
-    if (idx < 0) return true;
-    return (this.cells[idx] & mask) !== 0;
-  }
-}
-
 const FLAG_BUILDING = 1;
 const FLAG_ROAD = 2;
 const FLAG_VINEYARD = 4;
@@ -292,33 +176,14 @@ class ParcelClipMap {
 
   public addParcel(id: number, poly: [number, number][], isBlocked: (x: number, z: number) => boolean): void {
     if (!(id >= 1 && id <= 255)) throw new Error(`[fields] clip map holds parcel ids 1..255, got ${id}`);
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    for (const [x, z] of poly) {
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minZ = Math.min(minZ, z);
-      maxZ = Math.max(maxZ, z);
-    }
-    const ix0 = Math.max(0, Math.floor((minX - 4.5 + this.half) / this.cell));
-    const ix1 = Math.min(this.res - 1, Math.floor((maxX + 4.5 + this.half) / this.cell));
-    const iz0 = Math.max(0, Math.floor((minZ - 4.5 + this.half) / this.cell));
-    const iz1 = Math.min(this.res - 1, Math.floor((maxZ + 4.5 + this.half) / this.cell));
-    for (let iz = iz0; iz <= iz1; iz++) {
-      const z = -this.half + (iz + 0.5) * this.cell;
-      for (let ix = ix0; ix <= ix1; ix++) {
-        const x = -this.half + (ix + 0.5) * this.cell;
-        const d = Math.min(4, Math.sqrt(distanceToPolygonEdgesSq(x, z, poly)));
-        const s = pointInPolygon(x, z, poly) ? Math.min(d, clearanceTo(isBlocked, x, z)) : -d;
-        const i = iz * this.res + ix;
-        if (s > this.sd[i]) {
-          this.sd[i] = s;
-          this.owner[i] = id;
-        }
+    rasterizePolygon(poly, this.half, this.cell, this.res, 4, (i, x, z, inside, distanceSq) => {
+      const d = Math.min(4, Math.sqrt(distanceSq));
+      const s = inside ? Math.min(d, clearanceTo(isBlocked, x, z)) : -d;
+      if (s > this.sd[i]) {
+        this.sd[i] = s;
+        this.owner[i] = id;
       }
-    }
+    });
   }
 
   /** Signed distance (m) of (x, z) to the outline of parcel `id`; -4 where another parcel owns the texel. */
@@ -380,8 +245,8 @@ function extractPropCoords(item: FieldPropPlacement): { x: number; z: number; ya
   return { x, z, yaw, scale };
 }
 
-function buildOccupancy(mapSizeM: number, buildings: BuildingRecord[], roads: RoadRecord[], sceneData: SceneData): FieldOccupancyGrid {
-  const grid = new FieldOccupancyGrid(mapSizeM);
+function buildOccupancy(mapSizeM: number, buildings: BuildingRecord[], roads: RoadRecord[], sceneData: SceneData): ExclusionGrid {
+  const grid = new ExclusionGrid(mapSizeM);
   for (const b of buildings) {
     if (b.footprint && b.footprint.length >= 3) {
       grid.markPolygon(b.footprint, 3.0, FLAG_BUILDING);
@@ -673,7 +538,7 @@ export async function buildAgriculturalFields(
     const isRowCrop = bucket === 'corn' || bucket === 'sugarbeet';
     const { dirX, dirZ, perpX, perpZ, minU, maxU, minV, maxV } = rowFrame(f, pts);
     const halfV = tileV * 0.5;
-    // one tint per parcel: tiles of a field must not form a checkerboard from the air
+    // Keep the aerial tone per parcel. Only broad areas of growth change the colour of the canopy.
     const parcelTint = makeAerialTintColor(f.aerialTintHex, bucket, rand).multiplyScalar(CROP_ALBEDO[bucket]);
     // ground carpet on the terrain grid; tile centres sit on the global (tileU, tileV) grid -> texture offset 0.5;
     // all floors get cloud-like tonal variation, stubble also greener weed patches (aerial: volunteer cereal)
@@ -683,6 +548,7 @@ export async function buildAgriculturalFields(
     // near-camera ground cover (src/scenery.ts): nothing inside the crops
     excludeGroundCover(pts);
     const cardTint = parcelTint.clone().multiplyScalar(CARD_ALBEDO[bucket]);
+    const canopyTint = new THREE.Color();
     const STEP = 0.5;
     const nU = Math.ceil((maxU - minU + 2) / STEP);
     // every strip of the global tile grid that touches the parcel; occupied = some point across the strip is inside
@@ -729,7 +595,9 @@ export async function buildAgriculturalFields(
           const slopeAlong = (hB - hA) / len;
           const slopeCross = (hR - hL) / tileV;
           // height varies smoothly over the field (not per tile): neighbouring canopy lids must meet without steps
-          const sy = 0.9 + 0.2 * valueNoise(wx, wz, 45);
+          const growth = valueNoise(wx, wz, 45) - 0.5;
+          const sy = 1 + 0.2 * growth;
+          canopyTint.setRGB(cardTint.r * (1 - 0.29 * growth), cardTint.g * (1 - 0.13 * growth), cardTint.b * (1 + 0.07 * growth));
           const mx = rand() < 0.5 ? 1 : -1;
           const mz = !isRowCrop && rand() < 0.5 ? -1 : 1;
           // sheared basis: plants stay upright while the tile follows the slope in both directions
@@ -739,7 +607,7 @@ export async function buildAgriculturalFields(
             dirZ * mx * sx, 0, perpZ * mz, wz,
             0, 0, 0, 1
           );
-          layer.add(m4, cardTint, clipId);
+          layer.add(m4, canopyTint, clipId);
         }
       }
     }
@@ -767,6 +635,7 @@ export async function buildAgriculturalFields(
     cast: boolean
   ): number => {
     const layer = makeLayer(name, la, { cast, farCast: cast });
+    const marginTint = new THREE.Color();
     const bayLen = la.alongRowM ?? la.tileM?.[0];
     if (!bayLen) throw new Error(`[fields] node "${la.key}_LOD0" lacks the alongRowM extra; rebuild the field assets`);
     const pushBay = (cx: number, cz: number, dirX: number, dirZ: number, scale: number) => {
@@ -778,7 +647,10 @@ export async function buildAgriculturalFields(
       const hB = terrain.getTerrainHeight(cx + dirX * halfB, cz + dirZ * halfB);
       const perpX = -dirZ;
       const perpZ = dirX;
-      const sy = scale * (0.9 + rand() * 0.2);
+      // Cluster older, denser shrubs along a strip, preserving the original bay footprint.
+      const growth = valueNoise(cx + 24, cz - 10, 12) - 0.5;
+      const sy = scale * (0.9 + rand() * 0.2 + 0.28 * growth);
+      marginTint.setRGB(0.94 - 0.45 * growth, 0.98 - 0.26 * growth, 1 + 0.10 * growth);
       const mx = rand() < 0.5 ? 1 : -1;
       m4.set(
         dirX * mx * scale, 0, perpX * scale, cx,
@@ -786,7 +658,7 @@ export async function buildAgriculturalFields(
         dirZ * mx * scale, 0, perpZ * scale, cz,
         0, 0, 0, 1
       );
-      layer.add(m4);
+      layer.add(m4, marginTint);
     };
     for (const item of items ?? []) {
       if (Array.isArray(item.points) && item.points.length >= 2) {

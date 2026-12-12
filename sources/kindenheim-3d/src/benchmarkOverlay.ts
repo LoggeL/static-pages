@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import type { TerrainSystem } from './terrain';
+import { loadTerrainOverview, type TerrainSystem } from './terrain';
 import type { BenchmarkLayout, BraveReferenceEntry, CameraBookmark } from './types';
-import { resolveAssetUrl } from './url';
-import { loadRequiredImage } from './ui';
 
 export interface ReferencePoseOverride {
   dx?: number;
@@ -70,7 +68,7 @@ export class BenchmarkOverlay {
   private readonly shots: ResolvedReferenceShot[] = [];
   private readonly mapCanvas: HTMLCanvasElement | null;
   private readonly mapCtx: CanvasRenderingContext2D | null;
-  private orthoImg: HTMLImageElement | null = null;
+  private orthoImg: ImageBitmap | null = null;
 
   public active = false;
   public layout: BenchmarkLayout = 'pip';
@@ -252,7 +250,7 @@ export class BenchmarkOverlay {
   }
 
   private loadMapBackground(): void {
-    loadRequiredImage(resolveAssetUrl('data/terrain/orthophoto.jpg'), 'aerial image for the benchmark map', (img) => {
+    loadTerrainOverview().then((img) => {
       this.orthoImg = img;
       if (this.active) this.renderMinimap(0, 0, 0);
     });

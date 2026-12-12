@@ -346,7 +346,7 @@ export function normalizeFieldsManifest(raw: unknown): FieldsManifest | null {
 export async function loadAllDatasetMetadata(onProgress?: ProgressCallback): Promise<LoadedDataset> {
   onProgress?.('terrain', 8, 'Lade Geodaten & Höhenmodell…');
 
-  const [metaRaw, hmBuf, sceneRaw, braveRaw, landmarksRaw, villageRaw, tractorRaw, fieldsLayoutRaw] = await Promise.all([
+  const [metaRaw, hmBuf, sceneRaw, braveRaw, landmarksRaw, villageRaw, tractorRaw, fieldsLayoutRaw, fieldsManifestRaw] = await Promise.all([
     fetchJsonRequired<MetaData>('/data/meta.json'),
     fetchRequired('/data/terrain/heightmap.bin').then((r) => r.arrayBuffer()),
     fetchJsonRequired<SceneData>('/data/osm/kindenheim_scene.json'),
@@ -355,13 +355,14 @@ export async function loadAllDatasetMetadata(onProgress?: ProgressCallback): Pro
     fetchJsonRequired<unknown>('/assets/models/village/manifest.json'),
     fetchJsonRequired<unknown>('/assets/models/tractor/manifest.json'),
     fetchJsonRequired<FieldsLayoutData>('/data/osm/fields_layout.json'),
+    fetchJsonRequired<unknown>('/assets/models/fields/manifest.json'),
   ]);
 
   if (fieldsLayoutRaw.available === false || !Array.isArray(fieldsLayoutRaw.fields)) {
     throw new Error('Data: data/osm/fields_layout.json has no "fields" array (run scripts/build_fields_layout.py)');
   }
   const fieldsLayout = fieldsLayoutRaw;
-  const fieldsManifestRaw = await fetchJsonRequired<unknown>('/assets/models/fields/manifest.json');
+
 
   const meta: MetaData = metaRaw;
   if (!(meta.mapSizeM > 0) || !Number.isFinite(meta.minElevationM)) {
