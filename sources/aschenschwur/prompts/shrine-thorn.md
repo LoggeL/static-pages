@@ -1,0 +1,11 @@
+# Aschenschwur · Rüstkammer · Dornen
+
+Bearbeitung mit dem integrierten Werkzeug image_gen. Die Bildvorlagen sind shrine.png und armor.png.
+
+## Prompt
+
+Use case: precise-object-edit
+Image 1 = source painting to be edited, 16:9 horizontal cathedral scene with a standing knight on the far left.
+Image 2 = reference ONLY for the replacement armor design; use exclusively the THIRD ROW of the square inventory atlas. Do not copy the arrangement, format or grid.
+Task: Generate an equipment swap in this exact scene. Alter ONLY the clothing and armor on the standing knight in Image 1. Equip the Thorn Ranger set. Replace dark plate, plume and red cloak entirely with rugged dark umber leather and old bronze armor overlaid by curling vines of thorns and irregular forest-green leaves. An unmistakable forest-green ranger hood with a twisting circlet of bronze thorns, dark veil beneath that hides the face completely. Harness and belts on the ornate weathered bronze cuirass, green emerald at the center, one bronzed shoulder crowned in a shingled cascade of leaves. Segmented bronze gloves and greaves, dark bronze and leather boots. Long heavy trailing moss-green cloth cloak with ragged leaf-shaped tattered edges in the same position as before. Subtle emerald magical glints in the chest. No red remaining.
+CRITICAL invariants: Maintain exactly the source Image 1 horizontal 16:9 dimensions, framing, angle and all the background. Keep the warm orange candles, forge, anvil, hanging censer, side statue, stained glass window, pews, floor and the empty dark right two thirds exactly in place and with identical color grading, soft painterly brushwork, lighting and detail. No changes whatsoever to the architecture or the surroundings. The character is exactly the same person in the same pose and proportions, at identical size and coordinates in the left quarter. Both hands remain relaxed at their sides and empty, head slightly bowed towards screen right, no skin or face showing, feet in the same place. Keep entire figure including feet. Do not shift the character or crop the image. Keep the right two thirds of the scene as dark as they are now. No new objects or sources of light beyond the armor itself. Full bleed edge-to-edge painting, no overlay, no frames, no letters, no watermark.

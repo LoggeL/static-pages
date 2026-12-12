@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Aschenschwur ist ein düsteres Tower-Defense-Rollenspiel. Verteidige das letzte Licht, pariere sechs Bosse und schmiede aus den Seelen der Gefallenen einen neuen Schwur.">
+  <link rel="icon" type="image/svg+xml" href="./sigil.svg">
+  <link rel="preload" as="image" href="./art/totengracht-1.webp">
+  <title>Aschenschwur · Das letzte Licht</title>
+  <style>
+    html,body{background:#090b0e;color:#f6e4bf;margin:0;height:100%;overflow:hidden}
+    #loading{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at center,#252123,#090b0e 70%);font-family:Georgia,serif;text-align:center;transition:opacity .28s}
+    #loading img{width:72px}
+    #loading strong{font-weight:400;text-transform:uppercase;letter-spacing:.18em;font-size:clamp(20px,4vw,36px)}
+    #loading small{font-size:15px;letter-spacing:.06em;color:#baa989}
+    #loading.done{opacity:0;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div id="loading" role="status"><img src="./sigil.svg" alt=""><strong>Aschenschwur</strong><small>Die Wacht erwacht …</small>
+    <noscript>Zum Spielen brauchst du JavaScript.</noscript>
+  </div>
+  <main id="game" aria-label="Aschenschwur">
+    <div id="backdrop"></div>
+    <section id="field" aria-label="Schlachtfeld">
+      <canvas id="board" aria-label="Der Weg führt vom roten Tor links zur Zuflucht rechts. Wähle einen Bauplatz."></canvas>
+      <div id="sites"></div>
+    </section>
+    <div id="shade"></div>
+    <section id="hud" aria-label="Spielsteuerung"></section>
+    <div id="info"></div>
+    <div id="floater"></div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="popup" hidden></div>
+    <div id="hover" role="tooltip" hidden></div>
+    <div id="modal" hidden></div>
+    <div id="message" aria-live="polite"></div>
+  </main>
+  <input type="file" id="import" accept=".json,application/json" hidden>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)** is a German dark fantasy tower defense RPG. Combine seven damage types and parry six bosses across three regions. Each defeated boss leaves an echo you can equip on future runs. When the refuge falls, spend the souls you earned on towers, spells, equipment and permanent talents. Source, art, tests and the offline packager live in `sources/aschenschwur/`.
+
 - **[SV Horchheim 1:2 SV Obersülzen](https://loggel.github.io/static-pages/spielbericht-obersuelzen/)** covers the Bezirksliga Rheinhessen match on 8 November 2026. This German match report links 100 scenes to the original recording and includes annotated stills, tactical analysis, [player ratings](https://loggel.github.io/static-pages/spielbericht-obersuelzen/#bewertungen), both lineups and an [11-page PDF](https://loggel.github.io/static-pages/spielbericht-obersuelzen/spielbericht.pdf).
 
 - **[Gassenkrone](https://loggel.github.io/static-pages/gassenkrone/)** is a German single-player strategy game. Lead a Stone Age settlement into the Middle Ages, assign jobs, develop eight plots and research 24 technologies. Fight for seven territories with animated 3D troops. Source, assets and tests are in `sources/gassenkrone/`.
@@ -99,6 +101,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)
 - Fabelhain · Monster-Arena: <https://loggel.github.io/static-pages/fabelhain/>
 - Urspur: <https://loggel.github.io/static-pages/urspur/>
 - Dam Patrol: <https://loggel.github.io/static-pages/dam-patrol/>

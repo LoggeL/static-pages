@@ -1,0 +1,11 @@
+# Aschenschwur · Rüstkammer · Frost
+
+Bearbeitung mit dem integrierten Werkzeug image_gen. Die Bildvorlagen sind shrine.png und armor.png.
+
+## Prompt
+
+Use case: precise-object-edit
+Image 1 = source painting to be edited, 16:9 horizontal cathedral scene with a standing knight on the far left.
+Image 2 = reference ONLY for the replacement armor design; use exclusively the SECOND ROW of the square inventory atlas. Do not copy the arrangement, format or grid.
+Task: Generate an equipment swap in this exact scene. Alter ONLY the clothing and armor on the standing knight in Image 1. Equip the Frost Seer set, entirely replacing dark plate, plume and red cloak with a deep sapphire blue hood trimmed in silver, pointed silver diadem with icicle gems, mysterious dark cloth veil hiding the face underneath hood like an empty shadow. Frost blue tabard under bright lunar silver filigree breastplate, large cut ice blue diamond gemstone over sternum. Distinct translucent magical cyan crystal clusters on pauldrons. Glittering silver articulated gloves, matching armored boots, tattered long sapphire cloak embroidered in delicate snowflakes, draped with the same folds as before. Preserve the warm light on right edges of silver and the electric blue luminous inlays. No red remaining.
+CRITICAL invariants: Maintain exactly the source Image 1 horizontal 16:9 dimensions, framing, angle and all the background. Keep the warm orange candles, forge, anvil, hanging censer, side statue, stained glass window, pews, floor and the empty dark right two thirds exactly in place and with identical color grading, soft painterly brushwork, lighting and detail. No changes whatsoever to the architecture or the surroundings. The character is exactly the same person in the same pose and proportions, at identical size and coordinates in the left quarter. Both hands remain relaxed at their sides and empty, head slightly bowed towards screen right, no skin or face showing, feet in the same place. Keep entire figure including feet. Do not shift the character or crop the image. Keep the right two thirds of the scene as dark as they are now. No new objects or sources of light beyond the armor itself. Full bleed edge-to-edge painting, no overlay, no frames, no letters, no watermark.
