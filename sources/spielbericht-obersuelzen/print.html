@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Naainiaa läuft bis zur Linie | SV Horchheim 1:2 SV Obersülzen | 8. November 2026</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url("{{ font('barlow') }}") format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:100 900;src:url("{{ font('inter') }}") format("woff2")}
+@page{size:A4;margin:0}
+:root{
+  --ink:#0a2029;--muted:#41575f;--line:#c4cfd0;--blue:#1455bd;--yellow:#ffdc3d;
+  --display:"Barlow Condensed",sans-serif;--body:"Inter Tight",sans-serif;
+  print-color-adjust:exact;-webkit-print-color-adjust:exact
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,figcaption{margin:0}
+body{font:450 11pt/1.36 var(--body);color:var(--ink);background:white}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;object-fit:cover}
+svg{display:block;flex:none}
+b,strong{font-weight:750}
+h1,h2,h3,.display{font:800 18pt/1 var(--display)}
+h1,h2{font-size:34pt}
+p{orphans:2;widows:2;text-wrap:pretty}
+.H{--kit:var(--blue);--kit-ink:#fff}
+.O{--kit:var(--yellow);--kit-ink:var(--ink)}
+.sheet{
+  width:210mm;height:296.8mm;padding:11mm 14mm 10.5mm;
+  display:flex;flex-direction:column;break-after:page
+}
+.sheet:last-child{break-after:auto}
+@media screen{
+  body{background:#e2e8e8}
+  .sheet{background:white;margin:6mm auto;box-shadow:0 1mm 4mm #0a202929}
+  a:hover{text-decoration:underline}
+}
+.mast,.folio,.section-title,.photo-line,.goal-bar,.source,.clock,.clocks,.brand,.scoreline{
+  display:flex;align-items:center
+}
+.mast,.folio,.section-title,.photo-line,.source,.scoreline{justify-content:space-between}
+.small,.mast,.folio,.phase-time,.team-heading,.source b{
+  font:750 8.5pt/1.2 var(--body);text-transform:uppercase;letter-spacing:.085em
+}
+.mast{flex:none;padding-bottom:3.3mm;border-bottom:.48mm solid var(--ink)}
+.brand{gap:2.5mm}
+.mast>span,.folio>span{color:var(--muted)}
+.mast svg{width:9mm;height:4mm}
+.folio{
+  flex:none;gap:6mm;margin-top:auto;padding-top:2.6mm;border-top:.3mm solid var(--ink);
+  font-size:8pt;letter-spacing:.05em
+}
+.folio a,.ext{display:flex;align-items:center;gap:1.6mm}
+.folio a{margin-left:auto}
+.folio strong{font:800 15pt/1 var(--display);letter-spacing:0}
+.ext svg,.source svg,.folio svg{width:3.1mm;height:3.1mm}
+.page-content{flex:1 0 auto;display:flex;flex-direction:column;padding:6mm 0 7mm}
+.section-title{align-items:flex-end;margin-bottom:5mm}
+.section-title .small{padding-bottom:1mm;color:var(--muted)}
+.clock{gap:1.1mm;white-space:nowrap;font:740 9.5pt/1.1 var(--body);font-variant-numeric:tabular-nums}
+.clock svg{width:3.4mm;height:3.4mm}
+.clocks{flex-wrap:wrap;gap:1.6mm 3.2mm}
+.photo-line,figcaption{font-size:9.6pt;line-height:1.28;color:var(--muted);margin-top:2.2mm}
+.photo-line{gap:4mm}
+.photo-line .clock{color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}
+.club{display:flex;align-items:center;gap:2.3mm}
+.club::before{content:"";background:var(--kit);width:2.4mm;height:.76em;flex:none;transform:translateY(.055em)}
+
+/* Titel */
+.cover .page-content{justify-content:space-between;gap:3mm}
+.fixture{display:flex;justify-content:space-between;align-items:stretch}
+.teams{font-size:42pt;line-height:1.01;text-transform:uppercase}
+.teams .club{gap:3.2mm}
+.teams .club::before{width:3.3mm;height:.70em}
+.final-score{
+  background:var(--yellow);clip-path:polygon(10% 0,100% 0,100% 100%,0 100%);
+  padding:0 3mm 0 8.5mm;min-width:55mm;display:grid;place-items:center
+}
+.final-score strong{font:800 78pt/.9 var(--display);letter-spacing:-.03em;transform:translateY(-1.3mm)}
+.match-meta{display:flex;justify-content:space-between;align-items:center;margin-top:4.7mm;font-size:10pt}
+.match-meta b{font-size:9pt;letter-spacing:.06em;text-transform:uppercase}
+.cover-picture img{aspect-ratio:16/9}
+.lead h1{font-size:39pt;margin-bottom:3mm}
+.lead p{font-size:13.3pt;line-height:1.35;font-weight:475}
+.scorers{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:5mm}
+.scorer{border-top:1.5mm solid var(--kit);padding-top:2.2mm}
+.scoreline{font:800 23pt/1 var(--display);margin-bottom:1.5mm}
+.scoreline .small{font-size:10pt;letter-spacing:.02em}
+.scorer>strong{font-size:11.4pt}
+.cover-index{border-top:.25mm solid var(--line);display:flex;justify-content:space-between;padding-top:4mm;font-size:10.3pt}
+.cover-index b{font:800 12.5pt/1 var(--display);margin-right:1.3mm}
+
+/* Verlauf */
+.half figure img{height:52mm;object-position:50% 44%}
+.phases,.goal-list,.analysis-grid,.profiles,.squads{flex:1 0 auto}
+.phases,.goal-list,.squads{display:flex;flex-direction:column;justify-content:space-between}
+.phases{margin-top:5mm;gap:4mm}
+.phase{display:grid;grid-template-columns:36mm 1fr;gap:5mm;padding-top:4.4mm;border-top:.3mm solid var(--line)}
+.phase-time{letter-spacing:.045em;font-size:9.2pt;line-height:1.3}
+.phase .clocks{align-items:flex-start;flex-direction:column;gap:1.9mm;margin-top:3mm}
+.phase h3{margin-bottom:2mm;font-size:18.5pt}
+.phase p{font-size:11.2pt;line-height:1.35}
+
+/* Drei Tore */
+.goal-list{gap:6mm}
+.goal-bar{gap:4.2mm;border-top:.3mm solid var(--line);padding-top:4mm;margin-bottom:4mm}
+.goal-bar .score{
+  background:var(--kit);color:var(--kit-ink);font:800 34pt/1 var(--display);
+  text-align:center;min-width:24mm;padding:1.6mm 2mm 2.4mm
+}
+.goal-bar h3{font-size:23pt;margin-bottom:1.4mm}
+.goal-bar p{font-size:11.6pt;font-weight:560}
+.goal-bar .minute{margin-left:auto;font:800 30pt/1 var(--display)}
+.goal-copy{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.goal-links{margin-top:3mm}
+.goal-links .clock{padding:1.8mm 0;border-top:.2mm solid var(--line);font-size:10.3pt}
+.goal-links .clock span{font-weight:550;margin-left:2mm}
+.goal-copy figcaption{font-size:10.5pt;line-height:1.32}
+.goal-copy p{font-size:11.8pt;line-height:1.38}
+.goal-copy p+p{margin-top:3mm}
+.winner .goal-bar{border:0;padding:0;margin-bottom:6mm}
+.winner .goal-bar h3{font-size:30pt}
+.winner .goal-bar p{font-size:14pt}
+.winner .goal-bar .score{font-size:44pt;min-width:32mm}
+.winner .goal-bar .minute{font-size:40pt}
+.frames{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:4mm}
+.frames figure img{height:79mm;object-position:50% 44%}
+.frames figure:last-child img{height:72mm}
+.frames .two p{font-size:11.2pt;line-height:1.38}
+.frames figcaption{font-size:10.2pt}
+
+/* Taktik, Training und Spieler */
+.analysis-grid,.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm 7mm}
+.analysis-grid{align-content:space-between}
+.point{border-top:.3mm solid var(--line);padding-top:3mm}
+.point h3,.profile h3{font-size:16.5pt;line-height:1.04;margin-bottom:2mm;text-wrap:balance}
+.point p{font-size:11pt;line-height:1.36}
+.point .clocks,.profile .clocks{margin-top:2.6mm}
+.point .clock,.profile .clock{font-size:8.7pt}
+.point .clock svg,.profile .clock svg{width:3.1mm;height:3.1mm}
+.training{grid-column:1/-1}
+.training>h3{font-size:21pt;padding-bottom:2.6mm}
+.training .point{border-top:1.4mm solid var(--kit)}
+.training .small{margin-bottom:2.3mm}
+.team-heading{display:flex;align-items:center;justify-content:space-between;letter-spacing:.055em}
+.team-heading b{background:var(--kit);color:var(--kit-ink);font:800 16pt/1 var(--display);padding:2mm 3.5mm}
+.team-heading::after{content:"";background:var(--kit);height:1.4mm;flex:1}
+.profiles{grid-template-rows:auto repeat(4,1fr);row-gap:0}
+.profile{padding:3.8mm 0 3.1mm;border-bottom:.3mm solid var(--line)}
+.profile:nth-last-child(-n+2){border-bottom:0;padding-bottom:0}
+.profile h3{font-size:19pt;display:flex;align-items:baseline;gap:2.4mm}
+.profile h3 span{font-size:14pt;min-width:5.8mm;color:var(--muted)}
+.profile p{font-size:11.1pt;line-height:1.35}
+
+/* Spielbogen */
+.squads{gap:4mm}
+.squads .team-heading{text-transform:none}
+.squads .team-heading b{font-size:17pt;letter-spacing:.01em}
+.coach{font-size:10.8pt;margin:3.1mm 0 2.6mm}
+table{width:100%;border-collapse:collapse;font:500 10.8pt/1.2 var(--body)}
+td,th{text-align:left;padding:0;border-bottom:.23mm solid var(--line)}
+td{height:8.4mm}
+th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.xi td:first-child,.subs td:nth-child(3){font-weight:780;width:8mm;font-variant-numeric:tabular-nums}
+.xi td:last-child{text-align:right;font-size:9.1pt;color:var(--muted);white-space:nowrap;font-weight:600}
+.legend,.discipline{font-size:9.6pt;color:var(--muted);line-height:1.35}
+.subs h3{font-size:19pt;margin-bottom:2mm}
+.subs td:first-child{width:16mm;font-weight:720}
+.subs td:nth-child(2){width:33mm}
+.subs td:nth-child(4){width:62mm}
+.subs .club::before{width:2mm}
+.discipline{display:flex;gap:2.2mm;align-items:center}
+.discipline::before{content:"";width:3.4mm;height:4.6mm;background:var(--yellow);border:.15mm solid #dcb820}
+
+/* Nachweise */
+.notes .page-content{justify-content:space-between;gap:5mm}
+.notes .section-title{margin:0}
+.online{display:flex;align-items:center;justify-content:space-between;gap:5mm;border-top:1.4mm solid var(--yellow);padding-top:4.4mm}
+.online h3{font-size:21pt;margin-bottom:2mm}
+.online p{font-size:11.4pt}
+.online .ext{margin-top:2.6mm;font-size:10.5pt;font-weight:700;color:var(--blue)}
+.online img{width:35mm;height:35mm}
+.late img{height:47mm;object-position:50% 42%}
+.late figcaption{font-size:10pt;margin-bottom:2.3mm}
+.source-list h3{margin-bottom:3mm;font-size:20pt}
+.source{border-top:.25mm solid var(--line);min-height:10.2mm;padding:2mm 0;gap:3mm}
+.source b{font-size:8.4pt;letter-spacing:.045em;min-width:70mm}
+.source span{flex:1;font-size:10.9pt}
+.source svg{color:var(--blue)}
+.method{font-size:10.3pt;color:var(--muted)}
+</style>
+</head>
+<body>
+{% macro arrow() -%}
+<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13 13 3M3 3h10v10"/></svg>
+{%- endmacro %}
+{% macro clock(id,label='') -%}
+<a class="clock" href="{{ video }}#t={{ byid[id].start }}" aria-label="Video ab {{ byid[id].clock }} mit Vorlauf">
+  <svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#ffdc3d"/><path d="M6 4.5v7L12 8z" fill="#0a2029"/></svg>{{ byid[id].clock }}{% if label %}<span>{{ label }}</span>{% endif %}
+</a>
+{%- endmacro %}
+{% macro clocks(refs) -%}
+<div class="clocks">{% for id in refs %}{{ clock(id) }}{% endfor %}</div>
+{%- endmacro %}
+{% macro photo(sec, id, alt) -%}
+<a href="{{ video }}#t={{ byid[id].start }}"><img src="{{ img(sec) }}" alt="{{ alt }}"></a>
+{%- endmacro %}
+{% macro page(number,section,kind) %}
+<section class="sheet {{ kind }}" id="seite-{{ number }}">
+  <header class="mast">
+    <a class="brand" href="{{ link }}"><svg viewBox="0 0 36 16" aria-hidden="true"><path fill="#1455bd" d="M5 0h14l-5 16H0z"/><path fill="#ffdc3d" d="M22 0h14l-5 16H17z"/></svg>{{ section }}</a>
+    <span>Bezirksliga Rheinhessen &nbsp;·&nbsp; 15. Spieltag</span>
+  </header>
+  <div class="page-content">{{ caller() }}</div>
+  <footer class="folio">
+    <span>08.11.2026 &nbsp; / &nbsp; SV Horchheim &nbsp; 1:2 &nbsp; SV Obersülzen</span>
+    <a href="{{ link }}">Zum Videobericht {{ arrow() }}</a><strong>{{ '%02d'|format(number) }}</strong>
+  </footer>
+</section>
+{% endmacro %}
+
+{% call page(1,'Spielbericht & Videoanalyse','cover') %}
+  <div>
+    <div class="fixture">
+      <div class="teams display">{% for team in ['H','O'] %}<div class="club {{ team }}">SV {{ clubs[team] }}</div>{% endfor %}</div>
+      <div class="final-score"><strong>{{ goals[-1].score }}</strong></div>
+    </div>
+    <div class="match-meta"><b>8. November 2026 &nbsp;·&nbsp; 15 Uhr</b><span>Kunstrasen in Worms-Horchheim</span><span>91 Zuschauer</span></div>
+  </div>
+  <figure class="cover-picture">
+    {{ photo(1723.96,1724,'Jassin Naainiaa und Christian Seibert rutschen am Pfosten ins Tor.') }}
+    <figcaption class="photo-line"><span>Naainiaa und Seibert rutschen ins Netz. Obersülzen führt wieder.</span>{{ clock(1724) }}</figcaption>
+  </figure>
+  <div class="lead">
+    <h1>Naainiaa läuft bis zur Linie</h1>
+    <p>{{ intro }}</p>
+  </div>
+  <div class="scorers">
+    {% for g in goals %}
+    <div class="scorer {{ g.team }}">
+      <div class="scoreline"><span>{{ g.score }} <span class="small">{{ g.minute }}′</span></span>{{ clock(g.refs[-1]) }}</div>
+      <strong>{{ g.name }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  <nav class="cover-index">
+    {% for n,title in [(2,'Spielverlauf'),(4,'Tore'),(6,'Taktik'),(7,'Spieler'),(8,'Spielbogen'),(9,'Quellen')] %}
+    <a href="#seite-{{ n }}"><b>0{{ n }}</b>{{ title }}</a>
+    {% endfor %}
+  </nav>
+{% endcall %}
+
+{% for title,sec,id,note in [
+  ('Die ersten 28 Minuten',599.24,599,'Joshua Mayer stoppt Lars Freese im Spagat.'),
+  ('Der knappe Vorsprung hält',3961.3,3962,'Nach der Pause trifft Obersülzen noch einmal. Die Fahne ist schon oben.')
+] %}
+{% set offset=loop.index0*3 %}
+{% call page(loop.index+1,'Spielverlauf','half') %}
+  <div class="section-title"><h2>{{ title }}</h2><span class="small">{{ 'Bis zum 1:2' if offset==0 else 'Bis zum Abpfiff' }}</span></div>
+  <figure>{{ photo(sec,id,note) }}<figcaption class="photo-line"><span>{{ note }}</span>{{ clock(id) }}</figcaption></figure>
+  <div class="phases">
+    {% for s in stories[offset:offset+3] %}
+    <article class="phase">
+      <div><div class="phase-time">{{ s.period }}</div>{{ clocks(s.refs) }}</div>
+      <div><h3>{{ s.title }}</h3><p>{{ s.body }}</p></div>
+    </article>
+    {% endfor %}
+  </div>
+{% endcall %}
+{% endfor %}
+
+{% macro goal_bar(g) %}
+<div class="goal-bar {{ g.team }}">
+  <span class="score">{{ g.score }}</span>
+  <div><h3>{{ g.name }}</h3><p>{{ g.subtitle }}</p></div>
+  <span class="minute">{{ g.minute }}′</span>
+</div>
+{% endmacro %}
+{% call page(4,'Torszenen','equalizer') %}
+  <div class="section-title"><h2>Führung und Ausgleich</h2><span class="small">23. und 24. Minute</span></div>
+  <div class="goal-list">
+  {% for g in goals[:2] %}
+    <article>
+      {{ goal_bar(g) }}
+      <div class="goal-copy">
+        <div>
+          <figure>{{ photo(g.image,g.refs[-1],g.alt) }}<figcaption>{{ g.note }}</figcaption></figure>
+          <div class="goal-links">
+            {{ clock(g.refs[0], 'Gaschott holt den Freistoß heraus' if loop.first else 'Das Duell nach dem Anstoß') }}
+            {{ clock(g.refs[1], 'Bekers Flanke, Gaschotts Kopfball' if loop.first else 'Volls Pass, Artans Abschluss') }}
+          </div>
+        </div>
+        <div><p>{{ g.body }}</p><p>{{ g.detail }}</p></div>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+{% endcall %}
+
+{% set g=goals[-1] %}
+{% call page(5,'Torszenen  /  Das Siegtor','winner') %}
+  {{ goal_bar(g) }}
+  <div class="frames">
+    <figure>
+      {{ photo(1720.3,g.refs[0],'Florian Limpert holt vor dem Strafraum zum Schuss aus.') }}
+      <figcaption class="photo-line"><span>Florian Limpert zieht ab. Naainiaa läuft schon in den Strafraum.</span>{{ clock(g.refs[0]) }}</figcaption>
+    </figure>
+    <div class="two"><p>{{ g.body }}</p><p>{{ g.detail }}</p></div>
+    <figure>
+      {{ photo(g.image,g.refs[-1],g.alt) }}
+      <figcaption class="photo-line"><span>{{ g.note }}</span>{{ clock(g.refs[-1]) }}</figcaption>
+    </figure>
+  </div>
+{% endcall %}
+
+{% call page(6,'Taktik','analysis') %}
+  <div class="section-title"><h2>Wer kommt an den zweiten Ball?</h2></div>
+  <div class="analysis-grid">
+    {% for t in tactics %}
+    <article class="point">
+      <h3>{{ t.title }}</h3><p>{{ t.body }}</p>{{ clocks(t.refs) }}
+    </article>
+    {% endfor %}
+    <div class="training">
+      <h3>Für den Trainingsplatz</h3>
+      <div class="two">
+      {% for c in coaching|sort(attribute='team') %}
+        <article class="point {{ c.team }}">
+          <div class="small">{{ clubs[c.team] }}</div>
+          <h3>{{ c.title }}</h3><p>{{ c.body }}</p>{{ clocks(c.refs) }}
+        </article>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endcall %}
+
+{# Die Reportage lässt die zweiten Vornamen von Voll und Rheinheimer weg. #}
+{% set shirt={} %}
+{% for team,name,coach,xi in lineups %}
+  {% for nr,player,info in xi %}
+    {% set _=shirt.update({player|replace('Niklas Franz Voll','Niklas Voll')|replace('Malte Laurenz Rheinheimer','Malte Rheinheimer'): nr}) %}
+  {% endfor %}
+{% endfor %}
+{% for minute,team,nr,new,old in subs %}{% set _=shirt.update({new:nr}) %}{% endfor %}
+{% call page(7,'Spieler','focus') %}
+  <div class="section-title"><h2>Acht Spieler im Fokus</h2></div>
+  <div class="profiles">
+    {% for team in ['H','O'] %}<div class="team-heading {{ team }}"><b>SV {{ clubs[team] }}</b></div>{% endfor %}
+    {% for row in range(4) %}
+      {% for team in ['H','O'] %}
+        {% set player=(players|selectattr('team','equalto',team)|list)[row] %}
+        <article class="profile">
+          <h3><span>{{ shirt[player.name] }}</span>{{ player.name }}</h3>
+          <p>{{ player.body }}</p>{{ clocks(player.refs) }}
+        </article>
+      {% endfor %}
+    {% endfor %}
+  </div>
+{% endcall %}
+
+{% call page(8,'Spielbogen','roster') %}
+  <div class="section-title"><h2>Aufstellungen und Wechsel</h2><span class="small">Halbzeit &nbsp; 1:2</span></div>
+  <div class="squads">
+    <div>
+      <div class="two">
+        {% for team,name,coach,xi in lineups %}
+        <div>
+          <div class="team-heading {{ team }}"><b>{{ name }}</b></div>
+          <p class="coach">Trainer &nbsp; <b>{{ coach }}</b></p>
+          <table class="xi" aria-label="Startelf {{ name }}">
+            <tbody>{% for nr,player,info in xi %}<tr><td>{{ nr }}</td><td>{{ player }}</td><td>{{ info }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="legend" style="margin-top:2.8mm">Tor = Torwart &nbsp; · &nbsp; K = Kapitän &nbsp; · &nbsp; ↓ = ausgewechselt</p>
+    </div>
+    <div class="subs">
+      <h3>Einwechslungen</h3>
+      <table>
+        <thead><tr><th>Min.</th><th>Verein</th><th>Nr.</th><th>Eingewechselt</th><th>Für</th></tr></thead>
+        <tbody>
+        {% for minute,team,nr,new,old in subs %}
+          <tr><td>{{ minute }}′</td><td><span class="club {{ team }}">{{ clubs[team] }}</span></td><td>{{ nr }}</td><td>{{ new }}</td><td>{{ old }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="discipline">82. Minute &nbsp;·&nbsp; Gelb für Horchheim. Der Spielbogen nennt keinen Namen.</p>
+    <p class="legend"><strong>Schiedsrichter</strong> &nbsp; Tobias Christ &nbsp; &nbsp; <strong>Assistenz</strong> &nbsp; Lennard Christ und Lotta Christ</p>
+  </div>
+{% endcall %}
+
+{% call page(9,'Video und Quellen','notes') %}
+  <div class="section-title"><h2>Das Spiel zum Nachsehen</h2></div>
+  <div class="online">
+    <div>
+      <h3>{{ events|length }} Szenen im Videobericht</h3>
+      <p>Der Link führt zur vollständigen Szenenliste. Im PDF öffnen die gelben Videosymbole und die Fotos die jeweilige Szene in der Originalaufnahme.</p>
+      <a class="ext" href="{{ link }}">{{ link|replace('https://','') }} {{ arrow() }}</a>
+    </div>
+    {% if link=='https://loggel.github.io/static-pages/spielbericht-obersuelzen/' %}
+    {# QR-Code mit vier Modulen Rand. Bei einem neuen Ziel nicht weiterverwenden. #}
+    <a href="{{ link }}"><img alt="QR-Code zum Videobericht" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZUAAAGVAQMAAAAMlf54AAAABlBMVEUAAAD///+l2Z/dAAAAAnRSTlP//8i138cAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAKtSURBVHic7ZtNjoMwDIVddcGSI/QoHI0ejaNwBJZdoHrwXxJgpNHsYul5MRMFf93EMbZfS/x/IzBgwIABAwbMndnI7MUf+TcfO8P+YJqX1zaI07y4xwwmCzPo+S7CiCuvNOxEviOux0K9weRhdnugC34TjcxfjYz6iOzjwKRjxPWIg/Hz/Goc6LX3BZiczO6Jm23n+PNk/jt2wPTHyN84dXEd+XgHa77mSNzqDSYNQ2avppy6LNwDTBammAeE1FW+GOvxFwOTgKlp2mplv9t+9nrJYwEmD/PwU5fFe/I4eE9cOiKtnsGkYeJFG22PuGo5pZdcd4w55WswPTPbUFzl1I+FJe63NLdRNNsQCkwShu1Kl7qKIw4Wy9j+iAhMGkbjQNL0qNNDiQN//9L4oUjlxcCkYKyK8tmTmsSBJW77uGPnkq/BdM24xxrjCTv+5lOm0hGBycKYB/lo+HzbA45UDiYDo2/ccoHVlett53grn/sfMJ0zZMWTPvCb/LUdrZWtjKZTLQama8bmFDKViJFTaW69EZrawSKYFIzOIKpyQxfNVfqf2zwRTN+MzxMpHtg7+DT315wOJg/DPpUw15j7F2XdBPXrPBFMzwzFGX+oydcWBzZyWm8zSDC9M9/TYZdauTH79iGYLEx8Ha0oN1T1ORd1YrAIJg3DjXwuBZaLOm0jdNPnwHTN7I86T7zocx4QUWmBScR4OSXdzsRb8zWXxsCkYYqZADBz1efM5rb2ApOBqb+b0i0rsJhdfD01QmCyMKa9yaSpbYQkX5e2Z/utDwbTMRO/x6AQdVyfc1exWxyAycNogdXo6GwLel7rKjA5GLK5v4uvqs9FK3vR3sF0zujm8gqxfA197jdBHUwKxjJyvcCrxUH5GYbpc+d8DaZr5p8GBgwYMGDAgDnbD87KLPG6sm5PAAAAAElFTkSuQmCC"></a>
+    {% endif %}
+  </div>
+  <div class="two late">
+    {% for sec,id,note in [(5197.5,5198,'Seibert grätscht, Hechler greift zu.'),(6501.2,6501,'Mayer wehrt Volls späten Freistoß ab.')] %}
+    <figure>{{ photo(sec,id,note) }}<figcaption>{{ note }}</figcaption>{{ clock(id) }}</figure>
+    {% endfor %}
+  </div>
+  <div class="source-list">
+    <h3>Quellen</h3>
+    {% for source,label,url in sources %}<a class="source" href="{{ url }}"><b>{{ source }}</b><span>{{ label }}</span>{{ arrow() }}</a>{% endfor %}
+  </div>
+  <p class="method"><strong>Videozeiten und Spielminuten.</strong> {{ caption }} Die Standbilder stammen aus der Veo-Aufnahme.</p>
+{% endcall %}
+</body>
+</html>

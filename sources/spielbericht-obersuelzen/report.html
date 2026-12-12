@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a2029">
+  <meta name="description" content="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen am 8. November 2026. Alle Tore, Taktik, Aufstellungen und {{events|length}} Szenen im Video.">
+  <meta property="og:title" content="SV Horchheim 1:2 SV Obersülzen | Naainiaa läuft bis zur Linie">
+  <meta property="og:description" content="Bezirksliga Rheinhessen, 15. Spieltag. Die drei Tore, die Chancen nach der Pause und Mayers Parade in der Nachspielzeit.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%230a2029'/%3E%3Cg fill='none' stroke='%23ffdc3d' stroke-width='2'%3E%3Cpath d='M5 10H37V32H5ZM21 10V32'/%3E%3Ccircle cx='21' cy='21' r='6'/%3E%3C/g%3E%3C/svg%3E">
+  <title>SV Horchheim 1:2 SV Obersülzen | Spielbericht und Videoanalyse</title>
+  <style>
+  @font-face{font-family:Barlow;font-weight:800;src:url({{font('barlow')}}) format("woff2");font-display:swap}
+  @font-face{font-family:Inter;font-weight:100 900;src:url({{font('inter')}}) format("woff2");font-display:swap}
+  {{styles|safe}}
+  </style>
+</head>
+<body id="oben">
+{% macro watch(key,label='',class='') %}
+{% set ev=byid[key] %}
+<a class="watch {{class}}" data-event="{{key}}" href="{{video}}#t={{ev.start}}" aria-label="{{ev.title}} im Video ab {{stamp(ev.start)}} ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>{{label or ev.clock}}</a>
+{% endmacro %}
+{% macro refs(seq) %}
+<div class="refs">{% for k in seq %}{{watch(k)}}{% endfor %}</div>
+{% endmacro %}
+{% macro graphic(sec,desc) %}
+<div class="film">
+<img src="{{img(sec)}}" width="1360" height="765" alt="{{desc}}" {% if sec!=1720.3 %}loading="lazy"{% endif %}>
+<svg viewBox="0 0 800 450" aria-hidden="true" class="markup">
+  <defs>
+    {% for c in ['#ffe233','#fff','#70ceff'] %}<marker id="m{{sec|string|replace('.','_')}}{{loop.index}}" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 L1.6 3 Z" fill="{{c}}"/></marker>{% endfor %}
+  </defs>
+  {% set m = 'url(#m'~(sec|string|replace('.','_')) %}
+  {% if sec==1720.3 %}
+  <path class="ball" d="M329 224 Q477 139 631 192" marker-end="{{m}}2)"/>
+  <path class="run" d="M382 195 Q456 141 607 169" marker-end="{{m}}1)"/>
+  <ellipse cx="378" cy="200" rx="14" ry="5"/><path class="tagline" d="M379 168V117H360"/>
+  <g transform="translate(218 98)"><rect width="158" height="35"/><text x="12" y="24">27 · Naainiaa</text></g>
+  <path class="tagline" d="M308 246V282H290"/>
+  <g transform="translate(166 265)"><rect width="140" height="35"/><text x="12" y="24">18 · Limpert</text></g>
+  {% elif sec==1409.8 %}
+  <ellipse cx="297" cy="174" rx="47" ry="15"/>
+  <path class="ball" d="M415 239 Q391 88 313 151" marker-end="{{m}}2)"/>
+  <path class="tagline" d="M373 269L346 301H328"/>
+  <g transform="translate(212 284)"><rect width="129" height="35"/><text x="12" y="24">22 · Beker</text></g>
+  {% elif sec==1470.4 %}
+  <path class="ball" d="M392 248 L218 220" marker-end="{{m}}2)"/>
+  <path class="run blue" d="M270 266 Q201 256 146 192" marker-end="{{m}}3)"/>
+  <path class="tagline" d="M280 275V313H262"/>
+  <g transform="translate(150 296)"><rect class="sky" width="121" height="35"/><text x="12" y="24">36 · Artan</text></g>
+  <path class="tagline" d="M412 209V140H432"/>
+  <g transform="translate(420 123)"><rect class="sky" width="108" height="35"/><text x="12" y="24">10 · Voll</text></g>
+  {% elif sec==1722.5 %}
+  <ellipse cx="342" cy="211" rx="13" ry="4"/><path class="run" d="M353 214 Q421 234 514 212" marker-end="{{m}}1)"/>
+  <circle cx="484" cy="193" r="13" class="ring"/><path class="tagline" d="M484 180V130H510"/>
+  <g transform="translate(505 113)"><rect class="white" width="65" height="35"/><text x="12" y="24">Ball</text></g>
+  {% endif %}
+</svg>
+</div>
+{% endmacro %}
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#oben"><svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="1.5" y="1.5" width="49" height="31" rx="3"/><path d="M26 2V32 M2 10H10V24H2 M50 10H42V24H50"/><circle cx="26" cy="17" r="7"/></svg>Spielanalyse</a>
+    <div class="topmeta">Bezirksliga Rheinhessen <i></i> 15. Spieltag</div>
+    <a class="pdf" href="spielbericht.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>PDF</a>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap intro">
+    <div class="result">
+      <div class="kicker"><b>Endstand</b> <span>08.11.2026 · Worms-Horchheim</span></div>
+      <h1 class="sr">SV Horchheim 1:2 SV Obersülzen</h1>
+      {% for team,score,who in [('Horchheim','1','Artan 24′'),('Obersülzen','2','Gaschott 23′ · Naainiaa 28′')] %}
+      <div class="club {{'away' if loop.last else 'home'}}">
+        <svg class="jersey" viewBox="0 0 44 43" aria-hidden="true"><path fill="currentColor" d="M14 2 3 6 0 18l8 3 3-6v25h22V15l3 6 8-3-3-12L30 2Q22 10 14 2Z"/><path d="M14 2q8 11 16 0M1 15l8 3m26 0 8-3" stroke="{{'#1a2e3a' if loop.last else '#d3efff'}}" stroke-width="2" fill="none"/><path fill="#fff" opacity=".14" d="M14 12h5v26h-5zM24 12h5v26h-5z"/></svg>
+        <div><h2>SV {{team}}</h2><p>{{who}}</p></div><strong>{{score}}</strong>
+      </div>
+      {% endfor %}
+      <div class="subscore"><b>Halbzeit 1:2</b><span>15 Uhr · 91 Zuschauer</span></div>
+    </div>
+    <div class="cover">
+      {{graphic(1720.3,'Limpert schießt vor dem Strafraum. Naainiaa läuft bereits zum Tor.')}}
+      <div class="covercaption">{{watch(1724,'Das 1:2 ansehen','primary')}} <span>28. Minute</span></div>
+    </div>
+  </div>
+</section>
+<nav aria-label="Kapitel"><div class="wrap links">
+{% for anchor,title in [('bericht','Spielbericht'),('tore','Die drei Tore'),('taktik','Taktik'),('szenen','Videoszenen'),('akteure','Spieler'),('kader','Spielbogen')] %}<a href="#{{anchor}}">{{title}}</a>{% endfor %}
+</div></nav>
+<section id="bericht" class="wrap block">
+  <div class="lead">
+    <div class="eyebrow">Spielbericht <i></i> 8. November 2026</div>
+    <h2 class="display">Naainiaa läuft bis zur Linie</h2>
+    <p>{{intro}}</p>
+  </div>
+  <div class="columns">
+    <div class="story">
+      {% for st in stories %}
+      <article><span class="eyebrow">{{st.period}}</span><h3>{{st.title}}</h3>
+        <p>{{st.body}}</p>{{refs(st.refs)}}
+      </article>
+      {% endfor %}
+    </div>
+    <aside><div class="asidehead"><h3>Im Bild</h3><span>Vier Schlüsselszenen</span></div>
+    {% for sec,ev,txt in [(599.24,599,'Mayer spreizt das Bein, sein Mitspieler grätscht. Freeses Abschluss springt zurück ins Feld.'),(2850.95,2851,'Gaschott am Fünfer. Rheinheimer rutscht noch in den Abschluss.'),(4992.9,4994,'Dech kommt vor Hechler an den Ball. Der Abschluss geht knapp vorbei.'),(6501.2,6501,'In der Nachspielzeit lenkt Mayer Volls Freistoß zur Ecke.')] %}
+      <figure><div><img src="{{img(sec)}}" width="1360" height="765" alt="{{txt}}" loading="lazy">{{watch(ev)}}</div><figcaption><b>{{byid[ev].minute}}′</b> {{txt}}</figcaption></figure>
+    {% endfor %}
+    </aside>
+  </div>
+</section>
+<section id="tore" class="deep">
+<div class="wrap block">
+  <div class="heading"><div><div class="eyebrow">23. bis 28. Minute</div><h2>Die drei Tore</h2></div>
+    <button id="draw" aria-pressed="true" type="button">Markierungen ausblenden</button></div>
+  {% for g in goals %}
+  <article class="goal">
+    <div class="frame"><div class="scoreline"><b class="{{g.team}}">{{g.score}}</b><span>{{g.name}} · {{g.minute}}′</span></div>
+    {{graphic(g.image,g.alt)}}<p class="footnote">{{g.note}}</p></div>
+    <div><h3>{{g.subtitle}}</h3><p>{{g.body}}</p><p>{{g.detail}}</p>
+      <div class="refs">{{watch(g.refs[0],'Entstehung')}}{{watch(g.refs[1],'Tor ansehen','primary')}}</div>
+    </div>
+  </article>
+  {% endfor %}
+  <div class="method">Pfeile veranschaulichen die Richtung. Gestrichelte Linien zeigen den Ballweg, durchgezogene Linien den Laufweg. Die Einzeichnungen sind schematisch.</div>
+</div>
+</section>
+<section class="wrap block" id="taktik">
+  <div class="eyebrow">Analyse für beide Mannschaften</div><h2>Wer gewinnt den zweiten Ball?</h2>
+  <div class="analysisgrid">
+  {% for item in tactics %}
+    <article><span class="order">0{{loop.index}}</span><h3>{{item.title}}</h3><p>{{item.body}}</p>{{refs(item.refs)}}</article>
+  {% endfor %}
+  </div>
+  <div class="sequence">
+    <h3>Horchheims rechter Flügel im Vergleich</h3>
+    <div class="duo">
+    {% for sec,ev,txt in [(4446.5,4448,'Gagliardi spielt mit Blaser Doppelpass und startet hinter Gehrmann. Erst ein zweiter Verteidiger stoppt ihn am Fünfereck.'),(6434.8,6435,'Schneider löst sich aus der Mitte und bekommt den Ball von Tom Ferlemann. Diesmal erreicht kein Verteidiger die Hereingabe. Gagliardi verpasst knapp.')] %}
+      <figure><div><img src="{{img(sec)}}" width="1360" height="765" alt="{{txt}}" loading="lazy">{{watch(ev)}}</div><figcaption><b>{{byid[ev].minute}}′</b> {{txt}}</figcaption></figure>
+    {% endfor %}
+    </div>
+    <p>In der Nachspielzeit versuchen Ferlemann und Schneider es noch einmal. Gehrmann bleibt auf der Innenseite und drängt Schneider bis zum Seitenaus. {{watch(6601)}}</p>
+  </div>
+  <div class="coachline">
+    <b>Die Sicht von der Bank</b><p>Horchheims Trainer Sebastian Schulz kritisierte nach der Partie vor allem die Zweikämpfe und die vielen verlorenen zweiten Bälle. Bemerkenswert ist, wie gut genau das einmal funktionierte. Beim Ausgleich stand Voll hinter dem Luftduell richtig und hatte sofort eine Anspielstation in der Tiefe. <a href="{{sources[5][2]}}" target="_blank" rel="noopener">Zum Bericht von Michael Heinze ↗</a></p>
+  </div>
+  <details class="training"><summary>Zwei Übungen für das nächste Training</summary><div class="duo">{% for d in coaching %}<article><div class="eyebrow">{{clubs[d.team]}}</div><h3>{{d.title}}</h3><p>{{d.body}}</p>{{refs(d.refs)}}</article>{% endfor %}</div></details>
+</section>
+<section id="szenen" class="scenes">
+  <div class="wrap block">
+    <div class="eyebrow">Vom Anstoß bis zum Schlusspfiff</div>
+    <div class="heading"><h2>{{events|length}} Szenen im Video</h2><a href="{{video}}" class="allvideo" target="_blank" rel="noopener">Ganzes Spiel · 1:54:09 ↗</a></div>
+    <p class="hint">{{caption}}</p>
+    <form class="filters" id="filters">
+      <label>Mannschaft<select name="team"><option value="">Beide Teams</option><option value="H">Horchheim</option><option value="O">Obersülzen</option></select></label>
+      <label>Zeitraum<select name="half"><option value="">Ganzes Spiel</option><option value="1">1. Halbzeit</option><option value="2">2. Halbzeit</option></select></label>
+      <label>Aktion<select name="kind"><option value="">Alle Aktionen</option>{% for k in kinds %}<option>{{k}}</option>{% endfor %}</select></label>
+      <label>Suche<input type="search" name="search" placeholder="Spieler oder Begriff" autocomplete="off"></label>
+      <button type="reset">Zurücksetzen</button>
+    </form>
+    <div class="listhead"><span aria-live="polite" id="total"></span><span>Spielminute / Videozeit</span></div>
+    <div id="results">
+      {% for e in events %}
+      <article class="event" data-id="{{e.id}}" data-kind="{{e.kind}}" data-half="{{e.half}}" data-team="{{e.team}}" data-in="{{e.start}}" data-out="{{e.end}}">
+        <div class="evmin">{{e.minute}}′</div>
+        <div class="evbody"><div class="byline"><i class="{{e.team}}"></i>{{clubs[e.team]}} · {{e.kind}}</div>
+        <h3>{{e.title}}</h3><p>{{e.text}}</p></div>
+        {{watch(e.id)}}
+      </article>
+      {% endfor %}
+    </div>
+    <div class="pagenav"><button id="prev" type="button">← Zurück</button><span id="range"></span><button id="next" type="button">Weiter →</button></div>
+  </div>
+</section>
+<section id="akteure" class="wrap block">
+  <div class="eyebrow">Beobachtungen mit Zeitmarken</div><h2>Acht Spieler im Fokus</h2>
+  <div class="duo players">{% for pl in players %}
+    <article><div class="byline"><i class="{{pl.team}}"></i>{{clubs[pl.team]}}</div><h3>{{pl.name}}</h3><p>{{pl.body}}</p>{{refs(pl.refs)}}</article>
+  {% endfor %}</div>
+</section>
+<section id="kader" class="wrap block">
+  <div class="eyebrow">Bezirksliga Rheinhessen · 2026/27 · 15. Spieltag</div><h2>Spielbogen</h2>
+  <p class="hint">Kunstrasen in Worms-Horchheim · Tobias Christ leitete die Partie mit Lennard Christ und Lotta Christ an den Linien.</p>
+  <div class="duo">
+    {% for c,team,coach,roster in lineups %}<article class="team">
+      <h3><i class="{{c}}"></i>{{team}}</h3><p>Trainer {{coach}}</p>
+      <ul>{% for nr,name,d in roster %}<li><b>{{nr}}</b>{{name}}<small>{{d}}</small></li>{% endfor %}</ul>
+      <div class="eyebrow">Eingewechselt</div>
+      {% for minute,side,nr,name,old in subs if side==c %}<div class="swap"><b>{{minute}}′</b><div>{{name}} ({{nr}})<small>für {{old}}</small></div></div>{% endfor %}
+    </article>{% endfor %}
+  </div>
+  <p class="hint">K = Kapitän · ↓ = ausgewechselt · Die Wechselzeiten stammen aus dem Spielbogen. Die Aufnahme zeigt nicht jeden Wechsel vollständig.</p>
+  <p class="discipline"><span></span>82. Minute · Gelb für Horchheim. Im öffentlichen Spielbogen steht kein Spielername. {{watch(6041)}}</p>
+</section>
+</main>
+<footer><div class="wrap block">
+<h2>Quellen und Methode</h2>
+<div class="duo">
+  <div>
+    <p>Die Auswertung umfasst beide Halbzeiten einschließlich Nachspielzeit. Die Bildserien wurden in Abschnitten im Abstand von zwei Sekunden gesichtet. Für Zweikämpfe, Abschlüsse und Torraumszenen kamen engere Bildfolgen bis hin zu Einzelbildern hinzu. Die Pfiffe zum Ende der Halbzeiten wurden mit der Tonspur abgeglichen.</p>
+    <p>Anstoß bei 01:25 und 1:02:47, Pause ab 48:26, Abpfiff ab 1:51:25. Seitenangaben folgen der Angriffsrichtung der jeweiligen Mannschaft. Die Standbilder stammen aus der Veo-Aufnahme.</p>
+    <p>Die Kamera schwenkt mit dem Spiel. Deshalb fehlen phasenweise Spieler außerhalb des Bildes. Die Szenenauswahl zeigt auch mehrere Schritte desselben Angriffs. Sie eignet sich weder als Schussstatistik noch zur Messung von Ballbesitz. Tore und Wechsel folgen dem Spielprotokoll.</p>
+  </div>
+  <div class="sources">{% for n,d,url in sources %}<a href="{{url}}" rel="noopener" target="_blank"><b>{{n}}</b><span>{{d}} ↗</span></a>{% endfor %}</div>
+</div>
+<div class="base"><a href="#oben">Nach oben ↑</a><a href="https://loggel.github.io/static-pages/">Static Pages ↗</a></div>
+</div></footer>
+<dialog id="player" aria-labelledby="video-title">
+  <div class="dtop"><div><div id="video-meta" class="eyebrow"></div><h2 id="video-title"></h2></div><button id="close" type="button" aria-label="Video schließen">×</button></div>
+  <video id="film" playsinline controls preload="none" src="{{video}}"></video>
+  <div class="dcore">
+    <div class="tools"><button id="replay" type="button">↺ Wiederholen</button><button type="button" id="slow" aria-pressed="false">0,5×</button><button type="button" id="plus">Weiterlaufen</button><a id="open" target="_blank" rel="noopener">Veo ↗</a></div>
+    <p id="video-note"></p><p id="status" role="status"></p>
+    <div class="tools below"><button id="back" type="button">← Vorige</button><button type="button" id="copy">Link kopieren</button><button id="ahead" type="button">Nächste →</button></div>
+  </div>
+</dialog>
+<script>{{js|safe}}</script>
+{% for license in credits %}<!-- {{license|replace('--','- -')|safe}} -->{% endfor %}
+</body></html>
