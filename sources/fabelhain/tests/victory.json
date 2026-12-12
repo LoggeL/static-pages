@@ -1,0 +1,20 @@
+{
+  "seed": 1923044825, "mode": 1, "starter": 0,
+  "rounds": [
+    {"wave":1,"actions":[["buy",2],["raise"],["buy",4]],"reward":null},
+    {"wave":2,"actions":[["buy",1],["buy",2],["buy",3]],"reward":1},
+    {"wave":3,"actions":[["buy",0]],"reward":10},
+    {"wave":4,"actions":[["raise"],["buy",3],["buy",4]],"reward":2},
+    {"wave":5,"actions":[["buy",3],["buy",1]],"reward":9},
+    {"wave":6,"actions":[["buy",3]],"reward":null},
+    {"wave":7,"actions":[["buy",3],["raise"]],"reward":6},
+    {"wave":8,"actions":[["raise"]],"reward":6},
+    {"wave":9,"actions":[["buy",1]],"reward":12},
+    {"wave":10,"actions":[["buy",3]],"reward":4},
+    {"wave":11,"actions":[["raise"],["buy",3]],"reward":null},
+    {"wave":12,"actions":[["raise"],["buy",3]],"reward":18},
+    {"wave":13,"actions":[["raise"]],"reward":0},
+    {"wave":14,"actions":[["raise"],["buy",1]],"reward":7},
+    {"wave":15,"actions":[],"reward":null}
+  ]
+}

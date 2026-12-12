@@ -1,0 +1,310 @@
+#boss-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#boss-scene:empty,
+#game[data-king='yes'] .chapter {
+  display: none;
+}
+#game[data-phase='combat'] #arena {
+  cursor: help !important;
+}
+.boss-meter {
+  pointer-events: auto;
+  width: min(38.5em, 46vw);
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.22em;
+  padding: 0.48em 1.56em 0.7em;
+  background: radial-gradient(ellipse at 50% 140%, #68343e, #201b30 65%, #0d1629);
+  border: 2px solid #d5ab71;
+  border-top: 0;
+  border-radius: 0 0 2.45em 2.45em / 0 0 2.3em 2.3em;
+  box-shadow:
+    0 0.2em 0.46em #061226aa,
+    inset 0 -0.16em #44303b;
+  text-shadow: 0 0.09em 0.2em #080e1a;
+}
+.boss-meter:hover {
+  border-color: var(--gold);
+}
+.boss-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.3em;
+}
+.boss-line > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  color: var(--gold);
+  line-height: 1.04;
+}
+.boss-line strong {
+  font: 900 1.47em/1.05 var(--serif);
+}
+.boss-line .icon {
+  font-size: 1.1em;
+}
+#boss-phase {
+  color: var(--aura);
+  font-size: 0.96em;
+}
+.boss-line small {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.74em;
+  font-weight: 1000;
+  color: #eacdba;
+}
+.boss-track {
+  width: 100%;
+  height: 1.23em;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  border: 1px solid #0f1123;
+  border-radius: 0.42em;
+  background: #36192b;
+  box-shadow:
+    0 0 0 1px #885057,
+    0 0.15em #090f1d88,
+    inset 0 0.11em 0.2em #0d142466;
+}
+.boss-track > i,
+.boss-track > em {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+#boss-lost {
+  background: #ffbf5d;
+}
+#boss-health {
+  background: linear-gradient(#ffb081 0%, #ff6655 22%, #ec3342 54%, #b51c40 83%, #dc3c49 100%);
+}
+#boss-shield {
+  background: linear-gradient(#b1fbff, #55d4fc, #3c94e8);
+  height: 33%;
+}
+.boss-track em {
+  width: 3px;
+  box-shadow: 0 0 2px #3f1425;
+  background: #f8cc77;
+}
+#boss-digits {
+  position: relative;
+  font-size: 0.94em;
+  font-weight: 1000;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px #10172c,
+    1px 0 #411523,
+    -1px 0 #411523,
+    0 -1px #411523;
+  letter-spacing: 0.035em;
+}
+.boss-meter.slain {
+  filter: saturate(0.6);
+}
+#boss-cast {
+  position: absolute;
+  top: calc(100% + 0.26em);
+  align-self: center;
+  background: linear-gradient(to right, #943949 0%, #943949 var(--charge), #191c31ed var(--charge));
+  border: 1px solid var(--aura);
+  padding: 0.26em 0.78em;
+  font-size: 0.86em;
+  box-shadow: 0 2px 0.4em #080f2577;
+  border-radius: 1em;
+}
+#boss-cast .icon {
+  color: var(--aura);
+  margin-right: 0.42em;
+}
+#arrival {
+  --fly: 1;
+  --sweep: 0;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #09122240, #00081f8c);
+  overflow: hidden;
+  opacity: 0;
+}
+.banner {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30%;
+  gap: min(2.1em, 3.8vw);
+  background: linear-gradient(100deg, #030d1a00, #0c1527e8 27%, #13172ef5 63%, #030f2c11);
+}
+.banner:before,
+.banner:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #d69954 32%, #fff5b0 60%, transparent);
+  pointer-events: none;
+}
+.banner:before {
+  top: 0;
+}
+.banner:after {
+  bottom: 0;
+}
+.arrival-art {
+  height: 170%;
+  width: min(28vw, 34vh);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  transform: translateX(calc(-83% * var(--fly)));
+}
+.arrival-art i {
+  position: absolute;
+  inset: -16%;
+  background: radial-gradient(closest-side, var(--aura), transparent);
+  opacity: 0.85;
+}
+.arrival-art i:before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(var(--aura) 0deg, transparent 11deg, transparent 21deg);
+  mask-image: radial-gradient(ellipse, black, transparent 68%);
+  opacity: 0.7;
+  transform: rotate(calc(var(--sweep) * 23deg));
+}
+.arrival-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px #05131eaa);
+  transform: scale(calc(0.91 + 0.1 * var(--sweep)));
+}
+.arrival-title {
+  z-index: 2;
+  transform: translateX(calc(89% * var(--fly)));
+  text-shadow: 0 0.1em 0.3em #030d1c;
+  display: grid;
+  gap: 0.35em;
+}
+.arrival-title p {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 1em;
+  color: var(--gold);
+  font-weight: 1000;
+}
+.arrival-title strong {
+  font: 900 min(4.4em, 6.2vw, 9vh)/1 var(--serif);
+  color: var(--cream);
+}
+.arrival-title span {
+  font-size: 1.17em;
+  color: var(--aura);
+}
+@media (max-width: 980px) and (orientation: landscape) {
+  .boss-meter {
+    font-size: min(1em, 1.43vw, 2.83vh);
+    width: 45vw;
+    padding: 0.39em 1.3em 0.53em;
+  }
+  .boss-line small {
+    display: none;
+  }
+  .banner {
+    font-size: 0.83em;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 1000px) {
+  #game[data-king='yes'] .brand strong,
+  #game[data-king='yes'] .brand .hearts,
+  #game[data-king='yes'] #hud .book {
+    display: none;
+  }
+  .boss-meter {
+    width: 59vw;
+    margin-left: 15.5vw;
+    font-size: 0.81em;
+    padding: 0.42em 1em 0.6em;
+    border-width: 1px;
+  }
+  .boss-line {
+    justify-content: space-between;
+  }
+  .boss-line strong {
+    font-size: 1.24em;
+  }
+  .boss-line .icon {
+    font-size: 0.85em;
+  }
+  .boss-line small {
+    display: none;
+  }
+  #boss-phase {
+    font-size: 0.88em;
+  }
+  #boss-cast {
+    font-size: 0.88em;
+    padding: 0.17em 0.64em;
+  }
+  .banner {
+    height: 27%;
+    gap: 1em;
+  }
+  .arrival-art {
+    width: 36vw;
+    height: 159%;
+  }
+  .arrival-title {
+    gap: 0.15em;
+  }
+  .arrival-title p {
+    font-size: 0.67em;
+    letter-spacing: 0.1em;
+  }
+  .arrival-title strong {
+    font-size: min(8vw, 8vh);
+  }
+  .arrival-title span {
+    font-size: 0.86em;
+  }
+}
+@media (max-width: 359px) or (max-height: 430px) {
+  .boss-meter {
+    padding: 0.37em 0.9em 0.52em;
+  }
+  .boss-line .icon {
+    display: none;
+  }
+  #boss-phase {
+    font-size: 0.82em;
+  }
+  .arrival-title p {
+    font-size: 0.72em;
+  }
+  .arrival-title span {
+    font-size: 0.77em;
+  }
+}

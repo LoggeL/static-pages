@@ -1,0 +1,894 @@
+/* The forge shares the main dialog shell, icon set and focus treatment. */
+#modal .sheet.forge {
+  --measure: 47.5em;
+  --fg-rim: #89b3ce48;
+  --fg-bed: linear-gradient(140deg, #1a3953, #0d263c 74%);
+}
+.forge .fg-heroes,
+.forge .fg-group,
+.forge .fg-group > div,
+.forge .fg-equipped,
+.forge .fg-bag-head,
+.forge .fg-actions,
+.forge .fg-source,
+.forge .fg-do,
+.forge .fg-portrait,
+.forge .fg-summary,
+.forge .fg-manual summary {
+  display: flex;
+  align-items: center;
+}
+.forge .fg-heroes {
+  justify-content: center;
+  gap: 0.65em 1.8em;
+  margin-bottom: 1.04em;
+  flex-wrap: wrap;
+}
+.forge .fg-group {
+  gap: 0.78em;
+  max-width: 100%;
+}
+.forge .fg-group > b {
+  text-transform: uppercase;
+  font-size: 0.75em;
+  color: var(--soft);
+  letter-spacing: 0.09em;
+}
+.forge .fg-group > div {
+  gap: 0.72em 0.45em;
+  flex-wrap: wrap;
+}
+.forge .fg-mon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--hue), var(--base) 81%);
+  border: 1px solid #6d849b;
+  border-radius: 0.57em;
+  width: 3.18em;
+  height: 3.18em;
+  box-shadow:
+    inset 0 0 0.45em #00152f90,
+    0 0.09em 0.2em #02142988;
+}
+.forge .fg-mon img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+  padding: 0.16em;
+}
+.forge .fg-mon .stars {
+  position: absolute;
+  bottom: -0.42em;
+  font-size: 0.72em;
+}
+.forge .fg-dots {
+  position: absolute;
+  top: -0.13em;
+  display: flex;
+  gap: 0.15em;
+}
+.forge .fg-dots i {
+  width: 0.37em;
+  height: 0.37em;
+  background: #91ffe8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #073a52;
+}
+.forge .fg-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.34fr);
+  gap: 0.78em;
+}
+.forge .fg-wearer,
+.forge .fg-bag,
+.forge .fg-match,
+.forge .fg-formula {
+  border-radius: 0.8em;
+  border: 1px solid var(--fg-rim);
+  background: var(--fg-bed);
+}
+.forge .fg-wearer,
+.forge .fg-bag {
+  padding: 0.84em 0.9em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+}
+.forge .fg-wearer {
+  justify-content: center;
+  align-items: center;
+  gap: 0.52em;
+  background:
+    radial-gradient(ellipse at 38% -5%, color-mix(in srgb, var(--hue) 46%, transparent), transparent 73%),
+    #0a1d32;
+}
+.forge .fg-portrait {
+  gap: 0.73em;
+  justify-content: center;
+  width: 100%;
+}
+.forge .fg-portrait > img {
+  width: 4.7em;
+  height: 4.7em;
+  object-fit: contain;
+  filter: drop-shadow(0 0.21em 0.24em #081223b3);
+}
+.forge .fg-portrait h3,
+.forge .fg-bag h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15em 0.28em;
+  font-size: 1.27em;
+}
+.forge .fg-portrait .stars {
+  font-size: 0.64em;
+}
+.forge .fg-portrait .tags {
+  margin-top: 0.4em;
+  font-size: 0.82em;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.18em 0.55em;
+}
+.forge .fg-art {
+  flex: none;
+  object-fit: contain;
+  width: 3em;
+  height: 3em;
+  filter: drop-shadow(0 0.12em 0.12em #0007);
+}
+.forge .fg-equipped {
+  justify-content: center;
+  gap: 0.52em;
+}
+.forge .fg-readout {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.22em 0.55em;
+  width: 100%;
+  min-width: 0;
+  padding: 0.42em 0.36em;
+  border: 1px solid #6b9eb036;
+  border-radius: 0.54em;
+  background: #04122273;
+  color: #e4edfa;
+  font-size: 0.85em;
+  font-weight: 850;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.forge .fg-readout span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26em;
+  white-space: nowrap;
+}
+.forge .fg-readout .icon {
+  width: 1.17em;
+  height: 1.17em;
+}
+.forge .fg-readout span:nth-child(2) .icon {
+  color: #86ceff;
+}
+.forge .fg-readout span:nth-child(3) .icon {
+  color: #ffa37f;
+}
+.forge .fg-readout > .icon {
+  color: #a0bed6;
+}
+.forge .fg-readout b {
+  color: #8ef6c3;
+  font-weight: 960;
+}
+.forge .fg-readout .fg-loss {
+  color: #ff998b;
+}
+.forge .fg-readout:is(:hover, :focus-visible) {
+  border-color: #ffe28d;
+  background: #152e43;
+}
+.forge .fg-socket {
+  width: 3.63em;
+  height: 3.63em;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.34em;
+  border-radius: 0.62em;
+  border: 1px solid #729dbb;
+  box-shadow:
+    inset 0 0.1em 0.33em #030d2377,
+    0 0.13em 0.28em #01132961;
+  background: radial-gradient(ellipse at center, #3c637e, #12293f 83%);
+}
+.forge .fg-socket .fg-art {
+  position: absolute;
+  width: 85%;
+  height: 85%;
+}
+.forge .fg-empty {
+  background: #0414267d;
+  border: 1px dashed #91bbc782;
+  color: #9cbdd4;
+}
+.forge .fg-empty:disabled .icon {
+  opacity: 0.52;
+}
+.forge .fg-empty:not(:disabled) {
+  color: #8ceec4;
+  border-color: #76d6c1;
+  background: #0a404780;
+}
+.forge .fg-crafted {
+  background: radial-gradient(ellipse at center, #885e44, #372848 80%);
+  border-color: #e4b575;
+}
+.forge :is(.fg-mon, .fg-socket)[aria-pressed='true'] {
+  border-color: #fff1b1;
+  box-shadow:
+    0 0 0 1.6px #ebae3a,
+    0 0 0.77em #ffbf457e,
+    inset 0 0 0.48em #ffff892c;
+}
+.forge .fg-bonuses,
+.forge .fg-limit,
+.forge .fg-explain {
+  font-size: 0.8em;
+  line-height: 1.36;
+  color: #bcd3e6;
+  text-wrap: balance;
+}
+.forge .fg-bonuses {
+  text-align: center;
+  color: #b5eddb;
+}
+.forge .fg-bag-head {
+  gap: 0.7em;
+  flex-wrap: wrap;
+}
+.forge .fg-bag-head h3 {
+  gap: 0.38em;
+  flex: none;
+}
+.forge .fg-bag-head h3 .icon {
+  height: 0.96em;
+  width: 0.96em;
+  color: var(--gold);
+}
+.forge .fg-bag-head .money {
+  font-size: 0.97em;
+}
+.forge .fg-buy {
+  margin-left: auto;
+  font-size: 0.89em;
+  gap: 0.33em;
+  padding: 0.52em 0.74em;
+  min-height: 2.56em;
+}
+.forge .fg-buy:disabled {
+  opacity: 0.7;
+  box-shadow: none;
+  background: #132b41;
+  border-color: var(--fg-rim);
+  color: #ccdfeb;
+}
+.forge .fg-none {
+  font-size: 0.88em;
+  padding: 0.4em 0;
+  color: var(--soft);
+}
+.forge .fg-bag-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.47em;
+  margin-block: auto;
+}
+.forge .fg-bag-list .fg-socket {
+  height: auto;
+  aspect-ratio: 1;
+  width: 100%;
+}
+.forge .fg-limit {
+  margin-top: auto;
+}
+.forge .fg-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.62em 0.96em;
+  flex-wrap: wrap;
+  margin-top: 0.88em;
+  background: linear-gradient(110deg, #5b4a2d4d, #172635 90%);
+  border: 1px solid #ba945f9c;
+  box-shadow: inset 0 0 0.9em #d9b46911;
+  padding: 0.8em 0.96em;
+  border-radius: 0.72em;
+}
+.forge .fg-summary {
+  min-width: 0;
+  gap: 0.7em;
+  text-align: left;
+  justify-content: flex-start;
+}
+.forge .fg-summary > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.13em;
+  overflow-wrap: anywhere;
+}
+.forge .fg-summary b {
+  font: 800 1.22em/1.1 var(--serif);
+  color: var(--gold);
+}
+.forge .fg-summary small {
+  display: block;
+  color: #b7d0e4;
+  font-size: 0.75em;
+}
+.forge .fg-summary span {
+  font-size: 0.88em;
+  color: #e0eaf4;
+  font-weight: 720;
+  line-height: 1.3;
+}
+.forge .fg-detail > .fg-summary {
+  flex: 1 1 11em;
+}
+.forge .fg-detail .fg-art {
+  width: 3.25em;
+  height: 3.25em;
+}
+.forge .fg-detail .fg-actions {
+  gap: 0.55em;
+  margin-left: auto;
+}
+.forge .fg-actions button {
+  font-size: 0.91em;
+  padding: 0.57em 0.96em;
+  min-height: 2.79em;
+}
+.forge .fg-explain {
+  width: 100%;
+  text-align: center;
+  color: #ffdf9a;
+}
+.forge .fg-intro {
+  margin: 1.06em auto 0;
+  font-size: 0.93em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+}
+.forge .fg-combos {
+  margin-top: 1.17em;
+}
+.forge .fg-combos .eyebrow {
+  margin-bottom: 0.82em;
+}
+.forge .fg-matches,
+.forge .fg-formulas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.57em;
+}
+.forge .fg-match,
+.forge .fg-formula {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.71em 0.7em;
+  min-width: 0;
+  border-radius: 0.63em;
+}
+.forge .fg-matches {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.forge .fg-matches:is([data-count='2'], [data-count='4']) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.forge .fg-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.49em;
+  color: var(--soft);
+  background:
+    radial-gradient(ellipse at 70% 20%, #2c5068, transparent 71%), linear-gradient(145deg, #173552, #0d2539);
+}
+.forge .fg-source {
+  gap: 0.35em;
+  color: var(--muted);
+}
+.forge .fg-source .fg-art {
+  width: 2.15em;
+  height: 2.15em;
+}
+.forge .fg-source .icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+.forge .fg-match .fg-source .fg-art:last-child {
+  width: 3.13em;
+  height: 3.13em;
+}
+.forge .fg-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22em;
+  text-wrap: balance;
+  min-width: 0;
+}
+.forge .fg-do {
+  margin-top: auto;
+  justify-content: center;
+  gap: 0.32em;
+  font-size: 0.82em;
+  line-height: 1.16;
+  text-align: center;
+  color: var(--gold);
+  padding: 0.38em 0.57em;
+  border: 1px solid #e8c07269;
+  border-radius: 0.49em;
+  background: #65543661;
+}
+.forge .fg-effect b,
+.forge .fg-formula .fg-summary b {
+  font: 800 1.14em/1.1 var(--serif);
+  color: var(--gold);
+}
+.forge .fg-effect span,
+.forge .fg-formula .fg-summary span {
+  font-size: 0.82em;
+  line-height: 1.31;
+  color: #dbe8f5;
+}
+.forge .fg-matches > .fg-match:only-child {
+  grid-column: 1/-1;
+  flex-direction: row;
+  gap: 1.15em;
+  text-align: left;
+}
+.forge .fg-match:only-child .fg-do {
+  margin: 0 0 0 auto;
+  font-size: 0.9em;
+  padding: 0.6em 1em;
+}
+.forge .fg-manual {
+  padding-top: 0.9em;
+  margin-top: 1.1em;
+  border-top: 1px solid #94b9d23d;
+}
+.forge .fg-manual summary {
+  list-style: none;
+  gap: 0.53em;
+  cursor: pointer;
+  justify-content: center;
+  color: #cae2f5;
+  padding: 0.29em 0.5em;
+  font-weight: 820;
+  font-size: 0.92em;
+  border-radius: 0.5em;
+}
+.forge .fg-manual summary::-webkit-details-marker {
+  display: none;
+}
+.forge .fg-manual summary .icon:first-child {
+  color: var(--gold);
+}
+.forge .fg-manual summary .icon:last-child {
+  width: 1em;
+  height: 1em;
+}
+.forge .fg-manual[open] summary .icon:last-child {
+  transform: rotate(180deg);
+}
+.forge .fg-manual summary:focus-visible {
+  outline: 2px solid #fff3af;
+  outline-offset: 2px;
+}
+.forge .fg-manual p {
+  font-size: 0.88em;
+  color: var(--soft);
+  margin-top: 0.7em;
+  text-align: center;
+  text-wrap: balance;
+}
+.forge .fg-formulas {
+  margin-top: 0.92em;
+}
+.forge .fg-formula {
+  background: #07192d8a;
+  gap: 0.45em;
+}
+.forge .fg-formula .fg-summary {
+  gap: 0.54em;
+}
+.forge .fg-formula .fg-summary .fg-art {
+  width: 2.63em;
+  height: 2.63em;
+}
+.forge .fg-formula .fg-source {
+  gap: 0.22em;
+}
+.forge .fg-formula .fg-source .fg-art {
+  width: 1.86em;
+  height: 1.86em;
+}
+
+@media (hover: hover) {
+  .forge :is(.fg-match, .fg-socket, .fg-mon):not(:disabled):hover {
+    border-color: #ffe28d;
+    transform: translateY(-0.1em);
+  }
+  .forge .fg-manual summary:hover {
+    color: var(--gold);
+    background: #19344f80;
+  }
+}
+@media (max-width: 740px) {
+  .forge .fg-wearer,
+  .forge .fg-bag {
+    padding: 0.75em;
+  }
+  .forge .fg-bag-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .forge .fg-portrait {
+    gap: 0.46em;
+  }
+  .forge .fg-portrait > img {
+    width: 4em;
+    height: 4em;
+  }
+  .forge .fg-portrait h3,
+  .forge .fg-bag h3 {
+    font-size: 1.14em;
+  }
+  .forge .fg-bag-head {
+    gap: 0.43em;
+  }
+  .forge .fg-socket {
+    width: 3em;
+    height: 3em;
+  }
+  .forge .fg-buy {
+    font-size: 0.84em;
+    padding: 0.5em 0.56em;
+  }
+  .forge .fg-detail .fg-actions {
+    font-size: 0.92em;
+  }
+  .forge .fg-formula .fg-summary .fg-art {
+    width: 2.26em;
+    height: 2.26em;
+  }
+  .forge .fg-formulas {
+    grid-template-columns: 1fr;
+  }
+  .forge .fg-match .fg-source {
+    gap: 0.17em;
+  }
+  .forge .fg-match .fg-source .fg-art {
+    width: 1.62em;
+    height: 1.62em;
+  }
+  .forge .fg-match .fg-source .fg-art:last-child {
+    width: 2.5em;
+    height: 2.5em;
+  }
+  .forge .fg-effect span {
+    font-size: 0.79em;
+  }
+}
+@media (min-width: 741px) {
+  .forge .fg-bag-list:has(:nth-child(19)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (max-width: 565px) {
+  .forge .fg-heroes {
+    gap: 0.54em 1em;
+    margin-bottom: 0.84em;
+  }
+  .forge .fg-group {
+    gap: 0.5em;
+  }
+  .forge .fg-group > b {
+    font-size: 0.7em;
+  }
+  .forge .fg-mon {
+    width: 2.68em;
+    height: 2.68em;
+  }
+  .forge .fg-group > div {
+    gap: 0.63em 0.42em;
+  }
+  .forge .fg-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.62em;
+  }
+  .forge .fg-wearer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.48em;
+    padding: 0.75em 0.66em;
+  }
+  .forge .fg-bag {
+    padding: 0.66em;
+    gap: 0.55em;
+  }
+  .forge .fg-bag-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .forge .fg-bag-head h3 {
+    font-size: 1.22em;
+  }
+  .forge .fg-portrait {
+    justify-content: flex-start;
+  }
+  .forge .fg-portrait > img {
+    width: 3.4em;
+    height: 3.4em;
+  }
+  .forge .fg-portrait h3 {
+    font-size: 1.08em;
+  }
+  .forge .fg-portrait .tags {
+    display: none;
+  }
+  .forge .fg-socket {
+    width: 2.84em;
+    height: 2.84em;
+  }
+  .forge .fg-equipped {
+    gap: 0.4em;
+  }
+  .forge .fg-bonuses {
+    grid-column: 1/-1;
+  }
+  .forge .fg-limit {
+    font-size: 0.79em;
+  }
+  .forge .fg-detail {
+    padding: 0.73em 0.66em;
+    gap: 0.55em;
+    margin-top: 0.66em;
+  }
+  .forge .fg-detail > .fg-summary {
+    flex-basis: 10em;
+  }
+  .forge .fg-detail .fg-art {
+    width: 2.64em;
+    height: 2.64em;
+  }
+  .forge .fg-detail .fg-summary b {
+    font-size: 1.1em;
+  }
+  .forge .fg-detail .fg-summary span {
+    font-size: 0.85em;
+  }
+  .forge .fg-actions:has(button:nth-child(2)) {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .forge .fg-actions:has(button:nth-child(2)) button {
+    flex: 1;
+  }
+  .forge .fg-actions button {
+    min-height: 3em;
+    padding: 0.53em 0.7em;
+  }
+  .forge .fg-combos {
+    margin-top: 0.87em;
+  }
+  .forge .fg-combos .eyebrow {
+    margin-bottom: 0.67em;
+  }
+  .forge .fg-combos .fg-matches[data-count] {
+    grid-template-columns: 1fr;
+  }
+  .forge .fg-matches .fg-match,
+  .forge .fg-matches > .fg-match:only-child {
+    display: grid;
+    grid-template-columns: minmax(0, 8.35em) minmax(0, 1fr);
+    gap: 0.38em 0.81em;
+    padding: 0.61em 0.71em;
+  }
+  .forge .fg-matches .fg-match .fg-do {
+    font-size: 0.77em;
+    gap: 0.18em;
+    margin: 0;
+    padding: 0.2em 0.15em;
+    align-self: start;
+    grid-column: 1;
+    justify-self: stretch;
+  }
+  .forge .fg-match .fg-source {
+    justify-content: center;
+    align-self: end;
+  }
+  .forge .fg-match .fg-effect {
+    grid-row: 1/3;
+    grid-column: 2;
+    text-align: left;
+  }
+  .forge .fg-effect b,
+  .forge .fg-formula .fg-summary b {
+    font-size: 1.1em;
+  }
+  .forge .fg-effect span {
+    font-size: 0.81em;
+  }
+  .forge .fg-formula .fg-source .fg-art {
+    width: 1.7em;
+    height: 1.7em;
+  }
+  .forge .fg-formula .fg-summary .fg-art {
+    width: 2.1em;
+    height: 2.1em;
+  }
+  .forge .fg-manual {
+    margin-top: 0.83em;
+    padding-top: 0.59em;
+  }
+}
+@media (min-width: 366px) and (max-width: 565px) {
+  .forge .fg-bag-list:has(:nth-child(19)) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (max-width: 365px) {
+  .forge .fg-mon {
+    width: 2.45em;
+    height: 2.45em;
+  }
+  .forge .fg-wearer {
+    gap: 0.4em;
+    padding: 0.56em 0.5em;
+  }
+  .forge .fg-portrait > img {
+    width: 2.58em;
+    height: 2.58em;
+  }
+  .forge .fg-portrait h3 {
+    font-size: 0.97em;
+  }
+  .forge .fg-equipped {
+    gap: 0.27em;
+  }
+  .forge .fg-socket {
+    width: 2.55em;
+    height: 2.55em;
+  }
+  .forge .fg-buy {
+    font-size: 0.81em;
+  }
+  .forge .fg-formula {
+    padding: 0.7em 0.4em;
+  }
+  .forge .fg-matches .fg-match,
+  .forge .fg-matches > .fg-match:only-child {
+    grid-template-columns: minmax(0, 7.63em) minmax(0, 1fr);
+    gap: 0.35em 0.6em;
+    padding: 0.6em 0.5em;
+  }
+  .forge .fg-match .fg-source {
+    gap: 0.14em;
+  }
+  .forge .fg-match .fg-source .fg-art {
+    width: 1.48em;
+    height: 1.48em;
+  }
+  .forge .fg-match .fg-source .fg-art:last-child {
+    width: 2.26em;
+    height: 2.26em;
+  }
+  .forge .fg-effect span {
+    font-size: 0.788em;
+  }
+  .forge .fg-effect b {
+    font-size: 1.04em;
+  }
+  .forge .fg-formula .fg-source .fg-art {
+    width: 1.4em;
+    height: 1.4em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 566px) {
+  .forge .fg-heroes {
+    gap: 0.54em 1em;
+    margin-bottom: 0.75em;
+  }
+  .forge .fg-mon {
+    width: 2.7em;
+    height: 2.7em;
+  }
+  .forge .fg-wearer,
+  .forge .fg-bag {
+    gap: 0.42em;
+    padding: 0.57em 0.67em;
+  }
+  .forge .fg-wearer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4em;
+    align-content: center;
+  }
+  .forge .fg-portrait > img {
+    display: none;
+  }
+  .forge .fg-portrait {
+    justify-content: flex-start;
+    padding-inline-start: 0.04em;
+  }
+  .forge .fg-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  .forge .fg-portrait .tags {
+    display: none;
+  }
+  .forge .fg-portrait h3 {
+    font-size: 1.04em;
+  }
+  .forge .fg-bonuses {
+    grid-column: 1/-1;
+  }
+  .forge .fg-equipped {
+    gap: 0.28em;
+  }
+  .forge .fg-socket {
+    width: 2.66em;
+    height: 2.66em;
+  }
+  .forge .fg-bag-list {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .forge .fg-detail {
+    padding: 0.47em 0.7em;
+    margin-top: 0.58em;
+  }
+  .forge .fg-detail .fg-art {
+    width: 2.65em;
+    height: 2.65em;
+  }
+  .forge .fg-combos {
+    margin-top: 0.69em;
+  }
+  .forge .fg-combos .eyebrow {
+    margin-bottom: 0.56em;
+  }
+  .forge .fg-manual {
+    margin-top: 0.74em;
+    padding-top: 0.5em;
+  }
+}
+
+@media (min-width: 566px) and (max-height: 820px) {
+  .forge .fg-heroes {
+    margin-bottom: 0.78em;
+  }
+  .forge .fg-portrait > img {
+    width: 4.37em;
+    height: 4.37em;
+  }
+  .forge .fg-manual {
+    margin-top: 0.64em;
+    padding-top: 0.45em;
+  }
+  .forge .fg-combos {
+    margin-top: 0.78em;
+  }
+  .forge .fg-detail {
+    padding-block: 0.62em;
+  }
+  .forge .fg-match {
+    padding-block: 0.61em;
+    gap: 0.38em;
+  }
+}

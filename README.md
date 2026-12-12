@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Fabelhain · Monster-Arena](https://loggel.github.io/static-pages/fabelhain/)** is a German PvE auto battler. Position and evolve 24 species, forge equipment from six components, and face six bosses that change tactics as their health falls. After 15 campaign waves, take the same team into endless mode. Source, art and tests are in `sources/fabelhain/`.
+
 - **[Urspur · Jagd im Nebeltal](https://loggel.github.io/static-pages/urspur/)** is a first-person dinosaur hunting game. Track seven species in a mountain valley, observe herds through binoculars and visit the [3D viewer](https://loggel.github.io/static-pages/urspur/Urspur-Dinos.html) to inspect their animation rigs. Source and simulation tests live in `sources/urspur/`.
 
 - **[Dam Patrol](https://loggel.github.io/static-pages/dam-patrol/)** is a tower defense game in which the river itself is the enemy. Steer water into the reach of four tower types, push surges upstream and drag whirlpools along the river. Ten waves lead to an endless mode. Source, artwork and simulation tests live in `sources/dam-patrol/`.
@@ -95,6 +97,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- Fabelhain · Monster-Arena: <https://loggel.github.io/static-pages/fabelhain/>
 - Urspur: <https://loggel.github.io/static-pages/urspur/>
 - Dam Patrol: <https://loggel.github.io/static-pages/dam-patrol/>
 - Gallery: <https://loggel.github.io/static-pages/>
