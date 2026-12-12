@@ -66,10 +66,12 @@ const special: Record<'a' | 'b', Record<TowerId, Structure>> = {
   },
 }
 export const variant = (id: TowerId, branch: '' | 'a' | 'b' = '') => (branch ? special[branch][id] : art[id])
-// The standalone HTML supplies short blob URLs. Ordinary web builds keep
-// using the same relative URLs regardless of their deployment directory.
+// Resolve against the game document before putting a URL in a custom
+// property. Otherwise CSS may resolve it relative to the bundled stylesheet
+// in assets/. The portable HTML supplies its own blob URLs.
 const embeddedArt = (globalThis as { __ASCHENSCHWUR_ART__?: Record<string, string> }).__ASCHENSCHWUR_ART__
-export const url = (name: string) => embeddedArt?.[name] ?? './art/' + name + '.webp'
+const artRoot = new URL('./art/', document.baseURI).href
+export const url = (name: string) => embeddedArt?.[name] ?? artRoot + name + '.webp'
 const images = new Map<string, HTMLImageElement>()
 export const texture = (file: string) => {
   let old = images.get(file)

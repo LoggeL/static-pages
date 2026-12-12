@@ -1,7 +1,7 @@
 /* Run after npm run build. All state, including live-site checks, stays
    inside disposable browser contexts. No writes to the site or user profile. */
 import assert from 'node:assert/strict'
-import { chromium, webkit, type Page, type Browser } from 'playwright'
+import { chromium, webkit, firefox, type Page, type Browser } from 'playwright'
 import { preview } from 'vite'
 import { Game } from '../src/sim/game'
 import { blank, SAVE_KEY, type Save } from '../src/save'
@@ -9,7 +9,7 @@ import { planWave } from '../src/sim/waves'
 
 const server = process.env.GAME_URL
   ? null
-  : await preview({ base: './', preview: { host: '127.0.0.1', port: 0, open: false } })
+  : await preview({ appType: 'mpa', base: './', preview: { host: '127.0.0.1', port: 0, open: false } })
 const url = process.env.GAME_URL || server!.resolvedUrls!.local[0]
 const failures: string[] = []
 let page: Page
@@ -28,6 +28,12 @@ async function init(browser: Browser, save: Save, phone = false) {
   page.on('pageerror', err => failures.push(err.message))
   page.on('response', resp => {
     if (resp.status() >= 400) failures.push(resp.status() + ' ' + resp.url())
+    // A cached 304 response may omit its Content-Type. A preview server
+    // returning an HTML fallback for a missing image is still an error.
+    const type = resp.headers()['content-type']
+    if (resp.status() === 200 && /\.webp$/.test(resp.url()) && type && !type.startsWith('image/')) {
+      failures.push('Invalid image content type at ' + resp.url())
+    }
   })
   await page.addInitScript(
     ([key, value]) => {
@@ -42,6 +48,19 @@ async function init(browser: Browser, save: Save, phone = false) {
   await page.waitForSelector('#cards')
   await page.waitForSelector('#loading', { state: 'detached' })
   assert.ok(await page.evaluate(() => !Object.hasOwn(window, '__test')))
+}
+async function background(selector: string) {
+  const ok = await page.locator(selector).evaluate(async el => {
+    const css = getComputedStyle(el, '::before').backgroundImage
+    const src = css.match(/url\([\x22']?([^\x22')]+)['\x22]?\)/)?.[1]
+    if (!src || !(src.startsWith('blob:') || src.startsWith(new URL('./art/', document.baseURI).href)))
+      return false
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    return img.naturalWidth >= 1000
+  })
+  assert.ok(ok, 'Missing artwork in ' + selector)
 }
 const site = async (i: number) => {
   const r = await page.locator('[data-site="' + i + '"]').boundingBox()
@@ -84,6 +103,7 @@ async function placement(browser: Browser, phone = false) {
   await click('forecast')
   await click('foe:pilgrim')
   await click('selectFoe:saint')
+  await background('.painting')
   await click('phase')
   assert.match(await page.locator('.phase').innerText(), /II/)
   await click('close')
@@ -106,6 +126,7 @@ async function placement(browser: Browser, phone = false) {
   await click('end')
   await click('finish')
   await page.waitForSelector('.ending')
+  await background('.loss')
   await click('again')
   assert.equal((await read()).profile.runs, 1)
   await page.close()
@@ -154,6 +175,7 @@ async function equipment(browser: Browser, phone = false) {
   p.slain.bell = 1
   await init(browser, save, phone)
   await click('shrine')
+  await background('.sanctuary')
   await click('buy:might')
   await click('tab:history')
   await click('collection')
@@ -199,7 +221,9 @@ try {
       ? [webkit]
       : process.env.ENGINE === 'chromium'
         ? [chromium]
-        : [chromium, webkit]
+        : process.env.ENGINE === 'firefox'
+          ? [firefox]
+          : [chromium, webkit]
   for (const engine of variants) {
     const browser = await engine.launch({ headless: true })
     try {
