@@ -55,6 +55,13 @@ export const icons = {
       p('M11 24Q11 12 22 15L23 18Q17 17 15 24Z M37 19Q45 10 51 17Q44 15 37 19', '#ffebc0', 'none') +
       disc(14, 28, 2, '#fff0c9'),
   ),
+  lock: svg(
+    p('M16 32V21C16 -1 48 -1 48 21V32', 'none', '#532f18', 12) +
+      p('M16 32V21C16 -1 48 -1 48 21V32', 'none', '#fff1bb', 6) +
+      p('M10 25H54Q58 25 58 30V53Q58 59 52 59H12Q6 59 6 53V30Q6 25 10 25Z', '#ffcd48', '#563219', 4) +
+      disc(32, 40, 6, '#54351e') +
+      p('M32 40V48', 'none', '#54351e', 6),
+  ),
   wave: svg(crest),
   flag: svg(
     p('M15 57L15 9M6 56H24', 'none', '#44271a', 10) +
@@ -108,7 +115,16 @@ export const icons = {
   tick: svg(p('M7 33L24 49L56 14', 'none', '#fff5cd', 10)),
   fork: svg(p('M7 32H23Q36 32 45 13M23 32Q36 32 45 51M32 13H46V26M32 51H46V38', 'none', '#fff6cb', 6)),
 };
+export const second = {
+  mill: [45, 27, 416, 468],
+  cistern: [562, 17, 404, 473],
+  star: [1063, 41, 434, 425],
+  map: [25, 586, 462, 383],
+  compass: [555, 530, 377, 474],
+  hammer: [1047, 527, 451, 478],
+};
 export const atlas = {
+  ...second,
   pump: [34, 3, 452, 484],
   frost: [551, 0, 410, 487],
   boiler: [1078, 0, 410, 488],
@@ -121,7 +137,9 @@ export function sprite(key, c) {
   return (
     '<span class="sprite ' +
     (c || '') +
-    '" style="aspect-ratio:' +
+    '" style="' +
+    (second[key] ? 'background-image:var(--works);' : '') +
+    'aspect-ratio:' +
     w +
     '/' +
     h +

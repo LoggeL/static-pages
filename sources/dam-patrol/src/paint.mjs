@@ -1,5 +1,6 @@
-import { W, H, pads, types, dist, fork, clamp, stats } from './river.mjs';
-import { atlas } from './icons.mjs';
+import { W, H, types, dist, clamp, stats } from './river.mjs';
+import { drawWaterIntel, drawTowerMods, drawCap } from './effects.mjs';
+import { atlas, second } from './icons.mjs';
 const PI = Math.PI,
   TAU = PI * 2,
   sin = Math.sin,
@@ -71,11 +72,12 @@ function round(c, x, y, w, h, r, col) {
   c.fill();
 }
 export class Scene {
-  constructor(canvas, map, sheet) {
+  constructor(canvas, map, sheet, works) {
     this.canvas = canvas;
     this.c = canvas.getContext('2d', { alpha: false });
     this.map = map;
     this.sheet = sheet;
+    this.works = works;
     this.sky = 0;
     this.tm = 0;
     this.effects = [];
@@ -101,7 +103,7 @@ export class Scene {
       s = Math.min(w / a[2], h / a[3]),
       dw = a[2] * s,
       dh = a[3] * s;
-    this.c.drawImage(this.sheet, ...a, x - dw * 0.5, y - dh * 0.5, dw, dh);
+    this.c.drawImage(second[key] ? this.works : this.sheet, ...a, x - dw * 0.5, y - dh * 0.5, dw, dh);
   }
   spray(x, y, count = 9, rgb = '#b7ffff', v = 1) {
     for (let i = 0; i < count; i++) {
@@ -121,13 +123,14 @@ export class Scene {
     const { type, at } = e;
     if (type === 'start') {
       this.lastLeak = 0;
-      this.spray(275, 462, 28);
+      this.spray(at.x + 21, at.y, 28);
       return;
     }
     if (type === 'slap' || type === 'vortex') this.spray(at.x, at.y, 33, '#adffff', 1.45);
     if (type === 'place' || type === 'level' || type === 'sell') this.spray(at.x, at.y, 18, '#ffec6e', 1.1);
     if (
       [
+        'cap',
         'frost',
         'boil',
         'place',
@@ -147,12 +150,14 @@ export class Scene {
         ttl: type === 'boil' ? 1.1 : type === 'frost' ? 0.65 : type === 'reward' ? 2 : 1,
       });
   }
-  ambience(dt) {
+  ambience(dt, g) {
     const c = this.c,
       t = this.sky;
     c.drawImage(this.map, 0, 0, W, H);
     // A thin veil of foam, glints and drifting flecks on the reservoir.
     c.save();
+    c.save();
+    c.translate(g.map.falls[0] - 96, g.map.falls[1] - 321);
     for (let i = 0; i < 22; i++) {
       const k = (i * 0.618 + t * 1.1) % 1;
       const x = 56 + 34 * sin(i * 123) + 54 * k + 8 * sin(k * 5 + i),
@@ -172,9 +177,10 @@ export class Scene {
       c.globalAlpha = (1 - f) * 0.7;
       ring(c, 96, 321, 42 + 92 * f, '#d7ffff', 2.3, 0.36, 0.15 + f, PI * 0.79 - 0.18 * cos(t + i));
     }
+    c.restore();
     for (let i = 0; i < 32; i++) {
       const x = 15 + ((i * 97) % 201) + 6 * sin(1.7 * t + i),
-        y = 375 + ((i * 47) % 224) + 4 * cos(i + t);
+        y = g.mapId === 'canyon' ? 313 + ((i * 47) % 100) : 366 + ((i * 47) % 218) + 4 * cos(i + t);
       c.globalAlpha = 0.35 + 0.26 * sin(t * 2 + i);
       ring(c, x, y, 8 + (i % 17), '#e2ffff', 1.8, 0.22, -0.4, 2.4);
       if (i % 4 === 0) star(c, x, y, 5 + 3 * sin(t * 3 + i), '#fff');
@@ -185,24 +191,33 @@ export class Scene {
       dot(c, (a.x + cos(t * 0.33 + a.d) * 40 + W) % W, a.y + sin(t * 0.6 + a.d) * 18, a.r, '#ffffb3');
     }
     // Monarchs over the grass.
-    for (let i = 0; i < 3; i++) {
-      const x = [436, 893, 1340][i] + sin(t * 0.63 + i) * 35 + cos(t * 1.31 + i) * 14,
-        y = [217, 328, 665][i] + sin(t * 1.25 + i) * 15 + cos(t * 2) * 4;
-      c.globalAlpha = 0.24;
-      dot(c, x + 3, y + 12, 6, '#223723', 0.5);
-      c.globalAlpha = 1;
-      const r = 1 + Math.abs(sin(t * 11 + i)) * 6;
-      for (const a of [-1, 1]) {
-        dot(c, x + a * r * 0.62, y, r, '#462726', 0.58, a * 0.9);
-        dot(c, x + a * r * 0.6, y - 0.5, r * 0.76, i === 1 ? '#87faff' : '#ffaf2b', 0.5, a * 0.9);
+    if (g.mapId !== 'alpine')
+      for (let i = 0; i < 3; i++) {
+        const x = [436, 893, 1340][i] + sin(t * 0.63 + i) * 35 + cos(t * 1.31 + i) * 14,
+          y = [217, 328, 665][i] + sin(t * 1.25 + i) * 15 + cos(t * 2) * 4;
+        c.globalAlpha = 0.24;
+        dot(c, x + 3, y + 12, 6, '#223723', 0.5);
+        c.globalAlpha = 1;
+        const r = 1 + Math.abs(sin(t * 11 + i)) * 6;
+        for (const a of [-1, 1]) {
+          dot(c, x + a * r * 0.62, y, r, '#462726', 0.58, a * 0.9);
+          dot(c, x + a * r * 0.6, y - 0.5, r * 0.76, i === 1 ? '#87faff' : '#ffaf2b', 0.5, a * 0.9);
+        }
       }
-    }
     // Camp chimney smoke.
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6 + t * 0.33) % 1;
-      c.globalAlpha = 0.6 * (1 - a);
-      dot(c, 1635 + sin(a * 5 + t) * 7 + a * 16, 406 - a * 75, 6 + a * 10, '#fbfff5', 0.89);
-    }
+    if (g.map.chimney)
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6 + t * 0.33) % 1;
+        c.globalAlpha = 0.6 * (1 - a);
+        dot(
+          c,
+          g.map.chimney[0] + sin(a * 5 + t) * 7 + a * 16,
+          g.map.chimney[1] - a * 75,
+          6 + a * 10,
+          '#fbfff5',
+          0.89,
+        );
+      }
     c.restore();
   }
   hints(g) {
@@ -406,16 +421,18 @@ export class Scene {
       }
     }
     if (g.leaked > this.lastLeak + 0.07) {
-      if (rand() < dt * 21) this.spray(1450, 454 + rand() * 56 - 28, 4, '#c7ffff', 1.2);
+      if (rand() < dt * 21)
+        this.spray(g.map.dam[0] - 16, g.map.dam[1] + rand() * 56 - 28, 4, '#c7ffff', 1.2);
       if (g.leaked > this.lastLeak + 2) {
         this.flash = 0.7;
         const loss = Math.floor(g.leaked - this.lastLeak);
         this.lastLeak += loss;
-        this.fx({ type: 'leak', at: { x: 1495, y: 389 }, count: loss });
+        this.fx({ type: 'leak', at: { x: g.map.dam[0] + 29, y: g.map.dam[1] - 65 }, count: loss });
       }
     }
     if (g.paths[0].cells[0].h > 0.025) {
       c.save();
+      c.translate(g.map.inlet[0] - 250, g.map.inlet[1] - 461);
       const r = g.paths[0].cells[0].size;
       const surf = c.createLinearGradient(208, 0, 320, 0);
       surf.addColorStop(0, '#1ce6df00');
@@ -449,7 +466,7 @@ export class Scene {
     const c = this.c,
       t = this.sky;
     c.save();
-    c.translate(fork.x, fork.y);
+    c.translate(g.fork.x, g.fork.y);
     dot(c, 1, 7, 48, '#55321a60', 0.91);
     if (hover || this.gate > 0) {
       ring(c, 0, 0, 51 + sin(t * 5) * 2, '#fff6ab', 5, 1);
@@ -541,7 +558,7 @@ export class Scene {
       round(c, 2 - w / 2, 12, w - 4, 18, 8, '#805027');
       for (let i = 0; i < l; i++) star(c, 23 * (i - (l - 1) / 2), 21, 11, '#ffda32', 5);
       if ((k === 'grove' && t.tank > 0.3) || (k === 'boiler' && t.delay > 0.01)) {
-        const f = k === 'grove' ? t.tank / t.store : 1 - t.delay / t.interval;
+        const f = k === 'grove' ? Math.min(1, t.tank / t.store) : 1 - t.delay / t.interval;
         round(c, -34, 36, 68, 9, 4, '#2c221b');
         round(c, -32, 38, 64 * f, 5, 3, k === 'grove' ? '#38fbe6' : '#ffc843');
       }
@@ -641,7 +658,8 @@ export class Scene {
         f = a.age / a.ttl;
       c.save();
       c.globalAlpha = Math.min(1, (1 - f) * 2.4);
-      if (a.type === 'boil') {
+      if (a.type === 'cap') drawCap(c, a, f);
+      else if (a.type === 'boil') {
         if (f < 0.25) line(c, [a.tower.x, a.tower.y - 53, x, y], '#ffdb50', 8);
         ring(c, x, y, 13 + f * 76, '#ffc038', 7 * (1 - f));
         for (let j = 0; j < 12; j++) {
@@ -685,9 +703,11 @@ export class Scene {
     this.flash = Math.max(0, this.flash - delta * 2);
     c.setTransform(this.canvas.width / W, 0, 0, this.canvas.height / H, 0, 0);
     c.lineCap = c.lineJoin = 'round';
-    this.ambience(delta);
+    const pads = g.pads;
+    this.ambience(delta, g);
     this.hints(g);
     this.water(g, dt);
+    drawWaterIntel(c, g, ui, this.sky);
     const show =
       ui.hover >= 0 && ui.tool && types[ui.tool] && !g.towers[ui.hover]
         ? { ...pads[ui.hover], kind: ui.tool, ...stats(ui.tool, 1, g.bonuses) }
@@ -699,12 +719,23 @@ export class Scene {
     this.wheel(g, ui.hover === -2);
     for (const p of pads) {
       const tower = g.towers[p.id];
-      if (tower) this.tower(tower, ui);
-      else if (show?.id === p.id) this.tower(show, ui, true);
+      if (tower) {
+        this.tower(tower, ui);
+        drawTowerMods(c, g, tower, this.sky, ui.focus === p.id || ui.hover === p.id);
+      } else if (show?.id === p.id) this.tower(show, ui, true);
       else this.platform(p, p.id === ui.hover || p.id === ui.site, !!types[ui.tool]);
     }
     if (g.mode === 'running') {
       for (const t of g.towers) if (t) this.siphon(t);
+      for (const v of [g.eddy, g.mirror])
+        if (v) {
+          const scale = v === g.eddy ? 0.55 : 0.75;
+          c.save();
+          c.translate(v.x, v.y);
+          c.scale(scale, scale);
+          this.whirlpool({ ...(v === g.eddy ? v : g.vortex), x: 0, y: 0 });
+          c.restore();
+        }
       if (g.vortex) this.whirlpool(g.vortex);
     }
     this.weather(g);

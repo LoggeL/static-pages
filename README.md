@@ -10,7 +10,7 @@ A growing collection of ambitious static web experiments and interface studies.
 
 - **[Urspur · Jagd im Nebeltal](https://loggel.github.io/static-pages/urspur/)** is a first-person dinosaur hunting game. Track seven species in a mountain valley, observe herds through binoculars and visit the [3D viewer](https://loggel.github.io/static-pages/urspur/Urspur-Dinos.html) to inspect their animation rigs. Source and simulation tests live in `sources/urspur/`.
 
-- **[Dam Patrol](https://loggel.github.io/static-pages/dam-patrol/)** is a tower defense game in which the river itself is the enemy. Steer water into the reach of four tower types, push surges upstream and drag whirlpools along the river. Ten waves lead to an endless mode. Source, artwork and simulation tests live in `sources/dam-patrol/`.
+- **[Dam Patrol](https://loggel.github.io/static-pages/dam-patrol/)** is a tower defense game in which the river itself is the enemy. Defend three rivers across 36 waves. Simulate gate schedules, specialize six tower types and earn stars for permanent upgrades. Each map has expert and endless modes. Sandbox lets you try any wave. Source, artwork and simulation tests live in `sources/dam-patrol/`.
 
 - **[MONDFLUT · Du bist der Mond](https://loggel.github.io/static-pages/mondflut/)**: a German water-physics game in which you play the moon. Your gravity pulls the sea of tiny planets: gather water orbs, sling them, carry rain as a cloud and freeze dams across eight worlds and a sandbox. A 2D MLS-MPM particle fluid with two-way floating bodies, WebGL2 water rendering and synthesised sound, in vanilla JavaScript without a build step. Source: `sources/mondflut/`.
 

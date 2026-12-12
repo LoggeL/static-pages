@@ -1,19 +1,34 @@
 import {
   Flood,
   STEP,
-  pads,
   types,
   W,
   H,
   clamp,
   dist,
-  fork,
   stats,
   drafts,
   perks,
-  price,
-  forecast,
+  maps,
+  snapshot,
+  fromSnapshot,
+  predict,
+  CAMPAIGN_LENGTH,
 } from './river.mjs';
+import {
+  research,
+  award,
+  stars,
+  wins,
+  readProfile,
+  learn,
+  slotKey,
+  mapCost,
+  reachable,
+} from './unlocks.mjs';
+import { openWorkshop } from './workshop.mjs';
+import { openForecast } from './forecast.mjs';
+import { openPaths, openMaps } from './progression.mjs';
 import { Scene } from './paint.mjs';
 import { Sound } from './sound.mjs';
 import { ico, sprite } from './icons.mjs';
@@ -39,7 +54,16 @@ let unit = 1,
   tipOwner = '',
   messageTimer,
   checkpoint = null;
-const saveKey = 'dampatrol-valley-1';
+const legacyKey = 'dampatrol-valley-1',
+  profileKey = 'dampatrol-profile-2',
+  saveKey = (slot) => 'dampatrol-checkpoint-2-' + slot;
+const temporary = new Map(),
+  images = {};
+let tactical = false,
+  earned = 0,
+  regionUnlocked = '',
+  migrated = false;
+let profile;
 let g = new Flood(),
   speed = 1,
   keys = false,
@@ -62,6 +86,7 @@ const show = (n, visible) => {
   if (n.hidden === !!visible) n.hidden = !visible;
 };
 const read = (k) => {
+  if (temporary.has(k)) return temporary.get(k);
   try {
     return localStorage.getItem(k);
   } catch {
@@ -69,42 +94,86 @@ const read = (k) => {
   }
 };
 function store(k, value) {
+  temporary.set(k, value);
   try {
     if (value == null) localStorage.removeItem(k);
     else localStorage.setItem(k, value);
   } catch {}
 }
+function persist() {
+  store(profileKey, JSON.stringify(profile));
+}
+// The archive captures the start of the building phase before any purchases.
+// Replays get a throwaway checkpoint and can only pay an unclaimed bonus star.
+const archiveKey = (slot, wave) => 'dampatrol-replay-2-' + slot + '-' + wave;
+function archiveWave() {
+  if (g.mode !== 'build' || g.practice || g.replay || g.wave > CAMPAIGN_LENGTH) return;
+  const key = archiveKey(slotKey(g), g.wave);
+  if (!read(key)) store(key, JSON.stringify({ ...snapshot(g), last: undefined }));
+}
+function archiveFor(slot, wave) {
+  if (wave > CAMPAIGN_LENGTH || wave < 1 || !(profile.records[slot]?.best >= wave)) return;
+  try {
+    const r = JSON.parse(read(archiveKey(slot, wave)));
+    if (r?.wave === wave && r.hp > 0 && slotKey(r) === slot && Array.isArray(r.towers)) return r;
+    if (wave === 1) return snapshot(new Flood(...slot.split(':')));
+  } catch {}
+}
 function save() {
-  if (g.mode !== 'build') return;
-  const rec = {
-    wave: g.wave,
-    coins: g.coins,
-    hp: g.hp,
-    route: g.route,
-    saved: g.saved,
-    perfect: g.perfect,
-    bonuses: g.bonuses,
-    towers: g.towers
-      .filter(Boolean)
-      .map(({ id, kind, level, spent, total }) => ({ id, kind, level, spent, total })),
-  };
-  checkpoint = JSON.stringify(rec);
-  store(saveKey, checkpoint);
+  if (!['build', 'perk', 'won'].includes(g.mode)) return;
+  checkpoint = JSON.stringify(snapshot(g));
+  if (!g.practice && !g.replay) {
+    archiveWave();
+    profile.current = slotKey(g);
+    persist();
+    store(saveKey(profile.current), checkpoint);
+  }
+}
+function checkpointFor(slot) {
+  try {
+    const r = JSON.parse(read(saveKey(slot)));
+    if (
+      !r ||
+      r.practice ||
+      r.replay ||
+      !Number.isInteger(r.wave) ||
+      r.wave < 1 ||
+      r.hp <= 0 ||
+      slotKey(r) !== slot ||
+      !Array.isArray(r.towers)
+    )
+      return;
+    return r;
+  } catch {}
+}
+function load(slot) {
+  const [id, difficulty] = slot.split(':');
+  const r = checkpointFor(slot);
+  if (r)
+    try {
+      g = fromSnapshot(r, profile.skills);
+      autoSave = true;
+      checkpoint = JSON.stringify(r);
+      return;
+    } catch {}
+  g = new Flood(id, difficulty, profile.skills);
+  autoSave = false;
 }
 function restore() {
-  try {
-    const rec = JSON.parse(checkpoint || read(saveKey));
-    if (!rec || rec.wave < 1 || rec.hp <= 0) return;
-    const n = new Flood();
-    for (const key of ['wave', 'coins', 'hp', 'route', 'saved', 'perfect', 'bonuses']) n[key] = rec[key];
-    n.f = forecast(n.wave);
-    for (const a of rec.towers) {
-      const t = n.tower(a.id, a.kind, a.level, a.spent);
-      t.total = a.total;
-    }
-    g = n;
-    autoSave = true;
-  } catch {}
+  profile = readProfile(read(profileKey));
+  if (!read(profileKey) && read(legacyKey))
+    try {
+      const rec = JSON.parse(read(legacyKey));
+      if (rec?.wave >= 1 && rec.hp > 0 && Array.isArray(rec.towers)) {
+        const n = fromSnapshot(rec);
+        profile.records[slotKey(n)] = { best: n.wave - 1, perfect: 0, objectives: 0 };
+        store(saveKey(slotKey(n)), JSON.stringify(snapshot(n)));
+        migrated = true;
+      }
+    } catch {}
+  persist();
+  load(profile.current);
+  archiveWave();
 }
 const click = (el, fn) => {
   el.addEventListener('click', (ev) => {
@@ -116,12 +185,53 @@ const click = (el, fn) => {
   });
 };
 const hotTag = (k) => '<span class="keycap">' + k + '</span>';
+function paintSpots() {
+  $('spots').replaceChildren();
+  for (const p of [...g.pads, { ...g.fork, id: -2 }]) {
+    const btn = document.createElement('button');
+    btn.className = 'spot';
+    btn.id = 'spot' + p.id;
+    btn.style.cssText =
+      'left:' +
+      (p.x * 100) / W +
+      '%;top:' +
+      (p.y * 100) / H +
+      '%;width:' +
+      (p.id < 0 ? 6.6 : 7.3) +
+      '%;height:' +
+      (p.id < 0 ? 11 : 9) +
+      '%';
+    btn.addEventListener('click', (e) => {
+      if (!e.detail && !room) field(p.x, p.y);
+    });
+    btn.addEventListener('focus', () => {
+      if (keys) ui.hover = p.id;
+    });
+    btn.addEventListener('blur', () => {
+      if (keys) ui.hover = -1;
+    });
+    $('spots').append(btn);
+  }
+}
 function setup() {
   $('brand').insertAdjacentHTML('afterbegin', sprite('beaver'));
   $('forecast').insertAdjacentHTML('afterbegin', ico('wave'));
   $('money').insertAdjacentHTML('afterbegin', ico('coin'));
   $('health').insertAdjacentHTML('afterbegin', ico('heart'));
   $('pause').innerHTML = ico('pause');
+  $('maps').innerHTML = sprite('map') + 'Maps';
+  $('paths').innerHTML = sprite('star') + '<span>Paths <b id="balance"></b></span>';
+  click($('paths'), () => showRoom('paths'));
+  click($('maps'), () => showRoom('maps'));
+  click($('brief'), () => showRoom('forecast'));
+  hoverTip($('maps'), () => [g.map.name, g.map.note, 'Maps, expert mode & sandbox · R']);
+  hoverTip($('paths'), () => [
+    'Unlock paths',
+    g.practice
+      ? 'All research is active in the sandbox.'
+      : 'Spend stars on permanent upgrades for every region.',
+    profile.skills.length + ' / 12 unlocked · U',
+  ]);
   for (const [i, k] of kinds.entries()) {
     const data = types[k];
     $('cards').insertAdjacentHTML(
@@ -170,6 +280,16 @@ function setup() {
       if (e.pointerType === 'touch' || drag || room) return;
       if (types[k]) {
         const s = stats(k, 1, g.bonuses);
+        if (!g.available(k)) {
+          tooltip(
+            el,
+            research[k].name,
+            research[k].desc,
+            'Unlock in Paths for ' + research[k].cost + ' stars',
+            k,
+          );
+          return;
+        }
         if (ui.site >= 0 && g.coins >= types[k].cost) {
           ghost = ui.tool;
           ui.tool = k;
@@ -202,38 +322,18 @@ function setup() {
       hideTip(k);
     });
   }
-  for (const p of [...pads, { ...fork, id: -2 }]) {
-    const btn = document.createElement('button');
-    btn.className = 'spot';
-    btn.id = 'spot' + p.id;
-    btn.style.cssText =
-      'left:' +
-      (p.x * 100) / W +
-      '%;top:' +
-      (p.y * 100) / H +
-      '%;width:' +
-      (p.id < 0 ? 6.6 : 7.3) +
-      '%;height:' +
-      (p.id < 0 ? 11 : 9) +
-      '%';
-    btn.addEventListener('click', (e) => {
-      if (!e.detail && !room) field(p.x, p.y);
-    });
-    btn.addEventListener('focus', () => {
-      if (keys) ui.hover = p.id;
-    });
-    btn.addEventListener('blur', () => {
-      if (keys) ui.hover = -1;
-    });
-    $('spots').append(btn);
-  }
+  paintSpots();
   click($('forecast'), () => showRoom('forecast'));
   click($('pause'), () => showRoom('pause'));
   click($('speed'), changeSpeed);
   click($('start'), startAction);
   click($('guide'), () => showRoom('guide'));
   click($('sound'), toggleSound);
-  hoverTip($('forecast'), () => [g.f.name, g.f.hint, Math.round(g.f.volume) + ' water • View forecast']);
+  hoverTip($('forecast'), () => [
+    g.f.name,
+    g.f.hint,
+    Math.round(g.f.volume) + ' water · Plan gate turns · G',
+  ]);
   hoverTip($('health'), () => [
     'Final dam',
     'Each unit of water that reaches the dam costs one point of integrity.',
@@ -247,7 +347,11 @@ function setup() {
   hoverTip($('speed'), () => ['Game speed', 'Cycle through 1×, 2× and 3×.', 'F']);
   hoverTip($('start'), () =>
     g.mode === 'running'
-      ? ['Pause', 'Take a break and review your defenses.', 'Space']
+      ? [
+          tactical ? 'Resume' : 'Tactical pause',
+          'Freeze the river to build, turn the gate or aim a power.',
+          'Space',
+        ]
       : ['Wave ' + g.wave + ' · ' + g.f.name, g.f.hint, Math.round(g.f.volume) + ' water • Space to start'],
   );
   window.addEventListener('resize', layout);
@@ -269,7 +373,10 @@ function setup() {
     keys = false;
     audio.enable();
     hideTip();
-    if (!room && !panel.hidden && !panel.contains(e.target) && !stage.contains(e.target)) ui.focus = -1;
+    if (!room && !panel.hidden && !panel.contains(e.target) && !stage.contains(e.target)) {
+      ui.focus = -1;
+      panel.hidden = true;
+    }
   });
   app.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -374,7 +481,37 @@ function cancel() {
 function update() {
   const running = g.mode === 'running';
   txt('num', g.wave);
-  txt('max', g.wave > 10 ? ' ∞' : ' / 10');
+  txt('max', g.wave > CAMPAIGN_LENGTH ? ' ∞' : ' / ' + CAMPAIGN_LENGTH);
+  const balance = stars(profile);
+  txt('balance', g.practice ? '∞' : balance);
+  $('paths').classList.toggle(
+    'canbuy',
+    !g.practice &&
+      Object.values(research).some((n) => !g.has(n.id) && n.cost <= balance && reachable(profile, n)),
+  );
+  const done = g.wave <= CAMPAIGN_LENGTH && profile.records[slotKey(g)]?.objectives & (1 << (g.wave - 1));
+  const passed = running && g.challenge.pass(g);
+  const pending = g.plan.length - (running ? g.nextTurn : 0);
+  const label = g.practice
+    ? 'Sandbox'
+    : g.replay
+      ? 'Replay'
+      : g.wave > CAMPAIGN_LENGTH
+        ? 'Endless'
+        : g.difficulty === 'expert'
+          ? 'Expert'
+          : '';
+  contents(
+    $('brief'),
+    (label ? '<em>' + label + '</em>' : '') +
+      (g.wave > CAMPAIGN_LENGTH
+        ? g.f.name
+        : (done && !g.practice ? ico('tick') : sprite('star')) + g.challenge.desc) +
+      (pending > 0 ? '<em>' + ico('fork') + pending + '</em>' : ''),
+  );
+  show($('brief'), ui.focus < 0);
+  $('brief').classList.toggle('pass', !!(passed || (done && !g.practice)));
+
   txt('gold', g.coins);
   const bar = $('heartbar');
   const hp = Math.max(g.hp > 0 ? 1 : 0, Math.round(g.hp));
@@ -386,14 +523,31 @@ function update() {
   txt('speed', speed + '×');
   contents($('sound'), ico(audio.muted ? 'mute' : 'sound'));
   $('sound').title = audio.muted ? 'Enable sound (M)' : 'Mute (M)';
-  contents($('start'), ico(running ? 'pause' : 'play') + (running ? 'Pause' : 'Start wave'));
-  $('start').className = running ? 'blue running' : 'lime';
-  for (const [i, k] of [...kinds, ...powers].entries()) {
+  contents(
+    $('start'),
+    ico(running && !tactical ? 'pause' : 'play') +
+      (running ? (tactical ? 'Resume' : 'Tactics') : 'Start wave'),
+  );
+  $('start').className = running && !tactical ? 'blue running' : 'lime';
+  for (const k of [...kinds, ...powers]) {
     const el = $(k);
     el.classList.toggle('chosen', ui.tool === k);
     el.setAttribute('aria-pressed', String(ui.tool === k));
-    if (i < 4) el.classList.toggle('poor', g.coins < types[k].cost);
-    else {
+    if (types[k]) {
+      const locked = !g.available(k);
+      el.classList.toggle('poor', !locked && g.coins < types[k].cost);
+      el.classList.toggle('locked', locked);
+      el.setAttribute(
+        'aria-label',
+        locked
+          ? 'Unlock ' + research[k].name + ' for ' + research[k].cost + ' stars'
+          : 'Build ' + types[k].name + ' for ' + types[k].cost + ' coins',
+      );
+      contents(
+        el.querySelector('.price'),
+        locked ? ico('lock') + research[k].cost + sprite('star') : ico('coin') + types[k].cost,
+      );
+    } else {
       const cd = k === 'slap' ? g.slapCool : g.cool;
       const box = el.querySelector('.cooltext');
       show(box, running && cd > 0);
@@ -407,28 +561,28 @@ function update() {
   else if (types[ui.tool]) msg = 'Pick a <strong>+</strong> for your ' + types[ui.tool].name;
   else if (ui.tool === 'slap') msg = 'Tap the flood to push it back';
   else if (ui.tool === 'vortex') msg = 'Drag along the river to drain it';
+  else if (tactical) msg = 'Time frozen · build, aim or turn the gate';
   else if (running)
     msg = g.vortex
       ? 'Drag the whirlpool to steer it'
-      : Math.round(g.removed) + ' / ' + Math.round(g.f.volume) + ' stopped';
+      : (g.f.hazardName && (g.f.hazard || g.f.rain) ? '<strong>' + g.f.hazardName + '</strong> · ' : '') +
+        Math.round(g.removed) +
+        ' / ' +
+        Math.round(g.f.volume) +
+        ' stopped';
   else if (!g.towers.some(Boolean)) msg = 'Pick a tower, then a <strong>+</strong> pad';
   else if (g.wave === 1)
     msg =
       g.towers.filter(Boolean).length === 1
-        ? 'Cover both forks or turn the gate'
+        ? 'Tap your tower to pick its upgrade path'
         : 'Press <strong>Start wave</strong> when ready';
+  else if (g.wave === 2 && !g.towers.some((t) => t?.level > 1)) msg = 'Tap a tower to compare its upgrades';
   else msg = '<strong>' + g.f.name + '</strong> · ' + Math.round(g.f.volume) + ' water';
   contents(hint, msg);
   show(hint, !room && tip.hidden && ui.focus < 0);
   show(panel, ui.focus >= 0 && !room);
-  if (ui.focus >= 0 && g.towers[ui.focus]) {
-    const tt = g.towers[ui.focus],
-      buy = $('improve');
-    if (buy) buy.classList.toggle('poor', g.coins < price(tt.kind, tt.level));
-    if ($('stat') && tt.kind !== 'frost') txt('stat', Math.floor(tt.total) + ' water stopped');
-  }
   if (!running || lastWave !== g.wave) {
-    for (const p of pads) {
+    for (const p of g.pads) {
       const el = $('spot' + p.id),
         t = g.towers[p.id];
       el.setAttribute(
@@ -452,85 +606,45 @@ function failure(msg) {
   message(msg, 1700);
 }
 function turn() {
-  g.route = (g.route + 1) % 3;
-  audio.play('gate');
-  scene.gate = 0.65;
-  scene.fx({ type: 'gate', at: fork, label: routes[g.route] });
+  g.setRoute((g.route + 1) % 3);
+  events();
   save();
   update();
 }
+let positionPanel = () => {};
 function openTower(id) {
   ui.site = -1;
   ui.tool = null;
   ui.focus = id;
   panel.hidden = false;
-  const t = g.towers[id],
-    type = types[t.kind],
-    lvl = t.level;
-  const next = lvl < 3 ? stats(t.kind, lvl + 1, g.bonuses) : null;
-  panel.innerHTML =
-    '<button class="wood roundbtn dismiss" id="dismiss" aria-label="Close">' +
-    ico('close') +
-    '</button>' +
-    '<h3>' +
-    type.name +
-    ' · Lv. ' +
-    lvl +
-    '</h3><p>' +
-    type.text +
-    '</p>' +
-    '<div class="gain">' +
-    t.readout +
-    (next ? ' → ' + next.readout : ' · Max') +
-    '</div>' +
-    '<div id="stat">' +
-    (t.kind === 'frost' ? 'Cold slows every stream in range' : Math.floor(t.total) + ' water stopped') +
-    '</div>' +
-    '<div class="row">' +
-    (next
-      ? '<button id="improve" class="btn lime">Upgrade ' + ico('coin') + price(t.kind, lvl) + '</button>'
-      : '') +
-    '<button id="sell" class="btn red">Sell ' +
-    ico('coin') +
-    Math.floor(t.spent * 0.8) +
-    '</button></div>';
-  click($('dismiss'), cancel);
-  if (next)
-    click($('improve'), () => {
-      if (!g.upgrade(id)) {
-        failure('Need ' + (price(t.kind, t.level) - g.coins) + ' more coins');
-        return;
+  positionPanel = openWorkshop({
+    panel,
+    g,
+    id,
+    unit,
+    stage,
+    onUpgrade(spec) {
+      if (g.upgrade(id, spec)) {
+        events();
+        save();
+        openTower(id);
       }
-      events();
+    },
+    onPriority(value) {
+      g.prioritize(id, value);
+      audio.play('tap');
       save();
       openTower(id);
-    });
-  click($('sell'), () => {
-    g.sell(id);
-    events();
-    cancel();
-    save();
+    },
+    onClose: cancel,
+    onSell() {
+      g.sell(id);
+      events();
+      cancel();
+      save();
+    },
   });
-  positionPanel();
   update();
-}
-function positionPanel() {
-  const t = g.towers[ui.focus];
-  if (!t) return;
-  const rect = stage.getBoundingClientRect(),
-    z = mapW / W;
-  const x = rect.x + t.x * z,
-    y = rect.y + t.y * z,
-    w = panel.offsetWidth,
-    h = panel.offsetHeight;
-  let left = x < innerWidth * 0.5 ? x + 87 * z : x - 87 * z - w,
-    top = y - 50 * z - h / 2;
-  if (left + w > innerWidth || left < 0) {
-    left = x - w / 2;
-    top = y > innerHeight * 0.48 ? y - h - 93 * z : y + 53 * z;
-  }
-  panel.style.left = clamp(left, 5, innerWidth - w - 5) + 'px';
-  panel.style.top = clamp(top, 5, innerHeight - h - 12) + 'px';
 }
 function tryBuild(id, k) {
   if (g.coins < types[k].cost) {
@@ -549,6 +663,10 @@ function chooseTool(k) {
   ui.focus = -1;
   if (ui.tool === k) {
     cancel();
+    return;
+  }
+  if (types[k] && !g.available(k)) {
+    showRoom('paths', '', k);
     return;
   }
   if (types[k]) {
@@ -581,10 +699,10 @@ function mapPt(e) {
   return { x: ((e.clientX - b.left) * W) / b.width, y: ((e.clientY - b.top) * H) / b.height };
 }
 function hit(x, y) {
-  if (dist({ x, y }, fork) < 53) return -2;
+  if (dist({ x, y }, g.fork) < 53) return -2;
   let best = -1,
     min = 1;
-  for (const p of pads) {
+  for (const p of g.pads) {
     const built = !!g.towers[p.id],
       dy = y - p.y + (built ? 41 : 0);
     const d = ((x - p.x) / (built ? 80 : 70)) ** 2 + (dy / (built ? 80 : 54)) ** 2;
@@ -724,6 +842,7 @@ function closeRoom() {
   stage.inert = false;
 }
 function begin() {
+  tactical = false;
   closeRoom();
   cancel();
   save();
@@ -736,28 +855,86 @@ function begin() {
 }
 function startAction() {
   if (g.mode === 'running') {
-    showRoom('pause');
+    cancel();
+    tactical = !tactical;
+    audio.play('tap');
+    budget = 0;
+    update();
     return;
   }
   if (g.mode !== 'build') return;
-  if (!g.towers.some((t) => t && t.kind !== 'frost')) {
+  if (!g.towers.some((t) => t && t.kind !== 'frost' && t.kind !== 'mill')) {
     showRoom('warning');
     return;
   }
   begin();
 }
-function again() {
-  g = new Flood();
+function activate() {
+  tactical = false;
   speed = 1;
+  budget = 0;
+  lastWave = 0;
+  earned = 0;
+  regionUnlocked = '';
   scene.effects = [];
   scene.drops = [];
-  scene.flash = 0;
-  scene.lastLeak = 0;
-  checkpoint = null;
-  store(saveKey, null);
-  lastWave = 0;
+  scene.flash = scene.lastLeak = 0;
+  scene.map = images[g.mapId];
+  app.style.setProperty('--art', 'var(--' + g.mapId + ')');
+  paintSpots();
   closeRoom();
   cancel();
+  save();
+  if (g.mode === 'perk' || g.mode === 'won') showRoom(g.mode);
+}
+function replay(slot, wave) {
+  const archive = archiveFor(slot, wave);
+  if (!archive) return;
+  g = fromSnapshot(archive, profile.skills);
+  g.replay = true;
+  activate();
+  message('Replay · ' + g.map.name + ' · Wave ' + g.wave);
+}
+function returnToRun() {
+  load(profile.current);
+  activate();
+  message(g.map.name + ' · Back to wave ' + g.wave);
+}
+function again() {
+  if (g.replay) {
+    replay(slotKey(g), g.wave);
+    return;
+  }
+  const { mapId, difficulty, practice } = g;
+  g = new Flood(mapId, difficulty, practice ? Object.keys(research) : profile.skills, practice);
+  activate();
+}
+function travel(mapId, mode, wave) {
+  const sandbox = mode === 'sandbox';
+  if (!sandbox && wins(profile) < mapCost[mapId]) return;
+  if (sandbox) {
+    g = new Flood(mapId, 'normal', Object.keys(research), true);
+    g.wave = wave;
+    g.refresh();
+  } else load(mapId + ':' + mode);
+  activate();
+  message(
+    g.map.name +
+      ' · ' +
+      (sandbox ? 'Sandbox' : mode === 'expert' ? 'Expert' : 'Campaign') +
+      ' · Wave ' +
+      g.wave,
+  );
+}
+function retry() {
+  g = fromSnapshot(JSON.parse(checkpoint), g.practice ? Object.keys(research) : profile.skills);
+  activate();
+}
+function rewardLine() {
+  return (
+    (earned ? ' · +' + earned + (earned === 1 ? ' star' : ' stars') : '') +
+    (regionUnlocked ? '<br>' + regionUnlocked + ' unlocked!' : '')
+  );
 }
 const btn = (id, label, style = 'lime') =>
   '<button id="dialog-' + id + '" class="btn ' + style + '">' + label + '</button>';
@@ -770,7 +947,7 @@ const guideItem = (key, label, copy) =>
   copy +
   '</span></div>';
 const title = (s) => '<h2 id="modalTitle">' + s + '</h2>';
-function showRoom(name, back = '') {
+function showRoom(name, back = '', focus = '') {
   const previous = room;
   cancel();
   room = name;
@@ -781,7 +958,65 @@ function showRoom(name, back = '') {
   $('dock').inert = true;
   stage.inert = true;
   const resume = () => (back ? showRoom(back) : closeRoom());
-  const canClose = ['pause', 'forecast', 'warning', 'guide', 'reset'].includes(name);
+  dialog.className = 'panel';
+  dialog.scrollTop = 0;
+  if (name === 'forecast' || name === 'paths' || name === 'maps') {
+    if (name === 'forecast')
+      openForecast({
+        dialog,
+        g,
+        predict: (route, plan) => predict(g, route, plan),
+        onApply: (route, plan) => {
+          g.route = route;
+          g.plan = plan;
+          save();
+          closeRoom();
+          message(
+            routes[g.route] +
+              (plan.length ? ' · ' + plan.length + ' timed turn' + (plan.length === 1 ? '' : 's') : ''),
+          );
+        },
+        onClose: resume,
+      });
+    if (name === 'paths')
+      openPaths({
+        dialog,
+        g,
+        profile,
+        focus,
+        onClose: resume,
+        onLearn: (id) => {
+          if (!g.practice && g.mode === 'build' && learn(profile, id)) {
+            g.skills = [...profile.skills];
+            persist();
+            save();
+            audio.play('level');
+            update();
+            return true;
+          }
+          return false;
+        },
+      });
+    if (name === 'maps')
+      openMaps({
+        dialog,
+        g,
+        profile,
+        onClose: resume,
+        checkpointFor,
+        archiveFor,
+        onTravel: travel,
+        onReplay: replay,
+      });
+    if (keys)
+      dialog
+        .querySelector('button[aria-pressed=true], button:not([disabled])')
+        ?.focus({ preventScroll: true });
+    audio.play('tap');
+    update();
+    return;
+  }
+  const canClose = ['pause', 'warning', 'guide', 'reset'].includes(name);
   const dismiss = canClose
     ? '<button aria-label="Close dialog" id="dialog-close" class="wood roundbtn dismiss">' +
       ico('close') +
@@ -792,7 +1027,7 @@ function showRoom(name, back = '') {
   if (name === 'pause') {
     s =
       sprite('beaver', 'mascot') +
-      title('Paused') +
+      title(g.map.name) +
       '<p>Wave ' +
       g.wave +
       ' · ' +
@@ -800,21 +1035,34 @@ function showRoom(name, back = '') {
       '<br>' +
       Math.max(1, Math.round(g.hp)) +
       ' dam points left</p>' +
+      (g.bonuses.length
+        ? '<p class="whisper">' + g.bonuses.map((k) => perks[k].name).join(' · ') + '</p>'
+        : '') +
       btn('resume', 'Resume', 'lime big') +
+      (g.replay || g.practice
+        ? '<div class="row">' + btn('return', 'Back to campaign', 'blue') + '</div>'
+        : '') +
       '<div class="row">' +
       btn('help', 'How to play', 'wood') +
+      (g.mode === 'running' ? btn('retry', 'Retry wave', 'blue') : '') +
       btn('restart', 'Restart', 'red') +
       '</div>';
     handlers = {
       ...handlers,
       resume: closeRoom,
+      retry,
+      return: returnToRun,
       help: () => showRoom('guide', 'pause'),
       restart: () => showRoom('reset', 'pause'),
     };
   } else if (name === 'reset') {
     s =
       title('Start over?') +
-      '<p>This clears your towers and returns you to wave one.</p><div class="row">' +
+      '<p>' +
+      (g.replay
+        ? 'Rebuild this replay from its starting layout. Your campaign stays saved.'
+        : 'Restart this run at wave one. You keep your stars, unlocked paths and other maps.') +
+      '</p><div class="row">' +
       btn('back', 'Keep playing', 'wood') +
       btn('restart', 'Restart', 'red') +
       '</div>';
@@ -822,67 +1070,56 @@ function showRoom(name, back = '') {
   } else if (name === 'guide') {
     s =
       title('How to play') +
-      '<p>Stop the flood before it reaches the wooden dam on the right. Every unit that slips through costs one dam point. Survive ten waves to win.</p>' +
+      '<p>Keep water away from the dam on the right for 12 waves. Every unit that slips through costs one dam point.</p>' +
       '<div class="guideList">' +
       guideItem(
         'pump',
         'Build on a + pad',
-        'Choose a tower, then a pad. Click a built tower to upgrade or sell it.',
+        'Tap a tower for two upgrade paths. Pick a branch at level 2, then master its special ability at level 3.',
       ) +
       guideItem(
         'fork',
-        'Turn the gate',
-        'Click the teal fork to split the flow or divert it to one branch.',
+        'Plan a diversion',
+        'Use Plan to schedule two gate turns and compare routes. Check Last wave to spot idle towers. Springs bypass the gate.',
       ) +
       guideItem(
         'slap',
         'Tail slap',
-        'Click moving water to knock it upstream. Your tail recovers in seconds.',
+        'Tap water to push it upstream. Try a slap over a Rime tower with Shatter to break up a crest.',
       ) +
       guideItem(
         'vortex',
         'Whirlpool',
-        'Choose the spiral, then click the river. Drag the whirlpool to keep draining.',
+        'Drop the spiral on a crest, then drag it along the river to keep draining. Tactics freezes time while you aim.',
       ) +
       guideItem(
         'frost',
         'Hold and boil',
-        'Frost slows water. Add a boiler to vaporize the pool in powerful bursts.',
+        'Frost and willow roots slow a crest for a boiler. Orange triangles warn of weather penalties.',
+      ) +
+      guideItem(
+        'mill',
+        'Power the riverbank',
+        'A working mill boosts towers in reach. Look for gold bolts. A pump can also empty a nearby cistern.',
       ) +
       guideItem(
         'grove',
-        'Grow your budget',
-        'Groves turn water into coins. No leaks earns a bonus after each wave.',
+        'Mix your towers',
+        'Groves earn coins. After two groves or two pumps, each extra one adds half its usual output, shared across that type.',
       ) +
-      '</div><div class="whisper">1 to 4 build · W gate · Q slap · E whirlpool · F speed · M sound · Space start or pause</div><div class="row">' +
+      guideItem(
+        'coin',
+        'Unlock paths',
+        'Earn stars for first clears and bonus goals. Replay missed goals in Maps. Spend stars in Paths for permanent upgrades.',
+      ) +
+      '</div><div class="whisper">1 to 6 build · W gate · Q slap · E whirlpool · F speed · Space start or freeze<br>G plan · U paths · R maps · M sound · P pause · H guide</div><div class="row">' +
       btn('back', 'Got it') +
       '</div>';
     handlers.back = resume;
-  } else if (name === 'forecast') {
-    const f = g.f;
-    s =
-      title(f.name) +
-      '<div class="lead">Wave ' +
-      g.wave +
-      ' · ' +
-      Math.round(f.volume) +
-      ' water</div><p>' +
-      f.hint +
-      '</p><div class="whisper">' +
-      Math.ceil(f.duration) +
-      ' seconds of inflow · ' +
-      (f.rain ? 'Rain on both forks' : 'Clear skies') +
-      '<br>Gate set to ' +
-      routes[g.route].toLowerCase() +
-      '</div>';
-    if (g.bonuses.length)
-      s += '<p>Perks in play<br><b>' + g.bonuses.map((k) => perks[k].name).join(' · ') + '</b></p>';
-    s += '<div class="row">' + btn('ok', g.mode === 'running' ? 'Resume' : 'Back to building') + '</div>';
-    handlers.ok = closeRoom;
   } else if (name === 'warning') {
     s =
       title('No drains yet') +
-      '<p>Build a pump, boiler or grove on a + pad to remove water. Frost slows the flood, but it can’t drain it.</p><div class="row">' +
+      '<p>Try a pump and a grove near the forks. A lone mill or frost tower lets the water through.</p><div class="row">' +
       btn('back', 'Build first') +
       btn('go', 'Start anyway', 'wood') +
       '</div>';
@@ -895,7 +1132,9 @@ function showRoom(name, back = '') {
       g.wave +
       ' cleared · ' +
       g.last.reward +
-      ' coins earned<br>Choose a bonus for the rest of the run.</p><div class="draft">';
+      ' coins earned' +
+      rewardLine() +
+      '<br>Choose a bonus for the rest of the run.</p><div class="draft">';
     for (const key of drafts[g.wave / 3 - 1]) {
       const p = perks[key];
       s +=
@@ -917,6 +1156,39 @@ function showRoom(name, back = '') {
       };
     }
     s += '</div>';
+  } else if (name === 'replayed' || (name === 'lost' && g.replay)) {
+    const failed = name === 'lost';
+    s =
+      (failed ? ico('wave', 'mascot') : sprite('star', 'mascot')) +
+      title(
+        failed
+          ? 'Dam breached'
+          : earned
+            ? 'Bonus star earned!'
+            : g.last.goal
+              ? 'Goal complete!'
+              : 'Wave held',
+      ) +
+      '<p class="lead">' +
+      g.challenge.name +
+      ' · Replay ' +
+      g.wave +
+      '</p><p>' +
+      g.challenge.desc +
+      '<br>' +
+      (failed
+        ? 'Try a different route.'
+        : g.last.goal
+          ? earned
+            ? 'You earned a new star.'
+            : 'You already have this star.'
+          : 'You missed this goal.') +
+      '<br>Your campaign is saved.</p><div class="row">' +
+      btn('return', 'Back to campaign') +
+      btn('rebuild', 'Try again', 'wood') +
+      '</div>';
+    handlers.return = returnToRun;
+    handlers.rebuild = again;
   } else if (name === 'won' || name === 'lost') {
     const won = name === 'won',
       reached = g.wave;
@@ -925,8 +1197,8 @@ function showRoom(name, back = '') {
       title(won ? 'The dam stands!' : 'Dam breached') +
       '<p class="lead">' +
       (won
-        ? 'All 10 waves survived'
-        : (reached > 10 ? 'Overtime · ' : '') + 'Wave ' + reached + ' · ' + g.f.name) +
+        ? 'All 12 waves survived' + rewardLine()
+        : (reached > CAMPAIGN_LENGTH ? 'Overtime · ' : '') + 'Wave ' + reached + ' · ' + g.f.name) +
       '</p><p>' +
       Math.round(g.saved + (won ? 0 : g.removed)) +
       ' water stopped · ' +
@@ -937,6 +1209,10 @@ function showRoom(name, back = '') {
         ? btn('overtime', 'Keep going') + btn('restart', 'New game', 'wood')
         : btn('retry', 'Retry wave') + btn('restart', 'New game', 'wood')) +
       '</div>';
+    if (g.practice) {
+      s += '<div class="row">' + btn('return', 'Back to campaign', 'blue') + '</div>';
+      handlers.return = returnToRun;
+    }
     handlers.restart = again;
     handlers.overtime = () => {
       g.next();
@@ -944,15 +1220,7 @@ function showRoom(name, back = '') {
       closeRoom();
       message('Endless mode · Survive as long as you can');
     };
-    handlers.retry = () => {
-      g = new Flood();
-      restore();
-      scene.effects = [];
-      scene.drops = [];
-      scene.flash = 0;
-      closeRoom();
-      cancel();
-    };
+    handlers.retry = retry;
   }
   dialog.classList.toggle('wide', name === 'perk' || name === 'guide');
   dialog.innerHTML = dismiss + s;
@@ -964,6 +1232,7 @@ function showRoom(name, back = '') {
 }
 function keyboard(e) {
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.target?.matches('input,select') && e.key !== 'Escape') return;
   const key = e.key.toLowerCase();
   keys = true;
   if (e.key === 'Tab') return;
@@ -995,29 +1264,38 @@ function keyboard(e) {
   else if (key === 'q') chooseTool('slap');
   else if (key === 'e') chooseTool('vortex');
   else if (key === '?' || key === 'h') showRoom('guide');
-  else if (['1', '2', '3', '4'].includes(key)) chooseTool(kinds[Number(key) - 1]);
+  else if (key === 'u') showRoom('paths');
+  else if (key === 'r') showRoom('maps');
+  else if (key === 'g') showRoom('forecast');
+  else if (['1', '2', '3', '4', '5', '6'].includes(key)) chooseTool(kinds[Number(key) - 1]);
 }
 function events() {
   for (const e of g.events.splice(0)) {
     scene.fx(e);
     audio.play(e.type);
     if (e.type === 'place' || e.type === 'sell' || e.type === 'level') lastWave = -1;
+    if (e.type === 'gate') scene.gate = 0.65;
     if (e.type === 'end') {
+      tactical = false;
+      const prev = wins(profile);
+      earned = award(profile, g);
+      const region = Object.keys(mapCost).find((k) => prev < mapCost[k] && wins(profile) >= mapCost[k]);
+      regionUnlocked = region ? maps[region].name : '';
+      persist();
       cancel();
-      if (g.mode === 'perk' || g.mode === 'won') {
+      if (g.mode === 'perk' || g.mode === 'won' || g.mode === 'replayed') {
+        save();
         showRoom(g.mode);
-        if (g.mode === 'won') {
-          audio.play('won');
-          store(saveKey, null);
-        }
+        if (g.mode === 'won') audio.play('won');
       } else {
         save();
         message(
           (e.leaked < 0.5 ? 'Perfect wave!' : 'Wave ' + e.wave + ' cleared') +
             ' &nbsp; <strong>+' +
             e.reward +
-            ' coins</strong>',
-          2300,
+            ' coins</strong>' +
+            rewardLine(),
+          3000,
         );
       }
     } else if (e.type === 'lost') {
@@ -1031,7 +1309,7 @@ function frame(now) {
   if (!room) {
     const before = g.leaked;
     let active = 0;
-    if (g.mode === 'running') {
+    if (g.mode === 'running' && !tactical && ui.focus < 0) {
       budget += delta * speed;
       while (budget >= STEP && g.mode === 'running') {
         g.step();
@@ -1043,7 +1321,11 @@ function frame(now) {
     }
     if (now - soundTime > 100) {
       soundTime = now;
-      audio.stream(g.mode === 'running' && !room ? 0.04 + Math.min(0.18, g.water * 0.0009) : 0);
+      audio.stream(
+        g.mode === 'running' && !room && !tactical && ui.focus < 0
+          ? 0.04 + Math.min(0.18, g.water * 0.0009)
+          : 0,
+      );
       update();
     }
     scene.draw(g, ui, delta, active);
@@ -1054,32 +1336,40 @@ function packedImage(str) {
   const data = atob(str.slice(str.indexOf(',') + 1)),
     bytes = new Uint8Array(data.length);
   for (let i = 0; i < bytes.length; i++) bytes[i] = data.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+  return URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
 }
-async function boot(mapURL, crewURL) {
-  mapURL = packedImage(mapURL);
-  crewURL = packedImage(crewURL);
-  $('art').src = mapURL;
-  $('sheet').src = crewURL;
-  app.style.setProperty('--art', 'url("' + mapURL + '")');
-  app.style.setProperty('--crew', 'url("' + crewURL + '")');
-  await Promise.all([
-    $('art').decode(),
-    $('sheet').decode(),
-    document.fonts.load('24px Lilita'),
-    document.fonts.load('20px Nuni'),
-  ]);
-  scene = new Scene($('river'), $('art'), $('sheet'));
+async function boot(art) {
   restore();
+  const wait = [];
+  for (const [key, data] of Object.entries(art)) {
+    const img = (images[key] = new Image());
+    img.src = packedImage(data);
+    app.style.setProperty('--' + key, 'url("' + img.src + '")');
+    wait.push(img.decode());
+  }
+  app.style.setProperty('--art', 'var(--' + g.mapId + ')');
+  await Promise.all([...wait, document.fonts.load('24px Lilita'), document.fonts.load('20px Nuni')]);
+  scene = new Scene($('river'), images[g.mapId], images.crew, images.works);
   setup();
   layout();
   update();
   $('loading').remove();
   lastFrame = performance.now();
   requestAnimationFrame(frame);
-  if (autoSave) message('Resumed at wave ' + g.wave);
+  if (g.mode === 'perk' || g.mode === 'won') showRoom(g.mode);
+  else if (autoSave)
+    message(
+      migrated ? 'Save imported · Upgraded towers use the first branch' : g.map.name + ' · Wave ' + g.wave,
+      migrated ? 5200 : 2100,
+    );
 }
-boot('VALLEY_SRC', 'CREW_SRC').catch((e) => {
+boot({
+  valley: 'VALLEY_SRC',
+  crew: 'CREW_SRC',
+  works: 'WORKS_SRC',
+  canyon: 'CANYON_SRC',
+  alpine: 'ALPINE_SRC',
+}).catch((e) => {
   console.error(e);
   $('loading').textContent = 'Reload to start Dam Patrol.';
 });

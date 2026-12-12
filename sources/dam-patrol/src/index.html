@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dam Patrol · A river defense game</title>
+<title>Dam Patrol · River defense</title>
+<meta name="description" content="Defend three rivers against 36 floods. Route surges, build six kinds of tower, and master twelve upgrade paths.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123c35">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2Q57 31 57 39A25 24 0 0 1 7 39Q7 31 32 2' fill='%231cbbcf' stroke='%23122a3e' stroke-width='3'/%3E%3Cpath d='M18 37L24 25' stroke='%23d2ffff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -17,15 +18,18 @@
  <header id="hud">
   <h1 aria-label="Dam Patrol" id="brand"><span class="title"><b>DAM</b><b>PATROL</b></span></h1>
   <div id="stats">
-   <button id="forecast" class="meter" aria-label="Wave forecast"><span id="waveLabel">Wave <b id="num">1</b><i id="max"> / 10</i></span><span id="waveprog"></span></button>
+   <button id="forecast" class="meter" aria-label="Wave forecast"><span id="waveLabel">Wave <b id="num">1</b><i id="max"> / 12</i></span><span class="planLabel">Plan</span><span id="waveprog"></span></button>
    <div id="money" class="meter"><span id="gold">155</span></div>
    <div id="health" class="meter" aria-label="Dam integrity"><div id="heartbar"><i></i><b>100 / 100</b></div></div>
   </div>
   <div id="options">
+   <button id="maps" class="wood travel"></button>
+   <button id="paths" class="wood travel"></button>
    <button id="guide" title="How to play" class="wood roundbtn" aria-label="How to play">?</button>
    <button id="sound" class="wood roundbtn" aria-label="Toggle sound"></button>
    <button id="pause" class="wood roundbtn" title="Pause (P)" aria-label="Pause"></button>
   </div>
+  <button id="brief" aria-label="View wave objective and gate planner"></button>
  </header>
  <footer id="dock">
   <div id="powers"></div>
@@ -38,8 +42,6 @@
  <aside id="panel" class="panel" hidden></aside>
  <div id="modal" hidden><section role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="panel" id="dialog"></section></div>
  <div id="loading"><span>Dam Patrol</span></div>
- <img hidden id="art" alt="">
- <img hidden id="sheet" alt="">
 </main>
 <script>
 /*SCRIPTS*/

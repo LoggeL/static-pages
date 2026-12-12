@@ -1,0 +1,665 @@
+/* Gate planner. Keep the forecast and its switches visible together. */
+#dialog.forecast-dialog {
+  width: min(1054rem, 96vw);
+  padding: 32rem 41rem 40rem;
+  text-align: left;
+  overscroll-behavior: contain;
+  scrollbar-color: #9c5428 transparent;
+  scrollbar-width: thin;
+}
+.forecast-dialog .fc-shell {
+  font:
+    800 max(13px, 19rem)/1.21 Nuni,
+    sans-serif;
+  color: #583118;
+  --fc-title: max(20px, 29rem);
+  --fc-button: max(15px, 22rem);
+  --fc-sub: max(12px, 17rem);
+}
+.forecast-dialog :focus-visible {
+  outline: 3px solid #006c84;
+  outline-offset: 3px;
+  z-index: 1;
+}
+.forecast-dialog .fc-head,
+.forecast-dialog .fc-tools,
+.forecast-dialog .fc-stats,
+.forecast-dialog .fc-key,
+.forecast-dialog .fc-bottom,
+.forecast-dialog .fc-advice,
+.forecast-dialog .fc-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rem;
+}
+.forecast-dialog .fc-head {
+  margin: 0 56rem 13rem 0;
+  min-height: 60rem;
+}
+#dialog.forecast-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 11rem;
+  margin: 0;
+  font-size: max(23px, 39rem);
+}
+.forecast-dialog .fc-head .sprite {
+  width: 61rem;
+  filter: drop-shadow(0 3rem 0 #67331a57);
+}
+.forecast-dialog .fc-views,
+.forecast-dialog .fc-routing {
+  display: grid;
+  padding: 4rem;
+  gap: 4rem;
+  background: #66391f;
+  border: 2rem solid #492413;
+  border-radius: 17rem;
+  font: var(--fc-button)/1 var(--main);
+}
+.forecast-dialog .fc-views {
+  grid-template-columns: repeat(2, minmax(124rem, 1fr));
+}
+.forecast-dialog .fc-history {
+  grid-template-columns: repeat(3, minmax(124rem, 1fr));
+}
+.forecast-dialog .fc-routing {
+  grid-template-columns: repeat(3, 1fr);
+}
+.forecast-dialog .fc-views button,
+.forecast-dialog .fc-routing button {
+  min-height: max(32px, 42rem);
+  padding: 4rem 11rem 7rem;
+  color: #693012;
+  border-radius: 12rem;
+  background: linear-gradient(#fff0ba, #ffce75);
+  box-shadow:
+    inset 0 2rem #fff5cd,
+    inset 0 -3rem #cd7d38;
+}
+.forecast-dialog [aria-pressed='true']:is(.fc-views button, .fc-routing button) {
+  color: #fffddc;
+  text-shadow: 0 2rem #123731;
+  background: linear-gradient(#15958f, #096264);
+  box-shadow:
+    inset 0 2rem #73e5cd,
+    inset 0 -3rem #084744;
+}
+.forecast-dialog .fc-water {
+  color: #fff3cc;
+  background: radial-gradient(ellipse at 35% 20%, #21656a, #12373d);
+  border: 4rem solid #5b331c;
+  border-radius: 21rem;
+  box-shadow:
+    inset 0 0 0 2rem #408684,
+    0 3rem #f8cb7a;
+  padding: 12rem 21rem 13rem;
+}
+.forecast-dialog .fc-stats {
+  color: #ffe893;
+  font: var(--fc-button)/1 var(--main);
+}
+.forecast-dialog .fc-stats strong {
+  display: flex;
+  align-items: center;
+  gap: 9rem;
+  color: #fff9d8;
+  font: var(--fc-title)/1 var(--main);
+  text-shadow: 0 2rem #123333;
+}
+.forecast-dialog .fc-stats .ico {
+  font-size: max(24px, 42rem);
+  margin-left: -4rem;
+}
+.forecast-dialog .fc-hint {
+  margin-top: 5rem;
+  color: #e2ffed;
+}
+.forecast-dialog .fc-chart {
+  position: relative;
+  height: max(56px, 91rem);
+  margin: 19rem 3rem max(20px, 31rem);
+  border-bottom: 2rem solid #9edbce;
+  background: #062b3166;
+  border-radius: 8rem 8rem 0 0;
+}
+.forecast-dialog .fc-chart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+.forecast-dialog .fc-grid {
+  stroke: #91dbd751;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-dasharray: 6 6;
+}
+.forecast-dialog .fc-ridge {
+  stroke: #fbffef;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linejoin: round;
+}
+.forecast-dialog .fc-source-0 {
+  --fc-fill: #29c5d0;
+}
+.forecast-dialog .fc-source-1 {
+  --fc-fill: #ffbb47;
+}
+.forecast-dialog .fc-source-2 {
+  --fc-fill: #ff826d;
+}
+.forecast-dialog .fc-source-3 {
+  --fc-fill: #c5b2ff;
+}
+.forecast-dialog .fc-chart path[class^='fc-source'] {
+  fill: var(--fc-fill);
+}
+.forecast-dialog .fc-pins {
+  position: absolute;
+  inset: 0;
+}
+.forecast-dialog .fc-pins span {
+  position: absolute;
+  height: 100%;
+  border-left: 3rem solid #fff3aa;
+  box-shadow: 0 0 4rem #54290b;
+  transform: translateX(-50%);
+}
+.forecast-dialog .fc-pins span.fc-now {
+  border-left: 4rem dashed #fff;
+}
+.forecast-dialog .fc-number {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: max(20px, 28rem);
+  aspect-ratio: 1;
+  flex: none;
+  background: #ffdd6a;
+  color: #663016;
+  border: 2rem solid #653218;
+  font: var(--fc-sub)/1 var(--main);
+}
+.forecast-dialog .fc-pin i {
+  position: absolute;
+  top: -11rem;
+  left: -1rem;
+  transform: translateX(-50%);
+}
+.forecast-dialog .fc-axis {
+  font: var(--fc-sub)/1 var(--main);
+  color: #d3eee2;
+}
+.forecast-dialog .fc-axis span {
+  position: absolute;
+  top: calc(100% + 6rem);
+  transform: translateX(-50%);
+}
+.forecast-dialog .fc-axis span:first-child {
+  transform: none;
+}
+.forecast-dialog .fc-axis span:last-child {
+  transform: translateX(-100%);
+}
+.forecast-dialog .fc-key {
+  flex-wrap: wrap;
+  font: var(--fc-sub)/1.1 var(--main);
+  gap: 9rem;
+}
+.forecast-dialog .fc-key > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rem 20rem;
+}
+.forecast-dialog .fc-key span {
+  display: flex;
+  align-items: center;
+  gap: 7rem;
+}
+.forecast-dialog .fc-key i,
+.forecast-dialog .fc-schedule i {
+  background: var(--fc-fill);
+  width: 0.67em;
+  height: 0.67em;
+  border-radius: 0.2em;
+}
+.forecast-dialog .fc-current {
+  color: #b6f8e6;
+}
+.forecast-dialog .fc-advice {
+  justify-content: flex-start;
+  margin: 12rem 0 0;
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-advice strong {
+  background: #9e451d;
+  border-radius: 10rem;
+  padding: 6rem 11rem;
+  color: #fff6ce;
+  font: max(13px, 19rem)/1 var(--main);
+  white-space: nowrap;
+}
+.forecast-dialog .fc-challenge strong {
+  background: #196d5e;
+}
+.forecast-dialog .fc-challenge em {
+  color: #a03416;
+  font: max(14px, 20rem)/1.1 var(--main);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.forecast-dialog .fc-challenge em.fc-safe {
+  color: #096958;
+}
+.forecast-dialog .fc-tools {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 15rem;
+}
+.forecast-dialog .fc-caption {
+  font: var(--fc-title)/1.1 var(--main);
+  color: #683418;
+  margin: 17rem auto 13rem 0;
+}
+.forecast-dialog .fc-tools .fc-caption {
+  margin: 0 auto 0 0;
+}
+.forecast-dialog .fc-tools button {
+  min-height: max(31px, 45rem);
+  padding: 5rem 14rem;
+  gap: 5rem;
+  font: max(14px, 20rem)/1 var(--main);
+  border-radius: 15rem;
+}
+.forecast-dialog .fc-tools [data-compare] {
+  background: #ffedbe;
+  color: #6d371e;
+  border: 2rem solid #a75827;
+  box-shadow: 0 3rem #9a5621;
+}
+.forecast-dialog .fc-tools [data-compare][aria-pressed='true'] {
+  color: #fff7dd;
+  background: #8e4b26;
+  border-color: #693416;
+}
+.forecast-dialog .fc-tools [data-add] {
+  padding: 5rem 15rem 8rem 10rem;
+  border-width: 3rem;
+  -webkit-text-stroke-width: 3rem;
+  box-shadow:
+    0 3rem #43261b,
+    inset 0 3rem #a9fbf7,
+    inset 0 -4rem #1c6a80;
+}
+.forecast-dialog .fc-tools [data-add]:disabled {
+  filter: saturate(0.4);
+  opacity: 0.63;
+}
+.forecast-dialog .fc-compare-note {
+  margin: 12rem 0 0;
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-moves {
+  margin-top: 11rem;
+  display: grid;
+  gap: 8rem;
+}
+.forecast-dialog .fc-move {
+  display: grid;
+  grid-template-columns: minmax(180rem, 1fr) 52% max(30px, 40rem);
+  align-items: center;
+  gap: 12rem;
+}
+.forecast-dialog .fc-time {
+  display: flex;
+  align-items: center;
+  gap: 10rem;
+  font: var(--fc-button)/1 var(--main);
+}
+.forecast-dialog .fc-caption small,
+.forecast-dialog .fc-time small {
+  display: block;
+  color: #774720;
+  font:
+    800 var(--fc-sub)/1.1 Nuni,
+    sans-serif;
+  margin-top: 3rem;
+}
+.forecast-dialog .fc-time output {
+  min-width: 2.4em;
+  text-align: center;
+}
+.forecast-dialog .fc-time input {
+  flex: 1;
+  min-width: 0;
+  height: max(31px, 38rem);
+  width: 100%;
+  margin: 0;
+  accent-color: #137b72;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.forecast-dialog .fc-routing button {
+  flex-direction: column;
+  gap: 3rem;
+  padding-inline: 5rem;
+}
+.forecast-dialog .fc-routing span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3rem;
+}
+.forecast-dialog .fc-routing .ico {
+  font-size: 1.1em;
+}
+.forecast-dialog .fc-routing path {
+  stroke: currentColor;
+}
+.forecast-dialog .fc-routing small {
+  font: var(--fc-sub)/1 var(--main);
+}
+.forecast-dialog .fc-remove {
+  font-size: max(18px, 23rem);
+  border-radius: 50%;
+  height: max(30px, 40rem);
+  border: 3rem solid #70381c;
+  color: #fff9d8;
+  background: linear-gradient(#f87f46, #bb4328);
+  box-shadow:
+    0 3rem #702d16,
+    inset 0 2rem #fdc073;
+}
+.forecast-dialog .fc-bottom {
+  margin-top: 18rem;
+  padding-top: 15rem;
+  border-top: 2rem solid #be783f80;
+}
+.forecast-dialog .fc-bottom .btn {
+  min-height: max(42px, 61rem);
+  font-size: max(18px, 27rem);
+}
+.forecast-dialog .fc-outcome {
+  display: grid;
+  gap: 6rem;
+}
+.forecast-dialog .fc-outcome strong {
+  display: flex;
+  align-items: center;
+  color: #953d16;
+  gap: 8rem;
+  font: max(19px, 27rem)/1 var(--main);
+}
+.forecast-dialog .fc-outcome .fc-breach {
+  color: #ac2917;
+}
+.forecast-dialog .fc-outcome .fc-safe {
+  color: #096958;
+}
+.forecast-dialog .fc-outcome strong .ico {
+  font-size: 1.12em;
+}
+.forecast-dialog .fc-outcome small {
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-active {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 16rem;
+}
+.forecast-dialog .fc-active strong {
+  color: #fff5d5;
+  background: #087067;
+  border-radius: 13rem;
+  display: inline-flex;
+  gap: 5rem;
+  padding: 8rem 13rem;
+}
+.forecast-dialog .fc-schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7rem 12rem;
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-schedule div {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10rem;
+  background: #fff6cfbf;
+  padding: 10rem;
+  border-radius: 12rem;
+}
+.forecast-dialog .fc-schedule i {
+  box-shadow: 0 0 0 1px #76351588;
+}
+.forecast-dialog .fc-schedule strong {
+  color: #087067;
+}
+
+/* Match pad numbers to the tower results, even on maps with winding lanes. */
+.forecast-dialog .fc-report {
+  display: grid;
+  grid-template-columns: 1fr 43%;
+  align-items: center;
+  gap: 14rem;
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-map {
+  width: 100%;
+  font: 74px var(--main);
+  fill: #583118;
+  border-radius: 14rem;
+  background: #041f2861;
+}
+.forecast-dialog .fc-balance {
+  margin-top: 9rem;
+  color: #ffe488;
+  font: var(--fc-button)/1.1 var(--main);
+}
+.forecast-dialog .fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5rem 20rem;
+  margin-top: 14rem;
+}
+.forecast-dialog .fc-report .ico {
+  font-size: 1.35em;
+}
+.forecast-dialog .fc-tools .fc-challenge {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+.forecast-dialog .fc-results {
+  margin-top: 12rem;
+  display: grid;
+  gap: 7rem 12rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.forecast-dialog .fc-tower {
+  display: grid;
+  grid-template-columns: max(30px, 44rem) 1fr auto;
+  gap: 10rem;
+  align-items: center;
+  padding: 8rem 15rem 8rem 9rem;
+  background: #fff7da;
+  border-radius: 13rem;
+  box-shadow: 0 2rem #8e492834;
+}
+.forecast-dialog .fc-tower .sprite {
+  width: 100%;
+}
+.forecast-dialog .fc-tower strong {
+  font: var(--fc-button)/1.15 var(--main);
+}
+.forecast-dialog .fc-tower small {
+  display: block;
+  font-size: var(--fc-sub);
+}
+.forecast-dialog .fc-tower div:last-child {
+  color: #096958;
+  text-align: right;
+}
+.forecast-dialog .fc-idle {
+  background: #ffddbc;
+}
+.forecast-dialog .fc-idle div:last-child {
+  color: #a03416;
+}
+.forecast-dialog .fc-results + .fc-bottom {
+  font-size: var(--fc-sub);
+}
+
+@media (max-width: 1020px) and (orientation: landscape), (max-height: 570px) {
+  #dialog.forecast-dialog {
+    width: min(94vw, 960px);
+  }
+}
+@media (max-width: 720px) {
+  #dialog.forecast-dialog {
+    width: 96vw;
+    padding: 18px 17px 22px;
+  }
+  .forecast-dialog .fc-head {
+    margin: 0 32px 10px 0;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .forecast-dialog .fc-head .sprite {
+    width: 34px;
+  }
+  #dialog.forecast-dialog .dismiss {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    top: 14px;
+    right: 14px;
+  }
+  .forecast-dialog .fc-water {
+    padding: 10px 13px;
+  }
+  .forecast-dialog .fc-stats {
+    flex-wrap: wrap;
+  }
+  .forecast-dialog .fc-stats span {
+    font-size: 14px;
+  }
+  .forecast-dialog .fc-hint {
+    margin-top: 6px;
+  }
+  .forecast-dialog .fc-chart {
+    margin-block: 15px 25px;
+  }
+  .forecast-dialog .fc-key > div:first-child {
+    gap: 6px 12px;
+  }
+  .forecast-dialog .fc-tools {
+    gap: 8px;
+    margin-block: 13px;
+  }
+  .forecast-dialog .fc-tools .fc-caption {
+    font-size: 18px;
+  }
+  .forecast-dialog .fc-tools button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .forecast-dialog .fc-views {
+    flex: 1;
+  }
+  .forecast-dialog .fc-views.fc-history {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .forecast-dialog .fc-schedule,
+  .forecast-dialog .fc-results {
+    grid-template-columns: 1fr;
+  }
+  .forecast-dialog .fc-tower {
+    gap: 8px;
+    padding: 7px 10px;
+  }
+  .forecast-dialog .fc-moves {
+    gap: 10px;
+  }
+  .forecast-dialog .fc-move {
+    grid-template-columns: minmax(104px, 1fr) 56% 30px;
+    gap: 7px;
+  }
+  .forecast-dialog .fc-bottom {
+    margin-top: 12px;
+    padding-top: 11px;
+  }
+  .forecast-dialog .fc-time input {
+    min-width: 40px;
+  }
+  .forecast-dialog .fc-bottom .btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 530px) {
+  .forecast-dialog .fc-head .fc-views {
+    flex: auto;
+    width: 100%;
+  }
+  .forecast-dialog .fc-views button {
+    min-height: 34px;
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  .forecast-dialog .fc-report {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .forecast-dialog .fc-map {
+    max-height: 140px;
+  }
+  .forecast-dialog .fc-tools .fc-caption {
+    width: 100%;
+  }
+  .forecast-dialog .fc-tools .fc-caption small {
+    display: inline;
+    margin-left: 7px;
+  }
+  .forecast-dialog .fc-tools button {
+    flex: 1;
+  }
+  .forecast-dialog .fc-move {
+    grid-template-columns: 1fr 30px;
+    column-gap: 9px;
+    row-gap: 6px;
+  }
+  .forecast-dialog .fc-time {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .forecast-dialog .fc-routing {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 4px;
+    padding: 3px;
+  }
+  .forecast-dialog .fc-routing button {
+    min-height: 34px;
+  }
+  .forecast-dialog .fc-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .forecast-dialog .fc-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .forecast-dialog .fc-outcome,
+  .forecast-dialog .fc-bottom .btn {
+    width: 100%;
+  }
+  .forecast-dialog .fc-advice {
+    align-items: flex-start;
+  }
+  .forecast-dialog .fc-advice strong {
+    max-width: 43%;
+    white-space: normal;
+  }
+}

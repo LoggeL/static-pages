@@ -91,6 +91,10 @@ export class Sound {
       case 'lost':
         arp([330, 294, 220, 165], 0.2);
         break;
+      case 'cap':
+        arp([587, 880, 1175], 0.065, 0.047);
+        this.fizz(1420, 0.19, 0.085);
+        break;
       case 'level':
         arp([520, 660, 780]);
         break;

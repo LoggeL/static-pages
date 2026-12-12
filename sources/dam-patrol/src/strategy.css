@@ -1,0 +1,808 @@
+/* Expanded HUD and build tray */
+#stats {
+  gap: 31rem;
+}
+#brand {
+  width: 274rem;
+}
+#money {
+  min-width: 132rem;
+  padding-right: 17rem;
+}
+#health {
+  width: 224rem;
+}
+#heartbar {
+  width: 160rem;
+}
+#forecast {
+  padding-right: 7rem;
+  gap: 13rem;
+}
+.planLabel {
+  padding: 9rem 13rem;
+  color: #fff4bb;
+  font-size: 23rem;
+  background: linear-gradient(#14a69e, #106761);
+  border-radius: 14rem;
+  border: 2rem solid #f4bf66;
+  text-shadow: 0 2rem #0c403e;
+}
+#options {
+  gap: 11rem;
+}
+#options .roundbtn {
+  width: 66rem;
+  height: 66rem;
+  font-size: 38rem;
+}
+#options .travel {
+  height: 68rem;
+  padding: 0 15rem 2rem 50rem;
+  border-radius: 20rem;
+  font-size: 28rem;
+  white-space: nowrap;
+  margin-left: 12rem;
+  color: #fff2ca;
+}
+.travel .sprite {
+  position: absolute;
+  width: 69rem;
+  left: -18rem;
+  filter: drop-shadow(0 4rem #472613);
+}
+#paths {
+  padding-left: 46rem;
+}
+#paths .sprite {
+  width: 60rem;
+  left: -17rem;
+}
+#balance {
+  font-weight: normal;
+  color: var(--gold);
+}
+#paths.canbuy {
+  background: linear-gradient(#168c8a, #14716e 56%, #105052 56%);
+  box-shadow:
+    var(--shadow),
+    inset 0 3rem #fff5a2,
+    inset 0 0 0 4rem #f8b451,
+    inset 0 -7rem #164439;
+}
+#paths.canbuy .sprite {
+  animation: glowstar 1.65s ease alternate infinite;
+}
+@keyframes glowstar {
+  to {
+    transform: rotate(9deg) scale(1.09);
+    filter: drop-shadow(0 4rem #653f17) drop-shadow(0 0 8rem #fff48f);
+  }
+}
+#brief {
+  pointer-events: auto;
+  position: absolute;
+  top: 97rem;
+  left: 48%;
+  transform: translateX(-50%);
+  border-radius: 22rem;
+  box-shadow: 0 3rem 3rem #0e28275e;
+  background: #2c231ee8;
+  padding: 5rem 17rem 5rem 12rem;
+  border: 2rem solid #e6b461;
+  font:
+    800 19rem/1.1 Nuni,
+    sans-serif;
+  gap: 8rem;
+  color: #fff5d5;
+  white-space: nowrap;
+}
+#brief.pass {
+  background: #145337eb;
+  border-color: #def673;
+}
+#brief em {
+  font: normal 21rem var(--main);
+  color: var(--gold);
+}
+#brief .sprite,
+#brief > .ico {
+  width: 28rem;
+  height: 28rem;
+}
+#cards {
+  gap: 8rem;
+}
+.card {
+  width: 123rem;
+  height: 140rem;
+}
+.card .name {
+  font-size: 27rem;
+  bottom: 40rem;
+}
+.card .sprite,
+#pump .sprite,
+#grove .sprite,
+#frost .sprite {
+  width: 98rem;
+  bottom: 56rem;
+}
+#boiler .sprite,
+#frost .sprite,
+#cistern > .sprite {
+  width: 91rem;
+}
+#mill {
+  --tc: #f9dd79;
+  --ts: #ca701d;
+}
+#cistern {
+  --tc: #ecadff;
+  --ts: #8a45c7;
+}
+.card .price {
+  height: 40rem;
+  font-size: 27rem;
+  gap: 5rem;
+}
+.card.locked > .sprite {
+  filter: grayscale(0.71) brightness(0.78) drop-shadow(0 3rem #352522);
+}
+.card.locked:hover > .sprite {
+  filter: drop-shadow(0 3rem #352522);
+}
+.card.locked .price .sprite {
+  position: static;
+  width: 27rem;
+}
+.card.locked .price .ico {
+  margin-right: 4rem;
+}
+.card.locked.card {
+  --tc: #acb0b0;
+  --ts: #584257;
+}
+#hint {
+  font-size: 21rem;
+}
+#toast {
+  max-width: 96vw;
+  white-space: normal;
+  width: max-content;
+}
+#dialog .guideList {
+  gap: 15rem 24rem;
+}
+/* The progression book shares the game's wood frame and parchment. */
+#dialog.book {
+  width: min(56em, 96vw);
+  padding: 1.75em 2em 1.88em;
+  font: clamp(13px, min(1.31vw, 2.38vh), 23px)/1.1 var(--main);
+  --edge: #743c1f;
+  --goldink: #7b401b;
+  --green: #146656;
+}
+.book-head,
+.star-price,
+.talent,
+.medal,
+.book-detail,
+.book-illustration,
+.map-tabs,
+.wave-step,
+.region-view > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#dialog.book .dismiss {
+  top: 1.5em;
+  right: 1.55em;
+  font-size: 1.02em;
+  width: 2.2em;
+  height: 2.2em;
+}
+.book-head {
+  gap: 0.62em;
+  margin-right: 2.65em;
+  justify-content: flex-start;
+}
+.book-head > .sprite {
+  width: 2.96em;
+  filter: drop-shadow(0 0.15em #692e177c);
+}
+#dialog.book h2 {
+  font-size: 2.12em;
+  margin: 0 auto 0 0;
+  text-align: left;
+}
+.star-price {
+  gap: 0.2em;
+  color: #ffdd5b;
+  text-shadow: 0 0.11em #27140d;
+  white-space: nowrap;
+}
+.star-price .sprite {
+  width: 1.18em;
+}
+.book-head > .star-price {
+  background: #663617;
+  border-radius: 1em;
+  font-size: 1.36em;
+  padding: 0.16em 0.65em 0.16em 0.27em;
+  border: 0.09em solid #a85824;
+  box-shadow:
+    0 0.11em #fffcda,
+    inset 0 0.11em #3d1c11;
+}
+.book-head > .star-price .sprite {
+  width: 1.35em;
+}
+.book-help,
+.region-about,
+.trail-help {
+  font:
+    800 0.91em/1.2 Nuni,
+    sans-serif;
+  text-align: left;
+  color: #794421;
+  margin: 0.55em 0 0.85em;
+}
+.lanes {
+  display: grid;
+  gap: 0.48em;
+}
+.talent-lane {
+  display: grid;
+  grid-template-columns: 16% 1fr;
+  align-items: center;
+  background: linear-gradient(90deg, #cd822a2b, #bb651320);
+  border-radius: 0.95em;
+  padding: 0.46em 0.58em 0.54em 0;
+  box-shadow:
+    inset 0 0.1em 0.08em #ae692b50,
+    0 0.08em #fff7c0;
+}
+.track-name {
+  color: var(--path);
+  text-shadow: 0 0.08em #fffcdc;
+  font-size: 1.18em;
+}
+.track-name small {
+  display: block;
+  color: #805132;
+  margin-top: 0.18em;
+  font-size: 0.81em;
+}
+.tree {
+  display: grid;
+  grid-template-columns: 28% 28% 28%;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  gap: 0.35em 0;
+}
+.bridges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.bridges path {
+  fill: none;
+  stroke: #bf8b4e;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 0.26em;
+  vector-effect: non-scaling-stroke;
+}
+.bridges .lit {
+  stroke: var(--path);
+}
+.talent {
+  gap: 0.35em;
+  padding: 0.26em 0.4em;
+  border-radius: 0.72em;
+  background: linear-gradient(#fffee5, #ffdb8d);
+  border: 0.13em solid var(--edge);
+  box-shadow:
+    0 0.15em #7d4117,
+    inset 0 0.12em #fffce5;
+  justify-content: flex-start;
+  color: #492415;
+  min-height: 2.98em;
+}
+.talent:first-of-type {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+.talent:last-of-type {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+}
+.talent:nth-of-type(2),
+.talent:nth-of-type(3) {
+  grid-column: 2;
+}
+.talent .medal {
+  background: var(--path);
+  border-radius: 48%;
+  width: 2.15em;
+  height: 2.15em;
+  flex: none;
+  box-shadow: inset 0 -0.16em #41131a42;
+}
+.talent .medal .sprite,
+.talent .medal .ico {
+  width: 2.05em;
+  filter: drop-shadow(0 0.12em #3c230f4f);
+}
+.talent .medal .ico {
+  height: 1.75em;
+}
+.talent-name {
+  font-size: 1em;
+  text-align: left;
+  margin-right: auto;
+}
+.talent > .ico {
+  font-size: 0.92em;
+  position: absolute;
+  left: 0.12em;
+  bottom: 0.03em;
+}
+.talent .star-price,
+.oak-check {
+  background: #673816;
+  padding: 0.24em 0.33em;
+  border-radius: 0.78em;
+  font-size: 0.92em;
+}
+.talent.locked {
+  background: linear-gradient(#f4e3b8, #eac280);
+  border-color: #a16d39;
+  color: #79522f;
+  box-shadow:
+    0 0.14em #9b6231,
+    inset 0 0.1em #fff8cc;
+}
+.talent.locked .medal {
+  filter: grayscale(0.55);
+}
+.talent.owned {
+  background: linear-gradient(#eeffa7, #b1d974);
+  border-color: #426636;
+  box-shadow:
+    0 0.15em #385825,
+    inset 0 0.15em #fffcca;
+}
+.oak-check {
+  background: #267443;
+  color: white;
+}
+.talent[aria-pressed='true'],
+.region[aria-pressed='true'],
+.wave-step[aria-pressed='true'] {
+  outline: 0.17em solid #117d80;
+  outline-offset: 0.1em;
+  z-index: 1;
+}
+.book-detail {
+  gap: 0.8em;
+  margin-top: 0.88em;
+  border-radius: 1.1em;
+  background: linear-gradient(145deg, #fff9d8, #fff0b4);
+  box-shadow:
+    0 0.14em #b97731,
+    inset 0 0 0 0.17em #c8873f;
+  padding: 0.72em 0.92em;
+  text-align: left;
+  min-height: 5.7em;
+}
+.book-illustration {
+  flex: none;
+  width: 3.85em;
+}
+.book-illustration .sprite,
+.book-illustration .ico {
+  width: 3.65em;
+  filter: drop-shadow(0 0.1em #5520154a);
+}
+.book-illustration .ico {
+  height: 3.65em;
+  background: #19848a;
+  border-radius: 50%;
+  border: 0.18em solid #76411e;
+}
+.book-copy {
+  flex: 1;
+}
+.book-copy > span {
+  font-size: 1.25em;
+  color: var(--green);
+}
+.book-copy small {
+  color: #8e501b;
+  font-size: 0.74em;
+  margin-left: 0.35em;
+}
+#dialog .book-copy p {
+  font:
+    800 0.93em/1.19 Nuni,
+    sans-serif;
+  margin: 0.27em 0 0;
+}
+#dialog.book .btn {
+  font-size: 1.15em;
+  padding: 0.48em 0.92em 0.62em;
+  border-radius: 0.74em;
+  gap: 0.42em;
+  min-height: 2.58em;
+}
+.book .btn .star-price {
+  color: #fffce2;
+}
+.book .btn:disabled {
+  filter: saturate(0.38);
+  background: linear-gradient(#a37d4a, #754324);
+  box-shadow:
+    inset 0 0.15em #ffffff70,
+    0 0.17em #5e402a;
+  -webkit-text-stroke-color: #593822;
+  text-shadow: 0 0.1em #382512;
+}
+.just-earned .book-illustration {
+  animation: celebrate 0.44s ease-out;
+}
+@keyframes celebrate {
+  50% {
+    transform: scale(1.35) rotate(10deg);
+  }
+}
+.map-tabs {
+  gap: 0.25em;
+  padding: 0.22em;
+  background: #7a4125;
+  border-radius: 0.94em;
+  box-shadow:
+    inset 0 0.15em #482318,
+    0 0.12em #fffad4;
+}
+.map-tabs button {
+  padding: 0.51em 0.83em 0.57em;
+  color: #ffedc4;
+  border-radius: 0.68em;
+}
+.map-tabs button[aria-pressed='true'] {
+  color: white;
+  background: linear-gradient(#32ada9, #12696c);
+  box-shadow:
+    inset 0 0.12em #7fe6cb,
+    0 0.11em #3d2616;
+  text-shadow: 0 0.1em #184a4c;
+}
+.regions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+  margin: 1.3em 0 1.15em;
+}
+.region {
+  display: flex;
+  flex-direction: column;
+  border: 0.17em solid #71371e;
+  box-shadow:
+    0 0.19em #703019,
+    inset 0 0 0 0.13em #fffadc;
+  background: linear-gradient(#fff9c9, #ffce77);
+  border-radius: 1em;
+  padding: 0.22em 0.22em 0.63em;
+}
+.region-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.83;
+  background-position: center;
+  background-size: cover;
+  border-radius: 0.72em;
+  overflow: hidden;
+  border: 0.09em solid #84421e;
+}
+.region-view > span {
+  position: absolute;
+  bottom: 0.45em;
+  left: 0.42em;
+  border-radius: 1em;
+  background: #382219e6;
+  color: #ffedac;
+  padding: 0.3em 0.76em;
+  gap: 0.2em;
+  font-size: 0.84em;
+  border: 0.09em solid #f5ca68;
+}
+.region.unopened .region-view {
+  filter: saturate(0.56);
+}
+.region-title {
+  font-size: 1.39em;
+  margin: 0.42em 0 0.12em;
+  color: #613217;
+}
+.region > small {
+  font:
+    800 0.9em/1.1 Nuni,
+    sans-serif;
+  color: #734323;
+}
+.region-about {
+  text-align: center;
+  color: #532b19;
+  margin: 0.55em 0 1em;
+  font-size: 1em;
+}
+.trail-help {
+  color: var(--green);
+  margin: 0.58em 0 0.62em;
+}
+.river-trail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.6em;
+  align-items: center;
+  justify-items: center;
+  margin-bottom: 1.25em;
+}
+.river-trail:before {
+  content: '';
+  position: absolute;
+  inset: 45% 3% 35%;
+  background: #c08240;
+  border-radius: 3em;
+}
+.wave-step {
+  background: linear-gradient(#fff3b1, #f3bd65);
+  border: 0.15em solid #713f20;
+  width: 2.45em;
+  height: 2.45em;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0.12em #fffadc,
+    0 0.17em #87451e;
+}
+.wave-step.cleared {
+  background: linear-gradient(#68b444, #408131);
+  color: #fff;
+  border-color: #2d5828;
+  box-shadow:
+    inset 0 0.14em #d5f786,
+    0 0.17em #345920;
+}
+.wave-step .sprite {
+  width: 1.34em;
+  position: absolute;
+  right: -0.4em;
+  top: -0.5em;
+}
+.maps-book .book-detail {
+  min-height: 5.3em;
+}
+@media (max-aspect-ratio: 11/10) {
+  #hud {
+    align-items: center;
+  }
+  #options {
+    gap: 12rem;
+  }
+  #options .travel {
+    font-size: 27rem;
+  }
+  #stats {
+    gap: 41rem;
+    margin-top: 5rem;
+  }
+  #brief {
+    top: calc(100% + 13rem);
+    left: 50%;
+    font-size: 21rem;
+  }
+  #cards {
+    gap: 10rem;
+  }
+  .card {
+    width: 122rem;
+  }
+  #hint {
+    font-size: 24rem;
+  }
+  #dialog.book {
+    font-size: clamp(12px, min(1.76vw, 2.15vh), 22px);
+  }
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  #dialog.book {
+    padding: 2em 1.3em 1.5em;
+    font-size: min(3.13vw, 16px);
+  }
+  .book-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45em;
+    margin-right: 0;
+  }
+  #dialog.book .dismiss {
+    top: 1.4em;
+    right: 1.28em;
+  }
+  #dialog.book h2 {
+    font-size: 1.75em;
+  }
+  .book-head > .star-price {
+    margin-right: 2.4em;
+    font-size: 1.08em;
+  }
+  .book-head > .sprite {
+    width: 2.23em;
+  }
+  .talent-lane {
+    grid-template-columns: 100%;
+    padding: 0.4em 0.4em 0.5em;
+  }
+  .track-name {
+    font-size: 1.05em;
+    margin: 0.04em 0 0.32em;
+  }
+  .track-name small {
+    margin-left: 0.5em;
+    display: inline;
+  }
+  .tree {
+    grid-template-columns: 29% 33% 29%;
+  }
+  .talent {
+    font-size: 0.96em;
+    gap: 0.25em;
+    justify-content: center;
+    min-height: 3.55em;
+    padding: 0.26em 0.1em;
+    flex-wrap: wrap;
+  }
+  .talent .medal {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .talent .medal .ico,
+  .talent .medal .sprite {
+    width: 1.48em;
+  }
+  .talent .medal .ico {
+    height: 1.48em;
+  }
+  .talent-name {
+    font-size: 1em;
+    text-align: center;
+    margin: 0;
+    width: 100%;
+    order: 4;
+  }
+  .talent .star-price,
+  .oak-check {
+    padding: 0.1em 0.38em;
+  }
+  .book-detail {
+    flex-wrap: wrap;
+    gap: 0.68em;
+  }
+  .book-illustration {
+    display: none;
+  }
+  .book-copy {
+    flex: 0 0 100%;
+  }
+  .book-copy small {
+    display: block;
+    margin: 0.2em 0;
+  }
+  #dialog .book-copy p {
+    font-size: 1em;
+  }
+  .map-tabs {
+    margin-top: 0.6em;
+    width: 100%;
+    justify-content: space-around;
+  }
+  .map-tabs button {
+    flex: 1;
+  }
+  .regions {
+    grid-template-columns: 1fr;
+    gap: 0.8em;
+  }
+  .region {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.1em;
+    padding: 0.25em;
+  }
+  .region-view {
+    grid-row: 1 / span 2;
+  }
+  .region-view > span {
+    font-size: 0.86em;
+  }
+  .region-title {
+    font-size: 1.25em;
+    margin: 0;
+    align-self: end;
+  }
+  .region > small {
+    align-self: start;
+    margin-top: 0.22em;
+  }
+  .river-trail {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.86em 0.55em;
+  }
+  .river-trail:before {
+    display: none;
+  }
+  .wave-step {
+    width: 2.8em;
+    height: 2.8em;
+  }
+  .book-help,
+  .trail-help {
+    font-size: 0.98em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #dialog.book {
+    font-size: min(1.7vw, 14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #paths.canbuy .sprite,
+  .just-earned .book-illustration {
+    animation: none;
+  }
+}
+.map-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+}
+@media (min-aspect-ratio: 11/10) {
+  #brand {
+    width: 261rem;
+    transform: scale(0.88) rotate(-4deg);
+    transform-origin: left top;
+  }
+  #options {
+    gap: 10rem;
+  }
+  #options .travel {
+    font-size: 26rem;
+  }
+  #stats {
+    gap: 34rem;
+  }
+}
+@media (max-width: 950px) {
+  .map-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 12em;
+  }
+  .maps-book .book-illustration {
+    display: none;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  .map-actions {
+    max-width: 100%;
+  }
+}

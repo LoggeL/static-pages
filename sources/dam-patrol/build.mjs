@@ -7,7 +7,9 @@ const read = (path) => file(path, 'utf8');
 const b64 = (path) => file(path).toString('base64');
 const font = (id, n) =>
   b64('node_modules/@fontsource/' + id + '/files/' + id + '-latin-' + n + '-normal.woff2');
-const css = read('src/style.css')
+const css = ['style', 'workshop', 'forecast', 'strategy']
+  .map((n) => read('src/' + n + '.css'))
+  .join('\n')
   .replace('FONTDISPLAY', font('lilita-one', 400))
   .replace('FONTBODY', font('nunito', 800));
 const result = await build({
@@ -18,9 +20,12 @@ const result = await build({
   target: 'es2022',
   write: false,
 });
-const code = result.outputFiles[0].text
-  .replace('VALLEY_SRC', 'data:image/png;base64,' + b64('art/valley.png'))
-  .replace('CREW_SRC', 'data:image/png;base64,' + b64('art/crew.png'));
+let code = result.outputFiles[0].text;
+for (const name of ['valley', 'crew', 'works', 'canyon', 'alpine']) {
+  const key = name.toUpperCase() + '_SRC';
+  if (!code.includes(key)) throw Error('Missing image key ' + key);
+  code = code.replace(key, 'data:image/webp;base64,' + b64('art/' + name + '.webp'));
+}
 const licenses = ['lilita-one', 'nunito']
   .map((k) => read('node_modules/@fontsource/' + k + '/LICENSE'))
   .join('\n');

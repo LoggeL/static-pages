@@ -1,43 +1,25 @@
+import {
+  types,
+  price,
+  stats,
+  specs,
+  updateRange,
+  beginTower,
+  prepareTowers,
+  operate,
+  refreshLinks,
+} from './engineering.mjs';
+import { forecast, inject, CAMPAIGN_LENGTH } from './weather.mjs';
+import { challenge } from './unlocks.mjs';
+import { alpine } from './alpine.mjs';
+import { canyon } from './canyon.mjs';
+export { forecast, CAMPAIGN_LENGTH, types, price, stats, specs };
 // Dam Patrol. All distances on the river use the illustration's native coordinates.
 export const W = 1672,
   H = 941,
   STEP = 1 / 60;
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const types = {
-  pump: {
-    name: 'Pump',
-    cost: 60,
-    range: 195,
-    color: '#36dbbd',
-    text: 'Sucks up a steady stream. Targets water closest to the dam.',
-    hint: 'Steady suction',
-  },
-  frost: {
-    name: 'Frost',
-    cost: 45,
-    range: 204,
-    color: '#60cfff',
-    text: 'Slows the current. Pair it with a boiler to evaporate larger pools.',
-    hint: 'Slows the flow',
-  },
-  boiler: {
-    name: 'Boiler',
-    cost: 90,
-    range: 203,
-    color: '#ff9448',
-    text: 'Flash-boils a pool every 2.5 seconds. Deeper water makes it more efficient.',
-    hint: 'Steam bursts',
-  },
-  grove: {
-    name: 'Grove',
-    cost: 70,
-    range: 200,
-    color: '#93db52',
-    text: 'Stores a surge in its roots, then drains slowly. Earns coins as it drinks.',
-    hint: 'Soaks and earns',
-  },
-};
 export const pads = [
   [366, 339],
   [382, 623],
@@ -146,8 +128,21 @@ function path(points, id) {
   }));
   return { cells, dx, n, len, id, nodes };
 }
-export function geometry() {
-  const paths = channels.map(path);
+const valley = {
+  name: 'Willow Valley',
+  id: 'valley',
+  label: 'Twin forks',
+  note: 'Two balanced channels wind around a grassy island. Watch for springs after the fifth wave.',
+  pads: pads.map(({ x, y }) => [x, y]),
+  channels,
+  inlet: [250, 461],
+  falls: [96, 321],
+  dam: [1466, 454],
+  chimney: [1635, 406],
+};
+export const maps = { valley, canyon, alpine };
+export function geometry(mapId = 'valley') {
+  const paths = maps[mapId].channels.map(path);
   for (const p of paths)
     for (const c of p.cells) {
       c.frac = c.s / p.len;
@@ -159,135 +154,10 @@ export function geometry() {
 }
 const UP = 1,
   DOWN = 2;
-// Pulse entries are [seconds to start, seconds of flow, units/second].
-// Weather adds its own measured amount, shared across the two tributaries.
-export const waves = [
-  [
-    'First trickle',
-    'Two gentle surges. Try a pump beside each fork.',
-    103,
-    [
-      [0, 4.4, 11],
-      [6.7, 3.8, 12],
-    ],
-    0,
-  ],
-  [
-    'Twin crests',
-    'Two tall crests. Slap a crest to push it upstream.',
-    115,
-    [
-      [0, 4.7, 17],
-      [6.5, 4.4, 18],
-    ],
-    0,
-  ],
-  [
-    'Spring melt',
-    'A long, heavy flow. Slow the current so your towers get more time.',
-    112,
-    [
-      [0, 12, 16],
-      [3, 2, 9],
-      [8, 2, 9],
-    ],
-    0,
-  ],
-  [
-    'Cloudburst',
-    'Rain falls on both forks. Cover the stretch before the dam.',
-    118,
-    [
-      [0, 6, 16],
-      [8, 4.5, 18],
-    ],
-    85,
-  ],
-  [
-    'Flash flood',
-    'Short, fast peaks. Save the whirlpool for the tallest one.',
-    155,
-    [
-      [0, 3.2, 25],
-      [5, 3.6, 36],
-      [10, 3.5, 27],
-    ],
-    0,
-  ],
-  [
-    'Monsoon',
-    'A steady downpour feeds both branches, even with the gate turned.',
-    127,
-    [
-      [0, 12.5, 22],
-      [6, 2.4, 13],
-    ],
-    125,
-  ],
-  [
-    'King tide',
-    'One enormous surge. Pool it behind frost and boil it away.',
-    121,
-    [
-      [0, 10.5, 30],
-      [2.5, 5, 28],
-    ],
-    0,
-  ],
-  [
-    'Thunder run',
-    'Fast water and rain on the forks. Watch the lower bend.',
-    162,
-    [
-      [0, 5, 35],
-      [6, 6, 35],
-      [2, 1.9, 14],
-    ],
-    127,
-  ],
-  [
-    'High water',
-    'Three consecutive crests. Keep the whirlpool moving.',
-    143,
-    [
-      [0, 4.5, 43],
-      [5.3, 4, 50],
-      [10.5, 4.5, 48],
-    ],
-    0,
-  ],
-  [
-    'The deluge',
-    'The whole valley is flooding. Hold the line!',
-    153,
-    [
-      [0, 15, 34],
-      [1, 3.4, 18],
-      [9, 4, 23],
-    ],
-    157,
-  ],
-];
-export function forecast(n) {
-  const [name, hint, speed, pulses, rain] = waves[Math.min(9, n - 1)],
-    scale = Math.pow(1.115, Math.max(0, n - 10));
-  const duration = Math.max(...pulses.map(([a, b]) => a + b));
-  const volume = (pulses.reduce((sum, [, l, v]) => sum + l * v, 0) + rain) * scale;
-  return {
-    name: n > 10 ? 'Overtime ' + (n - 10) : name,
-    hint,
-    speed: Math.min(205, speed + Math.max(0, n - 10) * 4),
-    pulses,
-    duration,
-    volume,
-    rain,
-    scale,
-  };
-}
 export const perks = {
   motor: { name: 'Brass gears', icon: 'pump', desc: 'All pumps draw 25% more water.' },
   mist: { name: 'Steam power', icon: 'boiler', desc: 'Boilers fire 28% more often.' },
-  leaf: { name: 'Deep roots', icon: 'grove', desc: 'Groves hold 70% more and earn twice as much gold.' },
+  leaf: { name: 'Deep roots', icon: 'grove', desc: 'Groves hold 35% more and earn twice as much gold.' },
   snow: { name: 'Permafrost', icon: 'frost', desc: 'Frost reaches 28% farther and chills more deeply.' },
   whirl: {
     name: 'Undertow',
@@ -300,7 +170,7 @@ export const perks = {
     desc: 'Tail slaps push back harder and recharge twice as fast.',
   },
   reach: { name: 'High ground', icon: 'flag', desc: 'Every tower gains 16% more reach.' },
-  rescue: { name: 'Repair crew', icon: 'heart', desc: 'Repair 45 dam points and collect 80 coins now.' },
+  rescue: { name: 'Dam builders', icon: 'heart', desc: 'Repair 45 dam points and collect 80 coins now.' },
   pay: { name: 'Gold rush', icon: 'coin', desc: 'Get 115 coins now and 18 extra after every wave.' },
 };
 export const drafts = [
@@ -308,49 +178,24 @@ export const drafts = [
   ['whirl', 'snow', 'pay'],
   ['reach', 'slap', 'rescue'],
 ];
-export function price(kind, level) {
-  return Math.round((types[kind].cost * [1, 0.87, 1.32][level]) / 5) * 5;
-}
-export function stats(kind, level, bonuses = []) {
-  const l = level - 1,
-    b = (k) => bonuses.includes(k);
-  const range =
-    types[kind].range *
-    (1 + l * 0.085) *
-    (b('reach') ? 1.16 : 1) *
-    (kind === 'frost' && b('snow') ? 1.28 : 1);
-  const pump = [3.95, 6.65, 10.6][l] * (b('motor') ? 1.25 : 1),
-    slow = [0.53, 0.67, 0.78][l] + (b('snow') ? 0.08 : 0);
-  const burst = [19, 34, 54][l],
-    interval = b('mist') ? 1.95 : 2.5;
-  const store = [22, 40, 70][l] * (b('leaf') ? 1.7 : 1),
-    root = [1.8, 3.15, 5.25][l],
-    gold = b('leaf') ? 2 : 1;
-  return {
-    range,
-    pump,
-    burst,
-    interval,
-    slow,
-    store,
-    root,
-    gold,
-    readout: {
-      pump: pump.toFixed(1) + ' water/s',
-      frost: Math.round(slow * 100) + '% slower',
-      boiler: 'Up to ' + burst + ' per burst',
-      grove: Math.floor(store) + ' storage + ' + root.toFixed(1) + '/s',
-    }[kind],
-  };
-}
 export class Flood {
-  constructor() {
-    this.paths = geometry();
+  constructor(mapId = 'valley', difficulty = 'normal', skills = [], practice = false) {
+    this.mapId = mapId;
+    this.map = maps[mapId];
+    this.difficulty = difficulty;
+    this.skills = [...skills];
+    this.practice = practice;
+    this.replay = false;
+    this.pads = this.map.pads.map(([x, y], id) => ({ x, y, id }));
+    const [x, y] = this.map.channels[1][0];
+    this.fork = { x, y };
+    this.plan = [];
+    this.paths = geometry(mapId);
     this.cells = this.paths.flatMap((p) => p.cells);
     this.rainCells = this.cells.filter((c) => (c.p === 1 || c.p === 2) && c.frac > 0.1 && c.frac < 0.78);
-    this.towers = Array(pads.length).fill(null);
+    this.towers = Array(this.pads.length).fill(null);
     this.hp = 100;
-    this.coins = 155;
+    this.coins = practice ? 5000 : 155;
     this.wave = 1;
     this.route = 0;
     this.bonuses = [];
@@ -363,10 +208,22 @@ export class Flood {
     this.slapCool = 0;
     this.water = 0;
     this.events = [];
-    this.f = forecast(1);
+    this.refresh();
     this._idle = 0;
   }
+  refresh() {
+    this.f = forecast(this.wave, this.mapId, this.difficulty);
+    this.challenge = challenge(this.wave);
+    refreshLinks(this);
+  }
+  has(k) {
+    return this.skills.includes(k);
+  }
+  available(k) {
+    return !['mill', 'cistern'].includes(k) || this.has(k);
+  }
   emit(type, params = {}) {
+    if (this.simulating) return;
     this.events.push({ type, ...params });
   }
   get cd() {
@@ -387,9 +244,11 @@ export class Flood {
     }
     return res;
   }
-  tower(id, kind, level, spent) {
+  tower(id, kind, level, spent, spec, priority) {
     const t = {
-      ...pads[id],
+      ...this.pads[id],
+      spec: level > 1 ? specs[kind].find((opt) => opt.id === spec)?.id || specs[kind][0].id : '',
+      priority: priority || (['boiler', 'cistern'].includes(kind) ? 'deep' : 'front'),
       kind,
       level,
       spent,
@@ -404,36 +263,53 @@ export class Flood {
     };
     this.towers[id] = t;
     this.updateRange(t);
+    refreshLinks(this);
+    if (this.mode === 'running') beginTower(this, t);
     return t;
   }
   updateRange(t) {
-    Object.assign(t, stats(t.kind, t.level, this.bonuses));
-    t.zone = this.cells.filter((c) => dist(c, t) <= t.range).sort((a, b) => a.remain - b.remain);
+    updateRange(this, t);
+  }
+  prioritize(id, value) {
+    const t = this.towers[id];
+    if (!t || !['front', 'deep', 'upper', 'lower'].includes(value)) return false;
+    t.priority = value;
+    this.updateRange(t);
+    refreshLinks(this);
+    return true;
   }
   build(id, kind) {
     const cost = types[kind]?.cost;
     if (
       !['build', 'running'].includes(this.mode) ||
-      !pads[id] ||
+      !this.pads[id] ||
+      !this.available(kind) ||
       this.towers[id] ||
       !cost ||
       this.coins < cost
     )
       return false;
     this.coins -= cost;
+    if (this.mode === 'running') this.lowestCoins = Math.min(this.lowestCoins, this.coins);
     this.tower(id, kind, 1, cost);
-    this.emit('place', { at: pads[id] });
+    this.emit('place', { at: this.pads[id] });
     return true;
   }
-  upgrade(id) {
+  upgrade(id, spec) {
     const t = this.towers[id];
     if (!t || t.level >= 3 || !['build', 'running'].includes(this.mode)) return false;
     const cost = price(t.kind, t.level);
     if (this.coins < cost) return false;
+    if (t.level === 1) {
+      if (spec && !specs[t.kind].some((s) => s.id === spec)) return false;
+      t.spec = spec || specs[t.kind][0].id;
+    }
     this.coins -= cost;
+    if (this.mode === 'running') this.lowestCoins = Math.min(this.lowestCoins, this.coins);
     t.spent += cost;
     t.level++;
     this.updateRange(t);
+    refreshLinks(this);
     t.age = 0;
     this.emit('level', { at: t });
     return true;
@@ -442,35 +318,81 @@ export class Flood {
     const t = this.towers[id];
     if (!t || !['build', 'running'].includes(this.mode)) return false;
     const cash = Math.floor(t.spent * 0.8);
+    if (this.mode === 'running' && !this.simulating) this.retired.push(this.towerReport(t, true));
     this.towers[id] = null;
+    refreshLinks(this);
     this.coins += cash;
     this.emit('sell', { cash, at: t });
     return true;
   }
+  towerReport(t, sold = false) {
+    return {
+      kind: t.kind,
+      id: t.id,
+      level: t.level,
+      spec: t.spec,
+      stopped: t.total - (t.initial || 0),
+      active: t.active || 0,
+      earned: t.earned || 0,
+      sold,
+    };
+  }
   start() {
     if (this.mode !== 'build') return false;
-    this.f = forecast(this.wave);
+    this.refresh();
     this.mode = 'running';
     this.time = 0;
     this.slapCool = this.cool = 0;
+    this.lowestCoins = this.coins;
+    this.retired = [];
+    this.turns = this.slaps = this.casts = this.wetTurns = this.nextTurn = 0;
+    this.spill = this.has('spill') ? 8 : 0;
+    this.backwash = this.has('backwash');
+    this.eddy = this.mirror = null;
     this.injected = this.removed = this.leaked = this.water = this._idle = 0;
     this.vortex = null;
     for (const t of this.towers)
       if (t) {
         t.delay = t.tank = t.accrued = t.energy = 0;
         t.target = null;
+        t.active = 0;
+        t.initial = t.total;
+        beginTower(this, t);
       }
     for (const c of this.cells) {
-      c.h = c.v = c.cold = c.kick = 0;
+      c.h = c.v = c.cold = c.kick = c.chill = c.slapId = 0;
     }
-    this.emit('start');
+    this.emit('start', { at: { x: this.map.inlet[0], y: this.map.inlet[1] } });
     return true;
+  }
+  get twinAvailable() {
+    return this.has('mirror');
+  }
+  otherFork(pt) {
+    if (pt.p !== 1 && pt.p !== 2) return null;
+    const cs = this.paths[3 - pt.p].cells;
+    return cs[Math.min(cs.length - 1, Math.floor(pt.frac * cs.length))];
+  }
+  setRoute(route) {
+    if (![0, 1, 2].includes(route) || route === this.route) return;
+    this.route = route;
+    if (this.mode === 'running') {
+      this.turns++;
+      if (this.paths[0].cells.at(-1).h > 0.005) this.wetTurns++;
+      if (this.turns <= 2 && this.has('dynamo')) {
+        const v = this.drain(this.cells, this.fork, 152, 14);
+        if (v > 0.01) this.emit('slap', { at: this.fork });
+      }
+    }
+    this.emit('gate', { at: this.fork, label: ['Split flow', 'Upper fork', 'Lower fork'][route] });
   }
   cast(x, y) {
     if (this.mode !== 'running' || this.cool > 0 || this.vortex) return false;
     const pt = this.nearest(x, y),
       duration = this.bonuses.includes('whirl') ? 5.8 : 3.8;
     this.vortex = { x: pt.x, y: pt.y, tx: pt.x, ty: pt.y, duration, life: duration };
+    this.casts++;
+    if (this.has('wake')) this.eddy = { x: pt.x, y: pt.y, life: 4, duration: 4 };
     this.cool = this.cd;
     this.emit('vortex', { at: pt });
     return true;
@@ -487,12 +409,22 @@ export class Flood {
     const pt = this.nearest(x, y);
     const big = this.bonuses.includes('slap');
     if (!this.cells.some((c) => c.h > 0.008 && dist(c, pt) < 116)) return false;
+    this.slaps++;
     this.slapCool = this.tailCD;
-    for (const c of this.cells) {
-      const d = dist(c, pt);
-      if (d < (big ? 200 : 156)) c.kick = (big ? 565 : 429) * (1 - (0.55 * d) / (big ? 200 : 156));
-    }
-    this.emit('slap', { at: pt });
+    const apply = (p) => {
+      for (const c of this.cells) {
+        const d = dist(c, p);
+        if (d < (big ? 200 : 156)) {
+          c.slapId = this.slaps;
+          c.kick = (big ? 565 : 429) * (1 - (0.55 * d) / (big ? 200 : 156));
+          if (this.has('chill')) c.chill = 2.5;
+        }
+      }
+      this.emit('slap', { at: p });
+    };
+    apply(pt);
+    const twin = this.otherFork(pt);
+    if (this.has('echo') && twin) apply(twin);
     return true;
   }
   choose(k) {
@@ -504,27 +436,53 @@ export class Flood {
     }
     if (k === 'pay') this.coins += 115;
     for (const t of this.towers) if (t) this.updateRange(t);
+    refreshLinks(this);
     this.next();
   }
   next() {
+    this.plan = [];
     this.wave++;
     this.mode = 'build';
-    this.f = forecast(this.wave);
+    this.refresh();
     this.time = 0;
     this.vortex = null;
     this.cool = this.slapCool = 0;
   }
   end() {
     this.saved += this.removed;
-    this.vortex = null;
-    if (this.leaked < 0.5) this.perfect++;
+    this.vortex = this.eddy = this.mirror = null;
+    const clean = this.leaked < 0.5;
+    if (clean) this.perfect++;
+    const goal = this.challenge.pass(this);
+    const interest = this.has('bank') ? Math.min(14, Math.floor(this.coins / 10)) : 0;
     const reward =
       38 +
       Math.floor(this.removed / 10) +
-      (this.leaked < 0.5 ? 10 : 0) +
-      (this.bonuses.includes('pay') ? 18 : 0);
+      (clean ? (this.has('precision') ? 24 : 10) : 0) +
+      (this.bonuses.includes('pay') ? 18 : 0) +
+      interest;
+    if (this.has('crew') && this.leaked < 10) this.hp = Math.min(100, this.hp + 5);
     this.coins += reward;
-    this.last = { wave: this.wave, reward, removed: this.removed, leaked: this.leaked };
+    this.last = {
+      wave: this.wave,
+      reward,
+      removed: this.removed,
+      leaked: this.leaked,
+      goal,
+      interest,
+      challenge: this.challenge.name,
+    };
+    if (!this.simulating) {
+      const rows = [...this.retired, ...this.towers.filter(Boolean).map((t) => this.towerReport(t))];
+      this.last.report = {
+        rows,
+        seconds: this.time,
+        slaps: this.slaps,
+        casts: this.casts,
+        turns: this.turns,
+        bonus: Math.max(0, this.removed - rows.reduce((n, r) => n + r.stopped, 0)),
+      };
+    }
     this.emit('end', this.last);
     for (const c of this.cells) {
       c.h = c.kick = c.v = c.cold = 0;
@@ -532,9 +490,10 @@ export class Flood {
     for (const t of this.towers)
       if (t) {
         t.target = null;
-        t.tank = t.delay = 0;
+        beginTower(this, t);
       }
-    if (this.wave === 10) this.mode = 'won';
+    if (this.replay) this.mode = 'replayed';
+    else if (this.wave === CAMPAIGN_LENGTH) this.mode = 'won';
     else if ([3, 6, 9].includes(this.wave)) this.mode = 'perk';
     else this.next();
   }
@@ -544,22 +503,13 @@ export class Flood {
   flow(dt) {
     const f = this.f,
       paths = this.paths;
-    let add = 0;
-    for (const [a, d, v] of f.pulses)
-      add += Math.max(0, Math.min(this.time + dt, a + d) - Math.max(this.time, a)) * v * f.scale;
-    paths[0].cells[0].h += add;
-    this.injected += add;
-    if (f.rain && this.time < f.duration) {
-      const amount = (f.rain * f.scale * Math.min(dt, f.duration - this.time)) / f.duration;
-      this.injected += amount;
-      for (const c of this.rainCells) c.h += amount / this.rainCells.length;
-    }
+    inject(this, dt);
     for (const c of this.cells) {
       c.delta = 0;
-      c.cold = 0;
+      c.chill = Math.max(0, c.chill - dt);
+      c.cold = c.chill > 0 ? 0.53 : 0;
     }
-    for (const t of this.towers)
-      if (t?.kind === 'frost') for (const c of t.zone) c.cold = Math.max(c.cold, t.slow);
+    prepareTowers(this, dt);
     const n = paths[1].cells[0],
       s = paths[2].cells[0],
       tail = paths[3].cells[0];
@@ -572,7 +522,8 @@ export class Flood {
         back = c.prev?.h ?? h,
         front = out ? out.h : c.p === 0 ? n.h * north + s.h * (1 - north) : h;
       const head = clamp((back - front) * 47, -80, 84);
-      const target = (f.speed * (0.87 + 0.13 * Math.sqrt(Math.min(h, 4))) + head) * (1 - c.cold);
+      const target =
+        (f.speed * f.current[c.p] * (0.87 + 0.13 * Math.sqrt(Math.min(h, 4))) + head) * (1 - c.cold);
       c.v += (target - c.v) * Math.min(1, dt * 11);
       const speed = c.v - c.kick;
       c.kick = Math.max(0, c.kick * (1 - 2.95 * dt) - dt * 2);
@@ -598,8 +549,17 @@ export class Flood {
         n.delta += q * north;
         s.delta += q * (1 - north);
       } else {
-        this.leaked += q;
-        this.hp = Math.max(0, this.hp - q);
+        const held = Math.min(this.spill, q);
+        this.spill -= held;
+        this.removed += held;
+        const loss = q - held;
+        this.leaked += loss;
+        this.hp = Math.max(0, this.hp - loss);
+        if (this.backwash && loss > 0.0001) {
+          this.backwash = false;
+          for (const cell of this.cells) if (cell.remain < 307) cell.kick = 730;
+          this.emit('gate', { at: c, label: 'Backwash!' });
+        }
       }
     }
     for (const c of this.cells) c.h = Math.max(0, c.h + c.delta);
@@ -618,76 +578,23 @@ export class Flood {
     return amount;
   }
   operate(t, dt) {
-    t.delay = Math.max(0, t.delay - dt);
-    t.age += dt;
-    const k = t.kind;
-    let amount = 0;
-    if (k === 'pump' || k === 'grove') {
-      if (k === 'grove') t.tank = Math.max(0, t.tank - t.root * dt);
-      let cap = k === 'pump' ? t.pump * dt : Math.min(t.store - t.tank, t.root * 6 * dt);
-      let target = null,
-        deepest = 0;
-      for (const c of t.zone) {
-        if (c.h <= 0) continue;
-        const take = Math.min(cap, c.h);
-        if (take > deepest) {
-          target = c;
-          deepest = take;
-        }
-        c.h -= take;
-        amount += take;
-        cap -= take;
-        if (cap <= 0) break;
-      }
-      t.target = target;
-      if (k === 'grove') {
-        t.tank += amount;
-        t.accrued += amount;
-        if (t.accrued >= 4) {
-          t.accrued -= 4;
-          this.coins += t.gold;
-          this.emit('gold', { at: t, count: t.gold });
-        }
-      }
-      this.removed += amount;
-    } else if (k === 'boiler') {
-      t.target = null;
-      if (t.delay <= 0) {
-        let target = null,
-          best = 0.015;
-        for (const c of t.zone)
-          if (c.h > best) {
-            best = c.h;
-            target = c;
-          }
-        if (target) {
-          const peak = t.burst * clamp(0.65 + best * 0.26 + target.cold * 0.35, 0.65, 1);
-          amount = this.drain(t.zone, target, 150 + t.level * 15, peak);
-          t.delay = t.interval;
-          t.target = target;
-          this.emit('boil', { at: target, tower: t, amount });
-        }
-      }
-    } else {
-      const target = t.zone.find((c) => c.h > 0.015);
-      t.target = target;
-      if (target) {
-        amount = dt;
-        if (t.delay <= 0) {
-          this.emit('frost', { at: target, tower: t });
-          t.delay = 1.15;
-        }
-      }
-    }
-    if (k !== 'frost') t.total += amount;
-    t.energy = clamp(t.energy + dt * (amount > 0.0001 ? 12 : -3.4), 0, 1);
+    operate(this, t, dt);
   }
   step(dt = STEP) {
     if (this.mode !== 'running') return;
     this.cool = Math.max(0, this.cool - dt);
     this.slapCool = Math.max(0, this.slapCool - dt);
+    this.lowestCoins = Math.min(this.lowestCoins, this.coins);
+    while (this.nextTurn < this.plan.length && this.plan[this.nextTurn].time <= this.time + 1e-8) {
+      this.setRoute(this.plan[this.nextTurn++].route);
+    }
     this.flow(dt);
-    for (const t of this.towers) if (t) this.operate(t, dt);
+    for (const t of this.towers)
+      if (t) {
+        this.operate(t, dt);
+        if (!this.simulating && (t.kind === 'mill' ? t.charge > 0.05 && t.links.length > 0 : !!t.target))
+          t.active = (t.active || 0) + dt;
+      }
     const v = this.vortex;
     if (v) {
       const m = Math.min(1, dt * 10);
@@ -695,7 +602,16 @@ export class Flood {
       v.y += (v.ty - v.y) * m;
       v.life -= dt;
       this.drain(this.cells, v, 156, 12 * dt);
-      if (v.life <= 0) this.vortex = null;
+      if (this.twinAvailable) {
+        this.mirror = this.otherFork(this.nearest(v.x, v.y));
+        if (this.mirror) this.drain(this.cells, this.mirror, 121, 7 * dt);
+      }
+      if (v.life <= 0) this.vortex = this.mirror = null;
+    }
+    if (this.eddy) {
+      this.drain(this.cells, this.eddy, 88, 5 * dt);
+      this.eddy.life -= dt;
+      if (this.eddy.life <= 0) this.eddy = null;
     }
     this.time += dt;
     let mass = 0;
@@ -713,4 +629,93 @@ export class Flood {
       this.end();
     }
   }
+}
+
+// A checkpoint records choices, never transient cell references or animation state.
+export function snapshot(g) {
+  return {
+    wave: g.wave,
+    mapId: g.mapId,
+    difficulty: g.difficulty,
+    practice: g.practice,
+    replay: g.replay,
+    ...(g.last ? { last: g.last } : {}),
+    ...(['perk', 'won'].includes(g.mode) ? { pending: g.mode } : {}),
+    coins: g.coins,
+    hp: g.hp,
+    route: g.route,
+    saved: g.saved,
+    perfect: g.perfect,
+    bonuses: [...g.bonuses],
+    plan: g.plan.map((p) => ({ ...p })),
+    towers: g.towers
+      .filter(Boolean)
+      .map(({ id, kind, level, spent, total, spec, priority }) => ({
+        id,
+        kind,
+        level,
+        spent,
+        total,
+        spec,
+        priority,
+      })),
+  };
+}
+export function fromSnapshot(rec, skills = []) {
+  const n = new Flood(rec.mapId, rec.difficulty, skills, rec.practice);
+  n.replay = !!rec.replay;
+  if (Array.isArray(rec.last?.report?.rows)) {
+    if (rec.last.wave === rec.wave - 1) n.last = rec.last;
+    else if (
+      rec.last.wave === rec.wave &&
+      Number.isFinite(rec.last.reward) &&
+      ((rec.pending === 'perk' && [3, 6, 9].includes(rec.wave)) ||
+        (rec.pending === 'won' && rec.wave === CAMPAIGN_LENGTH))
+    ) {
+      n.mode = rec.pending;
+      n.last = rec.last;
+    }
+  }
+  for (const key of ['wave', 'coins', 'hp', 'route', 'saved', 'perfect'])
+    if (Number.isFinite(rec[key])) n[key] = rec[key];
+  n.bonuses = (rec.bonuses || []).filter((k) => Object.hasOwn(perks, k));
+  n.plan = (rec.plan || [])
+    .filter((p) => [0, 1, 2].includes(p.route) && Number.isFinite(p.time))
+    .map((p) => ({ ...p }));
+  n.refresh();
+  for (const t of rec.towers || [])
+    if (n.pads[t.id] && Object.hasOwn(types, t.kind)) {
+      const tower = n.tower(t.id, t.kind, t.level, t.spent, t.spec, t.priority);
+      tower.total = t.total || 0;
+    }
+  refreshLinks(n);
+  return n;
+}
+export function predict(g, route = g.route, plan = g.plan) {
+  const sim = fromSnapshot({ ...snapshot(g), pending: undefined }, g.skills);
+  sim.route = route;
+  sim.plan = plan;
+  sim.simulating = true;
+  sim.start();
+  let time = 0,
+    breach = false;
+  // Track actual HP including midwave orchard healing and post-wave repairs.
+  // After a breach, still measure the full volume that a player must intercept.
+  while (sim.mode === 'running' && time < 180) {
+    sim.step();
+    time += STEP;
+    if (sim.mode === 'lost') {
+      breach = true;
+      sim.mode = 'running';
+      sim.hp = 100;
+    }
+  }
+  return {
+    leak: sim.leaked + sim.water,
+    seconds: time,
+    stopped: sim.removed,
+    goal: !breach && !!sim.last?.goal,
+    breach,
+    after: breach ? 0 : sim.hp,
+  };
 }

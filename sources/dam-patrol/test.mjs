@@ -100,7 +100,7 @@ test('two central towers protect wave one', () => {
   assert.ok(g.coins > 80);
   assert.equal(g.hp, 100);
 });
-test('ten waves using earned gold, perk choices, then endless', () => {
+test('twelve waves using earned gold, perk choices, then endless', () => {
   const g = new Flood();
   g.route = 1;
   const plan = [
@@ -126,7 +126,7 @@ test('ten waves using earned gold, perk choices, then endless', () => {
     '1',
   ];
   let index = 0;
-  for (let wave = 1; wave <= 10; wave++) {
+  for (let wave = 1; wave <= 12; wave++) {
     assert.equal(g.wave, wave);
     while (plan[index]) {
       const [id, k] = plan[index].split(':');
@@ -142,7 +142,7 @@ test('ten waves using earned gold, perk choices, then endless', () => {
         s.move(t.x, t.y);
       }
     });
-    if (wave % 3 === 0) {
+    if (wave % 3 === 0 && wave < 12) {
       assert.equal(g.mode, 'perk');
       const key = ['leaf', 'whirl', 'reach'][wave / 3 - 1];
       assert.ok(drafts[wave / 3 - 1].includes(key));
@@ -154,7 +154,7 @@ test('ten waves using earned gold, perk choices, then endless', () => {
   assert.ok(g.hp > 0);
   console.log('Finished with ' + Math.round(g.hp) + ' HP and ' + g.perfect + ' perfect waves.');
   g.next();
-  assert.equal(g.wave, 11);
-  assert.ok(g.f.volume > forecast(10).volume);
+  assert.equal(g.wave, 13);
+  assert.ok(g.f.volume > forecast(12).volume);
   assert.ok(g.start());
 });
