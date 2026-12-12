@@ -58,7 +58,7 @@ function pitchToWorld(u: number, v: number): [number, number] {
   return [PITCH_CX + u * PITCH_DIR_X + v * PITCH_PERP_X, PITCH_CZ + u * PITCH_DIR_Z + v * PITCH_PERP_Z];
 }
 
-function makeRotatedRectPoly(cx: number, cz: number, rotY: number, halfW: number, halfD: number): [number, number][] {
+export function makeRotatedRectPoly(cx: number, cz: number, rotY: number, halfW: number, halfD: number): [number, number][] {
   return [
     localToWorld(cx, cz, rotY, -halfW, -halfD),
     localToWorld(cx, cz, rotY, +halfW, -halfD),

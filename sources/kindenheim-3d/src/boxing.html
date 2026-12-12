@@ -1,0 +1,35 @@
+<section id="boxing" class="hidden" role="dialog" aria-modal="true" aria-label="Hofboxen mit Jonny" data-phase="intro">
+  <button type="button" id="box-exit" class="box-corner" title="Zurück zur Fahrt (Esc)" aria-label="Zurück zur Fahrt" aria-keyshortcuts="Escape">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Zurück</span>
+  </button>
+  <button type="button" id="box-mute" class="box-corner" title="Ton umschalten (M)" aria-label="Ton" aria-keyshortcuts="m" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="box-audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="box-silent" d="m16 9 6 6m-6 0 6-6"/></svg>
+  </button>
+  <div class="box-invite">
+    <div class="box-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.5"/></svg>Triftstraße 3</div>
+    <h2>Bauer Jonny</h2>
+    <p>„Na, traust du dich in den Ring? Wer zuerst fünf Punkte holt, gewinnt!“</p>
+    <div class="box-rule"><span>45 Sekunden</span><span>5 Punkte</span></div>
+    <div class="box-tip">Halte die Deckung, bis Jonny schlägt. Dann loslassen und kontern.</div>
+    <button type="button" class="box-primary" id="box-start" aria-keyshortcuts="Enter">Boxduell starten <kbd>Enter</kbd></button>
+  </div>
+  <div class="box-board" aria-label="Punktestand">
+    <div class="box-side box-left"><div>Du<div class="box-energy" title="Ausdauer"><i id="box-energy-left"></i></div></div><b id="box-left">0</b></div>
+    <div class="box-clock" id="box-time">0:45</div>
+    <div class="box-side box-right"><b id="box-right">0</b><div>Jonny<div class="box-energy" title="Ausdauer"><i id="box-energy-right"></i></div></div></div>
+  </div>
+  <div id="box-count" aria-live="polite"></div>
+  <div class="box-deck">
+    <div id="box-hint" role="status"></div>
+    <div class="box-buttons">
+      <button type="button" id="box-jab" aria-keyshortcuts="a"><kbd>A</kbd><span>Jab<small>1 Punkt</small></span></button>
+      <button type="button" id="box-guard" aria-keyshortcuts="Space" aria-pressed="false"><kbd>Leertaste</kbd><span>Deckung<small>Halten</small></span></button>
+      <button type="button" id="box-cross" aria-keyshortcuts="d"><kbd>D</kbd><span>Gerade<small>2 Punkte</small></span></button>
+    </div>
+  </div>
+  <div class="box-finish">
+    <div role="status"><h2 id="box-verdict"></h2><p id="box-result"></p></div>
+    <button type="button" id="box-again" class="box-primary" aria-keyshortcuts="Enter">Revanche <kbd>Enter</kbd></button>
+    <button type="button" id="box-back">Weiterfahren</button>
+  </div>
+</section>

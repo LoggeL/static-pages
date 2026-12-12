@@ -3,6 +3,7 @@ import { queryActors, type ActorBody } from './actors';
 import type { CameraMode } from './types';
 import type { TractorController, TractorInput } from './tractor';
 import { resolveAssetUrl } from './url';
+import { BoxingAudio, type SparringCue } from './boxingAudio';
 
 // All recordings are local. See public/audio/credits.txt for the sources and edits.
 // One source per loop, automation on the audio thread, no sample work in the draw loop.
@@ -38,6 +39,9 @@ function blendAmbience(buffer: AudioBuffer): [number, number] {
 
 class DrivingMix {
   readonly master: GainNode;
+  private readonly compressor: DynamicsCompressorNode;
+  private inRing = false;
+  private ring?: BoxingAudio;
   private readonly vehicle: GainNode;
   private readonly motor: BiquadFilterNode;
   private readonly direction: StereoPannerNode;
@@ -66,6 +70,7 @@ class DrivingMix {
     this.master = ctx.createGain();
     this.master.gain.value = volume;
     const compressor = ctx.createDynamicsCompressor();
+    this.compressor = compressor;
     compressor.threshold.value = -9;
     compressor.knee.value = 6;
     compressor.ratio.value = 6;
@@ -113,6 +118,23 @@ class DrivingMix {
     for (const id of ['gear', 'latch', 'cab', 'asphalt', 'gravel'] as const) void this.load(id, this.vehicle);
     void this.load('vineyard', compressor);
     void this.load('meadow', compressor);
+  }
+
+  setSparring(active: boolean): void {
+    if (this.inRing === active) return;
+    this.inRing = active;
+    if (active) {
+      this.ring ??= new BoxingAudio(this.ctx, this.compressor);
+      this.setHorn(false);
+      this.lastHonk = -Infinity;
+      this.starterPending = false;
+      this.vehicle.gain.setTargetAtTime(0.1, this.ctx.currentTime, 0.12);
+    }
+    this.ring?.setActive(active);
+  }
+
+  playSparring(kind: SparringCue, actor: 'player' | 'jonny'): void {
+    if (this.inRing) this.ring?.play(kind, actor);
   }
 
   private async load(id: Effect | Loop, output: AudioNode): Promise<void> {
@@ -241,7 +263,7 @@ class DrivingMix {
     this.nextUpdate = t + 1 / 35;
     const { x, y, z, speedMps, gear, rpm, trailerAttached } = tractor;
     const speed = Math.abs(speedMps);
-    const cab = mode === 'cab';
+    const cab = !this.inRing && mode === 'cab';
     const drone = mode === 'drone';
     const dx = x - camera.position.x;
     const dz = z - camera.position.z;
@@ -251,8 +273,10 @@ class DrivingMix {
     const far = drone ? Math.max(0, distance - 6) : 0;
     const pan = cab ? 0 : (dx * rightX + dz * rightZ) / Math.max(distance, 1);
     this.direction.pan.setTargetAtTime(pan * 0.85, t, 0.08);
-    this.vehicle.gain.setTargetAtTime(cab ? 0.9 : 1 / (1 + 0.082 * far), t, 0.16);
-    this.perspective.frequency.setTargetAtTime(cab ? 2700 : 14000 / (1 + 0.022 * far), t, 0.12);
+    const vehicleGain = this.inRing ? 0.1 : cab ? 0.9 : 1 / (1 + 0.082 * far);
+    this.vehicle.gain.setTargetAtTime(vehicleGain, t, 0.16);
+    const cutoff = this.inRing ? 1450 : cab ? 2700 : 14000 / (1 + 0.022 * far);
+    this.perspective.frequency.setTargetAtTime(cutoff, t, 0.12);
 
     if (t >= this.nextRoadSample) {
       this.nextRoadSample = t + 0.2;
@@ -306,7 +330,7 @@ class DrivingMix {
     const tyreRate = 0.62 + 0.057 * speed;
     this.mix('asphalt', rolling * Math.sqrt(this.paved) * 0.29, tyreRate, 0.14);
     this.mix('gravel', rolling * Math.sqrt(1 - this.paved) * 0.46, tyreRate, 0.14);
-    const ambience = cab ? 0.023 : drone ? 0.16 : 0.102 - 0.051 * rolling;
+    const ambience = this.inRing ? 0.073 : cab ? 0.023 : drone ? 0.16 : 0.102 - 0.051 * rolling;
     this.mix('vineyard', ambience * Math.sqrt(1 - clamp(night)), 1, 0.55);
     this.mix('meadow', ambience * Math.sqrt(clamp(night)), 1, 0.55);
   }
@@ -318,6 +342,7 @@ export class TractorAudio {
   private world?: World;
   public muted = false;
   private volume = 0.8;
+  private inRing = false;
 
   constructor() {
     const unlock = () => this.unlock();
@@ -338,12 +363,24 @@ export class TractorAudio {
     if (!this.mix) {
       try {
         this.mix = new DrivingMix(new AudioContext(), this.volume);
+        this.mix.setSparring(this.inRing);
       } catch {
         return; // Embedded browsers can disable Web Audio.
       }
     }
     const ctx = this.mix.ctx;
     if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  }
+
+  setSparring(active: boolean, gesture = false): void {
+    this.inRing = active;
+    // The invitation can open automatically via #jonny. Wait for a user gesture.
+    if (active && gesture) this.unlock();
+    this.mix?.setSparring(active);
+  }
+
+  playSparring(kind: SparringCue, actor: 'player' | 'jonny'): void {
+    if (!this.muted && !document.hidden) this.mix?.playSparring(kind, actor);
   }
 
   setWorld(world: World): void {
@@ -355,7 +392,7 @@ export class TractorAudio {
   }
 
   setHorn(pressed: boolean): void {
-    if (pressed && this.muted) return;
+    if (pressed && (this.muted || this.inRing)) return;
     if (pressed) this.unlock();
     this.mix?.setHorn(pressed);
   }

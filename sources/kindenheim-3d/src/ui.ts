@@ -1,3 +1,4 @@
+import { markBoxingYard } from './boxingLocation';
 import type { ResolvedReferenceShot } from './benchmarkOverlay';
 import type { TourCheckpoint, TourStateSnapshot } from './game';
 import type { TractorTelemetry } from './tractor';
@@ -918,6 +919,8 @@ export class UIController {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(active.id), edgeX, edgeY + 0.5);
     }
+
+    markBoxingYard(ctx, toPx, tractorX, tractorZ);
 
     // Tractor arrow (forward is +Z = (sin(h), cos(h)), on canvas +Y is South (+Z), -Y is North (-Z))
     // Angle relative to canvas -Y (North): atan2(fwdX, -fwdZ) = atan2(sin(h), -cos(h))

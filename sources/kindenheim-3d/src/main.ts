@@ -1,11 +1,13 @@
 import './style.css';
 import * as THREE from 'three';
+import { BoxingEntry } from './boxingEntry';
+import { YARD } from './boxingLocation';
 import { TractorAudio } from './audio';
 import { BenchmarkOverlay, type ReferencePoseOverride } from './benchmarkOverlay';
 import { addStreetscape } from './streetscape';
 import { loadAllBuildings } from './buildings';
 import { buildKindenheimBookmarks, CameraRig, isFormControlTarget } from './camera';
-import { readTouchDriveInput } from './touchControls';
+import { readTouchDriveInput, setTouchControlsVisible } from './touchControls';
 import { BuildingCollider } from './collision';
 import { loadAllDatasetMetadata } from './dataLoader';
 import { startModelLoading, finishModelLoading, streamModelDetails } from './modelLoader';
@@ -21,7 +23,7 @@ import {
   type QualityChoice,
   type QualityLevel,
 } from './renderQuality';
-import { buildRecreationAreas, type RecreationSystemResult } from './recreation';
+import { buildRecreationAreas, makeRotatedRectPoly, type RecreationSystemResult } from './recreation';
 import { buildRoadNetwork } from './roads';
 import { buildSceneryAndProps, updateVegetationLod } from './scenery';
 import { setTextureBudgetLevel, assertTextureDedupeConsistent } from './sharedAssets';
@@ -260,6 +262,7 @@ async function bootstrap(): Promise<void> {
   let tractor: TractorController | null = null;
   let tourGame: WeinleseTourGame | null = null;
   let recreationSystem: RecreationSystemResult | null = null;
+  let boxing: BoxingEntry | undefined;
   let cleanCaptureActive = false;
   let pedestrians: PedestrianSystem | null = null; // NPC pedestrians
   let traffic: TrafficSystem | null = null; // NPC traffic
@@ -275,7 +278,7 @@ async function bootstrap(): Promise<void> {
     // near shadows only need re-rendering while something that casts them moves
     const dynamic = (tractor ? Math.abs(tractor.speedMps) > 0.03 : false) || (pedestrians !== null && pedestrians.castsNearShadows); // NPC pedestrians: walkers in the near cascade
     const npcTrafficDynamic = traffic !== null && traffic.hasMovingNearCasters; // NPC traffic: moving cars in the near cascade
-    lighting.update(dt, camera, heightAt, sync, dynamic || npcTrafficDynamic);
+    lighting.update(dt, camera, heightAt, sync, dynamic || npcTrafficDynamic || boxing?.visible === true);
     pipeline.render();
     lighting.shadows.endFrame();
   };
@@ -558,6 +561,8 @@ async function bootstrap(): Promise<void> {
   tractor = vehicle;
   addStreetscape(buildingRes.group);
   scene.add(buildingRes.group, vehicle.group);
+  // Reserve the fixed ring footprint before routing walkers, including while its meshes load.
+  collider.addPolygon(makeRotatedRectPoly(YARD.x, YARD.z, YARD.heading, 1.65, 0.85), 1.2);
   collider.measureLandmarkSolidHeights(buildingRes.landmarks);
   cameraRig.setObstacles(collider, [...buildingRes.landmarks.values()].map((l) => l.object));
   endPhase('buildingsAndTractor');
@@ -719,6 +724,7 @@ async function bootstrap(): Promise<void> {
       }
     },
     setBenchmarkCleanCapture: (enabled: boolean) => {
+      boxing?.setHidden(enabled);
       cleanCaptureActive = enabled;
       ui.setCleanCaptureMode(enabled);
       if (tractor) tractor.group.visible = !enabled;
@@ -943,6 +949,38 @@ async function bootstrap(): Promise<void> {
     wall: (x, z, radius) => collider.obstacleTopAt(x, z, radius, heightAt),
     ground: heightAt,
   });
+  const rig = cameraRig;
+  const tour = tourGame;
+  const hiddenForBoxing = [vehicle.group, tour.group, tour.arrowGroup, trafficSystem.group, pedestrianSystem.group];
+  const savedVisibility = new Map<THREE.Object3D, boolean>();
+  boxing = new BoxingEntry({
+    camera, audio, groundY: heightAt(YARD.x, YARD.z),
+    nightFactor: () => lighting.nightFactor,
+    available: () => !cleanCaptureActive && !benchmarkOverlay?.active && !contextLost,
+    addYard: (yard) => {
+      scene.add(yard);
+      lighting.shadows.refreshCasters(scene);
+    },
+    setVisiting: (visiting) => {
+      // The visit is a camera cut. Leave the rig, trailer and route exactly where they were.
+      driveKeys.clear();
+      audio.setHorn(false);
+      if (visiting) {
+        for (const object of hiddenForBoxing) {
+          savedVisibility.set(object, object.visible);
+          object.visible = false;
+        }
+        document.getElementById('settings-popover')!.classList.add('hidden');
+      } else {
+        for (const [object, wasVisible] of savedVisibility) object.visible = wasVisible;
+        savedVisibility.clear();
+      }
+      document.getElementById('hud')!.classList.toggle('hidden', visiting);
+      setTouchControlsVisible(!visiting && rig.mode !== 'drone');
+      rig.controls.enabled = !visiting && rig.mode === 'drone';
+    },
+    onError: () => ui.showToast('Der Hof konnte nicht geladen werden. Bitte noch einmal probieren.'),
+  });
   window.__KINDENHEIM__ = debugApi;
   ui.hideLoadingOverlay();
   terrain.startStreaming();
@@ -961,10 +999,18 @@ async function bootstrap(): Promise<void> {
     if (startupFrames < 4) loadTimings[`frame${startupFrames++}`] = Math.round(dt * 1000);
     pipeline.reportFrameTime(dt * 1000);
 
+    if (boxing?.active && tractor && cameraRig) {
+      boxing.update(dt);
+      audio.updateEngine(tractor, { throttle: 0, steer: 0, handbrake: true }, cameraRig.mode, camera, lighting.nightFactor);
+      renderFrame(dt, false);
+      return;
+    }
+
     if (tractor && cameraRig && terrain && tourGame) {
       const input = readDriveInput();
       tractor.step(dt, input, false);
       cameraRig.update(dt);
+      boxing?.approach(dt, tractor.x, tractor.z, cleanCaptureActive);
 
       fieldsSystem.update(cleanCaptureActive ? 0 : dt);
       recreationSystem?.update(dt, tractor.tractorRoot.position, cleanCaptureActive, () => {

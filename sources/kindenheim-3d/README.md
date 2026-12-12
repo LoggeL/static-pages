@@ -1,12 +1,13 @@
 # Kindenheim 3D
 
 Build in this directory with Node.js, npm and Python 3 with Pillow and WebP support.
-The polygon test uses Node 24 to import TypeScript directly.
+The polygon and boxing tests use Node 24 to import TypeScript directly.
 
 ```sh
 npm ci
 npm run build
 node scripts/test_polygon_grid.mjs
+node scripts/test_boxing.mjs
 python3 scripts/check_web_build.py
 npm run preview
 ```
@@ -22,6 +23,12 @@ materials. Higher texture levels arrive after the loading screen according to
 the initial quality setting. Save-Data skips those upgrades. Sound starts on
 the first user input. The dev server loads the original assets directly, so use
 the production build for performance tests.
+
+Jonny's courtyard at Triftstraße 3 loads on approach, on J or via `#jonny`.
+Enter starts the round. Use A for a jab, D for a cross and hold Space to guard.
+Release the guard to counter. Escape returns to the parked tractor and the tour.
+Touch controls follow the same timing. The first player to five points wins.
+After 45 seconds the score decides the result.
 
 To update the static site after testing, sync only the two Kindenheim exports.
 Both receive the same build. GitHub Pages serves the copy under `docs/`.
