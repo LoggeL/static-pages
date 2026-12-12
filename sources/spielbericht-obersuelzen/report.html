@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a2029">
-  <meta name="description" content="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen am 8. November 2026. Alle Tore, Taktik, Aufstellungen und {{events|length}} Szenen im Video.">
+  <meta name="description" content="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen am 8. November 2026. Spielernoten, Tore, Taktik, Aufstellungen und {{events|length}} Videoszenen.">
   <meta property="og:title" content="SV Horchheim 1:2 SV Obersülzen | Naainiaa läuft bis zur Linie">
   <meta property="og:description" content="Bezirksliga Rheinhessen, 15. Spieltag. Die drei Tore, die Chancen nach der Pause und Mayers Parade in der Nachspielzeit.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%230a2029'/%3E%3Cg fill='none' stroke='%23ffdc3d' stroke-width='2'%3E%3Cpath d='M5 10H37V32H5ZM21 10V32'/%3E%3Ccircle cx='21' cy='21' r='6'/%3E%3C/g%3E%3C/svg%3E">
@@ -62,6 +62,7 @@
   <div class="wrap bar">
     <a class="brand" href="#oben"><svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="1.5" y="1.5" width="49" height="31" rx="3"/><path d="M26 2V32 M2 10H10V24H2 M50 10H42V24H50"/><circle cx="26" cy="17" r="7"/></svg>Spielanalyse</a>
     <div class="topmeta">Bezirksliga Rheinhessen <i></i> 15. Spieltag</div>
+    <a class="to-grades" href="#bewertungen">Noten</a>
     <a class="pdf" href="spielbericht.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>PDF</a>
   </div>
 </header>
@@ -86,7 +87,7 @@
   </div>
 </section>
 <nav aria-label="Kapitel"><div class="wrap links">
-{% for anchor,title in [('bericht','Spielbericht'),('tore','Die drei Tore'),('taktik','Taktik'),('szenen','Videoszenen'),('akteure','Spieler'),('kader','Spielbogen')] %}<a href="#{{anchor}}">{{title}}</a>{% endfor %}
+{% for anchor,title in [('bericht','Spielbericht'),('tore','Die drei Tore'),('taktik','Taktik'),('szenen','Videoszenen'),('bewertungen','Noten'),('akteure','Spieler im Fokus'),('kader','Spielbogen')] %}<a href="#{{anchor}}">{{title}}</a>{% endfor %}
 </div></nav>
 <section id="bericht" class="wrap block">
   <div class="lead">
@@ -172,10 +173,47 @@
     <div class="pagenav"><button id="prev" type="button">← Zurück</button><span id="range"></span><button id="next" type="button">Weiter →</button></div>
   </div>
 </section>
+<section id="bewertungen" class="wrap block">
+  <div class="eyebrow">Einzelkritik · Beide Mannschaften</div>
+  <h2>Spielernoten</h2>
+  <div class="rating-intro">
+    <p>{{rubric}}</p>
+    <div class="standout">
+      <div class="eyebrow">Spieler des Spiels</div>
+      <h3><a href="#note-O-{{standout.nr}}">{{standout.name}}</a> <strong>{{standout.mark}}</strong></h3>
+      <p>Gegen Rheinheimer holt er den Freistoß heraus, den er selbst zum 0:1 einköpft. Beim Stand von 1:2 kommt er ihm auch vor dem eigenen Tor zuvor.</p>
+      {{refs([1382,1413,2003])}}
+    </div>
+  </div>
+  <div class="rating-tools">
+    <p>Mit „Vorige“ und „Nächste“ zeigt der Player die weiteren Szenen des Spielers.</p>
+    <div class="rating-jumps"><a href="#noten-H">Horchheim ↓</a><a href="#noten-O">Obersülzen ↓</a></div>
+    <button id="order-grades" type="button" aria-pressed="false" hidden>Beste Noten zuerst</button>
+  </div>
+  <div class="duo ratings">
+    {% for c,team,coach,roster in lineups %}
+    <div class="rating-team {{c}}" id="noten-{{c}}">
+      <h3>{{team}}</h3>
+      <ul>
+        {% for r in ratings[c] %}
+        <li id="note-{{c}}-{{r.nr}}" data-grade="{{r.grade or ''}}">
+          <div class="rating-name">
+            <span class="number">{{r.nr}}</span>
+            <h4>{{r.name}}{% if r.minute %} <small>ab {{r.minute}}′</small>{% endif %}</h4>
+            <strong class="mark{% if not r.grade %} unrated{% endif %}"><span class="sr">{% if r.grade %}Note {% else %}Ohne Note {% endif %}</span>{{r.mark}}</strong>
+          </div>
+          <p>{{r.reason}}</p>{% if r.refs %}{{refs(r.refs)}}{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
 <section id="akteure" class="wrap block">
   <div class="eyebrow">Beobachtungen mit Zeitmarken</div><h2>Acht Spieler im Fokus</h2>
   <div class="duo players">{% for pl in players %}
-    <article><div class="byline"><i class="{{pl.team}}"></i>{{clubs[pl.team]}}</div><h3>{{pl.name}}</h3><p>{{pl.body}}</p>{{refs(pl.refs)}}</article>
+    <article><div class="byline"><i class="{{pl.team}}"></i>{{clubs[pl.team]}}<a href="#note-{{pl.team}}-{{pl.nr}}">Note {{pl.mark}}</a></div><h3>{{pl.name}}</h3><p>{{pl.body}}</p>{{refs(pl.refs)}}</article>
   {% endfor %}</div>
 </section>
 <section id="kader" class="wrap block">

@@ -15,6 +15,7 @@ Der Aufruf erzeugt die eigenständige Webseite in `public/spielbericht-obersuelz
 ## Bearbeiten
 
 - `match.py` enthält Spielbogen, Quellen, Artikel, Toranalysen und Beobachtungen.
+- `ratings.py` enthält den Bewertungsmaßstab und die redaktionellen Einzelkritiken nach Mannschaft und Rückennummer. Die Noten in den Spielerporträts und im PDF stammen aus dieser Liste. Für jede Note prüft der Build mindestens zwei verschiedene Szenenverweise.
 - Jede Zeile in `scenes.txt` enthält Startzeit, Szenenzeit und Endzeit in vollen Videosekunden sowie Mannschaft, Kategorie, Titel und Beobachtung. Die Szenenzeit ist auch der Schlüssel in `refs` und in Verweisen wie `#szene-1724`. Die Zeitfenster können sich überschneiden.
 - `stills/` enthält Einzelbilder aus dem verlinkten Veo-Video. Die Dateinamen geben den Zeitpunkt in Sekunden an. Die Markierungen liegen separat als SVG in der Vorlage. Zur Videowiedergabe ist eine Verbindung zu Veo erforderlich.
 - In `fonts/` liegen Barlow Condensed und Inter Tight mit ihren OFL-Lizenzen. Die Webseite enthält beide Schriften und die Lizenztexte.

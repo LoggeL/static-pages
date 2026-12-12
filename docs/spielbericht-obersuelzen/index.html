@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a2029">
-  <meta name="description" content="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen am 8. November 2026. Alle Tore, Taktik, Aufstellungen und 100 Szenen im Video.">
+  <meta name="description" content="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen am 8. November 2026. Spielernoten, Tore, Taktik, Aufstellungen und 100 Videoszenen.">
   <meta property="og:title" content="SV Horchheim 1:2 SV Obersülzen | Naainiaa läuft bis zur Linie">
   <meta property="og:description" content="Bezirksliga Rheinhessen, 15. Spieltag. Die drei Tore, die Chancen nach der Pause und Mayers Parade in der Nachspielzeit.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%230a2029'/%3E%3Cg fill='none' stroke='%23ffdc3d' stroke-width='2'%3E%3Cpath d='M5 10H37V32H5ZM21 10V32'/%3E%3Ccircle cx='21' cy='21' r='6'/%3E%3C/g%3E%3C/svg%3E">
@@ -38,7 +38,9 @@ header,.hero,.deep,footer{background:var(--ink);color:#fff}
 .topmeta,.kicker,.eyebrow,.byline{gap:12px}
 .topmeta{color:#c6d1d6;border-left:1px solid #ffffff40;padding-left:26px}
 .topmeta i,.eyebrow i{width:4px;height:4px;border-radius:100%;background:currentColor}
-.pdf{gap:8px;margin-left:auto;font-size:14px;text-decoration:none;font-weight:650;border:1px solid #ffffff50;border-radius:6px;padding:6px 13px}
+.to-grades{margin-left:auto;color:var(--gold);font-size:14px;font-weight:700;text-decoration:none}
+.to-grades:hover{text-decoration:underline}
+.pdf{gap:8px;font-size:14px;text-decoration:none;font-weight:650;border:1px solid #ffffff50;border-radius:6px;padding:6px 13px}
 .pdf svg{width:16px}
 .pdf:hover{color:var(--gold)}
 .intro{display:grid;grid-template-columns:42fr 58fr;align-items:center;gap:5%;padding:44px 0}
@@ -114,7 +116,7 @@ figcaption b{color:var(--ink);margin-right:4px}
 .goal .watch:hover{background:white;color:var(--ink)}
 .scoreline{gap:14px;margin:0 0 15px;font-size:19px;font-weight:700}
 .scoreline b{font-size:32px;color:var(--ink);padding:4px 11px 6px;border-radius:4px}
-.O{background:var(--gold)}.H{background:var(--sky)}.N{background:var(--gray)}
+.scoreline .O{background:var(--gold)}.scoreline .H{background:var(--sky)}i.N{background:var(--gray)}
 .method{border-top:1px solid #ffffff30;padding-top:20px}
 .analysisgrid,.duo{display:grid;grid-template-columns:1fr 1fr;column-gap:7%}
 .order{display:block;margin-bottom:12px;font:800 27px/1 var(--title)}
@@ -149,7 +151,35 @@ i.O{background:var(--o);box-shadow:inset 0 0 0 1px #0001}i.H{background:var(--h)
 .event .watch{background:var(--ink);color:white;justify-self:end;margin-top:6px;min-width:105px;padding:12px}
 .event .watch:hover,.event[data-kind=Tor] .watch{background:var(--gold);color:var(--ink)}
 .pagenav{border-top:1px solid #c8d3d1;padding-top:20px;font-size:14px}
-#kader{border-top:1px solid var(--line)}
+.rating-intro{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}
+.rating-intro>p{font-size:clamp(17px,1.5vw,20px);line-height:1.55}
+.standout{background:var(--ink);color:#fff;padding:22px 26px;border-left:6px solid var(--gold)}
+.standout .eyebrow,.standout strong{color:var(--gold)}
+.standout h3{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.standout strong{font:800 36px/1 var(--title)}
+.standout h3 a{text-decoration:none}.standout h3 a:hover{text-decoration:underline}
+.standout p,.rating-team p{font-size:16px;margin-top:8px;line-height:1.47}
+.standout .refs,.rating-team .refs{margin-top:12px}
+.standout .watch{background:#28434b;color:white}.standout .watch:hover{background:var(--gold);color:var(--ink)}
+.rating-tools,.rating-jumps,.rating-name{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rating-tools{justify-content:flex-end;margin:26px 0 16px}
+.rating-tools p{font-size:15px;color:var(--gray);margin-right:auto;max-width:62%}
+.rating-jumps{display:none;margin-right:auto;font-size:14px;font-weight:650}
+#order-grades[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#order-grades::before{content:'↓ ';color:inherit}#order-grades[aria-pressed=true]::before{content:'✓ '}
+.rating-team{min-width:0;--accent:var(--sky)}
+.rating-team.O{--accent:var(--gold)}
+.rating-team h3{background:var(--ink);color:white;border-left:7px solid var(--accent);padding:13px 15px;font:800 26px/1.1 var(--title);letter-spacing:0}
+.rating-team li{border-bottom:1px solid var(--line);padding:20px 0}
+.rating-team li:target{background:#fff5c3;box-shadow:0 0 0 8px #fff5c3}
+.rating-name{flex-wrap:nowrap;gap:10px}
+.rating-name h4{margin:0;font:740 20px/1.18 Inter,sans-serif;letter-spacing:-.02em}
+.rating-name .number,.rating-name small{font-size:14px;font-weight:620;letter-spacing:0;white-space:nowrap;color:var(--gray)}
+.rating-name .number{width:24px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.mark{display:grid;place-items:center;flex-shrink:0;width:52px;height:40px;margin-left:auto;background:var(--accent);font:800 26px/1 var(--title);border-radius:5px}
+.mark.unrated{background:#e6ece8;color:var(--gray);font:680 15px/1 Inter,sans-serif}
+.players .byline a{font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);border-left:1px solid #92a3a3;padding-left:9px}
+#akteure,#kader{border-top:1px solid var(--line)}
 .team{margin:34px 0 0}
 .team h3{display:flex;gap:12px;align-items:center}
 .team h3 i{width:16px;height:16px}
@@ -197,6 +227,9 @@ dialog::backdrop{background:#00131cd9}
   .event{grid-template-columns:72px 1fr 113px}.goal .watch{padding:13px;font-size:14px}
 }
 @media(max-width:780px){
+  .rating-intro{grid-template-columns:1fr;gap:20px}.standout{padding:18px}
+  .rating-jumps{display:flex}.ratings{row-gap:36px}.rating-name h4{font-size:18px}
+  .rating-tools p{display:none}
   body{font-size:16px}.wrap{width:90%}.bar{height:61px;gap:14px}.brand{font-size:21px;gap:8px}.brand svg{height:23px}
   .topmeta{font-size:10px;padding-left:14px;letter-spacing:.03em;gap:6px}.pdf{font-size:13px;padding:6px 10px}
   .intro{grid-template-columns:1fr;gap:23px;padding:24px 0 26px}.club{gap:14px;padding:12px 0}
@@ -220,6 +253,7 @@ dialog::backdrop{background:#00131cd9}
   #video-note{font-size:15px}.covercaption{padding:42px 12px 13px}.covercaption>span{font-size:10px}.cover .watch{padding:11px 13px;font-size:14px}
 }
 @media(max-width:560px){
+  .to-grades{margin-right:15px}.standout .watch,.rating-team .watch{font-size:12px;padding:10px 8px}
   .bar{flex-wrap:wrap;justify-content:space-between;gap:0;height:auto;padding:16px 0 12px}.topmeta{border:0;order:3;flex:0 0 100%;padding:0;margin-top:10px;letter-spacing:.065em}.kicker{font-size:10px}
   .club svg{width:30px}.club{gap:10px}.club h2{font-size:clamp(26px,7.8vw,38px)}.club strong{font-size:53px}
   .eyebrow{font-size:11px;gap:9px}.watch{padding:10px}.refs{gap:6px}.block>h2,.heading h2{font-size:clamp(36px,10vw,50px)}
@@ -236,6 +270,7 @@ dialog::backdrop{background:#00131cd9}
   <div class="wrap bar">
     <a class="brand" href="#oben"><svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="1.5" y="1.5" width="49" height="31" rx="3"/><path d="M26 2V32 M2 10H10V24H2 M50 10H42V24H50"/><circle cx="26" cy="17" r="7"/></svg>Spielanalyse</a>
     <div class="topmeta">Bezirksliga Rheinhessen <i></i> 15. Spieltag</div>
+    <a class="to-grades" href="#bewertungen">Noten</a>
     <a class="pdf" href="spielbericht.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>PDF</a>
   </div>
 </header>
@@ -276,7 +311,7 @@ dialog::backdrop{background:#00131cd9}
   </div>
 </section>
 <nav aria-label="Kapitel"><div class="wrap links">
-<a href="#bericht">Spielbericht</a><a href="#tore">Die drei Tore</a><a href="#taktik">Taktik</a><a href="#szenen">Videoszenen</a><a href="#akteure">Spieler</a><a href="#kader">Spielbogen</a></div></nav>
+<a href="#bericht">Spielbericht</a><a href="#tore">Die drei Tore</a><a href="#taktik">Taktik</a><a href="#szenen">Videoszenen</a><a href="#bewertungen">Noten</a><a href="#akteure">Spieler im Fokus</a><a href="#kader">Spielbogen</a></div></nav>
 <section id="bericht" class="wrap block">
   <div class="lead">
     <div class="eyebrow">Spielbericht <i></i> 8. November 2026</div>
@@ -1182,49 +1217,396 @@ dialog::backdrop{background:#00131cd9}
     <div class="pagenav"><button id="prev" type="button">← Zurück</button><span id="range"></span><button id="next" type="button">Weiter →</button></div>
   </div>
 </section>
+<section id="bewertungen" class="wrap block">
+  <div class="eyebrow">Einzelkritik · Beide Mannschaften</div>
+  <h2>Spielernoten</h2>
+  <div class="rating-intro">
+    <p>Die Noten sind eine redaktionelle Einschätzung der im Video sichtbaren Leistung. Entscheidend sind die Aufgabe im Team, die Entscheidungen am Ball und das Verhalten ohne Ball. Die Skala reicht in halben Schritten von 1 (sehr gut) bis 6 (ungenügend). Wer ab der 78. Minute ins Spiel kam, bleibt wegen der kurzen Einsatzzeit ohne Note (o. N.).</p>
+    <div class="standout">
+      <div class="eyebrow">Spieler des Spiels</div>
+      <h3><a href="#note-O-20">Jan Gaschott</a> <strong>1,5</strong></h3>
+      <p>Gegen Rheinheimer holt er den Freistoß heraus, den er selbst zum 0:1 einköpft. Beim Stand von 1:2 kommt er ihm auch vor dem eigenen Tor zuvor.</p>
+      <div class="refs"><a class="watch " data-event="1382" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1372" aria-label="Gaschott holt den Freistoß heraus im Video ab 22:52 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:02</a>
+<a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
+<a class="watch " data-event="2003" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1994" aria-label="Gaschott läuft vor Rheinheimer ein im Video ab 33:14 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>33:23</a>
+</div>
+
+    </div>
+  </div>
+  <div class="rating-tools">
+    <p>Mit „Vorige“ und „Nächste“ zeigt der Player die weiteren Szenen des Spielers.</p>
+    <div class="rating-jumps"><a href="#noten-H">Horchheim ↓</a><a href="#noten-O">Obersülzen ↓</a></div>
+    <button id="order-grades" type="button" aria-pressed="false" hidden>Beste Noten zuerst</button>
+  </div>
+  <div class="duo ratings">
+    <div class="rating-team H" id="noten-H">
+      <h3>SV 1920 Horchheim</h3>
+      <ul>
+        <li id="note-H-26" data-grade="3">
+          <div class="rating-name">
+            <span class="number">26</span>
+            <h4>Yannick Hechler</h4>
+            <strong class="mark"><span class="sr">Note </span>3,0</strong>
+          </div>
+          <p>Leitet den Ausgleich ein. Limperts Schuss kann er nur bremsen. Nach Bekers Freistoß sichert er den Ball im zweiten Anlauf.</p><div class="refs"><a class="watch " data-event="1468" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1451" aria-label="Wieder Rheinheimer gegen Gaschott im Video ab 24:11 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:28</a>
+<a class="watch " data-event="1724" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1717" aria-label="1:2 · Jassin Naainiaa im Video ab 28:37 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:44</a>
+<a class="watch " data-event="5198" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5189" aria-label="Erst Hechler, dann Seibert, dann wieder Hechler im Video ab 1:26:29 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:26:38</a>
+</div>
+        </li>
+        <li id="note-H-3" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">3</span>
+            <h4>Christian Seibert</h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Hilft Maurer gegen Beker an der Grundlinie. Beim 1:2 kommt er mit Naainiaa am Pfosten an. Später rettet er gegen Samesch per Grätsche.</p><div class="refs"><a class="watch " data-event="1724" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1717" aria-label="1:2 · Jassin Naainiaa im Video ab 28:37 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:44</a>
+<a class="watch " data-event="2105" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2098" aria-label="Beker erreicht fast die Grundlinie im Video ab 34:58 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>35:05</a>
+<a class="watch " data-event="5198" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5189" aria-label="Erst Hechler, dann Seibert, dann wieder Hechler im Video ab 1:26:29 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:26:38</a>
+</div>
+        </li>
+        <li id="note-H-4" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">4</span>
+            <h4>Jonas Fleischer</h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Blockt Limpert am Fünfer und zweimal Dech. Sein Heber auf Mirschberger eröffnet spät noch eine Chance.</p><div class="refs"><a class="watch " data-event="2178" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2168" aria-label="Fleischer rutscht vor Limpert dazwischen im Video ab 36:08 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>36:18</a>
+<a class="watch " data-event="3996" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=3987" aria-label="Fleischer blockt Dech im Video ab 1:06:27 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:06:36</a>
+<a class="watch " data-event="4257" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4247" aria-label="Dech zieht von links ab im Video ab 1:10:47 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:10:57</a>
+<a class="watch " data-event="6255" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6246" aria-label="Mirschberger schießt aus der Drehung im Video ab 1:44:06 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:44:15</a>
+</div>
+        </li>
+        <li id="note-H-9" data-grade="3.5">
+          <div class="rating-name">
+            <span class="number">9</span>
+            <h4>Marc Blaser</h4>
+            <strong class="mark"><span class="sr">Note </span>3,5</strong>
+          </div>
+          <p>Flankt nach dem Diagonalball zu weit. Per Doppelpass bringt er Gagliardi bis an den Fünfer.</p><div class="refs"><a class="watch " data-event="4413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4404" aria-label="Blaser geht dem Diagonalball nach im Video ab 1:13:24 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:13:33</a>
+<a class="watch " data-event="4448" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4437" aria-label="Gagliardi hinterläuft Gehrmann im Video ab 1:13:57 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:14:08</a>
+</div>
+        </li>
+        <li id="note-H-10" data-grade="2">
+          <div class="rating-name">
+            <span class="number">10</span>
+            <h4>Niklas Franz Voll</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Bindet Samesch und spielt Artan im richtigen Moment frei. Stoppt im Rückwärtssprint Schlischka. Sein später Freistoß zwingt Mayer zur Parade.</p><div class="refs"><a class="watch " data-event="1475" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1463" aria-label="1:1 · Mert Muharrem Artan im Video ab 24:23 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:35</a>
+<a class="watch " data-event="3833" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=3821" aria-label="Voll sprintet nach der eigenen Ecke zurück im Video ab 1:03:41 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:03:53</a>
+<a class="watch " data-event="6501" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6493" aria-label="Mayer dreht Volls Freistoß um den Pfosten im Video ab 1:48:13 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:48:21</a>
+</div>
+        </li>
+        <li id="note-H-13" data-grade="3.5">
+          <div class="rating-name">
+            <span class="number">13</span>
+            <h4>Malte Laurenz Rheinheimer</h4>
+            <strong class="mark"><span class="sr">Note </span>3,5</strong>
+          </div>
+          <p>Gerät bei hohen Zuspielen gegen Gaschott in Bedrängnis. Kurz vor der Pause ist er vor dem eigenen Tor zurück und verhindert das 1:3.</p><div class="refs"><a class="watch " data-event="701" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=681" aria-label="Über Rheinheimer zur eigenen Flanke im Video ab 11:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>11:41</a>
+<a class="watch " data-event="1382" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1372" aria-label="Gaschott holt den Freistoß heraus im Video ab 22:52 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:02</a>
+<a class="watch " data-event="2851" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2837" aria-label="Rheinheimer verhindert das 1:3 im Video ab 47:17 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>47:31</a>
+</div>
+        </li>
+        <li id="note-H-19" data-grade="4">
+          <div class="rating-name">
+            <span class="number">19</span>
+            <h4>Phillip Maurer</h4>
+            <strong class="mark"><span class="sr">Note </span>4,0</strong>
+          </div>
+          <p>Hilft Horchheim beim Seitenwechsel. Im direkten Duell mit Beker hat er Mühe. Zweimal kommt Obersülzen danach frei über außen.</p><div class="refs"><a class="watch " data-event="2168" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2150" aria-label="Gaschott und Schlischka stellen die Linie zu im Video ab 35:50 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>36:08</a>
+<a class="watch " data-event="2638" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2611" aria-label="Von Rheinheimers Einwurf zur Flanke auf rechts im Video ab 43:31 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>43:58</a>
+<a class="watch " data-event="4696" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4683" aria-label="Beker fängt ab, Dech sprintet links los im Video ab 1:18:03 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:18:16</a>
+</div>
+        </li>
+        <li id="note-H-21" data-grade="3">
+          <div class="rating-name">
+            <span class="number">21</span>
+            <h4>Domenico Alessandro Gagliardi</h4>
+            <strong class="mark"><span class="sr">Note </span>3,0</strong>
+          </div>
+          <p>Kommt rechts hinter Gehrmann, doch ein zweiter Gegner blockt die Flanke. Auch links setzt er sich durch. Bei Schneiders Querpass fehlt ihm ein Schritt.</p><div class="refs"><a class="watch " data-event="2877" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2860" aria-label="Gagliardi überläuft seinen Gegenspieler im Video ab 47:40 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>47:57</a>
+<a class="watch " data-event="4448" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4437" aria-label="Gagliardi hinterläuft Gehrmann im Video ab 1:13:57 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:14:08</a>
+<a class="watch " data-event="6435" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6425" aria-label="Gagliardi fehlt ein Schritt im Video ab 1:47:05 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:15</a>
+</div>
+        </li>
+        <li id="note-H-27" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">27</span>
+            <h4>Tom Ferlemann</h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Dech zieht ihm einmal davon. Später klärt er dessen Querpass am Fünfer. Rechts spielt er Schneider in den Lauf.</p><div class="refs"><a class="watch " data-event="4696" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4683" aria-label="Beker fängt ab, Dech sprintet links los im Video ab 1:18:03 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:18:16</a>
+<a class="watch " data-event="5507" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5496" aria-label="Tom Ferlemann klärt vor dem einschussbereiten Gegner im Video ab 1:31:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:31:47</a>
+<a class="watch " data-event="6435" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6425" aria-label="Gagliardi fehlt ein Schritt im Video ab 1:47:05 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:15</a>
+</div>
+        </li>
+        <li id="note-H-29" data-grade="3.5">
+          <div class="rating-name">
+            <span class="number">29</span>
+            <h4>Lars Freese</h4>
+            <strong class="mark"><span class="sr">Note </span>3,5</strong>
+          </div>
+          <p>Setzt sich früh gegen zwei Gegner durch, scheitert aber aus kurzer Distanz. Vor dem eigenen Strafraum verspringt ihm der Ball zu Naainiaa.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
+<a class="watch " data-event="4081" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4071" aria-label="Naainiaa nutzt einen versprungenen Ball im Video ab 1:07:51 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:08:01</a>
+</div>
+        </li>
+        <li id="note-H-36" data-grade="2">
+          <div class="rating-name">
+            <span class="number">36</span>
+            <h4>Mert Muharrem Artan</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Erzwingt mit seinem Anlaufen Mayers Fehlpass vor Freeses Großchance. Beim 1:1 behauptet er sich gegen Samesch und trifft aus spitzem Winkel.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
+<a class="watch " data-event="1475" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1463" aria-label="1:1 · Mert Muharrem Artan im Video ab 24:23 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:35</a>
+</div>
+        </li>
+        <li id="note-H-8" data-grade="3.5">
+          <div class="rating-name">
+            <span class="number">8</span>
+            <h4>Destiny Adun Aigbedion <small>ab 58′</small></h4>
+            <strong class="mark"><span class="sr">Note </span>3,5</strong>
+          </div>
+          <p>Bedrängt Limpert mit Gagliardi. Beim Angriff über Braun rückt er nach, kann den Abpraller am Fünfer aber nicht kontrollieren.</p><div class="refs"><a class="watch " data-event="5065" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5057" aria-label="Limpert gewinnt den Freistoß im Video ab 1:24:17 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:24:25</a>
+<a class="watch " data-event="6023" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6007" aria-label="Braun kommt bis an die Grundlinie im Video ab 1:40:07 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:40:23</a>
+</div>
+        </li>
+        <li id="note-H-22" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">22</span>
+            <h4>Christoph Braun <small>ab 58′</small></h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Geht außen an Gehrmann vorbei und verfehlt den langen Pfosten knapp. Holt mit dem Rücken zum Tor den Freistoß für Voll heraus.</p><div class="refs"><a class="watch " data-event="4875" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4866" aria-label="Müsel blockt Brauns Abschluss im Video ab 1:21:06 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:21:15</a>
+<a class="watch " data-event="5332" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5320" aria-label="Braun setzt sich außen durch im Video ab 1:28:40 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:28:52</a>
+<a class="watch " data-event="6463" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6452" aria-label="Braun holt den Freistoß heraus im Video ab 1:47:32 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:43</a>
+</div>
+        </li>
+        <li id="note-H-15" data-grade="">
+          <div class="rating-name">
+            <span class="number">15</span>
+            <h4>David Paul Muth <small>ab 78′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Läuft bei Schneiders Querpass mit ein. Mayer ist vor ihm am Ball.</p><div class="refs"><a class="watch " data-event="6435" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6425" aria-label="Gagliardi fehlt ein Schritt im Video ab 1:47:05 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:15</a>
+</div>
+        </li>
+        <li id="note-H-12" data-grade="">
+          <div class="rating-name">
+            <span class="number">12</span>
+            <h4>Marvin Mirschberger <small>ab 78′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Nimmt Fleischers Zuspiel mit dem Oberkörper mit und schießt aus der Drehung über die Latte.</p><div class="refs"><a class="watch " data-event="6255" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6246" aria-label="Mirschberger schießt aus der Drehung im Video ab 1:44:06 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:44:15</a>
+</div>
+        </li>
+        <li id="note-H-16" data-grade="">
+          <div class="rating-name">
+            <span class="number">16</span>
+            <h4>Silas Schneider <small>ab 78′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Spielt flach durch den Fünfer. Beim nächsten Versuch hält Gehrmann ihn außen.</p><div class="refs"><a class="watch " data-event="6435" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6425" aria-label="Gagliardi fehlt ein Schritt im Video ab 1:47:05 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:15</a>
+<a class="watch " data-event="6601" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6594" aria-label="Gehrmann hält Schneider außen im Video ab 1:49:54 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:50:01</a>
+</div>
+        </li>
+      </ul>
+    </div>
+    <div class="rating-team O" id="noten-O">
+      <h3>SV 1970 Obersülzen</h3>
+      <ul>
+        <li id="note-O-1" data-grade="2">
+          <div class="rating-name">
+            <span class="number">1</span>
+            <h4>Joshua Mayer</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Bringt Freese mit einem Fehlpass ins Spiel, rettet dann im Spagat. Sichert weit vor dem Tor ab und lenkt Volls Freistoß um den Pfosten.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
+<a class="watch " data-event="939" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=920" aria-label="Mayer sichert hinter den Aufgerückten ab im Video ab 15:20 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>15:39</a>
+<a class="watch " data-event="6501" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6493" aria-label="Mayer dreht Volls Freistoß um den Pfosten im Video ab 1:48:13 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:48:21</a>
+</div>
+        </li>
+        <li id="note-O-3" data-grade="3.5">
+          <div class="rating-name">
+            <span class="number">3</span>
+            <h4>Dyllan Oliver Gehrmann</h4>
+            <strong class="mark"><span class="sr">Note </span>3,5</strong>
+          </div>
+          <p>Lässt Braun außen vorbei und verursacht gegen ihn den Freistoß für Voll. Gegen Schneider hält er danach die Innenseite und verhindert die Flanke.</p><div class="refs"><a class="watch " data-event="5332" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5320" aria-label="Braun setzt sich außen durch im Video ab 1:28:40 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:28:52</a>
+<a class="watch " data-event="6463" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6452" aria-label="Braun holt den Freistoß heraus im Video ab 1:47:32 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:43</a>
+<a class="watch " data-event="6601" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6594" aria-label="Gehrmann hält Schneider außen im Video ab 1:49:54 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:50:01</a>
+</div>
+        </li>
+        <li id="note-O-4" data-grade="2">
+          <div class="rating-name">
+            <span class="number">4</span>
+            <h4>Sören Müsel</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Klärt per Kopf vor Blaser. Als Braun und später Schneider im Strafraum zum Abschluss kommen, blockt er beide Male im letzten Moment.</p><div class="refs"><a class="watch " data-event="2066" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2054" aria-label="Müsel klärt vor Blaser im Video ab 34:14 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>34:26</a>
+<a class="watch " data-event="4875" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4866" aria-label="Müsel blockt Brauns Abschluss im Video ab 1:21:06 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:21:15</a>
+<a class="watch " data-event="6231" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6222" aria-label="Müsel stoppt Schneider im Video ab 1:43:42 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:43:51</a>
+</div>
+        </li>
+        <li id="note-O-9" data-grade="3">
+          <div class="rating-name">
+            <span class="number">9</span>
+            <h4>Marvin Deniz Ulrich</h4>
+            <strong class="mark"><span class="sr">Note </span>3,0</strong>
+          </div>
+          <p>Setzt den frühen Abpraller direkt neben das Tor. Im eigenen Strafraum klärt er nach Müsels Kopfball und fängt eine Flanke vor Artan ab.</p><div class="refs"><a class="watch " data-event="189" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=163" aria-label="Ulrich nimmt den Abpraller direkt im Video ab 02:43 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>03:09</a>
+<a class="watch " data-event="2066" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2054" aria-label="Müsel klärt vor Blaser im Video ab 34:14 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>34:26</a>
+<a class="watch " data-event="2372" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2360" aria-label="Gagliardi läuft durch, Ulrich klärt im Video ab 39:20 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>39:32</a>
+</div>
+        </li>
+        <li id="note-O-10" data-grade="3">
+          <div class="rating-name">
+            <span class="number">10</span>
+            <h4>Tim Dech</h4>
+            <strong class="mark"><span class="sr">Note </span>3,0</strong>
+          </div>
+          <p>Spielt von links zweimal gefährlich quer. Als er selbst vor Hechler zum Zug kommt, verpasst er das 1:3 knapp.</p><div class="refs"><a class="watch " data-event="4696" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4683" aria-label="Beker fängt ab, Dech sprintet links los im Video ab 1:18:03 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:18:16</a>
+<a class="watch " data-event="4994" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4982" aria-label="Dech verpasst das 1:3 aus kurzer Entfernung im Video ab 1:23:02 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:23:14</a>
+<a class="watch " data-event="5507" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5496" aria-label="Tom Ferlemann klärt vor dem einschussbereiten Gegner im Video ab 1:31:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:31:47</a>
+</div>
+        </li>
+        <li id="note-O-18" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">18</span>
+            <h4>Florian Limpert</h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Zieht nach Bekers Drehung sofort ab und ermöglicht Naainiaas Siegtor. Klärt hinten vor Gagliardi und legt vorn für Samesch auf.</p><div class="refs"><a class="watch " data-event="1720" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1701" aria-label="Beker behauptet den zweiten Ball im Video ab 28:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:40</a>
+<a class="watch " data-event="1959" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1946" aria-label="Die zweite Flanke von rechts im Video ab 32:26 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>32:39</a>
+<a class="watch " data-event="2248" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2235" aria-label="Samesch nimmt den zweiten Ball direkt im Video ab 37:15 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>37:28</a>
+</div>
+        </li>
+        <li id="note-O-19" data-grade="3">
+          <div class="rating-name">
+            <span class="number">19</span>
+            <h4>Jonathan Samesch</h4>
+            <strong class="mark"><span class="sr">Note </span>3,0</strong>
+          </div>
+          <p>Steht beim 1:1 allein gegen Voll und Artan. Schießt selbst über die Latte, bringt aber Bekers abgewehrten Freistoß gefährlich zurück vors Tor.</p><div class="refs"><a class="watch " data-event="1475" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1463" aria-label="1:1 · Mert Muharrem Artan im Video ab 24:23 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:35</a>
+<a class="watch " data-event="2248" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2235" aria-label="Samesch nimmt den zweiten Ball direkt im Video ab 37:15 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>37:28</a>
+<a class="watch " data-event="5198" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5189" aria-label="Erst Hechler, dann Seibert, dann wieder Hechler im Video ab 1:26:29 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:26:38</a>
+</div>
+        </li>
+        <li id="note-O-20" data-grade="1.5">
+          <div class="rating-name">
+            <span class="number">20</span>
+            <h4>Jan Gaschott</h4>
+            <strong class="mark"><span class="sr">Note </span>1,5</strong>
+          </div>
+          <p>Holt den Freistoß zum 0:1 heraus und köpft selbst ein. Am eigenen Tor kommt er Rheinheimer zuvor. Vor der Pause fehlt wenig zum zweiten Treffer.</p><div class="refs"><a class="watch " data-event="1382" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1372" aria-label="Gaschott holt den Freistoß heraus im Video ab 22:52 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:02</a>
+<a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
+<a class="watch " data-event="2003" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1994" aria-label="Gaschott läuft vor Rheinheimer ein im Video ab 33:14 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>33:23</a>
+<a class="watch " data-event="2851" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2837" aria-label="Rheinheimer verhindert das 1:3 im Video ab 47:17 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>47:31</a>
+</div>
+        </li>
+        <li id="note-O-22" data-grade="2">
+          <div class="rating-name">
+            <span class="number">22</span>
+            <h4>Omer Beker</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Schlägt den Freistoß vor dem 0:1. Dreht sich vor dem 1:2 aus der Umklammerung. Später schirmt er den Ball ab, bis Dech gestartet ist.</p><div class="refs"><a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
+<a class="watch " data-event="1720" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1701" aria-label="Beker behauptet den zweiten Ball im Video ab 28:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:40</a>
+<a class="watch " data-event="4696" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4683" aria-label="Beker fängt ab, Dech sprintet links los im Video ab 1:18:03 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:18:16</a>
+</div>
+        </li>
+        <li id="note-O-27" data-grade="2">
+          <div class="rating-name">
+            <span class="number">27</span>
+            <h4>Jassin Naainiaa</h4>
+            <strong class="mark"><span class="sr">Note </span>2,0</strong>
+          </div>
+          <p>Köpft am langen Pfosten knapp vorbei. Beim 1:2 läuft er schon vor Hechlers Abwehr los. Auch aus der Distanz beschäftigt er den Keeper.</p><div class="refs"><a class="watch " data-event="1549" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1536" aria-label="Schlischkas Flanke findet Naainiaa im Video ab 25:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>25:49</a>
+<a class="watch " data-event="1724" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1717" aria-label="1:2 · Jassin Naainiaa im Video ab 28:37 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:44</a>
+<a class="watch " data-event="5796" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5773" aria-label="Hechler muss rückwärts zur Latte im Video ab 1:36:13 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:36:36</a>
+</div>
+        </li>
+        <li id="note-O-47" data-grade="2.5">
+          <div class="rating-name">
+            <span class="number">47</span>
+            <h4>Joshua Schlischka</h4>
+            <strong class="mark"><span class="sr">Note </span>2,5</strong>
+          </div>
+          <p>Findet Naainiaa am zweiten Pfosten. Sein Nachsetzen gegen Seibert und Hechler erzwingt einen Fehlpass. Beim Konter holt ihn Voll noch ein.</p><div class="refs"><a class="watch " data-event="1549" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1536" aria-label="Schlischkas Flanke findet Naainiaa im Video ab 25:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>25:49</a>
+<a class="watch " data-event="1658" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1649" aria-label="Schlischka erzwingt den Rückpass im Video ab 27:29 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>27:38</a>
+<a class="watch " data-event="3833" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=3821" aria-label="Voll sprintet nach der eigenen Ecke zurück im Video ab 1:03:41 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:03:53</a>
+</div>
+        </li>
+        <li id="note-O-23" data-grade="">
+          <div class="rating-name">
+            <span class="number">23</span>
+            <h4>Marc Weber <small>ab 83′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Löst Schlischka in der Schlussphase ab. Der Wechsel ist an der Seitenlinie zu sehen.</p><div class="refs"><a class="watch " data-event="5985" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5975" aria-label="Weber kommt für Schlischka im Video ab 1:39:35 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:39:45</a>
+</div>
+        </li>
+        <li id="note-O-2" data-grade="">
+          <div class="rating-name">
+            <span class="number">2</span>
+            <h4>Jonas Haberditzl <small>ab 87′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Kommt für Gaschott. In den letzten Minuten lassen sich ihm zu wenige Aktionen sicher zuordnen.</p>        </li>
+        <li id="note-O-5" data-grade="">
+          <div class="rating-name">
+            <span class="number">5</span>
+            <h4>Max Ferlemann <small>ab 90+1′</small></h4>
+            <strong class="mark unrated"><span class="sr">Ohne Note </span>o. N.</strong>
+          </div>
+          <p>Ersetzt Naainiaa in der Nachspielzeit. Für eine Einzelbewertung bleibt zu wenig Zeit.</p>        </li>
+      </ul>
+    </div>
+  </div>
+</section>
 <section id="akteure" class="wrap block">
   <div class="eyebrow">Beobachtungen mit Zeitmarken</div><h2>Acht Spieler im Fokus</h2>
-  <div class="duo players">    <article><div class="byline"><i class="O"></i>Obersülzen</div><h3>Jan Gaschott</h3><p>Seine langen Einwürfe verschieben das Spiel nach vorn. Vor dem 0:1 erkennt er Hechlers Ziel früh, holt den Freistoß heraus und besetzt anschließend den entscheidenden Raum vor dem Tor. Beim Stand von 1:2 läuft er auf der eigenen Torseite vor Rheinheimer ein.</p><div class="refs"><a class="watch " data-event="189" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=163" aria-label="Ulrich nimmt den Abpraller direkt im Video ab 02:43 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>03:09</a>
+  <div class="duo players">    <article><div class="byline"><i class="O"></i>Obersülzen<a href="#note-O-20">Note 1,5</a></div><h3>Jan Gaschott</h3><p>Seine langen Einwürfe verschieben das Spiel nach vorn. Vor dem 0:1 erkennt er Hechlers Ziel früh, holt den Freistoß heraus und besetzt anschließend den entscheidenden Raum vor dem Tor. Beim Stand von 1:2 läuft er auf der eigenen Torseite vor Rheinheimer ein.</p><div class="refs"><a class="watch " data-event="189" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=163" aria-label="Ulrich nimmt den Abpraller direkt im Video ab 02:43 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>03:09</a>
 <a class="watch " data-event="1382" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1372" aria-label="Gaschott holt den Freistoß heraus im Video ab 22:52 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:02</a>
 <a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
 <a class="watch " data-event="2003" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1994" aria-label="Gaschott läuft vor Rheinheimer ein im Video ab 33:14 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>33:23</a>
 </div>
 </article>
-    <article><div class="byline"><i class="O"></i>Obersülzen</div><h3>Omer Beker</h3><p>Schlägt den Freistoß vor dem ersten Tor. Noch wertvoller im laufenden Spiel ist sein Abschirmen nach Balleroberungen. Gegen Maurer hält er die Kugel, bis außen Gaschott und später Dech am Gegenspieler vorbeigelaufen sind.</p><div class="refs"><a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
+    <article><div class="byline"><i class="O"></i>Obersülzen<a href="#note-O-22">Note 2,0</a></div><h3>Omer Beker</h3><p>Schlägt den Freistoß vor dem ersten Tor. Noch wertvoller im laufenden Spiel ist sein Abschirmen nach Balleroberungen. Gegen Maurer hält er die Kugel, bis außen Gaschott und später Dech am Gegenspieler vorbeigelaufen sind.</p><div class="refs"><a class="watch " data-event="1413" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1405" aria-label="0:1 · Jan Gaschott im Video ab 23:25 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:33</a>
 <a class="watch " data-event="2168" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2150" aria-label="Gaschott und Schlischka stellen die Linie zu im Video ab 35:50 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>36:08</a>
 <a class="watch " data-event="4696" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4683" aria-label="Beker fängt ab, Dech sprintet links los im Video ab 1:18:03 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:18:16</a>
 <a class="watch " data-event="5198" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5189" aria-label="Erst Hechler, dann Seibert, dann wieder Hechler im Video ab 1:26:29 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:26:38</a>
 </div>
 </article>
-    <article><div class="byline"><i class="O"></i>Obersülzen</div><h3>Jassin Naainiaa</h3><p>Ein Kopfball am langen Pfosten und zwei Versuche vom Strafraumbogen verfehlen das Ziel. Das Tor erzielt er mit einem Lauf, den er schon vor Hechlers Abwehr beginnt. Er rechnet damit, dass Limperts Schuss noch einmal frei wird.</p><div class="refs"><a class="watch " data-event="1549" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1536" aria-label="Schlischkas Flanke findet Naainiaa im Video ab 25:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>25:49</a>
+    <article><div class="byline"><i class="O"></i>Obersülzen<a href="#note-O-27">Note 2,0</a></div><h3>Jassin Naainiaa</h3><p>Ein Kopfball am langen Pfosten und zwei Versuche vom Strafraumbogen verfehlen das Ziel. Das Tor erzielt er mit einem Lauf, den er schon vor Hechlers Abwehr beginnt. Er rechnet damit, dass Limperts Schuss noch einmal frei wird.</p><div class="refs"><a class="watch " data-event="1549" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1536" aria-label="Schlischkas Flanke findet Naainiaa im Video ab 25:36 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>25:49</a>
 <a class="watch " data-event="1724" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1717" aria-label="1:2 · Jassin Naainiaa im Video ab 28:37 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>28:44</a>
 <a class="watch " data-event="4081" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4071" aria-label="Naainiaa nutzt einen versprungenen Ball im Video ab 1:07:51 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:08:01</a>
 <a class="watch " data-event="4959" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4950" aria-label="Naainiaa kommt nach weitem Einwurf zum Zug im Video ab 1:22:30 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:22:39</a>
 </div>
 </article>
-    <article><div class="byline"><i class="O"></i>Obersülzen</div><h3>Joshua Mayer</h3><p>Sein bedrängtes Zuspiel bringt Freese ins Spiel. Sekunden später macht er sich im Spagat breit. Hinter der aufgerückten Abwehr klärt er weit vor dem Strafraum. Bei Volls spätem Freistoß lenkt er die Kugel seitlich am Pfosten vorbei.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
+    <article><div class="byline"><i class="O"></i>Obersülzen<a href="#note-O-1">Note 2,0</a></div><h3>Joshua Mayer</h3><p>Sein bedrängtes Zuspiel bringt Freese ins Spiel. Sekunden später macht er sich im Spagat breit. Hinter der aufgerückten Abwehr klärt er weit vor dem Strafraum. Bei Volls spätem Freistoß lenkt er die Kugel seitlich am Pfosten vorbei.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
 <a class="watch " data-event="939" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=920" aria-label="Mayer sichert hinter den Aufgerückten ab im Video ab 15:20 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>15:39</a>
 <a class="watch " data-event="2711" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2700" aria-label="Mayer fängt den Kopfball vor der Linie im Video ab 45:00 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>45:11</a>
 <a class="watch " data-event="6501" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6493" aria-label="Mayer dreht Volls Freistoß um den Pfosten im Video ab 1:48:13 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:48:21</a>
 </div>
 </article>
-    <article><div class="byline"><i class="H"></i>Horchheim</div><h3>Niklas Voll</h3><p>Dribbelt von links nach innen und findet im richtigen Augenblick Artan. Nach der Pause stoppt er durch seinen Rückweg einen Konter. Mit dem direkten Freistoß in der Nachspielzeit zwingt er Mayer noch einmal zur Parade.</p><div class="refs"><a class="watch " data-event="337" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=321" aria-label="Voll zieht nach innen im Video ab 05:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>05:37</a>
+    <article><div class="byline"><i class="H"></i>Horchheim<a href="#note-H-10">Note 2,0</a></div><h3>Niklas Voll</h3><p>Dribbelt von links nach innen und findet im richtigen Augenblick Artan. Nach der Pause stoppt er durch seinen Rückweg einen Konter. Mit dem direkten Freistoß in der Nachspielzeit zwingt er Mayer noch einmal zur Parade.</p><div class="refs"><a class="watch " data-event="337" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=321" aria-label="Voll zieht nach innen im Video ab 05:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>05:37</a>
 <a class="watch " data-event="1475" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1463" aria-label="1:1 · Mert Muharrem Artan im Video ab 24:23 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:35</a>
 <a class="watch " data-event="3833" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=3821" aria-label="Voll sprintet nach der eigenen Ecke zurück im Video ab 1:03:41 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:03:53</a>
 <a class="watch " data-event="6501" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6493" aria-label="Mayer dreht Volls Freistoß um den Pfosten im Video ab 1:48:13 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:48:21</a>
 </div>
 </article>
-    <article><div class="byline"><i class="H"></i>Horchheim</div><h3>Mert Muharrem Artan</h3><p>Läuft Mayer beim Rückspiel konsequent an und bereitet so Freeses Großchance vor. Beim Ausgleich sprintet er außen im Rücken des Verteidigers los, hält den Kontakt mit Samesch aus und trifft aus sehr engem Winkel.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
+    <article><div class="byline"><i class="H"></i>Horchheim<a href="#note-H-36">Note 2,0</a></div><h3>Mert Muharrem Artan</h3><p>Läuft Mayer beim Rückspiel konsequent an und bereitet so Freeses Großchance vor. Beim Ausgleich sprintet er außen im Rücken des Verteidigers los, hält den Kontakt mit Samesch aus und trifft aus sehr engem Winkel.</p><div class="refs"><a class="watch " data-event="599" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=588" aria-label="Freese scheitert, der Nachschuss bleibt hängen im Video ab 09:48 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>09:59</a>
 <a class="watch " data-event="1475" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1463" aria-label="1:1 · Mert Muharrem Artan im Video ab 24:23 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:35</a>
 </div>
 </article>
-    <article><div class="byline"><i class="H"></i>Horchheim</div><h3>Malte Rheinheimer</h3><p>Als breiter Anspielpunkt unter Druck ist er an den ersten beiden Toren beteiligt. Besonders wichtig ist sein Rückweg kurz vor der Pause. Im Rutschen verlangsamt er Gaschotts Abschluss, bis Hechler zugreifen kann.</p><div class="refs"><a class="watch " data-event="701" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=681" aria-label="Über Rheinheimer zur eigenen Flanke im Video ab 11:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>11:41</a>
+    <article><div class="byline"><i class="H"></i>Horchheim<a href="#note-H-13">Note 3,5</a></div><h3>Malte Rheinheimer</h3><p>Als breiter Anspielpunkt unter Druck ist er an den ersten beiden Toren beteiligt. Besonders wichtig ist sein Rückweg kurz vor der Pause. Im Rutschen verlangsamt er Gaschotts Abschluss, bis Hechler zugreifen kann.</p><div class="refs"><a class="watch " data-event="701" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=681" aria-label="Über Rheinheimer zur eigenen Flanke im Video ab 11:21 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>11:41</a>
 <a class="watch " data-event="1382" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1372" aria-label="Gaschott holt den Freistoß heraus im Video ab 22:52 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>23:02</a>
 <a class="watch " data-event="1468" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=1451" aria-label="Wieder Rheinheimer gegen Gaschott im Video ab 24:11 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>24:28</a>
 <a class="watch " data-event="2851" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=2837" aria-label="Rheinheimer verhindert das 1:3 im Video ab 47:17 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>47:31</a>
 </div>
 </article>
-    <article><div class="byline"><i class="H"></i>Horchheim</div><h3>Christoph Braun</h3><p>Gibt Horchheim nach der Einwechslung eine neue Option rechts. Er lässt Gehrmann außen stehen und verfehlt aus spitzem Winkel den langen Pfosten. Später nimmt er mit dem Rücken zum Tor an und holt den Freistoß für Voll heraus.</p><div class="refs"><a class="watch " data-event="4613" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4604" aria-label="Müsel setzt zweimal nach im Video ab 1:16:44 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:16:53</a>
+    <article><div class="byline"><i class="H"></i>Horchheim<a href="#note-H-22">Note 2,5</a></div><h3>Christoph Braun</h3><p>Gibt Horchheim nach der Einwechslung eine neue Option rechts. Er lässt Gehrmann außen stehen und verfehlt aus spitzem Winkel den langen Pfosten. Später nimmt er mit dem Rücken zum Tor an und holt den Freistoß für Voll heraus.</p><div class="refs"><a class="watch " data-event="4613" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=4604" aria-label="Müsel setzt zweimal nach im Video ab 1:16:44 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:16:53</a>
 <a class="watch " data-event="5332" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=5320" aria-label="Braun setzt sich außen durch im Video ab 1:28:40 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:28:52</a>
 <a class="watch " data-event="6463" href="https://c.veocdn.com/6d7e0d16-1a70-4ef5-93d7-cccc25ab82dc/standard/machine/01a1bdd9-52b8-7ee0-b79f-e9a82e1b0e09/video.mp4#t=6452" aria-label="Braun holt den Freistoß heraus im Video ab 1:47:32 ansehen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg>1:47:43</a>
 </div>
@@ -1300,22 +1682,35 @@ dialog::backdrop{background:#00131cd9}
   filters.onsubmit = e => { e.preventDefault(); search() };
   search();
 
+  const sortButton = $('order-grades');
+  const squads = qa('.rating-team ul').map(list => ({list, original: [...list.children]}));
+  const score = row => Number(row.dataset.grade || Infinity);
+  sortButton.hidden = false;
+  sortButton.onclick = () => {
+    const ranked = sortButton.getAttribute('aria-pressed') !== 'true';
+    sortButton.setAttribute('aria-pressed', String(ranked));
+    for (const {list, original} of squads) {
+      list.replaceChildren(...(ranked ? [...original].sort((a, b) => score(a) - score(b)) : original));
+    }
+  };
+
   $('draw').onclick = () => {
     const hide = document.body.classList.toggle('no-draw');
     $('draw').setAttribute('aria-pressed',String(!hide));
     $('draw').textContent = hide ? 'Markierungen einblenden' : 'Markierungen ausblenden';
   };
   const nav = qa('.links a');
-  function mark() {
+  function mark(force = false) {
     const active = nav.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= 110).pop() || nav[0];
-    if (!active.hasAttribute('aria-current')) {
+    if (force || !active.hasAttribute('aria-current')) {
       nav.forEach(a => a.removeAttribute('aria-current'));
       active.setAttribute('aria-current','location');
       const menu = active.parentElement;
       if (menu.scrollWidth > menu.clientWidth) menu.scrollLeft += active.getBoundingClientRect().left - menu.getBoundingClientRect().left - 20;
     }
   }
-  window.addEventListener('scroll',mark,{passive:true});
+  window.addEventListener('scroll',() => mark(),{passive:true});
+  window.addEventListener('resize',() => mark(true));
   mark();
 
   const modal = $('player'), film = $('film'), status = $('status');
@@ -1360,7 +1755,12 @@ dialog::backdrop{background:#00131cd9}
   qa('[data-event]').forEach(a => a.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !modal.showModal || !film.canPlayType('video/mp4')) return;
     e.preventDefault();
-    queue = a.closest('.event') ? matches : rows;
+    const rating = a.closest('.rating-team li, .standout');
+    if (rating) {
+      queue = [...rating.querySelectorAll('[data-event]')].map(link => rows.find(r => r.dataset.id === link.dataset.event));
+    } else {
+      queue = a.closest('.event') ? matches : rows;
+    }
     openScene(queue.find(row => row.dataset.id === a.dataset.event));
   }));
   function closePlayer() {

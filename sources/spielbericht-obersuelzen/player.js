@@ -28,22 +28,35 @@
   filters.onsubmit = e => { e.preventDefault(); search() };
   search();
 
+  const sortButton = $('order-grades');
+  const squads = qa('.rating-team ul').map(list => ({list, original: [...list.children]}));
+  const score = row => Number(row.dataset.grade || Infinity);
+  sortButton.hidden = false;
+  sortButton.onclick = () => {
+    const ranked = sortButton.getAttribute('aria-pressed') !== 'true';
+    sortButton.setAttribute('aria-pressed', String(ranked));
+    for (const {list, original} of squads) {
+      list.replaceChildren(...(ranked ? [...original].sort((a, b) => score(a) - score(b)) : original));
+    }
+  };
+
   $('draw').onclick = () => {
     const hide = document.body.classList.toggle('no-draw');
     $('draw').setAttribute('aria-pressed',String(!hide));
     $('draw').textContent = hide ? 'Markierungen einblenden' : 'Markierungen ausblenden';
   };
   const nav = qa('.links a');
-  function mark() {
+  function mark(force = false) {
     const active = nav.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= 110).pop() || nav[0];
-    if (!active.hasAttribute('aria-current')) {
+    if (force || !active.hasAttribute('aria-current')) {
       nav.forEach(a => a.removeAttribute('aria-current'));
       active.setAttribute('aria-current','location');
       const menu = active.parentElement;
       if (menu.scrollWidth > menu.clientWidth) menu.scrollLeft += active.getBoundingClientRect().left - menu.getBoundingClientRect().left - 20;
     }
   }
-  window.addEventListener('scroll',mark,{passive:true});
+  window.addEventListener('scroll',() => mark(),{passive:true});
+  window.addEventListener('resize',() => mark(true));
   mark();
 
   const modal = $('player'), film = $('film'), status = $('status');
@@ -88,7 +101,12 @@
   qa('[data-event]').forEach(a => a.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !modal.showModal || !film.canPlayType('video/mp4')) return;
     e.preventDefault();
-    queue = a.closest('.event') ? matches : rows;
+    const rating = a.closest('.rating-team li, .standout');
+    if (rating) {
+      queue = [...rating.querySelectorAll('[data-event]')].map(link => rows.find(r => r.dataset.id === link.dataset.event));
+    } else {
+      queue = a.closest('.event') ? matches : rows;
+    }
     openScene(queue.find(row => row.dataset.id === a.dataset.event));
   }));
   function closePlayer() {

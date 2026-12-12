@@ -4,7 +4,7 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
-- **[SV Horchheim 1:2 SV Obersülzen](https://loggel.github.io/static-pages/spielbericht-obersuelzen/)** covers the Bezirksliga Rheinhessen match on 8 November 2026. This German match report links 100 scenes to the original recording and includes annotated stills, tactical analysis, both lineups and a [nine-page PDF](https://loggel.github.io/static-pages/spielbericht-obersuelzen/spielbericht.pdf).
+- **[SV Horchheim 1:2 SV Obersülzen](https://loggel.github.io/static-pages/spielbericht-obersuelzen/)** covers the Bezirksliga Rheinhessen match on 8 November 2026. This German match report links 100 scenes to the original recording and includes annotated stills, tactical analysis, [player ratings](https://loggel.github.io/static-pages/spielbericht-obersuelzen/#bewertungen), both lineups and an [11-page PDF](https://loggel.github.io/static-pages/spielbericht-obersuelzen/spielbericht.pdf).
 
 - **[Gassenkrone](https://loggel.github.io/static-pages/gassenkrone/)** is a German single-player strategy game. Lead a Stone Age settlement into the Middle Ages, assign jobs, develop eight plots and research 24 technologies. Fight for seven territories with animated 3D troops. Source, assets and tests are in `sources/gassenkrone/`.
 

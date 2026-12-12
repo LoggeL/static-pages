@@ -87,7 +87,7 @@ p{orphans:2;widows:2;text-wrap:pretty}
 .scoreline{font:800 23pt/1 var(--display);margin-bottom:1.5mm}
 .scoreline .small{font-size:10pt;letter-spacing:.02em}
 .scorer>strong{font-size:11.4pt}
-.cover-index{border-top:.25mm solid var(--line);display:flex;justify-content:space-between;padding-top:4mm;font-size:10.3pt}
+.cover-index{border-top:.25mm solid var(--line);display:flex;justify-content:space-between;padding-top:4mm;font-size:9.8pt}
 .cover-index b{font:800 12.5pt/1 var(--display);margin-right:1.3mm}
 
 /* Verlauf */
@@ -150,7 +150,30 @@ p{orphans:2;widows:2;text-wrap:pretty}
 .profile:nth-last-child(-n+2){border-bottom:0;padding-bottom:0}
 .profile h3{font-size:19pt;display:flex;align-items:baseline;gap:2.4mm}
 .profile h3 span{font-size:14pt;min-width:5.8mm;color:var(--muted)}
+.profile h3 b{margin-left:auto;color:var(--kit-ink);background:var(--kit);font:800 13.5pt/1 var(--display);padding:.6mm 2mm;white-space:nowrap}
 .profile p{font-size:11.1pt;line-height:1.35}
+
+/* Einzelkritik */
+.grades .section-title{margin-bottom:3mm}
+.grades h2{font-size:30pt}
+.grades .legend{font-size:9.7pt;margin-bottom:3mm}
+.grade-list{table-layout:fixed;height:100%;font-size:9.5pt;line-height:1.21;font-weight:470}
+.grade-list th:first-child{width:7mm}
+.grade-list th:nth-child(2){width:39mm}
+.grade-list th:nth-child(3){width:15mm}
+.grade-list th:last-child{width:22mm}
+.grade-list td{height:auto;padding:.68mm 1.4mm .68mm 0}
+.grade-list td:first-child{font-weight:730;font-variant-numeric:tabular-nums;color:var(--muted)}
+.grade-list td:nth-child(2){font-weight:730;font-size:10.1pt}
+.grade-list td:last-child{padding-right:0}
+.grade-list small{display:block;color:var(--muted);font-size:8.3pt;margin-top:.4mm}
+.grade-list b{display:block;width:11mm;text-align:center;padding:1.2mm 0;background:var(--kit);color:var(--kit-ink);font:800 14pt/1 var(--display)}
+.grade-list .unrated b{background:#e8eded;color:var(--muted);font:740 8.8pt/1 var(--body)}
+.grade-list .clocks{gap:.65mm;flex-direction:column;align-items:flex-start}
+.grade-list .clock{font-size:8.5pt}
+.grade-list svg{width:2.9mm;height:2.9mm}
+.grade-list tr:last-child td{border-bottom:0}
+.grade-list .best small{color:var(--ink);font-weight:780}
 
 /* Spielbogen */
 .squads{gap:4mm}
@@ -244,8 +267,8 @@ th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-trans
     {% endfor %}
   </div>
   <nav class="cover-index">
-    {% for n,title in [(2,'Spielverlauf'),(4,'Tore'),(6,'Taktik'),(7,'Spieler'),(8,'Spielbogen'),(9,'Quellen')] %}
-    <a href="#seite-{{ n }}"><b>0{{ n }}</b>{{ title }}</a>
+    {% for n,title in [(2,'Spielverlauf'),(4,'Tore'),(6,'Taktik'),(7,'Spieler'),(8,'Noten'),(10,'Spielbogen'),(11,'Quellen')] %}
+    <a href="#seite-{{ n }}"><b>{{ '%02d'|format(n) }}</b>{{ title }}</a>
     {% endfor %}
   </nav>
 {% endcall %}
@@ -335,14 +358,6 @@ th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-trans
   </div>
 {% endcall %}
 
-{# Die Reportage lässt die zweiten Vornamen von Voll und Rheinheimer weg. #}
-{% set shirt={} %}
-{% for team,name,coach,xi in lineups %}
-  {% for nr,player,info in xi %}
-    {% set _=shirt.update({player|replace('Niklas Franz Voll','Niklas Voll')|replace('Malte Laurenz Rheinheimer','Malte Rheinheimer'): nr}) %}
-  {% endfor %}
-{% endfor %}
-{% for minute,team,nr,new,old in subs %}{% set _=shirt.update({new:nr}) %}{% endfor %}
 {% call page(7,'Spieler','focus') %}
   <div class="section-title"><h2>Acht Spieler im Fokus</h2></div>
   <div class="profiles">
@@ -350,8 +365,8 @@ th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-trans
     {% for row in range(4) %}
       {% for team in ['H','O'] %}
         {% set player=(players|selectattr('team','equalto',team)|list)[row] %}
-        <article class="profile">
-          <h3><span>{{ shirt[player.name] }}</span>{{ player.name }}</h3>
+        <article class="profile {{team}}">
+          <h3><span>{{ player.nr }}</span>{{ player.name }}<b>{{player.mark}}</b></h3>
           <p>{{ player.body }}</p>{{ clocks(player.refs) }}
         </article>
       {% endfor %}
@@ -359,7 +374,27 @@ th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-trans
   </div>
 {% endcall %}
 
-{% call page(8,'Spielbogen','roster') %}
+{% for team,name,coach,xi in lineups %}
+{% call page(8+loop.index0,'Spielernoten','grades ' ~ team) %}
+  <div class="section-title"><h2 class="club">{{name}}</h2><span class="small">Einzelkritik</span></div>
+  <p class="legend">{{rubric}}</p>
+  <table class="grade-list">
+    <thead><tr><th>Nr.</th><th>Spieler</th><th>Note</th><th>Begründung</th><th>Video</th></tr></thead>
+    <tbody>
+      {% for r in ratings[team] %}
+      <tr class="{{'best' if r == standout else ('unrated' if not r.grade else '')}}">
+        <td>{{r.nr}}</td>
+        <td>{{r.name}}{% if r.minute %}<small>ab {{r.minute}}′</small>{% endif %}{% if r == standout %}<small>Spieler des Spiels</small>{% endif %}</td>
+        <td><b>{{r.mark}}</b></td><td>{{r.reason}}</td>
+        <td>{% if r.refs %}{{clocks(r.refs)}}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endcall %}
+{% endfor %}
+
+{% call page(10,'Spielbogen','roster') %}
   <div class="section-title"><h2>Aufstellungen und Wechsel</h2><span class="small">Halbzeit &nbsp; 1:2</span></div>
   <div class="squads">
     <div>
@@ -392,7 +427,7 @@ th{height:7mm;font-size:8.5pt;letter-spacing:.07em;color:var(--muted);text-trans
   </div>
 {% endcall %}
 
-{% call page(9,'Video und Quellen','notes') %}
+{% call page(11,'Video und Quellen','notes') %}
   <div class="section-title"><h2>Das Spiel zum Nachsehen</h2></div>
   <div class="online">
     <div>

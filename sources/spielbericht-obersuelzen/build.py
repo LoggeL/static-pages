@@ -3,6 +3,7 @@ from pathlib import Path
 import base64, sys, re, subprocess, shutil
 from jinja2 import Environment, FileSystemLoader, select_autoescape, StrictUndefined
 from match import *
+from ratings import ratings_for, rubric
 
 root = Path(__file__).resolve().parent
 pub = root.parents[1] / 'public' / root.name
@@ -41,7 +42,15 @@ assert [e['id'] for e in events if e['kind']=='Tor']==[1413,1475,1724]
 for ls in (goals,stories,tactics,players):
     for item in ls:
         assert set(item['refs']) <= set(byid), item
+ratings, byshirt = ratings_for(lineups, subs, byid)
+for player in players:
+    entry = byshirt[player['team'], player['nr']]
+    assert entry['name'].endswith(player['name'].split()[-1])
+    player['mark'] = entry['mark']
+standout = byshirt['O', 20]
+assert standout['grade'] == min(row['grade'] for row in byshirt.values() if row['grade'] is not None)
 context = dict(styles=(root/'style.css').read_text(), js=(root/'player.js').read_text(), img=img, font=font,
+               ratings=ratings, rubric=rubric, standout=standout,
                events=events, byid=byid, stamp=stamp, kinds=kinds, clubs=clubs, video=video, link=link,
                lineups=lineups,subs=subs, goals=goals, stories=stories, tactics=tactics, players=players,
                caption=caption_text, sources=sources, intro=intro,coaching=coaching,
