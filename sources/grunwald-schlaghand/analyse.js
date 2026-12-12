@@ -13,7 +13,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const baseURL = 'https://loggel.github.io/static-pages/grunwald-schlaghand/'
 const cachedURLs = new Map()
 function asset(file) {
-  if(typeof PACK === 'undefined') return 'media/' + file + (/^paar[1-4]\.jpg$/.test(file)?'?v=haken2':'')
+  if(typeof PACK === 'undefined') return 'media/' + file + (/^paar[1-4]\.jpg$/.test(file)?'?v=ansatz3':'')
   if(!file.endsWith('.mp4')) return PACK[file]
   if(!cachedURLs.has(file)){
     const raw = atob(PACK[file].split(',')[1])
@@ -39,7 +39,8 @@ function marks(id,frames,max){
   $(id).innerHTML=frames.map(n=>`<i style="left:${n/max*100}%"></i>`).join('')
 }
 function bring(node,instant=false){
-  node.scrollIntoView({block:'start',behavior:instant||reducedMotion.matches?'instant':'smooth'})
+  const far=Math.abs(node.getBoundingClientRect().top-$('top').offsetHeight)>innerHeight*1.3
+  node.scrollIntoView({block:'start',behavior:instant||far||reducedMotion.matches?'instant':'smooth'})
 }
 function focusPlayer(player,instant=false){
   closePlayer()
@@ -57,7 +58,7 @@ function frameAt(t){
   return low
 }
 const vP=$('pairMovie'), vM=$('mainMovie')
-let pairIndex=0, rel=PAIRS[0].focus, mainFrame=559, curEvent=EVENTS[4], lensIndex=0
+let pairIndex=0, rel=PAIRS[0].focus, mainFrame=546, curEvent=EVENTS[4], lensIndex=0
 let pairFresh=true, mainFresh=true, stops=[], linkedPair=-1
 const pair = () => PAIRS[pairIndex]
 const stage = {P:{v:vP,name:'Vergleich',play:$('playPair'),err:$('pError'),rate:.5,wait:null},
@@ -339,7 +340,7 @@ const detailModes={
   glove:{
     a:'Die Seite mit dem hellen Aufdruck und dem Zeichen auf der Manschette dreht sich zur Kamera. Die schnelle Bewegung verwischt die Konturen.',
     b:'Du siehst die glatte dunkle Polsterfläche. Die helle Kante am Daumenpolster liegt unten. Der Handschuh zeigt eine andere Seite zur Kamera.',
-    note:'Die vergrößerten Ausschnitte zeigen eine unterschiedliche Drehung. Wie genau die Handfläche steht, bleibt aus dieser Perspektive offen.'
+    note:'Ein anderer Blick auf den Handschuh kann auch durch den Winkel des ganzen Arms entstehen. Die genaue Handstellung und der Ursprung des Schwungs lassen sich daran allein nicht ablesen.'
   },
   plain:{
     a:'Die Faust geht schon während des Hakens schräg unter den Ellenbogen. Kurz darauf kommt sie vor der Brust vorbei.',
@@ -375,7 +376,7 @@ function initDetails(){
     $('rows').append(row)
   }
   for(const button of $('detailModes').children)button.onclick=()=>setDetail(button.dataset.mode)
-  click('slideBack',()=>goPair(0))
+  click('slideBack',()=>{goPair(0);seekPair(14)})
   // Gleiche Bildspalte und gleiches Zeitfenster im letzten Teil des Hinwegs.
   // Auf einen gemeinsamen Startpunkt verschoben, ohne die Länge zu normieren.
   PAIRS.forEach(p=>{
@@ -417,8 +418,8 @@ initDetails()
 
 // Training in Originalreihenfolge. Die erste Gerade bestimmt das Videodrittel.
 const groups=[['Erstes Drittel','0 bis 17,53 s',0],['Mittleres Drittel','17,53 bis 35,05 s',526],['Letztes Drittel','35,05 bis 52,58 s',1052]]
-const kind=e=>e.jab===null?'c':e.id<=5?'a':'b'
-const kindText=e=>({a:'Variante A',b:'Variante B',c:'Einzelhaken'})[kind(e)]
+const kind=e=>e.jab===null?'c':e.id<=5||[11,12].includes(e.id)?'a':'b'
+const kindText=e=>({a:'Weite Öffnung',b:'Engere Öffnung',c:'Einzelhaken'})[kind(e)]
 const word=e=>e.jab===null?'Haken':'Folge'
 const tag=e=>word(e)+' '+pad(e.id)
 function eventFor(frame){
@@ -443,14 +444,14 @@ function fillThirds(){
       b.className='slot '+kind(e)
       b.textContent=pad(e.id)
       b.dataset.n=e.id
-      b.title=`${tag(e)} · ${e.title} · ${timeAt(e.hold)}`
+      b.title=`${tag(e)} · ${e.title} · ${timeAt(e.wind)}`
       b.setAttribute('aria-label',b.title)
       b.addEventListener('click',()=>goEvent(e.id))
       g.querySelector('.slots').append(b)
     }
     $('thirds').append(g)
   })
-  marks('marksMain',EVENTS.map(e=>e.hold),PTS.length-1)
+  marks('marksMain',EVENTS.map(e=>e.wind),PTS.length-1)
 }
 function describe(e){
   curEvent=e
@@ -545,7 +546,7 @@ function goEvent(id,frame,play=false,instant=false){
   vP.pause()
   manualPause('M')
   if(e!==curEvent)describe(e)
-  const f=frame??(play?e.start:e.hold)
+  const f=frame??(play?e.start:e.wind)
   pressed($('loopM'),f>=e.start&&f<=e.end)
   seekMain(f,true,true)
   mainFresh=frame===undefined&&!play
@@ -617,13 +618,13 @@ click('closeBig',closePlayer)
 click('expandPair',()=>togglePlayer($('dualPlayer'),$('expandPair')))
 click('expandOrig',()=>togglePlayer($('originalPlayer'),$('expandOrig')))
 
-let seriesPhase='drive'
+let seriesPhase='wind'
 const notes={
-  jab:'Die rechte Gerade sieht bei 04 und 14 sehr ähnlich aus. Achte auf den linken Handschuh neben dem Kopf. Bei 08 und 09 fehlt eine klare Gerade, deshalb bleiben zwei Plätze frei.',
-  wind:'In den ersten fünf Folgen öffnest du den linken Arm weit zur Seite. Schau jetzt auf 11 und 12. Auch bei Variante B kann der Ansatz breit sein.',
-  drive:'Vergleiche 04 und 14. Bei A sinkt die Faust am Ellenbogen vorbei. Bei B zieht der Unterarm länger quer oder leicht aufwärts vor dem Kopf entlang. 05 und 06 zeigen den Wechsel.',
+  jab:'Die rechte Gerade sieht bei 04 und 14 sehr ähnlich aus. Achte auf die Ausgangsposition der Linken. Bei 08 und 09 fehlt eine klare Gerade, deshalb bleiben zwei Plätze frei.',
+  wind:'Die ersten fünf Ansätze öffnen weit. 06 und 07 zeigen den Wechsel zum geraderen Beginn. Vergleiche jetzt 11 und 12 mit 13 und 14. Auch im späteren Block holt Alex zweimal deutlich aus.',
+  drive:'Vergleiche 04 und 14. Die Faust sinkt in 04 am Ellenbogen vorbei. In 14 bleibt der Unterarm länger quer vor der Stirn. Schau jetzt auf 11 und 12. Beide haben vorher weit ausgeholt.',
   hold:'In den ersten fünf Folgen geht die Faust bis unter das Kinn. Ab 06 steht der linke Unterarm bei den Zweierfolgen auf Gesichtshöhe oder höher. Die Einzelhaken 08 und 09 sind separat markiert.',
-  back:'Bei A steigt die Faust von unten zurück. Bei B wandert sie meist vor der Stirn entlang. Beim Einzelhaken 09 kommt sie tiefer zurück. Bei 18 endet die Übung mit dem Absetzen beider Hände.'
+  back:'In den ersten fünf Folgen steigt die Faust von unten zurück. Später wandert sie meist vor der Stirn entlang. Beim Einzelhaken 09 kommt sie tiefer zurück. Bei 18 endet die Übung mit dem Absetzen beider Hände.'
 }
 const cells=EVENTS.map((e,i)=>{
   const tile=document.createElement('button')
@@ -651,7 +652,7 @@ function series(which){
 }
 for(const b of $('seriesPhases').children)b.addEventListener('click',()=>series(b.dataset.phase))
 click('toGrid',()=>{vM.pause();bring($('serie'))})
-series('drive')
+series('wind')
 
 
 function setLens(i){lensIndex=i}
@@ -662,7 +663,9 @@ initTraining()
 fillThirds()
 describe(curEvent)
 paintMain(mainFrame,true)
-const chapters=['vergleich','film','trainerblick','training']
+const lab=initLab()
+const turnModel=initModel()
+const chapters=['vergleich','ansatz','film','trainerblick','training']
 let visibleChapter='vergleich'
 function updateChapter(){
   const horizon=Math.min(innerHeight*.3,$('top').offsetHeight+135)
@@ -697,11 +700,20 @@ addEventListener('scroll',onScroll,{passive:true})
 addEventListener('resize',onScroll)
 function linkState(){
   updateChapter()
-  if(visibleChapter==='vergleich'&&$('schlagbahn').getBoundingClientRect().top<=Math.min(innerHeight*.42,$('top').offsetHeight+180)){
+  if(visibleChapter==='ansatz'&&$('schlagbahn').getBoundingClientRect().top<=Math.min(innerHeight*.42,$('top').offsetHeight+180)){
     const mode=$('rows').dataset.mode
     return mode==='arm'?'schlagbahn':'schlagbahn-'+mode
   }
   if(visibleChapter==='vergleich')return `vergleich-${pairIndex+1}-${rel-pair().lo}${isOn($('wide'))?'-ganz':''}${isOn($('trail'))?'':'-ohne'}`
+  if(visibleChapter==='ansatz'){
+    const limit=Math.min(innerHeight*.42,$('top').offsetHeight+180)
+    if($('zipCheck').open&&$('zipCheck').getBoundingClientRect().top<=limit)return lab.hash('jacke')
+    if($('gegenprobe').getBoundingClientRect().top<=limit)return lab.hash('gegenprobe')
+    if($('modell').getBoundingClientRect().top<=limit)return turnModel.link()
+    return lab.hash('ansatz')
+  }
+  if(visibleChapter==='film'&&$('bezug').getBoundingClientRect().top<=Math.min(innerHeight*.42,$('top').offsetHeight+180))return lab.hash('bezug')
+  if(visibleChapter==='film'&&$('messreihe').getBoundingClientRect().top<innerHeight*.45)return lab.hash('messreihe')
   if(visibleChapter==='film'&&$('serie').getBoundingClientRect().top<innerHeight*.45)return 'serie-'+seriesPhase
   if(visibleChapter==='film')return `aktion-${curEvent.id}-${mainFrame}`
   if(visibleChapter==='trainerblick'){
@@ -728,6 +740,7 @@ function readLink(first=false){
   const event=h.match(/^aktion-(\d{1,2})(?:-(\d{1,4}))?$/)
   const lens=h.match(/^blick-([1-5])(-start)?$/)
   if(first&&!match)showPair(0)
+  if(lab.open(h,first)||turnModel.open(h,first)){updateChapter();return}
   if(match){
     const i=Number(match[1])-1
     vM.pause()
@@ -748,7 +761,7 @@ function readLink(first=false){
     bring($('serie'),first)
   }else if(h==='rhythmus')bring(document.querySelector('.tempo'),first)
   else if(h==='basis'){$('basis').open=true;bring($('basis'),first)}
-  else if(first&&chapters.includes(h))bring($(h),true)
+  else if(chapters.includes(h))bring($(h),first)
   updateChapter()
 }
 readLink(true)

@@ -57,7 +57,7 @@ async function run(browser,name,width,height){
     await check(()=>document.fonts.check('800 60px Barlow')&&document.fonts.check('500 16px Inter'))
     await check(()=>[...document.querySelectorAll('video')].every(v=>v.muted&&!v.autoplay))
     await check(()=>document.querySelectorAll('.picker').length===4&&document.querySelectorAll('.slot').length===18&&document.querySelectorAll('.cell').length===18)
-    await check(()=>$('pairSeek').value==='32'&&$('stampA').textContent.includes('16,07')&&$('stampB').textContent.includes('40,07')&&$('still').hidden)
+    await check(()=>$('pairSeek').value==='24'&&$('stampA').textContent.includes('15,80')&&$('stampB').textContent.includes('39,80')&&$('still').hidden)
     await check(()=>document.querySelectorAll('[id]').length===new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size)
     label='Ablauf im Vergleich'
     await click('#playPair')
@@ -110,8 +110,130 @@ async function run(browser,name,width,height){
     assert.equal(await p.evaluate(()=>mainFrame),expected+1)
     await p.keyboard.press('Escape')
     await wait(()=>!$('cinema').open&&document.querySelector('.filmGrid').contains($('originalPlayer')))
-    label='Drei Einzelbilder pro Haken'
+    label='Erste halbe Sekunde'
     await click('.toDetail')
+    await wait(()=>linkState()==='ansatz')
+    await check(()=>$('anSeek').value==='6'&&$('anClock').textContent==='+0,20 s')
+    await check(()=>[...$('maBilder').children].every((b,i)=>Number(b.dataset.frame)===[474,1194][i]))
+    for(const mode of ['brust','bein','pur','arm']){
+      await click('#measureModes [data-view='+mode+']')
+      for(const n of [0,4,6,9,14]){
+        await click('#stages [data-n="'+n+'"]')
+        assert.equal(await p.evaluate(()=>$('anSeek').value),String(n))
+        await check(()=>!$('anText').textContent.includes('undefined'))
+      }
+      await assertFit()
+    }
+    await click('#anNext')
+    await check(()=>$('anNext').disabled&&$('maBilder').children[0].dataset.frame==='483')
+    await click('#anPrev')
+    await click('#stages [data-n="6"]')
+    await click('#anData summary')
+    await check(()=>$('pointRows').children[3].children[1].textContent==='220'&&$('pointRows').children[3].children[2].textContent==='99')
+    await assertFit()
+    await click('#anData summary')
+    await click('#maBilder button:nth-child(2)')
+    await stable('mainMovie')
+    await check(()=>mainFrame===1194&&curEvent.id===14)
+    await click('#compareNow')
+    await stable('pairMovie')
+    await check(()=>pairIndex===0&&rel===6)
+    label='Bewegungsmodell'
+    await click('.labLinks a[href="#modell"]')
+    await wait(()=>linkState()==='modell')
+    const spread=id=>p.evaluate(id=>{
+      const trace=[...$(id).querySelectorAll('polyline')].at(-1)
+      const xs=trace.getAttribute('points').split(' ').map(el=>Number(el.split(',')[0]))
+      return Math.max(...xs)-Math.min(...xs)
+    },id)
+    assert.ok(await spread('sketchB')>50)
+    await click('#turnModes [data-turn=fest]')
+    assert.ok(await spread('sketchA')>50)
+    assert.equal(await spread('sketchB'),0)
+    await click('#turnRestart')
+    await check(()=>$('turnSeek').value==='0')
+    await click('#turnPlay')
+    await wait(()=>+$('turnSeek').value>5)
+    await click('#turnPlay')
+    await check(()=>$('turnPlay').getAttribute('aria-label')==='Modell abspielen')
+    await click('#turnModes [data-turn=mit]')
+    await assertFit()
+    label='Gegenproben'
+    for(let i=0;i<4;i++){
+      await click('#windowPairs button:nth-child('+(i+1)+')')
+      const checkWindow=async delta=>{
+        const frames=await p.evaluate(()=>Array.from($('probeRows').querySelectorAll('button'),b=>Number(b.dataset.frame)))
+        const expected=await p.evaluate(({i,delta})=>DIP[i].flatMap(f=>[-1,0,1].map(n=>n+f+delta)),{i,delta})
+        assert.deepEqual(frames,expected)
+        await check(()=>Array.from($('probeRows').querySelectorAll('svg')).every(el=>!/(NaN|undefined|null)/.test(el.outerHTML)))
+      }
+      await checkWindow(0)
+      await click('#shiftBack')
+      await checkWindow(-1)
+      await click('#centerDip')
+      await click('#shiftNext')
+      await checkWindow(1)
+      await assertFit()
+    }
+    await click('#sequence1 button:nth-child(2)')
+    await stable('mainMovie')
+    await check(()=>mainFrame===644&&curEvent.id===6)
+    label='Zeitbezug über die Jacke'
+    await click('#zipCheck summary')
+    await check(()=>$('zipRows').querySelectorAll('button').length===8)
+    await check(()=>$('zipRows').rows[0].cells[1].textContent.includes('78 px'))
+    await assertFit()
+    await click('#zipRows tr:first-child button.amber')
+    await stable('mainMovie')
+    await check(()=>mainFrame===473&&curEvent.id===4)
+    await click('#zipCheck summary')
+    label='Reißverschluss und Faust'
+    await check(()=>$('gainBars').children.length===16)
+    for(const id of [1,2,4,7,11,12,14,18]){
+      await click('#gainBars [data-id="'+id+'"]')
+      assert.equal(await p.evaluate(()=>$('gainLabel').textContent),'Folge '+String(id).padStart(2,'0'))
+      await check(()=>$('gainPics').children[0].dataset.id===String(Number($('gainLabel').textContent.split(' ')[1])))
+      await assertFit()
+    }
+    await click('.quickRefs button[data-run="14"]')
+    await click('#gainMarks')
+    await check(()=>!$('gainPics').querySelectorAll('circle').length)
+    await click('#gainMarks')
+    await click('#gainPics button:nth-child(2)')
+    await stable('mainMovie')
+    await check(()=>mainFrame===1196&&curEvent.id===14)
+    await click('#sensitivity summary')
+    await assertFit()
+    await click('#sensitivity summary')
+    label='Bewegung zur Jacke'
+    await click('a[href="#bezug"]')
+    await wait(()=>linkState()==='bezug')
+    await check(()=>$('refRail').hidden&&$('refData').textContent.includes('116 px'))
+    const checkRef=async()=>check(()=>Array.from($('refPics').children).every(b=>{
+      const r=RUNS[b.dataset.id].find(r=>r[0]===Number(b.dataset.frame))
+      const shift=parseFloat(b.firstElementChild.style.getPropertyValue('--shift'))*576/100
+      const x=Number([...b.querySelectorAll('circle')].at(-1).getAttribute('cx'))
+      return Math.abs(x-r[1]-shift)<.001 && Math.abs(shift-(isOn($('refMode').lastElementChild)?324-r[3]:0))<.001
+    }))
+    for(let i=1;i<=3;i++){
+      await click('#refPairs button:nth-child('+i+')')
+      await click('#refMode [data-ref=bild]')
+      await checkRef()
+      await click('#refMode [data-ref=jacke]')
+      await checkRef()
+      await click('#refEqual')
+      await check(()=>$('refRail').hidden===false)
+      await click('#refPrev')
+      await click('#refNext')
+      await checkRef()
+      await assertFit()
+      await click('#refPeak')
+    }
+    await click('#refPics button:nth-child(2)')
+    await stable('mainMovie')
+    await check(()=>mainFrame===1371&&curEvent.id===17)
+    label='Drei Einzelbilder pro Haken'
+    await click('a[href="#schlagbahn"]')
     await wait(()=>linkState()==='schlagbahn')
     await check(()=>document.querySelectorAll('#rows .detailShot').length===6)
     await p.evaluate(()=>Promise.all(Array.from($('rows').querySelectorAll('img'),im=>im.decode())))
@@ -145,7 +267,7 @@ async function run(browser,name,width,height){
       await click(`.slot[data-n="${n}"]`)
       await stable('mainMovie')
       assert.equal(await p.evaluate(()=>curEvent.id),n)
-      await check(()=>curEvent.hold===mainFrame&&frameAt($('mainMovie').currentTime)===mainFrame)
+      await check(()=>curEvent.wind===mainFrame&&frameAt($('mainMovie').currentTime)===mainFrame)
       assert.equal(await p.locator('#stops button').count(),[8,9].includes(n)?5:6)
       await click('#stops button:last-child')
       await stable('mainMovie')
@@ -218,7 +340,7 @@ async function run(browser,name,width,height){
     await check(()=>$('basis').open)
     await assertFit()
     label='Direktlinks'
-    for(const hash of ['#vergleich-4-50-ganz-ohne','#aktion-6-671','#blick-4-start','#serie-hold','#serie-wind','#serie-drive','#schlagbahn','#schlagbahn-glove','#schlagbahn-path','#rhythmus']){
+    for(const hash of ['#ansatz-10-brust','#modell-fest-45','#bezug','#bezug-1-jacke-7','#bezug-2-bild-max','#jacke-246','#gegenprobe-3-2','#messreihe-12-pur','#vergleich-4-50-ganz-ohne','#aktion-6-671','#blick-4-start','#serie-hold','#serie-wind','#serie-drive','#schlagbahn','#schlagbahn-glove','#schlagbahn-path','#rhythmus']){
       await p.evaluate(h=>location.hash=h,hash)
       if(hash.includes('vergleich')){
         await wait(()=>pairIndex===3&&$('dualScreen').classList.contains('wide')&&!isOn($('trail')))

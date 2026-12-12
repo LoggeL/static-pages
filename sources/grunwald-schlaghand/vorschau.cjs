@@ -33,7 +33,7 @@ const [url,output]=process.argv.slice(2)
     </style>
     <div class="info">${document.querySelector('a.brand').outerHTML}<div class="kicker"><i></i> Alex Grunwald</div>
     <h1>Der linke <em>Haken.</em></h1>
-    <p>Zwei Varianten im<br>direkten Vergleich.</p></div>`
+    <p>Wie entsteht der Bogen?<br>Der Ansatz in Zeitlupe.</p></div>`
     cover.append(hero)
     document.body.append(cover)
     for(const im of cover.querySelectorAll('img')) await im.decode()

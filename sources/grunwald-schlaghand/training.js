@@ -1,5 +1,5 @@
 function initTraining() {
-  const key = 'blaue-ecke:grunwald-schlaghand:drills:v2'
+  const key = 'blaue-ecke:grunwald-schlaghand:drills:v3'
   const list = $('drillList')
   const readout = $('drillRead')
   const progress = $('progress')
@@ -59,9 +59,9 @@ function initTraining() {
   showProgress()
 
   const descriptions = {
-    341: 'Alex ist seitlich eingedreht. Die linke Faust liegt vor der Brust.',
-    1077: 'Die linke Faust holt bis zum linken Bildrand aus. Der andere Handschuh steht am Kinn.',
-    750: 'Der linke Arm reicht schräg nach oben. Unter der glatten dunklen Fläche des Handschuhs sieht man eine helle Kante.'
+    474: 'Die Faust ist links angeschnitten. Zwischen Schulter und Handschuh ist der Ärmel zu sehen.',
+    1194: 'Die Faust verdeckt einen Teil des Oberarms. Die Aufnahme zeigt Alex von vorn.',
+    1077: 'Die Linke holt bis zum linken Bildrand aus. Der andere Handschuh steht unter dem Kinn.'
   }
   const image = $('quizImg')
   const question = $('qTitle')

@@ -2,6 +2,8 @@ function initTrainer() {
   // Mittelpunkte und Radien im jeweiligen Ausschnitt aus stills.py.
   // Die feste Bildzeile 910 liegt im Knieausschnitt bei 910 - 419 = 491.
   const marks = {
+    547: [77, 343, 64, 'Der linke Arm ist seitlich aufgeklappt. Der Handschuh reicht über den Bildrand.'],
+    651: [154, 302, 65, 'Der linke Ellenbogen ist unter der Faust. Der Handschuh liegt vor dem Oberarm.'],
     750:  [419, 424, 78, 'Die freie Hand liegt vor der Brust.'],
     1381: [456, 335, 79, 'Die freie Hand steht näher am Kinn.'],
     327:  [106, 304, 82, 'Der Schlagarm reicht über den linken Bildrand hinaus.'],

@@ -3,7 +3,7 @@ from pathlib import Path
 import base64, json, re, shutil, argparse, mimetypes, html
 HOME=Path(__file__).resolve().parent
 SLUG='grunwald-schlaghand'
-JS=['marken.js','studie.js','trainer.js','tempo.js','training.js','analyse.js']
+JS=['marken.js','ansatz.js','studie.js','labor.js','modell.js','trainer.js','tempo.js','training.js','analyse.js']
 def data(p):
  mime=mimetypes.guess_type(p.name)[0]
  if p.suffix=='.woff2':mime='font/woff2'
@@ -20,11 +20,12 @@ def build(folder,offline):
  files=['mark.svg','ansicht.css',*JS]
  for f in files:shutil.copy2(HOME/f,folder/f)
  public=t
- for file in ['ansicht.css',*JS,'media/paar1.jpg']:
-  public=public.replace(f'"{file}"',f'"{file}?v=haken2"')
+ for file in ['ansicht.css',*JS,'media/paar1.jpg','media/training.jpg']:
+  public=public.replace(f'"{file}"',f'"{file}?v=ansatz3"')
  (folder/'index.html').write_text(public)
  need=['training.mp4','training.jpg','serie-jab.jpg','serie-wind.jpg','serie-drive.jpg','serie-hold.jpg','serie-back.jpg']+['vergleich-%d.mp4'%n for n in range(1,5)]+['paar%d.jpg'%n for n in range(1,5)]+['f%d.jpg'%n for n in (327,1077,750,1381,819,885,483,1203,468,1188,1267,413,341)]
  need += ['bahn-%d.jpg'%n for n in [480,481,482,1202,1203,1204]]
+ need += ['start-1.jpg','start-2.jpg','fenster.jpg','serie-punkte.jpg','bezug.jpg']+['f%d.jpg'%n for n in (474,1194,547,651)]
  for f in need:assert (folder/'media'/f).stat().st_size>500,f
  if offline:
   covers={n:data(folder/'media'/n) for n in need}
