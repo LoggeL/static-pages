@@ -3,6 +3,7 @@ import type { TowerId, Aim, SpellId } from '../data/arsenal'
 import type { Kind } from '../data/bestiary'
 import type { Profile } from '../data/progression'
 import type { Wave } from './waves'
+import type { Offering } from './court'
 
 export interface Unit extends Point {
   id: number
@@ -133,6 +134,8 @@ export interface Run {
   streak: number
   bonus: number
   winterCast?: boolean
+  offering?: Offering
+  embers?: number
 }
 export type GameEvent =
   | { type: 'sound'; cue: string; x: number }
@@ -152,6 +155,7 @@ export type GameEvent =
   | { type: 'text'; x: number; y: number; txt: string; color: string; big: boolean; isNumber: boolean }
   | { type: 'notice'; title: string; detail?: string; kind?: 'gold' | 'red' | 'blue' }
   | { type: 'transition' }
+  | { type: 'embers'; amount: number }
 export type Sink = (e: GameEvent) => void
 export const TICK = 1 / 30
 export const TELEGRAPH = 2.65

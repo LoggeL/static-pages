@@ -12,7 +12,10 @@ import { magic, soul, crest, towerArt, url, armorArt } from '../view/assets'
 import { portrait } from '../view/creatures'
 import { btn, icon, closeButton, money, souls, divider, corners, percent, digits, shortcut } from './ink'
 import { resistInfo } from './hud'
+import { coals } from './ink'
+import { offerings, waveEmbers } from '../sim/court'
 export type Panel =
+  | 'court'
   | 'pause'
   | 'settings'
   | 'confirm'
@@ -48,6 +51,7 @@ export function pause(g: Game) {
   <div class="pause-options">
     ${btn('close', icon('play') + 'Weiterspielen', 'primary')}
     ${btn('status', icon('relic') + 'Dein Lauf', 'secondary')}
+    ${btn('court', icon('camp') + 'Aschenhof', 'secondary')}
     ${btn('shrine', icon('shrine') + 'Schrein', 'secondary')}
     ${btn('book', icon('book') + 'Bestiarium', 'secondary')}
     ${btn('guide', icon('help') + 'Spielhilfe', 'secondary')}
@@ -133,12 +137,16 @@ export function guide() {
         <article><span>${soul}</span><div><h3>Was dir bleibt</h3>
         <p>Wenn die Zuflucht fällt oder du einen Lauf beendest, nimmst du alle Seelen mit. Kaufe im Schrein dauerhafte Talente, Rüstungen, neue Gebiete und mehr. Ändere dort vor Welle 1 deine Ausrüstung. Eine Änderung am Startpaket setzt die Bauphase zurück.</p>
         <p>Relikte und Gold gelten nur für diesen Lauf. Besiegst du einen Boss, erhältst du sein Echo dauerhaft. Binde im Schrein vor dem nächsten Lauf eines davon. Nach Welle 30 kehren die Bosse in immer stärkeren Zyklen zurück.</p></div></article>
+        <article><span>${magic(8)}</span><div><h3>Der Aschenhof</h3>
+        <p>Im Aschenhof sammeln sich Glut und Seelen, auch bei geschlossenem Spiel. Hole den Vorrat ab, bevor das Gewölbe voll ist. Mit Glut baust du Gebäude aus oder kaufst in der Bauphase eine Gabe für diesen Lauf. Jede Welle bringt zusätzlich 3 Glut, jede Bosswelle 15.</p>
+        <p>Schüre das Feuer für fünf Minuten doppelten Ertrag im Hof. Schicke Trupps auf Streifzüge und binde besiegte Bosse als Hofgeister. Den zweiten Platz kannst du mit Glut kaufen. Der Vogt übernimmt auf Wunsch im offenen Spiel deine Wacht. Nur du kannst Bossangriffe parieren.</p></div></article>
         <article><span>${magic(11)}</span><div><h3>Steuerung</h3>
         <div class="keys">
           <div>${shortcut('1 bis 6')} Turm wählen</div>
           <div>${shortcut('Q E R F')} Zauber wirken</div>
           <div>${shortcut('Leertaste')} Welle starten oder kontern</div>
           <div>${shortcut('P')} Pause ${shortcut('T')} Tempo</div>
+          <div>${shortcut('A')} Aschenhof ${shortcut('V')} Vogt</div>
           <div>${shortcut('Esc')} Zurück oder Pause</div>
         </div>
         <p>Vergrößere die Karte mit der Lupe oder mit zwei Fingern. Ziehe zum Verschieben. Ein erneuter Tipp auf die Lupe zeigt die ganze Karte.</p></div></article>
@@ -253,7 +261,7 @@ export function choices(g: Game) {
   return frame(
     `
     ${title('Welle ' + s.cleared + ' überstanden', boss ? 'Vermächtnis der Gefallenen' : 'Wähle ein Relikt')}
-    <div class="earned">Wellenlohn ${money(s.bonus)} <i class="separator"></i> Wirkt bis zum Ende dieses Laufs.</div>
+    <div class="earned">Wellenlohn ${money(s.bonus)} ${s.embers ? coals(waveEmbers(s.cleared)) : ''} <span class="reward-scope">Relikt für diesen Lauf</span></div>
     <div class="relics">
       ${s.offer
         .map((id, i) => {
@@ -311,7 +319,7 @@ export function results(g: Game) {
        }</div>
      </div>
      <div class="actions">${btn('shrine', icon('shrine') + 'Zum Schrein', 'primary')}${btn('again', icon('redo') + 'Neuer Lauf', 'secondary')}</div>
-     ${btn('status', 'Rückblick ansehen ' + icon('right'), 'simple')}
+     <div class="loss-links">${btn('court', icon('camp') + 'Aschenhof ' + (s.embers ? coals('+' + s.embers) : ''), 'simple')}${btn('status', 'Rückblick ' + icon('right'), 'simple')}</div>
     </div>`,
     'loss',
     false,
@@ -329,6 +337,7 @@ export function status(g: Game) {
     <div class="status-columns"><article>
       <h3>${pacts[kit.pact].name}</h3>
       <p class="quiet">${kit.pact ? pacts[kit.pact].desc : 'Du kämpfst ohne einen zusätzlichen Schwur.'}</p>
+      ${s.offering ? '<p class="line"><span>Gabe des Hofs</span><b>' + offerings[s.offering].name + '</b></p>' : ''}
       <div class="loadout">${kit.gear.map((item, i) => '<span data-tip="plain:' + (item >= 0 ? gear[item].name + ' · ' + gear[item].desc : gearSlots[i] + ' frei') + '">' + (item >= 0 ? armorArt(item) : icon('plus')) + '</span>').join('')}</div>
       ${s.mode === 'combat' && s.ward ? '<div class="line"><span>Unverwundbar</span><b>' + Math.ceil(s.ward) + ' s</b></div>' : ''}
       ${(s.mode === 'combat' ? s.blocks : b.guard) ? '<div class="line"><span>Schutz vor Durchbrüchen</span><b>' + (s.mode === 'combat' ? s.blocks : b.guard) + '</b></div>' : ''}
@@ -339,7 +348,11 @@ export function status(g: Game) {
           .sort((a, b) => b[1] - a[1])
           .map(
             ([k, v]) =>
-              '<div class="line"><span>' + towers[k as TowerId].name + '</span><b>' + digits(v) + '</b></div>',
+              '<div class="line"><span>' +
+              towers[k as TowerId].name +
+              '</span><b>' +
+              digits(v) +
+              '</b></div>',
           )
           .join('') || '<p class="quiet">Noch kein Treffer</p>'
       }

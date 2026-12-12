@@ -1,6 +1,6 @@
 /** A small stereo orchestra. Every note is made from a harmonic spectrum or
  * filtered air. No samples, worklets, network or audio nodes before unlock. */
-export type Voice = 'bow' | 'oo' | 'ah' | 'horn' | 'harp' | 'sine' | 'triangle'
+export type Voice = 'bow' | 'oo' | 'ah' | 'horn' | 'harp' | 'lute' | 'sine' | 'triangle'
 type Rail = 'music' | 'fx'
 type Note = {
   attack?: number
@@ -32,6 +32,12 @@ function partial(voice: Voice, k: number, f: number): number {
       return (0.5 + 2.05 * near(f, 374, 272) + 0.53 * near(f, 942, 320)) / k ** 0.88
     case 'harp':
       return (k % 5 === 0 ? 0.08 : 1) / k ** 1.66
+    case 'lute':
+      // Pluck near the bridge, with two broad wooden body resonances.
+      return (
+        (Math.sin(k * 0.59) * (0.57 + 0.64 * near(f, 224, 114) + 0.46 * near(f, 482, 154))) /
+        k ** 1.14
+      )
     default:
       return (
         (0.69 +
@@ -262,7 +268,20 @@ export class Band {
       }
     }
     const amp = this.shape(start, peak, length, pan, opt.attack ?? 0.004, opt.hold ?? 0)
-    if (voice === 'horn' || voice === 'bow') {
+    if (voice === 'lute') {
+      // The tension relaxes after release. Upper partials fade before the
+      // fundamental, especially on the heavy lower courses.
+      osc.detune.setValueAtTime(cents + 9, start)
+      osc.detune.linearRampToValueAtTime(cents + 2, start + 0.036)
+      osc.detune.linearRampToValueAtTime(cents, start + 0.074)
+      const body = this.ctx.createBiquadFilter()
+      body.type = 'lowpass'
+      body.Q.value = -2.7
+      body.frequency.setValueAtTime(4350, start)
+      body.frequency.exponentialRampToValueAtTime(1210 + pitch, start + 0.17)
+      body.frequency.exponentialRampToValueAtTime(Math.max(320, pitch * 1.35), start + length)
+      osc.connect(body).connect(amp)
+    } else if (voice === 'horn' || voice === 'bow') {
       const color = this.ctx.createBiquadFilter()
       color.type = 'lowpass'
       color.Q.value = -0.5

@@ -1,5 +1,29 @@
 import './ui/site.css'
 import './ui/windows.css'
+import './ui/court.css'
+import { court, courtLive, courtyardFrame, type CourtUI, type CourtPage } from './ui/court'
+import { Steward } from './sim/watch'
+import {
+  settleCourt,
+  canCollect,
+  collect,
+  unclaimed,
+  expand,
+  exchange,
+  dispatch,
+  offer,
+  stoke,
+  roads,
+  offerings,
+  buildings,
+  reached,
+  bindSpirit,
+  raiseAltar,
+  tithe,
+  type Offering,
+  type BossOrder,
+} from './sim/court'
+import type { Doctrine } from './sim/steward'
 import { AudioDirector } from './audio'
 import { Game } from './sim/game'
 import { TICK, type GameEvent } from './sim/model'
@@ -14,7 +38,7 @@ import type { Panel } from './ui/windows'
 import { shrine, newShrine, type Tab } from './ui/shrine'
 import { type Point, clamp } from './data/maps'
 import { towers, spells, spellKeys, priorityTypes, type TowerId, type SpellId } from './data/arsenal'
-import { foes, foeOrder, isBoss, type Kind } from './data/bestiary'
+import { foes, foeOrder, isBoss, type Kind, type Boss } from './data/bestiary'
 import {
   buy,
   price,
@@ -29,6 +53,12 @@ import {
 document.documentElement.style.setProperty('--fallen', 'url(' + url('fallen') + ')')
 const vault = new Vault()
 const db = vault.read()
+const camp = db.court
+const steward = new Steward()
+let courtState: CourtUI = { page: 'yard', building: 0 }
+let lastCourt = 0,
+  lastHofFrame = 0,
+  hiddenAt = 0
 const p = db.profile,
   o = db.options
 let g = new Game(p, db.run || undefined)
@@ -74,6 +104,7 @@ function notice(head: string, body = '', kind = 'gold', duration = 2100) {
 }
 function save() {
   if (!dirty || vault.conflict) return
+  settleCourt(camp)
   db.run = g.s
   const blocked = vault.unavailable
   if (!vault.write(db)) {
@@ -91,22 +122,25 @@ function sound() {
   audio.volume(o.mute ? 0 : o.music, o.mute ? 0 : o.effects)
   const name = page()
   audio.scene(
-    name === 'shrine'
-      ? 'shrine'
-      : g.s.mode === 'lost'
-        ? 'death'
-        : g.s.mode === 'combat'
-          ? g.s.wave % 5 === 0
-            ? 'boss'
-            : 'battle'
-          : name
-            ? 'shrine'
-            : 'plan',
+    name === 'court'
+      ? 'court'
+      : name === 'shrine'
+        ? 'shrine'
+        : g.s.mode === 'lost'
+          ? 'death'
+          : g.s.mode === 'combat'
+            ? g.s.wave % 5 === 0
+              ? 'boss'
+              : 'battle'
+            : name
+              ? 'shrine'
+              : 'plan',
     g.s.region,
   )
 }
 function listen(e: GameEvent) {
   if (e.type === 'sound') audio.play(e.cue, clamp((e.x - 800) / 850, -1, 1))
+  else if (e.type === 'embers') camp.embers += e.amount
   else if (e.type === 'transition') {
     transition = true
     dirty = true
@@ -117,7 +151,8 @@ function freshHud() {
   get('backdrop').style.backgroundImage = 'url(' + url(g.area.file) + ')'
   hud.innerHTML = header(g, o)
   portraits(hud)
-  live(g, countdown)
+  live(g, remaining())
+  updateCourt()
   intent(board, g, o)
   zoomButton()
   markers()
@@ -165,6 +200,7 @@ function newRun() {
   board.magnify(1)
   stack = []
   countdown = -1
+  steward.enter(g, camp.orders)
   renderMenu()
   freshHud()
   commit()
@@ -177,19 +213,20 @@ function advance() {
   stack = []
   get('notice').className = ''
   const s = g.s
+  steward.enter(g, camp.orders)
   if (s.mode === 'lost') {
     stack = ['lost']
   }
   if (s.mode === 'choice') stack = ['choice']
   if (s.mode === 'ready') {
-    if (o.auto && s.cleared && s.wave % 5) countdown = 5
+    if (!steward.active && o.auto && s.cleared && s.wave % 5) countdown = 5
     if (s.plan.reveal)
       notice(
         foes[s.plan.reveal].name,
         (s.wave % 5 ? 'Neu am Tor · ' : 'Bosswelle · ') + foes[s.plan.reveal].one,
         'red',
       )
-    else if (s.cleared) notice('Welle ' + s.cleared + ' überstanden', '+' + s.bonus + ' Gold')
+    else if (s.cleared) notice('Welle ' + s.cleared + ' überstanden', '+' + s.bonus + ' Gold · +3 Glut')
   }
   renderMenu()
   freshHud()
@@ -214,6 +251,10 @@ function renderMenu(keep = false) {
   get('notice').className = ''
   let content = ''
   switch (name) {
+    case 'court':
+      settleCourt(camp)
+      content = court(g, camp, courtState, steward.active)
+      break
     case 'pause':
       content = windows.pause(g)
       break
@@ -241,7 +282,7 @@ function renderMenu(keep = false) {
       content = windows.collection(g, item)
       break
     case 'shrine':
-      content = shrine(g, shrineState)
+      content = shrine(g, shrineState, camp)
       break
     case 'lost':
       content = windows.results(g)
@@ -253,6 +294,30 @@ function renderMenu(keep = false) {
   modal.className = name + '-wrap' + (keep ? ' rerender' : '')
   modal.hidden = false
   modal.innerHTML = content.replace(/(\d) %/g, '$1&nbsp;%')
+  if (name === 'court') {
+    courtLive(camp)
+    courtyardFrame(camp, realTime, o.reduced)
+  }
+  if (steward.active && (name === 'choice' || name === 'lost')) {
+    const node = modal.querySelector(name === 'choice' ? '.earned' : '.loss-links')
+    if (node) {
+      if (name === 'choice') node.querySelector('.reward-scope')?.remove()
+      node.insertAdjacentHTML(
+        'beforeend',
+        btn(
+          'stewardOff',
+          icon('shield') + '<span id="stewardTimer"></span>' + icon('close'),
+          'stop-in-menu',
+          'aria-label="Vogt anhalten"',
+        ),
+      )
+    }
+    if (steward.candidate) {
+      const selected = modal.querySelector('[data-act="take:' + steward.candidate + '"]')
+      selected?.classList.add('planned')
+    }
+    updateStewardTimer()
+  }
   portraits(modal)
   if (name === 'book')
     modal.querySelector('.face.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -267,11 +332,15 @@ function renderMenu(keep = false) {
     keep && focusKey
       ? [...modal.querySelectorAll<HTMLElement>('[data-act]')].find(e => e.dataset.act === focusKey)
       : null
-  const el = prev || modal.querySelector<HTMLElement>('.close,.choice,.primary')
+  const el =
+    prev ||
+    modal.querySelector<HTMLElement>('.choice.planned') ||
+    modal.querySelector<HTMLElement>('.close,.choice,.primary')
   el?.focus({ preventScroll: true })
   sound()
 }
 function open(name: Panel) {
+  if (name === 'court' && page() !== 'court') courtState = { page: 'yard', building: 0 }
   if (!stack.length) {
     resumeFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     cancel()
@@ -284,7 +353,10 @@ function open(name: Panel) {
     shrineState = newShrine()
     shrineState.focusSet = Math.max(0, Math.floor(p.kit.gear[1] / 4))
   }
-  if (name !== page()) stack.push(name)
+  if (name !== page()) {
+    if (stack.includes(name)) stack = stack.slice(0, stack.indexOf(name) + 1)
+    else stack.push(name)
+  }
   renderMenu()
 }
 function close(home = false) {
@@ -310,9 +382,10 @@ function start() {
 }
 function parry() {
   if (g.s.mode !== 'combat') return
-  if (g.parry()) live(g, countdown)
+  if (g.parry()) live(g, remaining())
 }
 function saveExport() {
+  settleCourt(camp)
   const a = document.createElement('a')
   const blob = new Blob([JSON.stringify({ ...db, run: g.s })], { type: 'application/json' })
   a.href = URL.createObjectURL(blob)
@@ -341,6 +414,7 @@ function equipChange() {
   if (g.s.mode !== 'lost') {
     board.clear()
     g.refreshKit()
+    steward.enter(g, camp.orders)
     board.magnify(1)
     freshHud()
   }
@@ -463,7 +537,8 @@ function positionPopup() {
 function selectTower(id: TowerId) {
   if (!g.editable || g.boss?.cast) return
   const price = g.cost(id)
-  if (g.s.gold < price) return error('Dir fehlen ' + (price - g.s.gold) + ' Gold für ' + towers[id].name + '.')
+  if (g.s.gold < price)
+    return error('Dir fehlen ' + (price - g.s.gold) + ' Gold für ' + towers[id].name + '.')
   const same = board.cursor.build === id
   const site = board.cursor.site
   if (site >= 0 && !g.towerAt(site)) return make(site, id)
@@ -477,7 +552,7 @@ function selectTower(id: TowerId) {
 function make(site: number, id: TowerId) {
   if (!g.build(site, id)) return error(g.s.gold < g.cost(id) ? 'Zu wenig Gold.' : 'Hier ist kein Platz frei.')
   cancel()
-  live(g, countdown)
+  live(g, remaining())
   markers()
   commit()
 }
@@ -498,7 +573,7 @@ function upgrade(branch: '' | 'a' | 'b') {
   const t = g.towerAt(board.cursor.site)
   if (!t) return
   if (!g.upgrade(t, branch)) return error('Zu wenig Gold für die Aufwertung.')
-  live(g, countdown)
+  live(g, remaining())
   markers()
   showPopup(t.site)
   commit()
@@ -523,13 +598,180 @@ function cast(k: SpellId, q?: Point) {
     return error(k === 'heal' ? 'Die Zuflucht hat bereits alle Leben.' : 'Noch kein Ziel in Sicht.')
   cancel()
   commit()
-  live(g, countdown)
+  live(g, remaining())
 }
+const remaining = () => (steward.active ? steward.delay : countdown)
+function updateStewardTimer() {
+  const timer = get('stewardTimer')
+  if (!timer) return
+  const label =
+    (g.s.mode === 'lost' ? 'Neuer Lauf' : 'Vogt wählt Karte ' + (g.s.offer.indexOf(steward.candidate) + 1)) +
+    ' in ' +
+    Math.ceil(steward.delay) +
+    ' s'
+  const text = steward.delay > 0 ? label : 'Vogt anhalten'
+  if (timer.textContent !== text) timer.textContent = text
+}
+function updateCourt() {
+  settleCourt(camp)
+  lastCourt = realTime
+  if (page() === 'court') courtLive(camp)
+  const badge = hud.querySelector<HTMLElement>('.court-btn i')
+  if (badge) {
+    badge.hidden = !canCollect(camp)
+    const { embers, souls } = unclaimed(camp)
+    badge.parentElement!.dataset.tip =
+      'plain:Aschenhof (A) · ' +
+      (badge.hidden ? 'Glut und Seelen sammeln' : embers + ' Glut und ' + souls + ' Seelen abholen')
+  }
+  const brake = hud.querySelector<HTMLElement>('.steward-stop')
+  if (brake) {
+    brake.hidden = !steward.active
+    const caption = brake.querySelector('span')!
+    const label = g.s.mode === 'ready' && steward.delay < 0 ? 'Vogt wartet' : 'Vogt aktiv'
+    if (caption.textContent !== label) caption.textContent = label
+    hud.querySelector('.auto')?.classList.toggle('managing', steward.active)
+    if (steward.active) {
+      const auto = hud.querySelector<HTMLButtonElement>('.auto')!
+      auto.dataset.tip = 'plain:Vogt anhalten (V)'
+      auto.setAttribute('aria-pressed', 'true')
+      auto.setAttribute('aria-label', 'Vogt und automatische Wellen anhalten')
+    }
+  }
+}
+
+function homecoming(since: number) {
+  updateCourt()
+  if (!since || Date.now() - since < 120000 || !canCollect(camp) || vault.conflict || vault.unavailable)
+    return
+  const { embers, souls } = unclaimed(camp)
+  message('Im Aschenhof warten ' + embers + ' Glut und ' + souls + ' Seelen.', 5400)
+}
+
+function startSteward() {
+  o.auto = false
+  countdown = -1
+  steward.active = true
+  if (g.s.mode === 'lost') newRun()
+  else {
+    steward.enter(g, camp.orders)
+    freshHud()
+    close(true)
+    commit()
+  }
+  message(
+    matchMedia('(pointer:coarse)').matches
+      ? 'Der Vogt übernimmt. Zum Anhalten oben auf den Vogt tippen.'
+      : 'Der Vogt übernimmt die Wacht. Mit V hältst du ihn an.',
+    3100,
+  )
+}
+function stopSteward() {
+  steward.stop()
+  countdown = -1
+  freshHud()
+  if (isOpen()) renderMenu(true)
+  message('Du hast die Wacht übernommen.')
+}
+function courtAction(action: string, id: string) {
+  if (page() !== 'court') return
+  const i = Number(id)
+  const orders = camp.orders
+  const best = reached(g)
+  let cue = 'pick'
+  if (action === 'courtTab' || action === 'landmark') {
+    courtState.page = action === 'landmark' ? 'yard' : (id as CourtPage)
+    if (action === 'landmark') courtState.building = i
+    audio.play('pick')
+    renderMenu(action === 'landmark')
+    return
+  }
+  switch (action) {
+    case 'altar':
+      if (!raiseAltar(camp, p)) return
+      cue = 'expand'
+      message('Du kannst jetzt zwei Hofgeister binden.')
+      break
+    case 'spirit': {
+      const spirit = id as Boss
+      if (!bindSpirit(camp, p, spirit)) return
+      cue = 'equip'
+      message(foes[spirit].name + (camp.spirits.includes(spirit) ? ' wirkt im Hof.' : ' ist wieder frei.'))
+      break
+    }
+    case 'collect': {
+      const gains = collect(camp, p)
+      if (!gains) return
+      cue = 'collect'
+      message(
+        'Abgeholt · +' +
+          gains.embers +
+          ' Glut' +
+          (gains.souls ? ' · +' + gains.souls + ' Seelen' : '') +
+          (gains.journeys ? ' · ' + gains.journeys + (gains.journeys === 1 ? ' Reise' : ' Reisen') : ''),
+      )
+      break
+    }
+    case 'stoke':
+      if (!stoke(camp)) return
+      cue = 'stoke'
+      message('Fünf Minuten doppelt so viel Glut und Seelen. In 30 Minuten wieder bereit.', 3600)
+      break
+    case 'expand':
+      if (!expand(camp, i, best)) return
+      cue = 'expand'
+      message(buildings[i].name + ' · Stufe ' + (camp.levels[i] + 1))
+      break
+    case 'dispatch':
+      if (!dispatch(camp, i, best)) return
+      cue = camp.routes[i].active ? 'dispatch' : 'cancel'
+      message(roads[i].name + (camp.routes[i].active ? ' · Trupp entsandt' : ' · Trupp zurückgerufen'))
+      break
+    case 'exchange':
+      if (!exchange(camp, p, i || 1)) return
+      cue = 'collect'
+      message(tithe.souls * (i || 1) + ' Seelen für den Schrein')
+      break
+    case 'offering':
+      if (!offer(camp, g, id as Offering)) return
+      cue = 'relic'
+      freshHud()
+      message(offerings[id as Offering].name + ' · Gabe erhalten')
+      break
+    case 'doctrine':
+      orders.doctrine = id as Doctrine
+      break
+    case 'bossRule':
+      orders.bosses = id as BossOrder
+      break
+    case 'command': {
+      const key = id as 'building' | 'casting' | 'relics' | 'repeat'
+      orders[key] = !orders[key]
+      break
+    }
+    case 'stewardOn':
+      startSteward()
+      return
+    default:
+      return
+  }
+  if (courtState.page === 'orders') steward.enter(g, orders)
+  audio.play(cue)
+  commit()
+  updateCourt()
+  live(g, remaining())
+  renderMenu(true)
+}
+
 function act(value: string) {
   const [a, k = ''] = value.split(':')
   const t = g.towerAt(board.cursor.site)
   hideTip()
+  if (page() === 'court' && !['close', 'shrine', 'stewardOff'].includes(a)) return courtAction(a, k)
   switch (a) {
+    case 'stewardOff':
+      stopSteward()
+      return
     case 'cancel':
       if (g.s.focus && !board.cursor.build && !board.cursor.spell && popup.hidden) g.focus(0)
       cancel()
@@ -545,6 +787,7 @@ function act(value: string) {
     case 'status':
     case 'guide':
     case 'book':
+    case 'court':
     case 'shrine':
     case 'forecast':
       audio.play('pick')
@@ -568,6 +811,7 @@ function act(value: string) {
       parry()
       return
     case 'auto':
+      if (steward.active) return stopSteward()
       o.auto = !o.auto
       countdown = o.auto && g.s.mode === 'ready' && g.s.cleared > 0 && g.s.wave % 5 ? 5 : -1
       message(o.auto ? 'Automatischer Start in 5 s · Halt vor Bossen' : 'Automatischer Start aus')
@@ -601,7 +845,7 @@ function act(value: string) {
         g.sell(t)
         cancel()
         markers()
-        live(g, countdown)
+        live(g, remaining())
         commit()
       }
       return
@@ -627,6 +871,7 @@ function act(value: string) {
       return
     case 'reroll':
       if (g.reroll()) {
+        steward.enter(g, camp.orders)
         renderMenu()
         commit()
       }
@@ -695,9 +940,11 @@ function act(value: string) {
       return
     case 'toggle': {
       const opt = k as 'auto' | 'numbers' | 'tips' | 'reduced' | 'mute'
+      if (opt === 'auto' && steward.active) steward.stop()
       o[opt] = !o[opt]
       sound()
-      if (opt === 'auto') countdown = o.auto && g.s.mode === 'ready' && g.s.cleared > 0 && g.s.wave % 5 ? 5 : -1
+      if (opt === 'auto')
+        countdown = o.auto && g.s.mode === 'ready' && g.s.cleared > 0 && g.s.wave % 5 ? 5 : -1
       freshHud()
       renderMenu(true)
       commit()
@@ -899,6 +1146,18 @@ function key(e: KeyboardEvent) {
     return
   }
   if (target.tagName === 'INPUT') return
+  if (key === 'a' && ['pause', 'lost', 'shrine'].includes(page()!)) {
+    open('court')
+    return
+  }
+  if (key === 'a' && page() === 'court') {
+    close()
+    return
+  }
+  if (key === 'v' && steward.active && (!page() || ['choice', 'lost', 'court', 'pause'].includes(page()!))) {
+    stopSteward()
+    return
+  }
   if (isOpen()) {
     if (key === 'p' && page() === 'pause') close()
     if (page() === 'choice' && ['1', '2', '3'].includes(key)) act('take:' + g.s.offer[+key - 1])
@@ -934,7 +1193,12 @@ function key(e: KeyboardEvent) {
   else if (key === 'm') act('sound')
   else if (key === 'p') open('pause')
   else if (key === 'b') open('book')
-  else if (key === 'h' || key === '?') open('guide')
+  else if (key === 'a') open('court')
+  else if (key === 'v') {
+    open('court')
+    courtState.page = 'orders'
+    renderMenu()
+  } else if (key === 'h' || key === '?') open('guide')
 }
 function installInputs() {
   window.addEventListener('keydown', key)
@@ -1014,11 +1278,13 @@ function installInputs() {
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      hiddenAt = Date.now()
       if (!isOpen() && g.s.mode === 'combat') open('pause')
       save()
       audio.suspend()
     } else {
       last = performance.now()
+      homecoming(hiddenAt)
       audio.resume()
     }
   })
@@ -1033,6 +1299,17 @@ function frame(now: number) {
   last = now
   realTime += elapsed
   if (document.hidden) return
+  if (realTime - lastCourt >= (page() === 'court' ? 0.18 : 0.8)) updateCourt()
+  if (page() === 'court' && now - lastHofFrame > 31) {
+    courtyardFrame(camp, realTime, o.reduced)
+    lastHofFrame = now
+  }
+  if (steward.active && (page() === 'choice' || page() === 'lost')) {
+    const action = steward.waiting(g, elapsed)
+    if (action === 'pick') act('take:' + steward.candidate)
+    else if (action === 'again') newRun()
+    else updateStewardTimer()
+  }
   const playing = !isOpen()
   let delta = 0
   if (playing && g.s.mode === 'combat') {
@@ -1040,6 +1317,7 @@ function frame(now: number) {
     while (carry >= TICK / o.speed && g.s.mode === 'combat') {
       const speed = g.boss?.cast ? 1 : o.speed
       if (carry < TICK / speed) break
+      if (steward.active && !board.cursor.spell) steward.battle(g, camp.orders)
       g.step()
       delta += TICK
       carry -= TICK / speed
@@ -1055,7 +1333,18 @@ function frame(now: number) {
       intent(board, g, o)
   } else if (playing && g.s.mode === 'ready') {
     delta = elapsed
-    if (o.auto && countdown > 0 && popup.hidden && !board.cursor.build) {
+    if (steward.active && popup.hidden && !board.cursor.build && !gesture) {
+      const step = steward.plan(g, camp.orders, elapsed)
+      if (step === 'built') {
+        markers()
+        intent(board, g, o)
+        commit()
+      } else if (step === 'start') start()
+      else if (step === 'empty') {
+        freshHud()
+        message('Der Vogt hat angehalten. Baue zuerst einen Turm.')
+      }
+    } else if (o.auto && countdown > 0 && popup.hidden && !board.cursor.build) {
       countdown -= elapsed
       if (countdown <= 0) {
         countdown = -1
@@ -1072,16 +1361,15 @@ function frame(now: number) {
   }
   if (playing && realTime - lastLive > 0.04) {
     lastLive = realTime
-    live(g, countdown)
+    live(g, remaining())
     if (board.cursor.inspect && !g.unit(board.cursor.inspect)) {
       board.cursor.inspect = 0
       hideTip()
     }
   }
   if (isOpen()) {
-    const pic = modal.querySelector<HTMLCanvasElement>('.live')
-    if (pic && !o.reduced && now - lastMenu >= 40) {
-      portraitTick(pic, realTime)
+    if (!o.reduced && now - lastMenu >= 40) {
+      for (const pic of modal.querySelectorAll<HTMLCanvasElement>('.live')) portraitTick(pic, realTime)
       lastMenu = now
     }
   }
@@ -1100,6 +1388,8 @@ async function boot() {
   board.render(0, 0)
   renderMenu()
   installInputs()
+  homecoming(db.stamp)
+  if (!db.stamp && !vault.unavailable) commit()
   if (vault.unavailable) message('Speichern nicht möglich. Nutze den Export im Menü.', 4800)
   get('loading').className = 'done'
   setTimeout(() => get('loading')?.remove(), 450)

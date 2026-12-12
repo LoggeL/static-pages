@@ -1,7 +1,8 @@
 import { Band, Hall, hz, type Voice } from './hall'
 import { answer, type Herald } from './boss'
+import { courtBeat } from './court'
 
-export type Theme = 'plan' | 'battle' | 'boss' | 'shrine' | 'death'
+export type Theme = 'plan' | 'battle' | 'boss' | 'shrine' | 'death' | 'court'
 
 // Four parts over an open fifth. The lowered second in the siege and the
 // raised seventh of the dominant give the two sides of the same lament.
@@ -96,14 +97,14 @@ const silence: Bar[] = [
   ['b', -1, -1, -1, -1],
   ['a', -1, -1, -1, -1],
 ]
-const score: Record<Theme, Bar[]> = {
+const score: Record<Exclude<Theme, 'court'>, Bar[]> = {
   plan: vigil,
   battle: march,
   boss: eclipse,
   shrine: sanctuary,
   death: silence,
 }
-const tempo: Record<Theme, number> = { plan: 60, battle: 103, boss: 129, shrine: 54, death: 46 }
+const tempo: Record<Theme, number> = { plan: 60, battle: 103, boss: 129, shrine: 54, death: 46, court: 53 }
 // Dynamic arches lead to a single late climax, followed by space for the
 // listener to hear the wind or the fighting before the theme returns.
 const arc = [0.89, 0.93, 0.78, 0.62, 0.7, 0.78, 0.89, 0.65, 0.96, 1, 1.06, 0.83, 0.91, 1.1, 1.15, 0.66]
@@ -176,6 +177,7 @@ export class Canticle {
   private beat(t: number, index: number, beat: number) {
     const b = this.band,
       s = this.seconds
+    if (this.theme === 'court') return courtBeat(b, t, index, beat, s, this.shift)
     const piece = score[this.theme]
     const bar = index % piece.length,
       verse = Math.floor(index / piece.length)

@@ -16,6 +16,19 @@ import {
 } from './data/progression'
 import type { Run } from './sim/model'
 import { planWave } from './sim/waves'
+import {
+  away,
+  buildings,
+  capacity,
+  foundCourt,
+  HOUR,
+  offerings,
+  roads,
+  value,
+  spiritCount,
+  spiritSlots,
+  type Court,
+} from './sim/court'
 
 export const SAVE_KEY = 'aschenschwur-v1'
 export interface Options {
@@ -43,10 +56,18 @@ export interface Save {
   profile: Profile
   run: Run | null
   options: Options
+  court: Court
   stamp: number
 }
 export function blank(): Save {
-  return { version: 1, profile: newProfile(), run: null, options: defaultOptions(), stamp: 0 }
+  return {
+    version: 1,
+    profile: newProfile(),
+    run: null,
+    options: defaultOptions(),
+    court: foundCourt(),
+    stamp: 0,
+  }
 }
 const err = () => new Error('Dieser Spielstand ist unvollständig oder gehört zu einer anderen Version.')
 function check(ok: unknown): asserts ok {
@@ -114,7 +135,8 @@ const checkProfile = (p: Profile) => {
     Array.isArray(p.history) &&
       p.history.length <= 12 &&
       p.history.every(
-        l => [l.waves, l.kills, l.souls, l.parries].every(n => nat(n)) && nat(l.region, 2) && nat(l.date, 1e15),
+        l =>
+          [l.waves, l.kills, l.souls, l.parries].every(n => nat(n)) && nat(l.region, 2) && nat(l.date, 1e15),
       ),
   )
   check(Array.isArray(p.found) && p.found.every(id => Object.hasOwn(relicById, id)))
@@ -124,6 +146,8 @@ function checkRun(p: Profile, r: Run) {
   check(r && typeof r === 'object' && ['ready', 'choice', 'combat', 'lost'].includes(r.mode))
   checkKit(p, r.kit)
   check(r.winterCast === undefined || typeof r.winterCast === 'boolean')
+  check(r.offering === undefined || (typeof r.offering === 'string' && Object.hasOwn(offerings, r.offering)))
+  check(r.embers === undefined || nat(r.embers, 15000))
   check(
     nat(r.wave, 999) &&
       r.wave >= 1 &&
@@ -215,6 +239,39 @@ function checkRun(p: Profile, r: Run) {
   r.plan = planWave(r.wave, r.seed)
   check(r.cursor <= r.plan.sum)
 }
+function checkCourt(c: Court, best: number, profile: Profile) {
+  check(c && nat(c.at, 1e15) && nat(c.fired, c.at) && nat(c.embers))
+  check(Array.isArray(c.levels) && c.levels.length === buildings.length)
+  c.levels.forEach((v, i) => {
+    check(nat(v, buildings[i].costs.length))
+    if (v) check(buildings[i].gates[v - 1] <= best)
+  })
+  const cap = capacity(c)
+  check(nat(c.stored, cap))
+  check(typeof c.altar === 'boolean' && (!c.altar || spiritCount(profile) >= 2))
+  check(
+    Array.isArray(c.spirits) &&
+      c.spirits.length <= spiritSlots(c) &&
+      new Set(c.spirits).size === c.spirits.length,
+  )
+  check(c.spirits.every(id => isBoss(id) && !!profile.slain[id]))
+  // A spirit may have changed since the last collection. Allow the maximum
+  // historic output for two spirits, plus the carried fractional unit.
+  check(nat(c.coal, 2 * c.stored * (value(c, 0) * 1.5 + 675) + HOUR - 1))
+  check(nat(c.water, 2 * c.stored * (value(c, 1) * 1.5 + 42) + HOUR - 1))
+  check(Array.isArray(c.routes) && c.routes.length === roads.length)
+  c.routes.forEach((r, i) => {
+    check(r && typeof r.active === 'boolean' && nat(r.work, c.stored + roads[i].time - 1))
+    check((!r.active && !r.work) || roads[i].gate <= best)
+  })
+  check(away(c) <= value(c, 3))
+  const o = c.orders
+  check(
+    o && ['balance', 'siege', 'frost'].includes(o.doctrine) && ['stop', 'known', 'all'].includes(o.bosses),
+  )
+  check([o.casting, o.building, o.relics, o.repeat].every(v => typeof v === 'boolean'))
+  check(c.claimed && [c.claimed.embers, c.claimed.souls, c.claimed.journeys].every(v => nat(v)))
+}
 export function parseSave(raw: string): Save {
   check(raw.length < 1500000)
   const data = JSON.parse(raw) as Save
@@ -222,11 +279,25 @@ export function parseSave(raw: string): Save {
   safeTree(data)
   checkProfile(data.profile)
   if (data.run !== null) checkRun(data.profile, data.run)
+  // Legacy saves predate the court. Count at most the initial vault capacity
+  // since the old save, with no change to its run, options or soul balance.
+  if (data.court === undefined) data.court = foundCourt(Math.min(data.stamp || Date.now(), Date.now()))
+  else if (
+    data.court &&
+    typeof data.court === 'object' &&
+    data.court.altar === undefined &&
+    data.court.spirits === undefined
+  ) {
+    data.court.altar = false
+    data.court.spirits = []
+  }
+  checkCourt(data.court, Math.max(data.profile.best, data.run?.cleared || 0), data.profile)
   const o = data.options
   check(o && Number.isFinite(o.music) && Number.isFinite(o.effects) && [1, 2, 3].includes(o.speed))
   o.music = clamp(o.music, 0, 1)
   o.effects = clamp(o.effects, 0, 1)
-  for (const key of ['mute', 'reduced', 'numbers', 'auto', 'tips'] as const) check(typeof o[key] === 'boolean')
+  for (const key of ['mute', 'reduced', 'numbers', 'auto', 'tips'] as const)
+    check(typeof o[key] === 'boolean')
   return data
 }
 

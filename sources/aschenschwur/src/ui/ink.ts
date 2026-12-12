@@ -1,5 +1,11 @@
 import { coin, soul } from '../view/assets'
 const strokes: Record<string, string> = {
+  camp: 'M3 19l17 3m1-3L4 22M4 13h16l-2 4H6zM9 10C5 6 13 5 12 1c5 4 2 5 5 7m-5 2 1-3',
+  gate: 'M3 21V4h3v3h3V4h2v7h2V4h2v3h3V4h3v17H3ZM9 21v-4a3 3 0 0 1 6 0v4M7 11v2m10-2v2',
+  chalice: 'M5 4h14l-2 7q-5 7-10 0L5 4ZM12 14v5M7 21l5-2 5 2ZM6 7h12M12 9v1',
+  route: 'M3 4l6-2 6 3 6-2v17l-6 2-6-3-6 2zM9 2v17M15 5v17M5 15l4-4 5 2 4-5',
+  well: 'M3 14c-1-3 19-3 18 0v4c0 3-18 3-18 0zM3 14c0 3 18 3 18 0M6 4v8M18 4v8M4 5l8-4 8 4M12 6v3',
+  vault: 'M3 20V10a9 9 0 0 1 18 0v10ZM6 20v-9a6 6 0 1 1 12 0v9m-6-13v3m-3 3h6m-3-3v6',
   menu: 'M5 6h14M3 12h18M5 18h14',
   sound: 'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M18.5 4.5q7 7.5 0 15',
   mute: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6',
@@ -62,6 +68,7 @@ export const divider = (label: string) =>
   '<div class="divider">' + ornament() + '<span>' + label + '</span>' + ornament() + '</div>'
 export const money = (n: number | string) => '<span class="money">' + coin + n + '</span>'
 export const souls = (n: number | string) => '<span class="souls">' + soul + n + '</span>'
+export const coals = (n: number | string) => '<span class="coals">' + icon('flame') + n + '</span>'
 export const shortcut = (key: string) => '<kbd>' + key + '</kbd>'
 export const edge = '<i class="edge" aria-hidden="true"></i>'
 export const digits = (n: number) => Math.round(n).toLocaleString('de-DE')

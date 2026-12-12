@@ -99,11 +99,13 @@ export function header(g: Game, o: Options) {
       ${combat ? '<div class="wave-rail"><i id="waveFill"></i></div>' : ''}
     </div>
     <nav id="controls" aria-label="Menü">
+      ${btn('court', icon('camp') + '<span>Aschenhof</span><i hidden></i>', 'shrine-btn court-btn', 'aria-label="Aschenhof" data-tip="plain:Aschenhof · Glut und Seelen sammeln (A)"')}
       ${btn('shrine', icon('shrine') + '<span>Schrein</span>', 'shrine-btn', 'aria-label="Schrein" data-tip="shrine"')}
       ${ibtn('book', 'book', 'Bestiarium')}
       ${ibtn('sound', o.mute ? 'mute' : 'sound', o.mute ? 'Ton einschalten' : 'Ton ausschalten', 'volume')}
       ${ibtn('pause', 'gear', 'Menü & Einstellungen')}
     </nav>
+    ${btn('stewardOff', icon('shield') + '<span>Vogt</span>' + icon('close'), 'steward-stop', 'hidden aria-label="Vogt anhalten" data-tip="plain:Vogt anhalten (V)"')}
     <div id="mobile-forecast">
       ${btn('forecast', portrait(spotlight) + '<span>' + scouting + '<small>' + warningText + '</small></span>' + icon('right'), 'mob-group')}
     </div>
@@ -239,7 +241,7 @@ export function live(g: Game, auto: number) {
     get('bossFill').style.width = (u.hp / u.max) * 100 + '%'
     get('bossCast').hidden = !u.cast
     get('rate').textContent = (u.cast ? 1 : get('rate').dataset.selected || '1') + '×'
-    get('boss').classList.toggle('window', !!u.cast && u.cast <= g.parryTime && !s.parryLock)
+    get('boss').classList.toggle('parry-open', !!u.cast && u.cast <= g.parryTime && !s.parryLock)
     get('boss').classList.toggle('failed', !!s.parryLock)
     if (u.cast) {
       get('zone').style.width = (g.parryTime / TELEGRAPH) * 100 + '%'

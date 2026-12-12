@@ -16,6 +16,7 @@ import { echoes } from '../data/echoes'
 import { addStats, maxRank, statsFor, feats, type Profile, type Stats } from '../data/progression'
 import { offerWave, relics, relicById } from '../data/relics'
 import { planWave, scaling, omens, random } from './waves'
+import { waveEmbers, type Offering } from './court'
 import {
   rng,
   TICK,
@@ -94,6 +95,7 @@ export function resistance(unit: Pick<Unit, 'kind' | 'flipped' | 'shred' | 'phas
 }
 export function getStats(p: Profile, s: Run) {
   const b = statsFor({ ...p, kit: s.kit })
+  if (s.offering === 'heart') b.life += 5
   for (const id of s.relics) addStats(b, relicById[id].buff)
   b.cooldown = Math.max(0.35, b.cooldown)
   b.range = Math.max(0.6, b.range)
@@ -126,12 +128,26 @@ export class Game {
     // There are no combat earnings to bank before wave 1. Re-selecting
     // equipment resets the free preview to the exact new starting budget.
     if (!this.freshPlan) return false
-    const id = this.s.id
+    const { id, offering } = this.s
     this.s = fresh(this.p, this.s.seed)
     this.s.id = id
     this.area = maps[this.s.region]
     this.b = getStats(this.p, this.s)
     this.foundation()
+    if (offering) this.receiveOffering(offering)
+    return true
+  }
+  receiveOffering(id: Offering) {
+    const s = this.s
+    if (s.mode !== 'ready' || s.offering) return false
+    s.offering = id
+    if (id === 'purse') s.gold += 55
+    if (id === 'scroll') s.rerolls += 2
+    if (id === 'heart') {
+      s.health += 5
+      this.b = getStats(this.p, s)
+      s.max = this.b.life
+    }
     return true
   }
   get freshPlan() {
@@ -367,6 +383,9 @@ export class Game {
     const boss = s.wave % 5 === 0
     s.streak = s.waveLoss ? 0 : s.streak + 1
     s.cleared = s.wave
+    const amount = waveEmbers(s.wave)
+    s.embers = (s.embers || 0) + amount
+    this.emit({ type: 'embers', amount })
     s.souls += 1.8 + s.wave * 0.12 + (s.waveLoss ? 0 : 0.65) + (boss ? 5 : 0)
     s.bonus =
       25 +
@@ -524,7 +543,7 @@ export class Game {
       s.defeated.push(u.kind)
       const reward =
         isBoss(u.kind) && p.slain[u.kind] === 1
-          ? 'Echo im Schrein · ' + echoes[u.kind].name
+          ? 'Neuer Hofgeist · Echo im Schrein · ' + echoes[u.kind].name
           : '+' + u.gold + ' Gold'
       this.announce(foes[u.kind].name + ' bezwungen', reward)
     }
@@ -705,7 +724,11 @@ export class Game {
           ? 0.06
           : k === 'bell'
             ? 0.1
-            : clamp(Math.sqrt(distance2(t, u)) / (k === 'mortar' ? 680 : k === 'bow' ? 1580 : 1040), 0.08, 0.44)
+            : clamp(
+                Math.sqrt(distance2(t, u)) / (k === 'mortar' ? 680 : k === 'bow' ? 1580 : 1040),
+                0.08,
+                0.44,
+              )
     const splash =
       k === 'fire'
         ? path === 'a'

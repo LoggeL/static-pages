@@ -33,8 +33,9 @@ import { bosses, foes } from '../data/bestiary'
 import { portrait } from '../view/creatures'
 import { relics } from '../data/relics'
 import { type Game } from '../sim/game'
+import type { Court } from '../sim/court'
 import { magic, armorArt, towerArt, url } from '../view/assets'
-import { btn, icon, arrow, souls, closeButton, money, digits, percent } from './ink'
+import { btn, icon, arrow, souls, coals, closeButton, money, digits, percent } from './ink'
 const tabs = {
   talents: 'Talente',
   units: 'Türme',
@@ -94,9 +95,21 @@ function nodeCard(p: Profile, can: boolean, n: Node) {
   const rank = multi ? '<span class="rank">' + lvl + ' / ' + n.costs.length + '</span>' : ''
   const ownedAll = lvl >= n.costs.length
   const art = n.id.startsWith('path-') ? towerArt(n.id.slice(5) as TowerId, 'b') : magic(n.icon)
-  return row(art, n.title, n.desc, shop(p, can, n.id), ownedAll ? 'done' : lockReason(p, n) ? 'dark' : '', rank)
+  return row(
+    art,
+    n.title,
+    n.desc,
+    shop(p, can, n.id),
+    ownedAll ? 'done' : lockReason(p, n) ? 'dark' : '',
+    rank,
+  )
 }
-export function equipment(p: Profile, kind: 'units' | 'magic', { swap, candidate }: ShrineState, can: boolean) {
+export function equipment(
+  p: Profile,
+  kind: 'units' | 'magic',
+  { swap, candidate }: ShrineState,
+  can: boolean,
+) {
   const isTower = kind === 'units'
   const active: string[] = isTower ? p.kit.towers : p.kit.spells
   const cap = isTower ? towerSlots(p) : magicSlots(p)
@@ -280,7 +293,7 @@ function echoList(p: Profile, can: boolean) {
     '</div>'
   )
 }
-function journal(p: Profile) {
+function journal(p: Profile, c: Court) {
   return (
     '<div class="chronicle"><div class="journal-stats">' +
     [
@@ -293,6 +306,16 @@ function journal(p: Profile) {
       .map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>')
       .join('') +
     '</div>' +
+    '<div class="court-history">' +
+    btn('court', icon('camp') + 'Aschenhof ' + arrow, 'simple') +
+    '<span>Abgeholt ' +
+    coals(digits(c.claimed.embers)) +
+    ' ' +
+    souls(digits(c.claimed.souls)) +
+    ' · ' +
+    digits(c.claimed.journeys) +
+    (c.claimed.journeys === 1 ? ' Reise' : ' Reisen') +
+    '</span></div>' +
     '<div class="catalog-link"><h3>Erinnerungen · ' +
     p.trophies.length +
     ' / ' +
@@ -336,7 +359,7 @@ function journal(p: Profile) {
     '</div>'
   )
 }
-export function shrine(g: Game, state: ShrineState) {
+export function shrine(g: Game, state: ShrineState, c: Court) {
   const p = g.p,
     kit = p.kit,
     b = statsFor(p),
@@ -356,7 +379,7 @@ export function shrine(g: Game, state: ShrineState) {
       content = echoList(p, can)
       break
     case 'history':
-      content = journal(p)
+      content = journal(p, c)
       break
     case 'pacts':
       content =
@@ -404,7 +427,9 @@ export function shrine(g: Game, state: ShrineState) {
                 p,
                 can,
                 'map-' + i,
-                kit.region === i ? chosen : btn('chooseArea:' + i, 'Auswählen', 'equip', can ? '' : 'disabled'),
+                kit.region === i
+                  ? chosen
+                  : btn('chooseArea:' + i, 'Auswählen', 'equip', can ? '' : 'disabled'),
               ) +
               '</div></article>',
           )

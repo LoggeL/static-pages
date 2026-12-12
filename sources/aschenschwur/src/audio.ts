@@ -17,7 +17,7 @@ export class AudioDirector {
   private theme: Theme = 'plan'
   private region = 0
   private patron?: Herald
-  private readonly bookmark: Record<Theme, number> = { plan: 0, battle: 0, shrine: 0, death: 0, boss: 0 }
+  private readonly bookmark: Record<Theme, number> = { plan: 0, battle: 0, shrine: 0, death: 0, boss: 0, court: 0 }
 
   /** Call on pointerdown / keydown. Safe to repeat after mobile interruptions. */
   unlock(): void {

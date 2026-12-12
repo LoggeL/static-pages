@@ -6,6 +6,7 @@ import { preview } from 'vite'
 import { Game } from '../src/sim/game'
 import { blank, SAVE_KEY, type Save } from '../src/save'
 import { planWave } from '../src/sim/waves'
+import { HOUR, foundCourt, offerings, roads, value } from '../src/sim/court'
 
 const server = process.env.GAME_URL
   ? null
@@ -147,7 +148,10 @@ async function counter(browser: Browser, phone = false) {
   await click('start')
   await page.waitForSelector('#boss:not([hidden])')
   await hit(3)
-  await page.waitForSelector('#boss.window', { timeout: 15000 })
+  await page.waitForSelector('#boss.parry-open', { timeout: 15000 })
+  assert.ok(
+    await page.locator('#boss .counter b').evaluate(el => getComputedStyle(el).color === 'rgb(23, 13, 7)'),
+  )
   assert.ok(await page.locator('#popup').isHidden())
   if (phone) await click('parry')
   else await page.keyboard.press('Space')
@@ -215,6 +219,120 @@ async function equipment(browser: Browser, phone = false) {
   assert.ok((await page.locator('.place').textContent())!.includes('Reifsee'))
   await page.close()
 }
+// A real page reload, with the time since the last session represented in
+// the save. No development hooks or changes to the computer clock required.
+async function homestead(browser: Browser, phone: boolean) {
+  const data = blank()
+  data.options.mute = true
+  data.profile.best = 10
+  data.profile.slain.bell = 1
+  const c = (data.court = foundCourt(Date.now() - 9 * HOUR))
+  c.routes[0].active = true
+  const n = Math.floor((value(c, 2) * HOUR) / roads[0].time)
+  const expected = value(c, 2) * value(c, 0) + n * roads[0].embers
+  await init(browser, data, phone)
+  await click('court')
+  assert.equal(await page.locator('#capText').innerText(), 'Gewölbe voll')
+  assert.equal(await page.locator('#owedCoal').textContent(), String(expected))
+  assert.ok(
+    await page.locator('.village img').evaluate(async el => {
+      const img = el as HTMLImageElement
+      await img.decode()
+      return img.naturalWidth >= 1200
+    }),
+  )
+  assert.ok(await page.locator('#villageLife').evaluate(el => (el as HTMLCanvasElement).width > 280))
+  await click('collect')
+  let state = await read()
+  assert.equal(state.court.embers, c.embers + expected)
+  assert.equal(state.court.claimed.journeys, n)
+  assert.equal(state.profile.souls, value(c, 2) * value(c, 1))
+  assert.ok(await page.locator('#collect').isDisabled())
+  await click('courtTab:spirits')
+  await click('spirit:bell')
+  assert.equal((await read()).court.spirits[0], 'bell')
+  assert.equal(await page.locator('#coalRate').textContent(), '+300')
+  assert.equal(await page.locator('#soulRate').textContent(), '+9')
+  await click('courtTab:yard')
+  await click('stoke')
+  await click('landmark:0')
+  await click('expand:0')
+  await click('landmark:3')
+  await click('expand:3')
+  await click('courtTab:routes')
+  await click('dispatch:1')
+  state = await read()
+  assert.deepEqual(state.court.levels, [1, 0, 0, 1])
+  assert.deepEqual(
+    state.court.routes.map(x => x.active),
+    [true, true, false],
+  )
+  assert.ok(state.court.fired > 0)
+  await click('courtTab:gifts')
+  await click('offering:heart')
+  assert.ok(await page.locator('[data-act="offering:purse"]').isDisabled())
+  await click('exchange')
+  const after = await read()
+  assert.equal(after.run!.max, 25)
+  assert.equal(after.court.embers, state.court.embers - offerings.heart.cost - 300)
+  await click('courtTab:orders')
+  await click('doctrine:frost')
+  await click('command:casting')
+  await click('bossRule:stop')
+  await click('stewardOn')
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)!).run.towers.length >= 2, SAVE_KEY)
+  await click('stewardOff')
+  await page.reload()
+  await page.waitForSelector('#cards')
+  const loaded = await read()
+  assert.equal(loaded.run!.offering, 'heart')
+  assert.equal(loaded.run!.max, 25)
+  assert.equal(loaded.court.embers, after.court.embers)
+  assert.deepEqual(loaded.court.spirits, ['bell'])
+  assert.equal(loaded.profile.souls, after.profile.souls)
+  assert.equal(loaded.court.orders.doctrine, 'frost')
+  assert.equal(loaded.court.orders.casting, false)
+  assert.equal(loaded.court.orders.bosses, 'stop')
+  assert.ok(await page.locator('.steward-stop').isHidden())
+  await click('court')
+  assert.ok(await page.locator('#stoke').isDisabled())
+  assert.match((await page.locator('#productionLabel').textContent()) || '', /Doppel/)
+  await click('shrine')
+  await click('tab:history')
+  assert.match(await page.locator('.court-history').innerText(), /120 Reisen/)
+  await click('tab:talents')
+  await click('buy:health')
+  await click('home')
+  assert.equal((await read()).run!.max, 27)
+  await page.close()
+}
+async function stewardChoice(browser: Browser, phone: boolean) {
+  const data = blank()
+  data.options.mute = true
+  data.options.speed = 3
+  const g = new Game(data.profile, undefined, 31)
+  g.s.wave = 2
+  g.s.cleared = 1
+  g.s.plan = planWave(2, g.s.seed)
+  data.run = g.s
+  await init(browser, data, phone)
+  await click('court')
+  await click('courtTab:orders')
+  await click('stewardOn')
+  await page.waitForSelector('.choice.planned', { timeout: 27000 })
+  const marked = page.locator('.choice.planned')
+  assert.equal(await marked.evaluate(el => document.activeElement === el), true)
+  const id = (await marked.getAttribute('data-act'))!.split(':')[1]
+  assert.ok(await page.locator('.earned .coals').isVisible())
+  await page.waitForSelector('.choice-panel', { state: 'detached', timeout: 9000 })
+  const state = await read()
+  assert.deepEqual(state.run!.relics, [id])
+  assert.equal(state.run!.wave, 3)
+  assert.equal(state.court.embers, data.court.embers + 3)
+  await click('stewardOff')
+  assert.ok(await page.locator('.steward-stop').isHidden())
+  await page.close()
+}
 try {
   const variants =
     process.env.ENGINE === 'webkit'
@@ -234,6 +352,10 @@ try {
       console.log(engine.name(), 'counter, pause, autosave and resume OK')
       await equipment(browser, phone)
       console.log(engine.name(), 'talents, kit, gear and map selection OK')
+      await homestead(browser, phone)
+      console.log(engine.name(), 'offline production, expeditions, gifts and steward controls OK')
+      await stewardChoice(browser, phone)
+      console.log(engine.name(), 'automatic construction, battle, relic decision and manual override OK')
     } finally {
       await browser.close()
     }

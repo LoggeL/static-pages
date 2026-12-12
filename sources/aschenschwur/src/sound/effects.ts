@@ -1,5 +1,6 @@
 import { Band, Hall, clip, hz } from './hall'
 import { entrance, herald } from './boss'
+import { pluck, spark } from './court'
 
 // Rapid shots share a quieter bus with a smaller budget. A full board still
 // leaves room for a warning, a spell or a reward at accelerated game speed.
@@ -21,6 +22,10 @@ const cooldown: Record<string, number> = {
   parry: 0.14,
   equip: 0.09,
   revive: 0.9,
+  collect: 0.15,
+  stoke: 0.11,
+  dispatch: 0.32,
+  expand: 0.29,
 }
 const priority = new Set(['boss', 'window', 'parry', 'phase', 'leak', 'revive', 'death'])
 
@@ -69,6 +74,48 @@ export class Effects {
       })
     }
     switch (cue) {
+      case 'collect': {
+        const answer = b.random() < 0.5 ? 74 : 69
+        pluck(b, t, 57 + shift, 0.098, p - 0.12, 1.07)
+        pluck(b, t + 0.063, 62 + shift, 0.096, p + 0.09, 1.13)
+        b.tone(t + 0.145, pitch(answer), 0.068, 1.19, p + 0.12, 'harp', { attack: 0.011 })
+        b.tone(t + 0.147, pitch(answer) * 2.005, 0.021, 0.47, p + 0.19)
+        b.tone(t + 0.051, pitch(69), 0.058, 1.12, p - 0.08, 'oo', { attack: 0.21, vibrato: 7 })
+        b.air(t, 464, 2713, 0.129, 0.46, p, 0.142, 1.16)
+        spark(b, t + 0.127, p + 0.14, 0.099)
+        break
+      }
+      case 'stoke':
+        // A log settles, then the coals take a breath and throw sparks.
+        b.tone(t, 181 * jitter, 0.074, 0.164, p, 'triangle', { slide: 96 })
+        b.air(t, 1531, 237, 0.215, 0.204, p, 0.008, 0.63)
+        b.air(t + 0.036, 158, 496, 0.388, 0.913, p, 0.198, 0.48)
+        b.air(t + 0.099, 651, 1563, 0.135, 0.68, p + 0.09, 0.123, 0.82)
+        for (let i = 0; i < 5; i++) {
+          spark(b, t + 0.09 + b.random() * 0.51, p + b.random() * 0.34 - 0.17, 0.169 - i * 0.018)
+        }
+        break
+      case 'dispatch': {
+        b.tone(t, pitch(50), 0.098, 0.78, p, 'horn', { attack: 0.078, hold: 0.12, cents: -3 })
+        b.tone(t + 0.253, pitch(57), 0.089, 1.46, p + 0.17, 'horn', { attack: 0.119, hold: 0.23 })
+        // The small patrol recedes toward the gate on the right.
+        for (const [i, offset] of [0.038, 0.146, 0.311, 0.546, 0.64, 0.786].entries()) {
+          const loc = p * (1 - i * 0.13) + i * 0.094
+          const level = 0.076 - i * 0.009
+          b.tone(t + offset, (i % 2 ? 193 : 156) * jitter, level, 0.137, loc, 'lute', { slide: 82 })
+          b.air(t + offset, 1031, 346, level * 2.71, 0.124, loc, 0.004, 0.64)
+        }
+        break
+      }
+      case 'expand':
+        b.air(t, 758, 124, 0.301, 0.31, p, 0.008, 0.61)
+        b.tone(t, 163 * jitter, 0.117, 0.34, p - 0.11, 'triangle', { slide: 90 })
+        b.air(t + 0.127, 1982, 423, 0.191, 0.241, p + 0.11)
+        b.drum(t + 0.134, 94, 0.117, p, 0.62)
+        pluck(b, t + 0.186, 50 + shift, 0.076, p - 0.16, 1.54)
+        pluck(b, t + 0.237, 57 + shift, 0.058, p + 0.14, 1.47)
+        b.bell(t + 0.308, pitch(74), 0.055, 2.06, p)
+        break
       case 'hover':
         b.air(t, 2320, 1490, 0.067, 0.059, p, 0.004, 0.75)
         b.tone(t, 1160 * jitter, 0.016, 0.094, p)

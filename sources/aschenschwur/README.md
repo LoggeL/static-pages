@@ -16,6 +16,39 @@ Zieh einen Scheiterhain für 95 Gold und eine Reifspitze für 80 Gold an die ers
 
 Gold, Bauwerke und die Wirkung der Relikte gelten für einen Lauf. Fällt die Zuflucht oder brichst du den Lauf im Menü ab, behältst du die verdienten Seelen. Kaufe im Schrein Talente und Ausrüstung. Einige Angebote erscheinen erst nach einer bestimmten Welle. Die Chronik vergibt einmalige Prämien.
 
+## Aschenhof
+
+Öffne über die Feuerschale oben rechts oder mit **A** den Aschenhof. Schon ab deinem ersten Besuch im Spiel sammelt er auch bei geschlossenem Browser Glut und Seelen. Wenn die Feuerschale oben rechts leuchtet, liegt etwas im Gewölbe. **Abholen** überträgt alles auf einmal. Angebrochene Produktionszyklen und Reisen laufen weiter.
+
+Mit 20 Glut kannst du gleich einen Ausbau kaufen. Für einen schnellen Start lohnt sich die Köhlerei. Wer erst morgen wieder spielen will, kann stattdessen das Gewölbe auf acht Stunden erweitern. Schüre das Feuer in der Mitte für fünf Minuten doppelte Produktion im Hof. Das geht alle 30 Minuten. Die Beute der Trupps bleibt dabei gleich.
+
+| Gebäude | Start | Voll ausgebaut |
+| --- | --- | --- |
+| Köhlerei | 120 Glut pro Stunde | 800 Glut pro Stunde |
+| Seelenquell | 6 Seelen pro Stunde | 44 Seelen pro Stunde |
+| Gewölbe | 4 Stunden | 48 Stunden |
+| Wachhaus | 1 Trupp | 3 Trupps |
+
+Ein Trupp reist so lange auf demselben Weg, bis du ihn zurückrufst oder das Gewölbe voll ist. Ein Rückruf pausiert den Fortschritt auf diesem Weg. Das Gewölbe speichert nur vollständig abgerechnete Reisen als Beute. Die Anzeige pro Stunde berücksichtigt den aktuellen Ertrag des Hofs und den Durchschnitt aller aktiven Reisen.
+
+| Weg | Freigabe | Dauer | Beute pro Reise |
+| --- | --- | --- | --- |
+| Aschenpfad | sofort | 2 Minuten | 3 Glut |
+| Versunkene Kapelle | nach Welle 2 | 20 Minuten | 6 Glut und 3 Seelen |
+| Kronscharte | nach Welle 5 | 2 Stunden | 120 Glut und 16 Seelen |
+
+Jeder der sechs besiegten Bosse kann als **Hofgeist** mitarbeiten. Dein Echo für die Schlacht wählst du unabhängig davon im Schrein. Ilva bringt pro reisendem Trupp sechs zusätzliche Seelen pro Stunde. Orun gibt dir 24 zusätzliche Seelen pro Stunde, halbiert aber die Grundproduktion der Köhlerei. Nach zwei verschiedenen Bossen kannst du mit 3.500 Glut einen zweiten Geisterplatz kaufen. Beim Wechsel wird der älteste gebundene Geist zuerst abgelöst.
+
+Für jede überstandene Welle bekommst du direkt 3 Glut, bei einer Bosswelle 15. Unter **Gaben** kannst du in einer Bauphase einmal pro Lauf 55 Gold, zwei zusätzliche Reliktwürfe oder fünf zusätzliche Leben kaufen. Überschüsse tauschst du in Seelen. Die Chronik im Schrein zählt Reisen und abgeholte Vorräte.
+
+### Der Vogt
+
+Mit **V** oder über **Aschenhof → Vogt** öffnest du die Befehle. Wähle eine Strategie für die Wellen. Ausgleich passt die Elemente an die Gegner an, Belagerung setzt auf schwere Einzelangriffe, Frost auf Verlangsamung und Flächenschaden. Aktiviere den Vogt mit **Vogt einsetzen**. Er startet Wellen, baut mit deinem Gold, zaubert und wählt Relikte. Vor der Auswahl markiert er die Karte vier Sekunden lang. Du kannst jederzeit selbst wählen. **V** oder ein Tipp auf den aktiven Vogt gibt dir die Kontrolle zurück.
+
+Für Bosswellen bestimmst du, ob er immer anhält, bekannte Kämpfe startet oder alle Wellen spielt. Bei der Voreinstellung wartet er, falls du den Boss noch nie besiegt oder die Welle noch nie überstanden hast. Paraden bleiben dir überlassen. Der Vogt gibt weder Glut noch Seelen aus. Wenn du die Wiederholung aktivierst, beginnt zehn Sekunden nach einer Niederlage ein neuer Lauf. Ein freiwilliger Abbruch beendet die Automatik.
+
+Kämpfe pausieren beim Wechsel in einen anderen Tab. Nach dem Neuladen bleiben die Befehle gespeichert, die Wacht liegt wieder bei dir. Die Produktion und die Streifzüge laufen nach der lokalen Gerätezeit bis zur Lagergrenze weiter.
+
 ## Ausrüstung und Gegner
 
 Du beginnst mit vier Turmtypen und zwei Zaubern. Mit allen Freischaltungen wählst du für einen Lauf bis zu sechs von acht Turmtypen und vier von acht Zaubern. Platz 1 bestimmt den bereits aufgestellten Turm. Sein Preis wird vom Startbudget abgezogen. Änderungen der Ausrüstung vor Welle 1 setzen die erste Bauphase zurück.
@@ -43,14 +76,15 @@ Auf die Totengracht folgen Reifsee und Glutdom. Jede Karte hat einen eigenen Weg
 | Leertaste | Welle starten, im Bossangriff kontern, sonst im Kampf pausieren |
 | P, T, M | Pause, Tempo, Ton |
 | B, H | Bestiarium, Spielhilfe |
+| A, V | Aschenhof öffnen oder schließen, Befehle öffnen oder aktiven Vogt anhalten |
 | Esc | Auswahl abbrechen, Fenster schließen oder pausieren |
 | Lupe oder zwei Finger | Vergrößern, anschließend die Karte durch Ziehen verschieben |
 
-Der automatische Start wartet vor Bossen. Während eines Bossangriffs geht das Spiel vorübergehend auf einfache Geschwindigkeit zurück.
+Der einfache automatische Start über die Kreispfeile wartet vor Bossen und bei der Reliktwahl. Der Vogt richtet sich nach deinen Befehlen. Während eines Bossangriffs geht das Spiel vorübergehend auf einfache Geschwindigkeit zurück.
 
 ## Spielstand
 
-Das Spiel speichert Profil und Wacht unter `aschenschwur-v1` im lokalen Speicher des Browsers. Nach dem Neuladen ist ein laufender Kampf pausiert. In **Menü → Einstellungen → Spielstand** kannst du eine JSON-Datei exportieren und auf einem anderen Gerät importieren. Auch beim Wechsel zwischen Web- und Offline-Fassung brauchst du den Export. Eine Sicherung schützt deinen Fortschritt, wenn du Browserdaten löschst.
+Das Spiel speichert Profil, Wacht und Aschenhof unter `aschenschwur-v1` im lokalen Speicher des Browsers. Die erste Fassung des Spiels lässt sich weiterverwenden. Bei der Übernahme eines älteren Spielstands zählt die Zeit seit der letzten Speicherung bis zur anfänglichen Grenze von vier Stunden. In **Menü → Einstellungen → Spielstand** kannst du eine JSON-Datei exportieren und auf einem anderen Gerät importieren. Auch beim Wechsel zwischen Web- und Offline-Fassung brauchst du den Export. Eine Sicherung schützt deinen Fortschritt, wenn du Browserdaten löschst.
 
 ## Lokal bauen und prüfen
 
@@ -70,9 +104,9 @@ npm run test:browser
 npm run offline
 ```
 
-- `npm test` prüft die Simulation, das Speichern, Wellen, Echos, Zauber, Relikte und Ausbaupfade.
+- `npm test` prüft die Simulation, das Speichern, Wellen, Echos, Zauber, Relikte, Ausbaupfade, Zeitberechnung, Hofgeister, Streifzüge und Vogt.
 - `npm run test:balance` simuliert 336 Läufe mit festen Startwerten. Zwei Ausbaustände treffen auf drei Gebiete, sechs Echos und einen Durchlauf ohne Echo, jeweils mit acht Startwerten. Der Testspieler kontert perfekt. Die Ergebnisse beziehen sich auf diese Strategien. Der Test prüft auch Speicherstände während der Bosswellen und nach der Niederlage.
-- `npm run test:browser` öffnet die gebaute Fassung mit Chromium und einer WebKit-Touchansicht. Mit `GAME_URL` lässt sich stattdessen eine veröffentlichte URL prüfen. Die Tests benutzen eigene Browserprofile.
+- `npm run test:browser` öffnet die gebaute Fassung mit Chromium und einer WebKit-Touchansicht. Mit `ENGINE=firefox` läuft dieselbe Prüfung in einem installierten Playwright-Firefox. Mit `GAME_URL` lässt sich eine veröffentlichte URL prüfen. Die Tests benutzen eigene Browserprofile.
 - `npm run offline` bündelt den letzten Web-Build inklusive aller Bilder, Schriften und Schriftlizenzen in `offline/Aschenschwur.html`. Öffne die Datei direkt im Browser.
 
 Die Dateien aus `dist/` gehören nach `public/aschenschwur/` im Galerieprojekt. Dessen Build erstellt die Veröffentlichung unter `docs/`. Die Pfade im Spiel sind relativ.

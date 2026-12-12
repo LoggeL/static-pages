@@ -1180,13 +1180,13 @@ svg.icon {
   bottom: -0.23rem;
   transform: translateX(-50%);
 }
-#boss.window #bossCast {
+#boss.parry-open #bossCast {
   background: linear-gradient(#ffe49e, #d09537);
   box-shadow: 0 0 22px #ffc14a9c;
   color: #170e07;
 }
-#boss.window #bossCue,
-#boss.window .counter {
+#boss.parry-open #bossCue,
+#boss.parry-open .counter {
   color: #170d07;
 }
 #boss.failed #bossCast {
