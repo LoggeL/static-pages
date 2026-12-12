@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Gassenkrone](https://loggel.github.io/static-pages/gassenkrone/)** is a German single-player strategy game. Lead a Stone Age settlement into the Middle Ages, assign jobs, develop eight plots and research 24 technologies. Fight for seven territories with animated 3D troops. Source, assets and tests are in `sources/gassenkrone/`.
+
 - **[Fabelhain · Monster-Arena](https://loggel.github.io/static-pages/fabelhain/)** is a German PvE auto battler. Position and evolve 24 species, forge equipment from six components, and face six bosses that change tactics as their health falls. After 15 campaign waves, take the same team into endless mode. Source, art and tests are in `sources/fabelhain/`.
 
 - **[Urspur · Jagd im Nebeltal](https://loggel.github.io/static-pages/urspur/)** is a first-person dinosaur hunting game. Track seven species in a mountain valley, observe herds through binoculars and visit the [3D viewer](https://loggel.github.io/static-pages/urspur/Urspur-Dinos.html) to inspect their animation rigs. Source and simulation tests live in `sources/urspur/`.

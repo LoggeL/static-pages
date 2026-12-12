@@ -1,0 +1,581 @@
+/* Arbeitskräfte, Verpflegung und gemeinsame Einsätze. */
+dialog.city-dialog {
+  width: min(711px, 95vw);
+  --edge: clamp(13px, 2.2vw, 22px);
+}
+.city-board {
+  --city-rule: 1px solid #b0997140;
+  --city-dim: #c4c9c7;
+  --city-positive: #aadea6;
+}
+.city-board button:focus-visible {
+  z-index: 1;
+}
+.city-badge {
+  gap: 6px;
+  white-space: nowrap;
+}
+.city-badge svg {
+  color: var(--gold-ink);
+}
+.city-census {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #a68a567a;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #324c50a1, #22343b77 35%, #10171da8), var(--grain), #152129;
+  box-shadow: inset 0 0 0 3px #1119209c;
+  padding: 14px 15px 11px;
+}
+.city-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: 0;
+  color: var(--gold-ink);
+}
+.city-stat:nth-child(2) {
+  border-inline: var(--city-rule);
+}
+.city-stat .pic {
+  width: 31px;
+  height: 31px;
+}
+.city-stat strong {
+  display: block;
+  line-height: 1.15;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--light);
+  font-variant-numeric: tabular-nums;
+}
+.city-stat small {
+  display: block;
+  color: var(--city-dim);
+  margin-top: 1px;
+  font-size: 14px;
+}
+.city-stat.is-good strong {
+  color: var(--city-positive);
+}
+.city-stat.is-bad strong {
+  color: #ff997d;
+}
+.city-arrivals {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 5px 0;
+  border-top: var(--city-rule);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--light);
+}
+.city-arrivals .meter,
+.city-expedition .meter {
+  height: 8px;
+}
+.city-arrivals svg {
+  color: var(--gold-ink);
+}
+.city-arrivals .meter {
+  margin-left: 6px;
+}
+.city-tabs,
+.city-rations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 15px 0;
+  gap: 8px;
+}
+.city-tabs button,
+.city-rations button,
+.city-stepper button {
+  border-radius: 4px;
+  border: 1px solid #93826170;
+  background: linear-gradient(180deg, #31414d, #1d2b37);
+  color: #dddccd;
+  font-weight: 600;
+  min-height: 38px;
+  box-shadow: inset 0 0 0 2px #131c22a8;
+}
+.city-tabs svg {
+  color: var(--gold-ink);
+}
+.city-tabs i {
+  height: 7px;
+  width: 7px;
+  background: #b6e2a8;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #b6e2a888;
+}
+.city-board [aria-pressed='true'] {
+  border-color: #c9a96f;
+  background: linear-gradient(180deg, #2d6564, #1a454c);
+  color: #ffe4ab;
+  box-shadow:
+    inset 0 0 0 2px #13272b,
+    inset 0 0 0 3px #f4d5a548;
+}
+.city-line,
+.city-links,
+.city-house {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+}
+.city-line {
+  min-height: 36px;
+}
+.city-line > h3,
+.city-housing h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.city-board .btn {
+  font-size: 15px;
+  padding: 6px 13px;
+  min-height: 34px;
+}
+.city-board .btn.primary {
+  min-height: 39px;
+}
+.city-joblist {
+  margin-top: 7px;
+}
+.city-job,
+.city-shift {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 117px 134px;
+  gap: 16px;
+  padding: 8px 0;
+  min-height: 56px;
+  border-top: var(--city-rule);
+}
+.city-go {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+}
+.city-go .svg {
+  color: var(--gold-ink);
+  margin-left: -6px;
+}
+.city-go .pic,
+.city-shift > .pic {
+  width: 35px;
+  height: 35px;
+}
+.city-go b,
+.city-shift b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.city-go small,
+.city-shift small,
+.city-yield small {
+  color: var(--city-dim);
+  display: block;
+  font-size: 14px;
+  line-height: 1.18;
+}
+.city-yield {
+  text-align: right;
+  font-weight: 600;
+  color: var(--city-positive);
+  font-variant-numeric: tabular-nums;
+}
+.city-stepper {
+  display: grid;
+  grid-template-columns: 35px 1fr 35px;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.city-stepper small {
+  color: #b3b8b9;
+  font-weight: 400;
+}
+.city-stepper button {
+  color: var(--gold-ink);
+  min-height: 34px;
+}
+.city-advice {
+  font-size: 14px;
+  line-height: 1.32;
+  margin: 9px 0;
+  color: var(--city-dim);
+}
+.city-advice b {
+  color: var(--light);
+  margin-right: 5px;
+  font-weight: 600;
+}
+.city-links {
+  padding-top: 9px;
+  margin-top: 13px;
+  border-top: var(--city-rule);
+}
+.city-links button,
+.city-link {
+  min-height: 29px;
+  color: var(--gold-ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.city-link .pic {
+  width: 23px;
+  height: 23px;
+}
+.city-house {
+  width: 100%;
+  color: #f1e4c8;
+  padding: 9px 12px;
+  background: #142a30ad;
+  border: 1px solid #a68a565e;
+  border-radius: 5px;
+  font-size: 15px;
+  text-align: left;
+}
+.city-house svg,
+.city-house b {
+  color: var(--gold-ink);
+}
+.city-house b {
+  margin-left: auto;
+  font-weight: 600;
+  text-align: right;
+}
+.city-rations {
+  margin: 9px 0;
+}
+.city-rations button {
+  flex-direction: column;
+  padding: 11px 5px;
+  gap: 1px;
+}
+.city-rations b {
+  font-size: 16px;
+}
+.city-rations span {
+  color: #fff2ce;
+  font-size: 16px;
+}
+.city-rations small {
+  color: var(--city-dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+.city-housing {
+  margin-top: 14px;
+  background: #0c151c63;
+  border: var(--city-rule);
+  padding: 15px;
+  border-radius: 5px;
+}
+.city-sources {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 6px 12px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.city-sources b {
+  color: var(--gold-ink);
+}
+.city-housing .city-line {
+  margin-top: 13px;
+  border-top: var(--city-rule);
+  padding-top: 12px;
+  font-size: 15px;
+}
+.city-expedition {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--light);
+  background: #142c2ed9;
+  border: var(--city-rule);
+  border-radius: 5px;
+}
+.city-expedition .bundle {
+  margin-left: 5px;
+}
+.city-expedition .meter {
+  grid-column: 1/-1;
+}
+.city-expedition b {
+  color: var(--gold-ink);
+}
+.city-shift {
+  grid-template-columns: 35px minmax(0, 1fr) auto minmax(166px, 30%) 90px;
+  min-height: 69px;
+  gap: 13px;
+}
+.city-team,
+.city-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #e4d3b3;
+}
+.city-price .bundle {
+  gap: 7px;
+}
+.city-price .bundle > span {
+  font-size: 15px;
+  gap: 3px;
+}
+.city-price .bundle .pic {
+  width: 21px;
+  height: 21px;
+}
+.city-price .bundle:last-child {
+  color: var(--city-positive);
+}
+.city-shift .btn {
+  padding-inline: 5px;
+}
+@media (max-width: 650px) {
+  .city-job {
+    grid-template-columns: minmax(0, 1fr) 100px 120px;
+    gap: 9px;
+  }
+  .city-stepper {
+    grid-template-columns: 32px 1fr 32px;
+  }
+  .city-shift {
+    grid-template-columns: 32px minmax(0, 1fr) auto 85px;
+    gap: 5px 10px;
+  }
+  .city-shift > .pic {
+    grid-row: 1/3;
+  }
+  .city-shift .btn {
+    grid-row: 1/3;
+    grid-column: 4;
+  }
+  .city-price {
+    grid-column: 2/4;
+    justify-content: flex-start;
+  }
+  .city-yield {
+    font-size: 14px;
+  }
+  .city-go {
+    gap: 8px;
+  }
+}
+@media (max-width: 550px) {
+  .city-census {
+    padding: 12px 6px 9px;
+  }
+  .city-stat {
+    gap: 6px;
+  }
+  .city-stat .svg {
+    width: 18px;
+    height: 18px;
+  }
+  .city-stat .pic {
+    width: 22px;
+    height: 22px;
+  }
+  .city-stat strong {
+    font-size: 17px;
+  }
+  .city-stat small {
+    font-size: 12px;
+  }
+  .city-arrivals {
+    font-size: 13px;
+    margin-top: 8px;
+    padding-top: 7px;
+    gap: 5px;
+  }
+  .city-tabs,
+  .city-rations {
+    gap: 5px;
+    margin: 11px 0;
+  }
+  .city-tabs button {
+    font-size: 14px;
+    gap: 4px;
+    min-height: 39px;
+  }
+  .city-line > h3,
+  .city-housing h3 {
+    font-size: 16px;
+  }
+  .city-board .btn {
+    font-size: 14px;
+    padding-inline: 10px;
+    min-height: 36px;
+  }
+  .city-job {
+    grid-template-columns: minmax(0, 1fr) 117px;
+    gap: 6px;
+    min-height: 61px;
+  }
+  .city-go b,
+  .city-shift b {
+    font-size: 16px;
+  }
+  .city-go small,
+  .city-shift small {
+    font-size: 13px;
+  }
+  .city-go .pic,
+  .city-shift > .pic {
+    width: 30px;
+    height: 30px;
+  }
+  .city-stepper {
+    grid-template-columns: 33px 1fr 33px;
+    gap: 1px;
+    font-size: 16px;
+  }
+  .city-stepper button {
+    min-height: 36px;
+  }
+  .city-yield {
+    display: none;
+  }
+  .city-yield:has(small) {
+    display: block;
+    grid-column: 1;
+    text-align: left;
+    font-size: 0;
+  }
+  .city-yield small {
+    padding-left: 38px;
+    color: var(--gold-ink);
+  }
+  .city-stepper {
+    grid-area: 1/2;
+  }
+  .city-links button,
+  .city-link {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .city-sources {
+    font-size: 14px;
+  }
+  .city-house {
+    font-size: 14px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .city-housing {
+    padding: 12px;
+  }
+  .city-housing .city-line {
+    flex-wrap: wrap;
+  }
+  .city-housing .city-line .btn {
+    margin-left: auto;
+  }
+  .city-rations b,
+  .city-rations span {
+    font-size: 15px;
+  }
+  .city-rations small {
+    font-size: 12px;
+  }
+  .city-shift {
+    gap: 3px 8px;
+  }
+  .city-shift .btn {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 400px) {
+  .city-stat .svg,
+  .city-stat .pic,
+  .city-tabs svg,
+  .city-go .svg {
+    display: none;
+  }
+  .city-stat {
+    text-align: center;
+  }
+  .city-house > svg:first-child {
+    display: none;
+  }
+  .city-housing .city-line .btn {
+    width: 100%;
+  }
+  .city-shift {
+    grid-template-columns: minmax(0, 1fr) auto 80px;
+    gap: 5px;
+  }
+  .city-shift > .pic {
+    display: none;
+  }
+  .city-shift .btn {
+    grid-column: 3;
+  }
+  .city-price {
+    grid-column: 1/3;
+  }
+  .city-links button {
+    gap: 4px;
+  }
+}
+@media (max-height: 800px) and (min-width: 551px) {
+  .city-dialog .panel-title {
+    padding-block: 9px;
+  }
+  .city-dialog .panel-content {
+    padding-block: 13px;
+  }
+  .city-census {
+    padding-block: 9px 8px;
+  }
+  .city-arrivals {
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+  .city-tabs {
+    margin-block: 10px;
+  }
+  .city-job {
+    min-height: 51px;
+    padding-block: 5px;
+  }
+  .city-links {
+    margin-top: 8px;
+    padding-top: 6px;
+  }
+}
+@media (max-width: 355px) {
+  .city-go .pic {
+    width: 23px;
+    height: 23px;
+  }
+  .city-go small {
+    font-size: 12px;
+  }
+  .city-job {
+    gap: 4px;
+  }
+  .city-go {
+    gap: 5px;
+  }
+}

@@ -1,0 +1,504 @@
+.battle-image {
+  background-image: var(--wild);
+}
+.battle-image canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.battle-image .scene3d {
+  filter: drop-shadow(0 1px 1px #20150e70);
+}
+.forts strong {
+  line-height: 1.04;
+}
+.forts strong small {
+  display: block;
+  color: #ffdc94;
+  font: 600 14px Source;
+  letter-spacing: 0.045em;
+  margin-top: 3px;
+}
+.unit-face .pic {
+  background-color: #11232c;
+}
+.unit-facts,
+.unit-facts > span,
+.gate-health,
+.rotate-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.unit-facts {
+  font-size: 14px;
+  color: #eddfc5;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.unit-facts .svg {
+  color: #dfb978;
+}
+.unit-facts .g-heart {
+  color: #ff8f7c;
+}
+.unit-facts .g-zap {
+  color: #90cdf0;
+}
+.recruits,
+.troop-picks,
+.matchup,
+.tribute,
+.pose-picks,
+.era-picks,
+.exhibit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.recruits article,
+.scout,
+.exhibit,
+.tribute > div {
+  border: 1px solid #ac90665e;
+  border-radius: 6px;
+  background: linear-gradient(120deg, #1b2c37ba, #0d171ecd);
+  padding: 12px;
+}
+.recruits article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.roster-portrait {
+  display: flex;
+  flex-direction: column;
+  color: #ffe0a2;
+  font: 600 16px Source;
+}
+.roster-portrait .face {
+  width: 72px;
+  height: 72px;
+}
+.recruits .bundle {
+  gap: 7px;
+  justify-content: center;
+  font-size: 14px;
+}
+.recruits .bundle .pic {
+  width: 21px;
+  height: 21px;
+}
+.recruits .btn {
+  width: 100%;
+  margin-top: auto;
+  min-width: 0;
+  padding: 5px;
+}
+dialog.inspector {
+  width: min(710px, 95vw);
+}
+.era-picks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 13px;
+  gap: 6px;
+}
+.era-picks button,
+.troop-picks button,
+.pose-picks button {
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid #8674518f;
+  border-radius: 5px;
+  background: #0d171fba;
+  font: 600 16px Source;
+  color: #e3ddcf;
+  padding: 4px 8px;
+}
+.inspector .chosen {
+  border-color: #daba7e;
+  color: #ffe4ae;
+  box-shadow: inset 0 0 0 2px #121e24cc;
+  background: var(--grain), linear-gradient(145deg, #24484f, #183339);
+}
+.exhibit {
+  grid-template-columns: 1.04fr 1fr;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  align-items: stretch;
+}
+.diorama {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  padding: 0 0 14px;
+  background:
+    radial-gradient(ellipse at 48% 47%, #425e5d3b, #061019e6 87%),
+    linear-gradient(#1b39449c, #1a293ba8),
+    var(--wild) center/cover;
+}
+.diorama:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(4px);
+}
+.mini-model {
+  position: relative;
+  width: min(100%, 302px);
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 5px 8px #0005);
+}
+.mini-model:active {
+  cursor: grabbing;
+}
+.mini-model:focus-visible {
+  outline: 2px solid #eabb78;
+  outline-offset: -3px;
+}
+.mini-model canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.unit-fallback {
+  width: 100%;
+  height: 100%;
+  background-size: 800% 700%;
+  background-repeat: no-repeat;
+}
+.rotate-hint {
+  position: absolute;
+  left: 0;
+  bottom: 10px;
+  right: 0;
+  font: 500 14px Source;
+  color: #ede0c1;
+  pointer-events: none;
+  gap: 6px;
+}
+.unit-profile {
+  align-self: center;
+  line-height: 1.25;
+  padding: 17px;
+}
+.unit-profile h2,
+.scout h2 {
+  color: #ffeac4;
+  font: 700 23px/1.2 var(--serif);
+  overflow-wrap: anywhere;
+}
+.unit-profile p {
+  color: #becbcf;
+  margin: 3px 0 13px;
+}
+.unit-profile > div:not(.kicker) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid #8e947932;
+  font-variant-numeric: tabular-nums;
+}
+.unit-profile b {
+  color: #ffdb93;
+}
+.unit-profile small {
+  margin-top: 10px;
+  display: block;
+  font: 400 15px/1.34 Source;
+  color: #c3cdce;
+}
+.pose-picks {
+  margin: 10px 0 15px;
+  gap: 6px;
+}
+.pose-picks button {
+  font-size: 14px;
+  min-height: 32px;
+}
+.troop-picks button {
+  padding: 10px 7px;
+  gap: 10px;
+}
+.troop-picks .face {
+  width: 49px;
+  height: 49px;
+  padding: 2px;
+}
+.troop-picks button > span:last-child {
+  overflow-wrap: anywhere;
+}
+.matchup,
+.tribute {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+}
+.scout {
+  text-align: center;
+  background: radial-gradient(ellipse at top, #2b505bc7, #101a21fa 95%);
+  padding: 17px 10px 14px;
+}
+.scout:nth-child(2) {
+  background: radial-gradient(ellipse at top, #62332fc7, #19161bfa 95%);
+}
+.scout h2 {
+  font: 700 24px var(--title);
+}
+.lineup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 12px auto 9px;
+}
+.lineup .unit-face {
+  width: 57px;
+  height: 57px;
+}
+.lineup small {
+  display: block;
+  font: 700 15px Source;
+  margin-top: 4px;
+  color: #eadfc4;
+}
+.gate-health {
+  border-top: 1px solid #bca27d40;
+  gap: 6px;
+  padding-top: 10px;
+  color: #edd09b;
+  font-weight: 600;
+}
+.duel-mark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid #aa8f5a;
+  box-shadow:
+    0 2px 6px #0008,
+    inset 0 0 0 2px #19242d;
+  background: linear-gradient(#323e43, #151a21);
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+}
+.duel-mark .pic {
+  width: 36px;
+  height: 36px;
+}
+.outlook {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #bec8c8;
+  margin: 17px 0 6px;
+}
+.outlook strong {
+  font: 700 18px var(--serif);
+  color: var(--gold-ink);
+}
+.outlook.easy strong {
+  color: var(--green);
+}
+.outlook.hard strong,
+.outlook.dire strong {
+  color: #fe9d86;
+}
+.tribute > div h3 {
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.tribute > div .bundle {
+  gap: 10px;
+  flex-wrap: wrap;
+  display: flex;
+}
+.tribute .pic {
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 620px) {
+  .recruits,
+  .troop-picks,
+  .matchup,
+  .tribute {
+    gap: 6px;
+  }
+  .recruits article {
+    padding: 10px 3px;
+    gap: 7px;
+    text-align: center;
+  }
+  .roster-portrait {
+    font-size: 14px;
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 84px;
+  }
+  .roster-portrait .face {
+    width: 52px;
+    height: 52px;
+  }
+  .recruits .btn {
+    font-size: 13px;
+    padding: 4px;
+    min-height: 34px;
+  }
+  .unit-facts {
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    font-size: 13px;
+  }
+  .unit-facts > span {
+    gap: 2px;
+  }
+  .unit-facts svg {
+    width: 12px;
+  }
+  .recruits .bundle {
+    font-size: 12px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .recruits .bundle .pic {
+    width: 16px;
+    height: 16px;
+  }
+  .era-picks button {
+    font-size: clamp(11px, 3vw, 15px);
+    padding: 3px 0;
+  }
+  .era-picks {
+    gap: 3px;
+    margin-bottom: 8px;
+  }
+  .unit-profile {
+    padding: 11px 9px;
+    font-size: 14px;
+  }
+  .unit-profile .kicker {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .unit-profile h2 {
+    font-size: 19px;
+  }
+  .unit-profile p {
+    margin-bottom: 8px;
+  }
+  .unit-profile small {
+    font-size: 13px;
+  }
+  .unit-profile > div:not(.kicker) {
+    padding: 3px 0;
+  }
+  .rotate-hint {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .troop-picks button {
+    font-size: 13px;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.1;
+    padding: 8px 3px;
+  }
+  .troop-picks .face {
+    width: 42px;
+    height: 42px;
+  }
+  .pose-picks {
+    margin: 7px 0 10px;
+  }
+  .scout {
+    padding: 11px 4px 8px;
+  }
+  .scout .kicker {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .scout h2 {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+  .lineup {
+    gap: 5px;
+  }
+  .lineup .unit-face {
+    width: clamp(27px, 8.35vw, 46px);
+    height: clamp(27px, 8.35vw, 46px);
+    padding: 1px;
+  }
+  .lineup small,
+  .gate-health {
+    font-size: 13px;
+  }
+  .duel-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .duel-mark .pic {
+    width: 20px;
+    height: 20px;
+  }
+  .tribute > div {
+    padding: 8px;
+  }
+  .tribute > div h3 {
+    font-size: 14px;
+    gap: 2px;
+  }
+  .tribute > div h3 span {
+    font-size: 12px;
+  }
+  .tribute > div .bundle {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .tribute .pic {
+    width: 20px;
+    height: 20px;
+  }
+  .forts strong small {
+    font-size: 12px;
+  }
+  .battle-view {
+    background:
+      linear-gradient(180deg, #121a23b8, #101820ba),
+      var(--wild) center/cover;
+  }
+}
+@media (max-width: 379px) {
+  .recruits .btn {
+    font-size: 12px;
+  }
+  .tribute {
+    grid-template-columns: 1fr;
+  }
+  .troop-picks button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .forts strong small {
+    display: inline;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+}

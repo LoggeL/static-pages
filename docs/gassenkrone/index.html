@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11191e">
+<meta name="description" content="Führe deine Siedlung aus der Steinzeit ins Mittelalter. Ein deutsches Aufbauspiel mit Stadtwirtschaft, Forschung und Echtzeitschlachten.">
+<title>Gassenkrone</title>
+<link rel="icon" href="art/crown.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="city.css">
+<link rel="stylesheet" href="plots.css">
+<link rel="stylesheet" href="eras.css">
+<link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="kingdom.css">
+<link rel="stylesheet" href="military.css">
+</head>
+<body>
+<div id="game">
+  <aside id="rail"></aside>
+  <header id="hud"></header>
+  <main id="stage" aria-label="Spielwelt"></main>
+</div>
+<dialog id="dialog" aria-labelledby="modalHeading"></dialog>
+<section id="battle" hidden aria-label="Schlachtfeld"></section>
+<div id="tip" role="tooltip" hidden></div>
+<div id="toast" aria-live="polite"></div>
+<input id="importSave" type="file" accept=".json,application/json" hidden>
+<noscript>Zum Spielen muss JavaScript aktiviert sein.</noscript>
+<script src="src/icons.js"></script>
+<script src="src/city.js"></script>
+<script src="src/plots.js"></script>
+<script src="src/eras.js"></script>
+<script src="src/state.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/panels.js"></script>
+<script src="src/three.js"></script>
+<script src="src/models.js"></script>
+<script src="src/military.js"></script>
+<script src="src/battle.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

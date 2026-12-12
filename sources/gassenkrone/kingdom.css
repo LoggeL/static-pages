@@ -1,0 +1,351 @@
+body[data-era='0'] {
+  --village: var(--stone);
+  --high: var(--stoneTall);
+  --search: var(--shore);
+}
+body[data-era='1'] {
+  --village: var(--bronze);
+  --high: var(--bronzeTall);
+  --search: var(--market);
+}
+body[data-era='2'] {
+  --village: var(--ironTown);
+  --high: var(--ironTall);
+  --search: var(--trail);
+}
+body[data-era='3'] {
+  --village: var(--town);
+  --high: var(--portrait);
+  --search: var(--alley);
+}
+.panorama.town,
+.panorama.town .area {
+  background-image: var(--village);
+}
+.panorama.town.tall,
+.panorama.town.tall .area {
+  background-image: var(--high);
+}
+.street {
+  background-image: var(--search);
+}
+.alley {
+  --scene: var(--search);
+}
+.location .city-vector {
+  display: inline-flex;
+  gap: 11px;
+  padding: 3px 11px 3px 4px;
+  background: linear-gradient(100deg, #0d181ebf, #0e181ccf);
+  border-radius: 4px;
+  border: 1px solid #d5b27775;
+  color: #fff4d5;
+  letter-spacing: 0;
+  box-shadow: 0 2px 6px #0003;
+}
+.location .city-vector > .age-label {
+  gap: 4px;
+  font-weight: 700;
+  color: #ffdd97;
+}
+.age-label .pic {
+  width: 26px;
+  height: 26px;
+}
+.location .city-vector .advance-ready {
+  color: #bbf6a4;
+}
+.location .city-vector > b {
+  margin: 0;
+}
+.dock {
+  gap: 12px;
+}
+.dock .job-note {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  top: auto;
+  padding: 6px 11px;
+  font-size: 14px;
+}
+.settle-tools {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--grain), linear-gradient(#1b2931f7, #0b141bf7);
+  border: 1px solid #b3945a;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px #16120ddb,
+    inset 0 0 0 3px #060e1285,
+    inset 0 0 0 4px #8f73454f,
+    0 4px 11px #0005;
+  padding: 4px 6px;
+}
+.settle-tool {
+  min-width: 0;
+  width: clamp(72px, 6.6vw, 112px);
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 4px;
+  color: #ffebc1;
+  font: 600 clamp(14px, 1.05vw, 17px)/1 Source;
+  text-shadow: 0px 2px 3px #030607;
+}
+.settle-tool + .settle-tool:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7%;
+  height: 86%;
+  width: 1px;
+  background: linear-gradient(transparent, #9e8457c9, transparent);
+}
+.settle-tool .pic {
+  width: clamp(34px, 2.9vw, 45px);
+  height: clamp(34px, 2.9vw, 45px);
+  transition: transform 0.16s;
+}
+.settle-tool.tool-3 .pic {
+  border: 1px solid #d7b57488;
+  border-radius: 50%;
+  background-color: #0a1c24;
+  background-size: cover;
+}
+.settle-tool b {
+  position: absolute;
+  border-radius: 10px;
+  font: 700 12px Source;
+  top: -2px;
+  right: 4px;
+  background: #325e40;
+  padding: 0 5px;
+  border: 1px solid #e6c892;
+}
+.settle-tool:hover {
+  background: #e2af5821;
+  color: #ffe299;
+}
+.settle-tool:hover .pic {
+  transform: translateY(-2px);
+}
+.dock .current-task {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(36%, 395px);
+}
+.region .age-zone {
+  font: 600 13px/1 Source;
+  letter-spacing: 0.025em;
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  transform: translateX(-50%);
+  background: linear-gradient(#1a272cee, #141820fd);
+  padding: 3px 11px 5px;
+  border: 1px solid #b3945a;
+  border-radius: 0 0 6px 6px;
+  color: #f8dfae;
+  text-shadow: 0 1px 2px #000;
+}
+.age1 .age-zone {
+  color: #f9b37c;
+}
+.age2 .age-zone {
+  color: #b4d7fe;
+}
+.age3 .age-zone {
+  color: #e5b7ff;
+}
+body[data-era='0'] .town:not(.tall) .fire:first-child {
+  left: 48% !important;
+  top: 45% !important;
+}
+@media (max-width: 1230px) {
+  .dock {
+    gap: 9px;
+  }
+  .settle-tool {
+    width: clamp(64px, 6.8vw, 82px);
+    font-size: 14px;
+  }
+  .settle-tool .pic {
+    width: 32px;
+    height: 32px;
+  }
+  .dock .current-task {
+    max-width: 37%;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .dock .current-task strong {
+    font-size: 16px;
+  }
+  .dock .current-task small {
+    font-size: 14px;
+  }
+  .dock .war-cta {
+    padding: 4px 14px;
+    gap: 8px;
+    font-size: 17px;
+  }
+  .dock .war-cta .pic {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px), (min-width: 551px) and (max-width: 760px) {
+  .dock .current-task > svg,
+  .dock .current-task .task-art {
+    display: none;
+  }
+  .dock .current-task {
+    max-width: 35%;
+    padding: 10px 12px;
+  }
+  .dock .war-cta {
+    font-size: 16px;
+    padding: 4px 12px;
+  }
+  .dock .war-cta .pic {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .location .city-vector {
+    font-size: 13px;
+    gap: 7px;
+    padding: 2px 7px 2px 4px;
+  }
+  .age-label .pic {
+    width: 22px;
+    height: 22px;
+  }
+  .region .age-zone {
+    font-size: 11px;
+    padding: 2px 6px 4px;
+  }
+}
+@media (max-width: 650px) and (min-height: 521px), (max-width: 550px) {
+  .dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 7px;
+    bottom: 10px;
+  }
+  .dock .current-task {
+    grid-row: 2;
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    padding: 6px 7px;
+    gap: 6px;
+  }
+  .dock .current-task .task-art {
+    display: grid;
+  }
+  .dock .current-task .pic {
+    width: 28px;
+    height: 28px;
+  }
+  .dock .current-task > svg,
+  .dock .current-task small {
+    display: none;
+  }
+  .dock .current-task strong {
+    font: 700 14px/1.1 Source;
+  }
+  .dock .war-cta {
+    width: 100%;
+    gap: 4px;
+    font-size: clamp(12px, 3.54vw, 16px);
+    min-height: 46px;
+    padding: 4px;
+  }
+  .dock .war-cta .pic {
+    width: 24px;
+    height: 24px;
+    display: inline-block;
+  }
+  .settle-tools {
+    grid-column: 1/-1;
+    grid-row: 1;
+    width: 100%;
+    padding: 4px;
+  }
+  .settle-tool {
+    width: 100%;
+    font-size: 13px;
+  }
+  .settle-tool .pic {
+    width: 29px;
+    height: 29px;
+  }
+  .dock .job-note {
+    font-size: 12px;
+    padding: 4px 8px;
+    bottom: calc(100% + 6px);
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .settle-tool .pic {
+    width: 24px;
+    height: 24px;
+  }
+  .settle-tool {
+    font-size: 12px;
+  }
+  .dock .current-task {
+    padding: 5px 7px;
+  }
+  .dock .war-cta {
+    min-height: 39px;
+  }
+}
+@media (min-width: 551px) and (max-height: 520px) and (orientation: landscape) {
+  .dock .current-task .task-art,
+  .dock .current-task small,
+  .dock .current-task > svg,
+  .dock .war-cta .pic {
+    display: none;
+  }
+  .dock .current-task {
+    padding: 6px 8px;
+    min-height: 39px;
+  }
+  .dock .current-task strong {
+    font: 700 13px Source;
+  }
+  .dock .war-cta {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 4px 10px;
+  }
+  .settle-tool {
+    font-size: 12px;
+    gap: 2px;
+    width: auto;
+    min-width: 57px;
+    padding: 1px 3px;
+  }
+  .settle-tool .pic {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 355px) {
+  .dock .war-cta .pic {
+    display: none;
+  }
+  .city-vector .age-label .pic {
+    display: none;
+  }
+  .dock .current-task strong {
+    font-size: 13px;
+  }
+}
+
+.resource small.rate-loss {
+  color: #ffa894;
+}
