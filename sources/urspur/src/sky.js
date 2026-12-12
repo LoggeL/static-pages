@@ -35,6 +35,8 @@ const atmosphere=`
   uniform float uWarm;
   uniform float uFog;
   uniform float uClock;
+  uniform vec4 lamp;
+  uniform vec3 beamDir;
   uniform sampler2D uWeather;
   vec3 airTint(vec3 v){
     float facing=max(0.0,dot(v,uSun));
@@ -42,6 +44,19 @@ const atmosphere=`
     return fogCol + vec3(1.,.51,.154)*uDay*pow(facing,38.)*(.165+.211*uWarm);
   }
   vec3 paintAir(vec3 color,vec3 world){
+    if(lamp.w>.01){
+      vec3 v=world-lamp.xyz;
+      float axial=dot(v,beamDir);
+      if(axial>.04&&axial<28.){
+        float side=dot(v.xz,vec2(-beamDir.z,beamDir.x));
+        float high=v.y-beamDir.y*axial;
+        float focus=length(vec2(abs(side)-.34,high*1.52))/(axial+.87);
+        float beam=(1.-smoothstep(.064,.61,focus))*(1.-smoothstep(8.,28.,axial));
+        float spot=1.-smoothstep(.042,.26,focus);
+        color+=lamp.w*vec3(1.,.89,.63)*(color*2.9+vec3(.11,.094,.069))*
+          (beam*(.63+.67*spot)/(1.+.0082*axial*axial));
+      }
+    }
     vec3 viewDelta=world-cameraPosition;
     float dist=length(viewDelta);
     float h=max(0.,world.y*.57+cameraPosition.y*.43-4.);
@@ -109,6 +124,8 @@ void main(){
 export function createSky(scene,camera,quality=2){
   const sunDir=v3(),time={value:0},daylight={value:1},weather=makeWeather()
   const uni={uSun:{value:sunDir},uHaze:{value:col(0xdcf1ee)},uHazeLight:{value:col(0xfff0cc)},uZenith:{value:col(0x456bab)},uDay:daylight,uWarm:{value:.75},uFog:{value:.00165},uClock:time,uWeather:{value:weather}}
+  uni.lamp={value:new T.Vector4(0,0,0,0)}
+  uni.beamDir={value:v3(0,0,-1)}
   const env={camera,quality,time,daylight,sunDir,weather,uni}
   env.decorate=(mat,key,customizer)=>{
     mat.customProgramCacheKey=()=>key

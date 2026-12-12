@@ -8,7 +8,7 @@ const tune=(param,value,time,smooth=.044)=>param.setTargetAtTime(value,time,smoo
 // Relative mass, footfall rate and acoustic radius in metres.
 const voices={
   brachio:[1.29,.75,45],rex:[1.34,.83,41],spino:[1.17,.9,36],
-  tri:[1,1,29],para:[.78,1.12,26],stego:[.97,1.01,28],raptor:[.43,1.73,15]
+  tri:[1,1,29],para:[.78,1.12,26],stego:[.97,1.01,28],raptor:[.43,1.73,15],hypsi:[.35,1.95,19]
 }
 const score=[
   [-12,0,7,14,15,19],[-17,-5,2,10,14,17],[-16,-4,3,7,12,15],
@@ -20,7 +20,7 @@ export class Soundscape{
   constructor(){
     this.ctx=null
     this.master=.82; this.music=.48
-    this.paused=false
+    this.paused=false; this.frozen=false
     this.player={x:0,z:0,y:1,yaw:0}
     this.env={hour:8,biome:'lake',wind:.4,water:0,danger:0,charge:0}
     this.spots=[]
@@ -43,7 +43,8 @@ export class Soundscape{
       }
     }
     const c=this.ctx
-    if(c.state==='suspended' || c.state==='interrupted') c.resume().catch(()=>{})
+    if(this.frozen) this.freeze(true)
+    else if(c.state==='suspended' || c.state==='interrupted') c.resume().catch(()=>{})
     return true
   }
   _gain(value,output){
@@ -81,21 +82,28 @@ export class Soundscape{
     limiter.attack.value=.003;limiter.release.value=.24
     limiter.connect(soft)
     const room=this._filter('highpass',29,.72,limiter)
+    // Cinematic cues have their own bus. Ordinary scenery and music can
+    // recede into the distance without dulling the foreground event.
+    this.film=this._gain(1,room)
+    this.cinematic=this._gain(1,limiter)
+    this.background=this._gain(1,room)
+    this.distance=this._filter('lowpass',c.sampleRate*.48,0,this.background)
     const reverb=c.createConvolver()
     reverb.normalize=false
     reverb.buffer=this.bank.reverb
     reverb.connect(room)
     const airLoss=this._filter('lowpass',3900,.45,reverb)
     this.wet=this._filter('highpass',142,.25,airLoss)
-    this.amb=this._gain(0,room)
-    this.wild=this._gain(0,room)
+    this.amb=this._gain(0,this.distance)
+    this.wild=this._gain(0,this.distance)
     this.wildWet=this._gain(0,this.wet)
-    this.actions=this._gain(0,room)
-    this.score=this._gain(0,room)
+    this.actions=this._gain(0,this.distance)
+    this.score=this._gain(0,this.distance)
     this.ui=this._gain(.88,room)
     this._gainFrom(this.score,.37,this.wet)
     this._gainFrom(this.actions,.16,this.wet)
     this._gainFrom(this.ui,.115,this.wet)
+    this._gainFrom(this.film,.19,this.wet)
     this._mix()
     this.bed={
       windL:this._stream(-.63,315,.65,.063,.17),
@@ -120,13 +128,14 @@ export class Soundscape{
     makeOsc(69.31,'sine',this._pan(-.21,this.stress))
     this.timers={embers:.21,bird:1.55,cricket:.8,frog:2.9,music:2.4,water:1.9,branch:8,heart:0}
     this.elapsed=1; this.charge=0
-    // Build the first two nearby voices when an idle slot is available.
-    // Slower systems can still lazily create a voice when the herd calls.
+    // Warm up the nearest voices and the costliest cinematic sample in idle
+    // slots. A busy renderer can still create each sound on first use.
     if(globalThis.requestIdleCallback && c.close){
-      const queue=['tri','brachio','para']
+      const queue=['hypsi','tri','brachio','para','rex']
       const warm=deadline=>{
         if(this.ctx!==c || deadline.timeRemaining()<11) return
-        this.bank.voice(queue.shift(),'ambient')
+        const kind=queue.shift()
+        this.bank.voice(kind,kind==='rex'?'roar':'ambient')
         if(queue.length) globalThis.requestIdleCallback(warm)
       }
       globalThis.requestIdleCallback(warm)
@@ -158,6 +167,7 @@ export class Soundscape{
     tune(this.wild.gain,p ? .13 : 1,t,.09)
     tune(this.wildWet.gain,p ? .13 : 1,t,.09)
     tune(this.actions.gain,p ? .11 : 1,t,.09)
+    tune(this.film.gain,p ? .18 : 1,t,.12)
     tune(this.score.gain,this.music*(p ? .42 : 1),t,.27)
   }
   volume(master=this.master,music=this.music){
@@ -174,9 +184,40 @@ export class Soundscape{
     }
     this._mix()
   }
+  // Unlike menu ducking this really stops the sample clock, preserving the
+  // position of the score, all pending cues and the reverb tail together.
+  async freeze(value){
+    this.frozen=!!value
+    const c=this.ctx
+    if(!c || c.state==='closed' || c.startRendering) return false
+    try{
+      if(this.frozen) await c.suspend()
+      else await c.resume()
+      return true
+    }catch{ return false }
+  }
+  skipScene(){
+    if(!this.ctx || !this.sceneGate) return
+    const t=this.ctx.currentTime, gate=this.sceneGate
+    this.sceneGate=null
+    if(this.frozen) gate.disconnect()
+    else{
+      const current=gate.gain.value
+      gate.gain.cancelScheduledValues(t)
+      gate.gain.setValueAtTime(current,t)
+      gate.gain.linearRampToValueAtTime(0,t+.016)
+    }
+    for(const [param,normal] of [[this.background.gain,1],[this.distance.frequency,this.ctx.sampleRate*.48]]){
+      const current=param.value
+      param.cancelScheduledValues(t)
+      param.setValueAtTime(current,t)
+      tune(param,normal,t,.054)
+    }
+  }
   dispose(){
     if(this.ctx?.close) this.ctx.close().catch(()=>{})
-    this.ride=null
+    this.ride=null;this.frozen=false
+    this.film=this.cinematic=this.sceneGate=this.background=this.distance=this.brass=null
     this.spots.length=0;this.cooldowns.clear()
     this.ctx=null;this.bank=null;this.fire=null;this.firePan=null;this.fireLevel=0
     this.amb=this.wild=this.wildWet=this.actions=this.score=this.ui=this.bed=this.main=this.wet=null
@@ -225,7 +266,9 @@ export class Soundscape{
   _tone(out,hz,to,length,vol,delay=0,wave='sine',attack=.005,hold=.18){
     if(!out || vol<.00005) return
     const c=this.ctx, src=c.createOscillator(),t=c.currentTime+delay
-    src.type=wave;src.frequency.setValueAtTime(hz,t)
+    if(typeof wave==='string') src.type=wave
+    else src.setPeriodicWave(wave)
+    src.frequency.setValueAtTime(hz,t)
     if(to!==hz) src.frequency.exponentialRampToValueAtTime(to,t+length)
     src.connect(this._envelope(out,vol,t,length,attack,hold))
     src.start(t);src.stop(t+length+.012)
@@ -256,6 +299,207 @@ export class Soundscape{
       const where=this._pan((i%2 ? 1 : -1)*.18,out)
       this._bell(where,pitch(note),vol*(1-i*.045),length+i*.073,i*time)
     })
+  }
+  _curve(param,keys){
+    if(!param) return
+    const now=this.ctx.currentTime
+    param.setValueAtTime(keys[0][1],now+keys[0][0])
+    for(let i=1;i<keys.length;i++) param.linearRampToValueAtTime(keys[i][1],now+keys[i][0])
+  }
+  _scene(duration,level,cutoff){
+    this.skipScene()
+    const c=this.ctx, t=c.currentTime
+    for(const [param,target,normal] of [
+      [this.background.gain,level,1],[this.distance.frequency,cutoff,c.sampleRate*.48]
+    ]){
+      const start=param.value
+      param.cancelScheduledValues(t)
+      param.setValueAtTime(start,t)
+      tune(param,target,t,.028)
+      tune(param,normal,t+duration-.036,.18)
+    }
+    // The dry mix and its reflections all pass through this gate. Skipping
+    // a sequence therefore also silences its scheduled cues and echo tails.
+    const gate=this.sceneGate=this._gain(1,this.cinematic)
+    // Keep low-frequency filter history upstream of the gate as well.
+    const body=this._filter('highpass',29,.72,gate)
+    const out=this._gain(1,body)
+    for(const [time,pan,level] of [[.049,-.46,.154],[.111,.53,.098],[.193,-.17,.064]]){
+      const delay=c.createDelay(.3)
+      delay.delayTime.value=time
+      out.connect(delay)
+      delay.connect(this._filter('lowpass',2390,.61,this._gain(level,this._pan(pan,body))))
+    }
+    this._curve(gate.gain,[[0,1],[duration-.18,1],[duration,0]])
+    return out
+  }
+  // Inharmonic glass resonances connect the crystal, recharge and reward cues.
+  _gem(out,f,vol,length,delay=0){
+    this._tone(out,f*1.012,f,length,vol,delay,'sine',.003,.24)
+    this._tone(out,f*2.39,f*2.37,length*.68,vol*.31,delay+.002)
+    this._tone(out,f*3.71,f*3.62,length*.38,vol*.13,delay+.006)
+  }
+  _crystal(){
+    const out=this.film
+    this.charge=0
+    tune(this.chargeGain.gain,0,this.ctx.currentTime,.015)
+    this._tone(out,187,39,.384,.219,0,'sine',.003,.34)
+    this._tone(out,354,62,.227,.12,.002,'triangle')
+    this._air(out,4070,515,.83,.25,.237,.004,.002)
+    this._air(out,523,190,.81,.41,.27,.005,.006)
+    this._tone(out,578,2558,.102,.069,.012,'sine',.008,.46)
+    this._gem(out,pitch(31),.071,.563,.032)
+    this._gem(this._pan(.31,out),pitch(36),.054,.43,.048)
+    for(const [delay,pan,gain] of [[.147,-.63,.32],[.282,.62,.18],[.399,-.31,.084]]){
+      const echo=this._pan(pan,out)
+      this._air(echo,1510,322,.81,.316,gain*.29,delay)
+      this._tone(echo,318,81,.255,gain*.11,delay,'triangle',.012)
+      this._gem(echo,pitch(31),gain*.041,.42,delay+.013)
+    }
+  }
+  _recharge(duration){
+    const out=this.actions, d=duration
+    this._tone(out,84,290,d*.88,.076,0,'triangle',d*.29,.78)
+    this._air(out,499,4690,1.56,d*.9,.14,0,d*.39)
+    for(const [i,n] of [7,14,19,24].entries()){
+      const side=this._pan(i%2?.28:-.28,out), delay=d*(.017+i*.206)
+      this._air(side,2380,732,.87,.084,.144,delay,.002)
+      this._gem(side,pitch(n),.052+i*.004,.43,delay+.02)
+    }
+    this._tone(out,294,109,.26,.081,d*.82,'triangle')
+    this._gem(out,pitch(31),.077,.61,d*.856)
+    this._gem(out,pitch(38),.044,.44,d*.881)
+  }
+  _upgrade(){
+    const out=this.ui
+    if(!this.brass){
+      this.brass=this.ctx.createPeriodicWave(new Float32Array(10),
+        new Float32Array([0,1,.62,.41,.326,.214,.123,.082,.043,.01]))
+    }
+    this._air(out,392,4010,1.17,1.27,.101,0,.4)
+    this._tone(out,81,73,.53,.112,0,'triangle',.018,.45)
+    for(const [offset,note,len] of [[0,0,.38],[.197,7,.35],[.36,9,.27],[.53,14,1.47]]){
+      const f=pitch(note)
+      for(const sign of [-1,1]){
+        const side=this._pan(sign*.37,out)
+        this._tone(side,f*.976,f*(1+sign*.004),len,.082,offset,this.brass,.036,.64)
+      }
+      this._gem(out,f*2,.056,len+.62,offset+.014)
+    }
+    this._tone(out,pitch(-12),pitch(-12),1.79,.138,.526,'triangle',.048,.57)
+    for(const [i,n] of [0,7,16,19,24,31,38].entries()){
+      this._gem(this._pan(i%2?.47:-.47,out),pitch(n),.062,1.84-i*.118,.526+i*.085)
+    }
+  }
+  _bulletTime(d){
+    const out=this._scene(d,.155,624)
+    const fly=this._pan(-.81,out)
+    this._curve(fly.pan,[[0,-.81],[.36*d,-.57],[.545*d,-.08],[.67*d,.68],[d,.88]])
+    // Drop into slow motion, cross the listener and converge on the impact.
+    this._tone(out,379,44,d*.358,.118,0,'triangle',.017,.31)
+    this._air(out,3100,167,.62,d*.399,.193,0,.044)
+    this._tone(out,76,39,d,.111,0,'sine',d*.24,.87)
+    this._air(out,286,611,.73,d,.173,0,d*.41)
+    this._air(fly,216,953,.69,d,.293,0,d*.43)
+    this._air(fly,651,3200,2.1,d*.67,.186,.08*d,.281*d)
+    this._air(fly,4910,588,.79,d*.51,.167,.395*d,.124*d)
+    for(const [f,v] of [[781,.044],[1151,.034],[1691,.027],[2385,.017]]){
+      this._tone(fly,f*1.12,f,d*.39,v*.66,d*.16,'sine',d*.118,.91)
+      this._tone(fly,f,f*.49,d*.404,v,d*.493,'sine',d*.047,.53)
+    }
+    for(let i=0;i<8;i++){
+      const glint=this._pan(.67-i*.17,out)
+      this._gem(glint,pitch([36,31,26,38][i%4]),.023,d*.28,d*(.07+i*.094))
+    }
+    this._air(out,176,2482,1.16,d*.311,.236,d*.793,d*.139)
+    this._tone(out,47,114,d*.318,.087,d*.761,'triangle',d*.131,.62)
+  }
+  _xray(duration){
+    const crack=this.bank.crack()
+    const out=this._scene(duration,.13,811), s=duration/2.65
+    this._air(out,3610,205,.6,.353*s,.26,0,.003)
+    this._tone(out,189,42,.53*s,.192,0,'triangle',.004,.34)
+    this._gem(out,pitch(31),.074,.796*s)
+    this._air(out,470,3960,2.5,1.05*s,.13,.11*s,.321*s)
+    this._tone(out,469,69,1.09*s,.066,.06*s,'sine',.055,.62)
+    this._tone(out,45,79,1.12*s,.12,.167*s,'triangle',.51*s,.82)
+    // The scan reaches the skeleton at 1.15 s in the full 2.65 s sequence.
+    const hit=1.15*s
+    this._sample(out,crack,.382,.84,hit)
+    this._air(out,1640,253,.67,.34,.201,hit+.003,.002)
+    this._tone(out,166,35,.681*s,.203,hit,'sine',.003,.217)
+    this._tone(out,312,87,.413*s,.082,hit+.004,'triangle')
+    for(const [i,delay] of [1.207,1.32,1.43,1.655,1.8,1.94,2.16].entries()){
+      const side=this._pan((i%2?1:-1)*(.18+.097*i),out)
+      const t=delay*s
+      this._sample(side,crack,.152/(1+i*.36),rand(.96,1.68),t)
+      this._gem(side,pitch([14,24,31,38,33,26,19][i]),.046/(1+i*.28),.63*s,t+.013)
+    }
+    this._air(out,3481,911,1.23,.444*s,.15,1.645*s,.008)
+    this._gem(out,pitch(31),.054,.946*s,1.65*s)
+    this._tone(out,98,41,.824*s,.104,1.713*s,'triangle',.036,.441)
+  }
+  _boss(){
+    const out=this.film
+    this._air(out,193,671,.82,1.39,.171,0,.473)
+    this._tone(out,47,39,1.74,.139,0,'triangle',.491,.39)
+    this._tone(this._pan(-.32,out),87,73,1.62,.052,.061,'sine',.436,.45)
+    this._tone(this._pan(.32,out),93,77,1.54,.054,.126,'sine',.451,.45)
+    this._tone(out,135,49,.46,.115,.59,'sine',.009)
+    this._tone(out,122,42,.33,.079,.812,'sine',.009)
+  }
+  _rexFinale(duration){
+    const roar=this.bank.voice('rex','roar'), crack=this.bank.crack()
+    const s=duration/3.2, mix=this._scene(duration,.073,419)
+    const out=this._filter('lowpass',15600,.52,mix)
+    const marks=(param,keys)=>this._curve(param,keys.map(([u,x])=>[u*s,x]))
+    marks(out.frequency,[[0,10580],[.36,13420],[.81,15970],[1.16,11220],[1.26,1890],
+      [1.47,6770],[2.12,8080],[2.45,14600],[2.6,2690],[2.77,919],[2.91,282],[3.2,134]])
+    // Low breath and ground movement before the first lunge.
+    this._air(out,288,886,.72,.52*s,.259,0,.172*s)
+    this._air(this._pan(.31,out),1790,419,.94,.46*s,.151,0,.105*s)
+    this._tone(out,49,86,.526*s,.118,0,'triangle',.19*s,.74)
+    this._tone(out,121,41,.37*s,.093,.092*s)
+    const head=this._pan(0,out)
+    const throat=this._gain(0,head), jaw=this._filter('lowpass',6200,.6,throat)
+    const voice=this.ctx.createBufferSource()
+    voice.buffer=roar
+    voice.connect(jaw)
+    marks(head.pan,[[.36,.174],[.82,-.08],[1.16,-.16],[1.47,.16],[1.71,.32],
+      [1.86,-.47],[1.984,-.34],[2.12,.52],[2.31,.24],[2.45,.07],[2.76,-.08]])
+    marks(voice.playbackRate,[[.36,1.14],[.7,1.055],[.99,.91],[1.16,.71],[1.47,.838],
+      [1.74,1.073],[1.9,.832],[2.1,1.04],[2.33,1.19],[2.45,.84],[2.81,.49]])
+    marks(throat.gain,[[.36,0],[.425,.453],[.726,.478],[.95,.434],[1.14,.334],[1.17,.094],
+      [1.32,.132],[1.47,.251],[1.6,.416],[1.79,.215],[1.93,.334],[2.12,.238],[2.34,.426],
+      [2.46,.121],[2.6,.219],[2.77,.102],[2.91,0]])
+    marks(jaw.frequency,[[.36,2810],[.49,6180],[.82,9130],[1.139,8120],[1.16,636],
+      [1.4,888],[1.51,2930],[1.8,1420],[2.2,2460],[2.37,7750],[2.45,585],[2.91,213]])
+    voice.start(this.ctx.currentTime+.36*s)
+    voice.stop(this.ctx.currentTime+2.94*s)
+    this._air(out,457,1510,1.04,.81*s,.216,.36*s,.114*s)
+    this._tone(out,88,41,.93*s,.086,.36*s,'triangle',.138*s,.49)
+    this._air(out,298,2811,.88,.492*s,.291,.622*s,.181*s)
+    this._tone(out,149,43,.41*s,.151,.82*s,'sine',.017,.33)
+    // Two jaw closures with different pitch, weight and lateral reflection.
+    for(const [u,rate,pan] of [[1.16,1.12,-.17],[2.45,.817,.13]]){
+      const t=u*s, side=this._pan(pan,out)
+      this._sample(side,crack,.323,rate,t)
+      this._sample(this._pan(-pan,out),crack,.176,rate*.69,t+.034*s)
+      this._tone(out,201,38,.375*s,.226,t,'sine',.002,.277)
+      this._air(side,2960,439,.81,.237*s,.208,t,.001)
+      this._air(out,732,283,.65,.311*s,.21,t+.011,.005)
+    }
+    this._tone(out,53,163,.378*s,.114,1.387*s,'triangle',.089*s,.66)
+    this._air(out,394,2430,1.5,.527*s,.21,1.34*s,.138*s)
+    for(const [u,dir] of [[1.83,-1],[2.1,1]]){
+      const side=this._pan(-dir*.56,out)
+      marks(side.pan,[[u-.095,-dir*.56],[u,dir*.44],[u+.073,dir*.91]])
+      this._air(side,1110,286,.75,.344*s,.243,(u-.098)*s,.099*s)
+      this._tone(side,108,49,.24*s,.111,u*s,'triangle')
+      this._sample(side,crack,.143,dir===1?1.32:.93,u*s)
+    }
+    this._air(out,441,108,.78,.431*s,.279,2.77*s)
+    this._tone(out,95,36,.424*s,.172,2.77*s,'sine',.012,.56)
   }
   _step(){
     if(this.env.quad) return
@@ -487,7 +731,7 @@ export class Soundscape{
   update(dt,player,environment={}){
     this.player=player
     this.env=environment
-    if(!this.ctx || this.paused) return
+    if(!this.ctx || this.paused || this.frozen) return
     dt=cap(dt,0,.33)
     const t=this.ctx.currentTime
     const {hour=8,biome='valley',wind=.42,water=0,danger=0,charge=0}=environment
@@ -534,7 +778,7 @@ export class Soundscape{
   }
   play(name,o={}){
     const c=this.ctx
-    if(!c) return
+    if(!c || this.frozen) return
     const t=c.currentTime
     const gap = name==='call' ? .087 : name==='step' ? .105 : name==='stomp' ? .065
       : name==='bounce' ? .23 : name==='bearFire' ? .082 : name==='bearHit' ? .078 : .035
@@ -551,6 +795,13 @@ export class Soundscape{
     const world=(radius,wet,seconds)=>this._world(o,radius,wet,seconds)
     const ui=this.ui, act=this.actions
     switch(name){
+      case 'crystal': this._crystal();break
+      case 'recharge': this._recharge(cap(o.duration||1.15,.45,2.7));break
+      case 'upgrade': this._upgrade();break
+      case 'bulletTime': this._bulletTime(cap(o.duration||1.38,.75,2.3));break
+      case 'xray': this._xray(cap(o.duration||2.42,1.5,3.55));break
+      case 'rexFinale': this._rexFinale(cap(o.duration||3.2,2.5,4.2));break
+      case 'boss': this._boss();break
       case 'step': this._step();break
       case 'jump':
         this._air(act,1150,2650,.75,.32,.115)
@@ -593,7 +844,7 @@ export class Soundscape{
         const out=world(radius*.68,.27)
         if(!out) break
         const level=mass*(.112+.112*power)
-        this._sample(out,this.bank.foot(kind==='raptor'?'grass':'stomp'),level,rate*rand(.88,1.1))
+        this._sample(out,this.bank.foot(mass<.5?'grass':'stomp'),level,rate*rand(.88,1.1))
         if(mass>.7) this._tone(out,88*rate,33,.52,level*.46,0,'sine',.009)
         break
       }

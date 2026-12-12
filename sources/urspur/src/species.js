@@ -1,6 +1,8 @@
+import {hypsi} from './dino/hypsi-spec.js'
 // Rings run along +Z from the tail tip to the base of the skull.
 // Each section gives z, centre height, width radius and height radius.
 export const species={
+  hypsi,
   tri:{
     name:"Triceratops",short:"Triceratops",type:"Pflanzenfresser",range:"Seeufer und Wiesen",tip:"Achte auf den breiten Nackenschild im Gras. In der Nähe seiner Herde geht der Dreihornträger zum Gegenangriff über.",
     mass:7400, speed:6.4, walk:.62, sense:1, temper:.5, resistance:1, points:260, size:1, view:2.1, radius:1.04,
@@ -34,15 +36,15 @@ export const species={
     hind:[-.37,1.85,.38,.33,.41]
   },
   rex:{
-    name:"Tyrannosaurus rex",short:"T. rex",type:"Großräuber",range:"Roter Grat und Hochland",tip:"Ein Brüllen bedeutet, dass er die Verfolgung aufgenommen hat. Nutze das Gelände und lade deinen Puls früh auf.",
-    mass:8650,speed:10,walk:1.19,sense:1.28,temper:1,resistance:2.28,points:730,size:1,view:3.26,radius:1.15,
+    name:"Tyrannosaurus rex",short:"T. rex",type:"Großräuber",range:"Roter Grat und Hochland",tip:"Er wacht über den Roten Grat. Sein Brüllen kündigt den Angriff an. Ein Biss genügt, um dich zurück ins Lager zu schicken.",
+    mass:8650,speed:10,walk:1.19,sense:1.28,temper:1,resistance:5.72,points:730,size:1,view:3.26,radius:1.15,
     palette:[0xaa5e36,0x452a29,0xe0b580,0xefac39,0x281e27],
     tail:-1.75,neck:1.43,head:[3.05,3.91],jaw:[3.57,3.77],
     body:[[-7.17,2.33,.012,.02],[-6.58,2.23,.111,.135],[-5.37,2.14,.242,.287],[-4.16,2.23,.337,.46],[-2.91,2.6,.51,.722],[-1.65,2.94,.737,.958],[-.82,3,.914,1.09],[.13,2.87,.975,1.19],[1.1,2.82,.874,1.02],[1.87,2.99,.679,.801],[2.45,3.52,.571,.71],[2.9,3.92,.54,.617],[3.52,3.99,.458,.5],[3.8,3.98,.38,.36]],
     hind:[-.72,3.06,.762,.667,.43]
   },
   brachio:{
-    name:"Brachiosaurus",short:"Brachiosaurus",type:"Pflanzenfresser",range:"Nebelbucht und Waldlichtungen",tip:"Über den Wipfeln ragt sein Kopf aus dem Nebel. Die gewaltige Körpermasse erfordert mehrere geladene Pulse.",
+    name:"Brachiosaurus",short:"Brachiosaurus",type:"Pflanzenfresser",range:"Nebelbucht und Waldlichtungen",tip:"Über den Wipfeln ragt sein Kopf aus dem Nebel. Du erkennst sie zwischen den Bäumen oft zuerst am langen Hals.",
     mass:42000,speed:4,walk:.57,sense:.93,temper:0,resistance:2.65,points:620,size:1,view:4.42,radius:1.85,
     palette:[0x677d8d,0x35485e,0xd4bf90,0xe0a766,0x202c36],
     tail:-2.89,neck:2.6,head:[6.49,11.31],jaw:[6.68,11.22],

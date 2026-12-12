@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {el,icon,print} from './symbols.js'
+import {el} from './symbols.js'
 import {createSky} from './sky.js'
 import {createWater} from './water.js'
 import {createLens} from './lens.js'
 import {createAtmosphere} from './atmosphere.js'
 import {createFlight} from './flight.js'
 import {createEffects} from './effects.js'
-import {height,biome,camps,createTerrain} from './terrain.js'
+import {height,camps,createTerrain} from './terrain.js'
 import {createFlora} from './flora.js'
 import {createCamps} from './camps.js'
 import {dinosaurScene} from './dinosaurs.js'
@@ -17,12 +17,16 @@ import {Soundscape} from './audio.js'
 import {createGear} from './gear.js'
 import {ids,species} from './species.js'
 import {gpu,loading,fail,portraits,cameraControl} from './platform.js'
-import {Explorer,makeSpace,goodTarget,nearShot,zoneNames,followTracks} from './player.js'
+import {Explorer,makeSpace,zoneNames,followTracks} from './player.js'
 import {Controls} from './controls.js'
-import {collect,data,contractFor,rank} from './expedition.js'
+import {Quad} from './quad.js'
+import {collect,data} from './expedition.js'
+import {Shots} from './shots.js'
+import {snapshot as saveWorld,restore as restoreWorld} from './save-world.js'
+import {gearOf} from './progression.js'
 import {HUD} from './hud.js'
 import {Menus} from './menus.js'
-import {smooth,dist,clamp,damp,wrap,mix,TAU,PI,v3,clockText,fmt} from './math.js'
+import {smooth,dist,clamp,damp,PI,v3,clockText} from './math.js'
 
 const intro={x:0,z:-9,yaw:.04,pitch:.049,y:height(0,-9),speed:0,grounded:true}
 const ready=a=>a.state==='stasis'||a.state==='fallen'
@@ -40,6 +44,7 @@ class Game{
     this.clearSession()
   }
   clearSession(){
+    this.film=null;this.ammo=5;this.sourceOfDeath=null;this.boss=null;this.lastRex=-100
     this.readyIn=0;this.charge=0;this.recharging=0;this.lastFire=-6;this.trace=null;this.marked=null
     this.pending=null;this.watched=null;this.watchTime=0;this.watchedBear=null;this.counter=null;this.danger=0;this.flash=0
     this.ping=0;this.pingReady=0;this.traceTime=0;this.tagTime=0;this.compactTrack=null;this.hintAge=0;this.stompTime=0
@@ -60,13 +65,14 @@ class Game{
     this.flora=createFlora(this.scene,this.env)
     this.campSystem=createCamps(this.scene,this.env)
     this.space=makeSpace([...this.flora.obstacles,...this.campSystem.obstacles])
+    this.quad=new Quad(this.scene,this.env,this.space)
     this.water=createWater(this.scene,this.env)
     this.air=createAtmosphere(this.scene,this.env)
     this.flight=createFlight(this.scene,this.env)
     await loading(37,'Herden ziehen ins Tal')
     this.player=new Explorer(this.space,this.flora,key=>this.sound.play(key))
     this.herd=new Herd({...this.space,emit:(name,event)=>this.event(name,event)})
-    this.titleAnimals=this.herd.animals.map(a=>({...a}))
+    this.titleAnimals=this.herd.animals.map(a=>({...a,visible:a.kind!=='hypsi'}))
     this.bearGroup=new T.Group()
     this.scene.add(this.bearGroup)
     this.bears=createBears(this.bearGroup,this.env,{...this.space,emit:(name,event)=>this.event(name,event)})
@@ -74,6 +80,8 @@ class Game{
     this.thumbs=portraits(this.renderer)
     this.fx=createEffects(this.scene,this.env)
     this.gear=createGear()
+    this.shots=new Shots(this)
+    this.data.capture=()=>this.playing&&!this.film?saveWorld(this):undefined
     this.ui=new Menus(this);this.hud=new HUD(this)
     this.controls=new Controls(this.canvas,()=>this.mode==='play',k=>this.action(k))
     await loading(49,'Spuren, Schuppen und Gefieder')
@@ -125,16 +133,22 @@ class Game{
   begin(){
     if(!this.playing){
       this.player.reset();this.clearSession()
-      if(this.p.saved&&this.p.lastCamp>0){
-        const c=camps[this.p.lastCamp];this.player.warp(c.x,c.z,DIRECTIONS[this.p.lastCamp])
+      const restored=this.p.saved&&restoreWorld(this,this.data.world)
+      if(!restored){
+        if(this.p.saved&&this.p.lastCamp>0){
+          const c=camps[this.p.lastCamp];this.player.warp(c.x,c.z,DIRECTIONS[this.p.lastCamp])
+        }
+        this.quad.park(this.player,this.herd.animals,true)
+        this.ping=this.p.total===0?10:0
       }
       this.playStart=this.t
       this.p.saved=true;this.playing=true;this.p.hour=Math.max(0,this.p.hour)%24
-      this.data.save();this.ping=this.p.total===0?10:0
+      this.player.energy=this.ammo/5
     }
     this.resume()
   }
   fresh(){
+    this.quad.clear()
     this.data.clear();this.player.reset();this.herd.reset();this.bears.reset()
     this.clearSession();this.playing=false;this.menu('home')
   }
@@ -142,19 +156,23 @@ class Game{
     if(!this.playing){this.menu('home');return}
     const was=this.mode
     this.previous=[];this.mode='play';this.controls.reset()
+    if(this.film)this.sound.freeze(false)
     this.sound.start();this.sound.pause(false)
     this.ui.draw()
     this.controls.lock()
-    this.hud.set(true)
     this.lastTime=0
+    if(this.film)return
+    this.hud.set(true)
     if(was==='home')this.player.blink=.71
-    this.player.camera(this.camera,this.t,this.s,0)
+    if(this.quad.riding)this.quad.camera(this.camera,.016,this.t,this.s)
+    else this.player.camera(this.camera,this.t,this.s,0)
     this.data.save()
     if(!this.data.storage)this.notify('Nur für diese Sitzung gespeichert','danger',4)
   }
   menu(page,back=false){
     if(page==='play'){this.resume();return}
     const old=this.mode
+    if(!this.film&&old==='play')this.shots.advance(0,true)
     if(page==='home'){this.previous=[]}
     else if(!back&&old!==page)this.previous.push(old)
     if(page==='down')this.previous=[]
@@ -164,8 +182,10 @@ class Game{
     this.controls.unlock()
     this.charge=0
     this.hud.set(false)
+    if(['shop','hall'].includes(old)&&!['shop','hall'].includes(page))this.render(.001)
     this.ui.draw()
     this.sound.pause(true)
+    if(page==='filmPause')this.sound.freeze(true)
     if(old!=='loading')this.sound.play('open')
     this.data.save()
   }
@@ -179,19 +199,39 @@ class Game{
     else this.menu(earlier,true)
   }
   action(k){
+    if(this.film&&this.mode==='play'){
+      if(k==='Escape'||k==='Blur')this.menu('filmPause')
+      else if(k==='Space'||k==='Enter')this.endFilm(true)
+      return false
+    }
     if(k==='Escape'){this.back();return}
     if(k==='Blur'){if(this.mode==='play')this.menu('pause');return}
     if(this.mode==='loading')return
-    const shortcuts={KeyM:'map',KeyH:'help',KeyJ:'journal'}
+    const shortcuts={KeyM:'map',KeyH:'help',KeyJ:'journal',KeyT:'hall',KeyU:'shop'}
     if(this.mode!=='play'){
       if(k==='Enter'&&this.mode==='home')this.begin()
       else if(k==='Enter'&&['pause','trophy','down'].includes(this.mode))this.back()
       else if(shortcuts[k]===this.mode)this.back()
-      else if(this.mode==='pause'&&shortcuts[k])this.menu(shortcuts[k])
+      else if(this.mode==='filmPause'&&k==='Enter')this.resume()
+      else if(['shop','hall'].includes(this.mode)){
+        if(k==='ArrowLeft'||k==='ArrowRight')this.room.navigate(this.room.index+(k==='ArrowLeft'?-1:1))
+        else if(k==='KeyT'||k==='KeyU')this.menu(shortcuts[k],true)
+        else if(shortcuts[k]&&this.playing)this.menu(shortcuts[k])
+      }
+      else if(['pause','trophy','home','journal'].includes(this.mode)&&shortcuts[k]&&(this.playing||k!=='KeyM')){
+        if(this.mode==='trophy'&&k==='KeyT')this.ui.requested=0
+        this.menu(shortcuts[k])
+      }
       return
     }
     if(shortcuts[k]){this.menu(shortcuts[k]);return}
     const player=this.player
+    if(k==='KeyX'||k==='KeyE'&&this.quad.riding){this.toggleQuad();return}
+    if(this.quad.riding){
+      if(k==='press')return false
+      if(k==='ZoomIn'||k==='ZoomOut')this.quad.zoom=clamp(this.quad.zoom+(k==='ZoomIn'?-.102:.102),.69,1.58)
+      if(k!=='KeyP'&&k!=='KeyV')return
+    }
     switch(k){
       case 'KeyC':player.low=!player.low;break
       case 'Space':player.jump();break
@@ -211,19 +251,49 @@ class Game{
       case 'KeyV':this.s.hud=!this.s.hud;this.data.save();break
       case 'KeyP':this.snapshot=true;break
       case 'KeyE':this.interact();break
-      case 'KeyR':
-        if(player.energy<.97&&this.recharging<=0){
-          this.recharging=.88;this.controls.fire=false;this.charge=0;this.sound.play('ready')
-        }
-        break
+      case 'KeyR':this.reload();break
       case 'press':
         if(player.binocular){this.tag();return false}
-        if(this.readyIn>0||this.recharging>0||player.energy<.215){
-          if(player.energy<.215)this.action('KeyR')
-          return false
-        }
-        return true
+        if(!this.ammo)this.reload()
+        else if(this.readyIn<=0&&this.recharging<=0)this.controls.shot=true
+        return false
     }
+  }
+  reload(){
+    if(this.ammo>=5||this.recharging>0||this.quad.riding)return
+    this.recharging=1.15;this.controls.shot=false
+    this.sound.play('recharge',{duration:1.15})
+  }
+  endFilm(skip){this.shots.end(skip)}
+  findSpecies(id){
+    if(!species[id])return
+    if(!this.playing)this.begin()
+    let chosen=null,best=Infinity
+    for(const a of this.herd.animals)if(a.kind===id){
+      const cost=dist(this.player,a.home)+(a.visible&&!ready(a)?0:2000)
+      if(cost<best){best=cost;chosen=a}
+    }
+    if(!chosen)return
+    const here=dist(this.player,chosen.home)<5
+    this.waypoint({...(here?{x:chosen.x,z:chosen.z}:chosen.home),kind:id})
+    if(this.mode!=='play')this.resume()
+    this.notify('Revier markiert · '+species[id].name,'pin',3.3)
+  }
+  toggleQuad(){
+    const q=this.quad,p=this.player
+    const riding=q.riding
+    this.shots.advance(0,true)
+    if(!riding&&(p.swim||p.tower||!p.grounded)){
+      this.notify('Das Quad braucht festen Boden.','quad');return
+    }
+    if(riding?!q.unmount(p,this.herd.animals):!q.mount(p,this.herd.animals)){
+      this.notify(riding?'Kein Platz zum Absteigen':'Stell dich auf eine freie Fläche.','quad');return
+    }
+    this.controls.reset()
+    this.charge=0;this.flash=0;this.watched=null;this.watchedBear=null;this.sight=null
+    this.context=null;this.ping=0;this.readyIn=0
+    this.notify(riding?'Quad abgestellt':'Quad · Motor an','quad',1.45)
+    this.nearby(0)
   }
   notify(text,icon='check',duration=2.8){
     if(this.popups[0]?.text===text){this.popups[0].ttl=duration;return}
@@ -241,9 +311,17 @@ class Game{
     const a=e.animal
     if(key==='attack'){
       this.player.hurt(e);this.attacker=a.kind
+      if(this.quad.riding){this.quad.speed*=.46;this.quad.vibration=.16}
       this.damageYaw=Math.atan2(-e.dx,e.dz)
       this.charge=0;this.controls.fire=false;this.controls.shot=false
-      if(this.player.hp<=0)this.player.hp=0
+      if(this.player.hp<=0){this.player.hp=0;this.sourceOfDeath=a}
+    }else if(key==='expired'){
+      this.hitMeta.delete(a.id)
+      if(this.marked===a)this.marked=null
+      if(this.trace?.animalId===a.id||this.compactTrack?.animalId===a.id)this.trace=this.compactTrack=null
+      this.notify('Fund verfallen · '+species[a.kind].short,'track')
+    }else if(key==='respawn'){
+      if(a.kind==='rex')this.notify('Ein T. rex ist ins Tal zurückgekehrt','danger')
     }else if(key==='wake'){
       this.notify(species[a.kind].short+' ist wieder wach','danger')
       this.hitMeta.delete(a.id)
@@ -271,6 +349,7 @@ class Game{
     }
     const b=this.bears.actors.find(b=>b.visible)
     if(b)out.push({x:b.x,z:b.z,type:'bear',label:'Gummibärenbande'})
+    if(this.quad.parked&&!this.quad.riding&&dist(this.player,this.quad)>18)out.push({x:this.quad.x,z:this.quad.z,type:'quad',label:'Quad'})
     if(this.trace)out.push({...(this.compactTrack||this.trace),type:'trace',label:species[this.trace.kind].short})
     return out
   }
@@ -278,6 +357,7 @@ class Game{
     if(!Number.isInteger(index)||!camps[index])return
     const c=camps[index]
     this.player.warp(c.x,c.z,DIRECTIONS[index])
+    this.quad.clear();this.quad.park(this.player,this.herd.animals,true)
     this.p.lastCamp=index;this.camp=index
     if(!this.p.unlocked.includes(index)){
       this.p.unlocked.push(index);this.p.score+=95;this.award()
@@ -288,15 +368,18 @@ class Game{
     this.resume();this.notify('Angekommen · '+c.name,'camp')
   }
   rest(hour){
+    if(this.quad.riding)return
     this.p.hour=hour
     this.herd.seed=(this.herd.seed+193)>>>0;this.herd.reset()
     this.hitMeta.clear();this.marked=null;this.trace=this.compactTrack=null;this.counter=null
     this.ping=this.pingReady=this.bearNotice=0;this.lastCall=null;this.popups.length=0
     this.player.hp=100;this.player.stamina=100;this.player.energy=1;this.player.blink=.89
+    this.ammo=5;this.recharging=this.readyIn=0;this.boss=this.sourceOfDeath=null
     this.player.damageFlash=0;this.bears.reset()
     this.resume();this.notify('Ausgeruht · '+clockText(hour)+' Uhr',hour>19?'moon':'sun')
   }
   returnToCamp(){
+    this.ammo=5;this.recharging=this.readyIn=0;this.boss=this.sourceOfDeath=null
     this.player.hp=100;this.player.energy=1;this.player.damageFlash=0
     this.travel(this.p.lastCamp)
   }
@@ -350,6 +433,8 @@ class Game{
       if(this.trace?.animalId===a.id||this.compactTrack?.animalId===a.id)this.trace=this.compactTrack=null
       if(this.marked===a)this.marked=null
       this.context=null;this.sound.play('claim');this.award();this.menu('trophy')
+    }else if(c.type==='quad'){
+      this.toggleQuad()
     }else if(c.type==='track'){
       const trace=c.item
       if(!trace.read){trace.read=true;this.p.traces++}
@@ -370,53 +455,7 @@ class Game{
     }
   }
 
-  fire(){
-    const pl=this.player,aim=this.camera.getWorldDirection(v3()),start=this.camera.position.clone()
-    const amount=this.charge,lethal=this.s.mode==='hunt'
-    this.charge=0
-    if(pl.binocular||this.readyIn>0||this.recharging>0||pl.energy<.215)return
-    this.p.shots++
-    this.lastFire=this.t;this.readyIn=.38
-    pl.energy=Math.max(0,pl.energy-(.203+.122*amount));pl.shake+=.008+.017*amount
-    this.gear.fire();this.sound.play('pulse',{power:amount})
-    const range=129+119*amount
-    const cap=this.space.march(start,aim,range)
-    const result=this.dinos.trace(start,aim,cap)
-    const point=result?.point||start.clone().addScaledVector(aim,cap)
-    const hit=result?.animal
-    this.fx.pulse(point,.414+amount*.61,!!hit,lethal,this.gear.tip())
-    if(hit&&goodTarget(hit)){
-      this.p.hits++
-      const distance=Math.max(1,Math.round(dist(hit,pl)))
-      const record=this.hitMeta.get(hit.id)
-      if(!record||record.generation!==hit.generation||hit.progress<=0){
-        this.hitMeta.set(hit.id,{generation:hit.generation,pulses:1,range:distance,
-          tracked:this.trace?.animalId===hit.id,alerted:hit.alert>.62||hit.state==='charge'||hit.state==='stalk'||hit.state==='flee'})
-      }else{record.pulses++;record.range=Math.max(distance,record.range)}
-      const power=(.434+.731*smooth(0,1,amount))*(1-smooth(88,247,distance)*.204)
-      const finished=this.herd.hit(hit,power,pl,lethal)
-      this.flash=1
-      this.lastHit=hit
-      if(finished){
-        this.sound.play('stasis',{...point,power:amount})
-        this.notify(species[hit.kind].short+(lethal?' erlegt':' in Stasis')+' · '+distance+' m',lethal?'medal':'stasis',3.3)
-        this.marked=hit;this.tagTime=90
-      }else{
-        this.sound.play('impact',{...point,power:amount})
-        this.notify('Treffer · '+species[hit.kind].short+' greift an','danger',2.45)
-        this.marked=hit;this.tagTime=45
-      }
-    }else if(!hit){
-      const almost=nearShot(this.herd.animals,start,aim,cap)
-      if(almost&&this.herd.provoke(almost,pl)){
-        this.notify('Knapp vorbei · '+species[almost.kind].short+' greift an','danger',2.8)
-        this.marked=almost;this.tagTime=23
-      }else this.notify('Daneben','cross',1.18)
-      this.sound.play('miss',point)
-    }
-    this.herd.scare(pl.x,pl.z,26)
-    this.herd.scare(point.x,point.z,18)
-  }
+  fire(){this.shots.shoot()}
   observe(dt){
     const player=this.player,cam=this.camera,direction=cam.getWorldDirection(v3())
     const delta=v3(),target=v3(),location=v3()
@@ -501,13 +540,19 @@ class Game{
         put(d+.6,'track',tr,'Fährte untersuchen')
       }
     }
-    let collecting=0,tag=null
+    let collecting=0,tag=null,boss=null
+    const q=this.quad
+    if(!q.riding&&q.parked&&!p.tower&&dist(p,q)<2.78){
+      const facing=((q.x-p.x)*Math.sin(p.yaw)-(q.z-p.z)*Math.cos(p.yaw))/Math.max(.001,dist(p,q))
+      if(facing>.45)put(.1,'quad',q,'Aufs Quad steigen')
+    }
     for(const a of this.herd.animals)if(a.visible){
       const d=dist(p,a)
       if(ready(a)){
         if(!p.tower&&d<5.43+species[a.kind].radius*1.35)put(-15+d,'claim',a,a.state==='fallen'?'Trophäe sichern':'Probe nehmen und freilassen')
         collecting++;if(!tag||dist(p,tag)>d)tag=a
       }
+      if(a.kind==='rex'&&(a.state==='charge'||a.state==='stalk')&&d<130&&(!boss||dist(p,boss)>d))boss=a
       if((a.state==='charge'||a.state==='stalk')&&d<attackRange){
         nearestAttack=a;attackRange=d
       }
@@ -520,7 +565,9 @@ class Game{
       }
     }
     this.collecting=collecting;this.closestTrophy=tag
-    this.context=best
+    this.context=q.riding?null:best
+    if(boss&&!this.boss&&this.t-this.lastRex>10){this.lastRex=this.t;this.sound.play('boss')}
+    this.boss=boss
     this.counter=nearestAttack
     this.danger=damp(this.danger,nearestAttack?.47+.53*smooth(44,4,attackRange):0,3.54,dt)
     if(this.p.waypoint&&dist(p,this.p.waypoint)<4.4){this.notify('Wegpunkt erreicht','flag');this.waypoint(null)}
@@ -537,49 +584,72 @@ class Game{
     this.t+=dt;this.p.playtime+=dt;this.hintAge+=dt;this.scoreClock+=dt
     const speed=this.p.hour>18.75||this.p.hour<5.35?.0164:.0074
     this.p.hour=(this.p.hour+speed*dt)%24
-    for(const name of ['ping','pingReady','recharging','stompTime','tagTime','traceTime','bearNotice','readyIn'])this[name]=Math.max(0,this[name]-dt)
+    for(const name of ['ping','pingReady','stompTime','tagTime','traceTime','bearNotice','readyIn'])this[name]=Math.max(0,this[name]-dt)
     if(this.lastCall&&(this.lastCall.ttl-=dt)<=0)this.lastCall=null
     if(this.badge&&(this.badge.ttl-=dt)<=0)this.badge=null
     if(this.popups.length)this.popups=this.popups.filter(msg=>(msg.ttl-=dt)>0)
     this.flash=Math.max(0,this.flash-dt*3.07)
+    this.shots.advance(dt)
+    p.zoomSight=gearOf(this.p).zoom
+    if(this.recharging>0){
+      this.recharging=Math.max(0,this.recharging-dt)
+      if(this.recharging===0){this.ammo=5;this.sound.play('ready')}
+    }else if(!this.ammo&&!this.shots.ongoing&&!this.quad.riding)this.reload()
+    p.energy=this.ammo/5
     this.windSpeed=.54+.25*Math.sin(this.t*.063)+.119*Math.cos(this.t*.152)
     const wa=1.227+.837*Math.sin(this.t*.034)+.0228*this.t
     this.wind.x=Math.sin(wa);this.wind.z=Math.cos(wa)
-    p.update(dt,this.controls,this.herd.animals,this.t,this.s)
-    this.p.walked+=dt*p.speed
+    const q=this.quad
+    if(q.riding){
+      q.update(dt,p,this.controls,this.herd.animals,this.s)
+      this.p.driven+=dt*p.speed
+      q.driveNoise-=dt
+      if(q.driveNoise<=0){
+        this.herd.scare(p.x,p.z,20+Math.min(28,p.speed*1.7));q.driveNoise=.459
+      }
+      if(q.collided)this.sound.play('land')
+    }else{
+      p.update(dt,this.controls,this.herd.animals,this.t,this.s)
+      this.p.walked+=dt*p.speed
+    }
     this.herd.update(dt,p,this.wind)
     this.bears.update(dt,p,this.herd.animals)
-    if(p.hp<=0){this.p.downs++;this.sound.play('faint');this.menu('down');return}
-    if(this.recharging>0)p.energy=clamp(p.energy+dt*1.51)
-    else if(this.t-this.lastFire>.928&&!this.controls.fire)p.energy=clamp(p.energy+dt*.244)
-    if(this.controls.fire&&!p.binocular)this.charge=clamp(this.charge+dt*1.285)
-    if(!this.controls.fire&&!this.controls.shot)this.charge=0
-    p.camera(this.camera,this.t,this.s,this.charge)
+    if(p.hp<=0){
+      this.p.downs++
+      if(this.sourceOfDeath?.kind==='rex'&&this.shots.bite(this.sourceOfDeath))return
+      this.sound.play('faint');this.menu('down');return
+    }
     this.nearby(dt)
-    this.sound.update(dt,p,{hour:this.p.hour,biome:p.zone,water:clamp(1-Math.max(0,p.y)/5),wind:this.windSpeed,danger:this.danger,charge:this.charge,fires:this.campSystem.fires})
+    this.sound.update(dt,p,{hour:this.p.hour,biome:p.zone,water:clamp(1-Math.max(0,p.y)/5),wind:this.windSpeed,danger:this.danger,charge:this.charge,fires:this.campSystem.fires,quad:q.riding?q:false})
     if(this.scoreClock>6){this.scoreClock=0;this.data.save()}
   }
   render(dt){
+    if(this.film){this.shots.tick(0);return}
+    if(this.mode==='hall'||this.mode==='shop'){this.room?.update(0);return}
     const cam=this.camera,pl=this.player
     const menu=!this.playing||this.mode==='home'||this.previous[0]==='home'
     const t=menu?this.titleTime:this.t
     const p=menu?intro:pl,hour=menu?7.43:this.p.hour,animals=menu?this.titleAnimals:this.herd.animals
     this.bearGroup.visible=!menu
     if(menu)this.titleCamera()
+    else if(this.quad.riding)this.quad.camera(cam,dt,t,this.s)
     else pl.camera(cam,t,this.s,this.charge)
     this.renderer.info.reset()
     this.env.updateSky(t,hour,.14+.081*Math.sin(t*.028))
+    this.quad.render(dt,t,menu,p)
     this.terrain.update?.(dt,p)
     this.flora.update(dt,p,animals,this.wind)
     this.campSystem.update(dt,p,this.wind)
     this.dinos.update(dt,animals,t,menu)
     this.flight.update(dt,p);this.air.update(dt,p)
-    const noGear=this.snapshot||menu
-    this.gear.update(dt,{hunt:this.s.mode==='hunt',time:t,speed:p.speed,crouch:!!p.crouch,aim:pl.aim,charge:this.charge,energy:pl.energy,
+    const noGear=this.snapshot||menu||this.quad.riding
+    this.gear.update(dt,{level:this.p.level,ammo:this.ammo,capacity:5,reloading:this.recharging>0?1-this.recharging/1.15:0,
+      hunt:this.s.mode==='hunt',time:t,speed:p.speed,crouch:!!p.crouch,aim:pl.aim,charge:this.charge,energy:pl.energy,
       hidden:noGear||pl.binocular,sprint:!!p.sprint,lookX:pl.velocityX,lookY:pl.velocityZ,aspect:cam.aspect,
       daylight:this.env.daylight.value,quality:this.quality,sunDir:this.env.sunDir.clone().transformDirection(cam.matrixWorldInverse)})
     if(!menu&&this.mode==='play'){
-      if(this.controls.shot){this.controls.shot=false;this.fire()}
+      if(this.controls.shot){this.controls.shot=false;if(!this.quad.riding)this.fire()}
+      if(this.film){this.shots.tick(.001);return}
       this.observe(dt)
     }
     this.fx.update(dt,t,p,animals,this.dinos.all,menu?[]:this.herd.tracks,menu?0:this.ping,menu?-1:this.trace?.animalId)
@@ -598,13 +668,17 @@ class Game{
   frame(now){
     if(document.hidden)return
     this.controls.poll()
-    if(this.mode!=='home'&&this.mode!=='play')return
+    const room=this.mode==='hall'||this.mode==='shop'
+    if(!room&&this.mode!=='home'&&this.mode!=='play')return
     const delta=this.lastTime?(now-this.lastTime)*.001:.016
-    const frameLimit=this.mode==='home'?1/45:1/116
+    const frameLimit=room||this.mode==='home'?1/45:1/116
     if(delta<frameLimit-.001)return
     const dt=clamp(delta,.001,.083);this.lastTime=now
+    if(room){this.room.update(dt);return}
     if(this.mode==='play'){
+      if(this.film){this.shots.tick(dt);return}
       this.update(dt)
+      if(this.film){this.shots.tick(.001);return}
       if(this.mode!=='play')return
       this.qualitySeconds+=delta;this.elapsedFrames++
       if(this.qualitySeconds>=5){

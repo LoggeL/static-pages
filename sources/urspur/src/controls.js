@@ -9,6 +9,7 @@ export class Controls{
     this.gamepad=false
     const panel=el('touch')
     panel.innerHTML=`
+      <button data-touch="KeyX" aria-label="Quad">${icon('quad',23)}</button>
       <div id="stick" data-touch="move"><span></span></div>
       <button data-touch="run" aria-label="Sprinten">${icon('walk',24)}</button>
       <button data-touch="KeyC" aria-label="Ducken">${icon('crouch',22)}</button>
@@ -16,7 +17,7 @@ export class Controls{
       <button data-touch="aim" aria-label="Anvisieren">${icon('cross',25)}</button>
       <button data-touch="KeyE" aria-label="Interagieren">E</button>
       <button data-touch="Space" aria-label="Springen">${icon('jump',21)}</button>
-      <button data-touch="fire" aria-label="Puls">${icon('bolt',33)}</button>`
+      <button data-touch="fire" aria-label="Schießen">${icon('bolt',33)}</button>`
     const touches=new Map()
     const touchMove=e=>{
       const item=touches.get(e.pointerId)
@@ -41,6 +42,7 @@ export class Controls{
       const item={target,type,x:e.clientX,y:e.clientY}
       if(type==='move'){item.x=box.x+box.width*.5;item.y=box.y+box.height*.5;item.r=box.width*.326}
       touches.set(e.pointerId,item)
+      if(type==='Space')this.braking=true
       if(type==='aim'||type==='run'){this[type]=!this[type];target.classList.toggle('on',this[type])}
       else if(type==='fire')this.press()
       else if(type==='move')touchMove(e)
@@ -50,6 +52,7 @@ export class Controls{
       const item=touches.get(e.pointerId)
       if(!item)return
       if(item.type==='move'){this.forward=this.side=0;el('stick').firstChild.style.transform=''}
+      if(item.type==='Space')this.braking=false
       if(item.type==='fire'){if(cancel)this.fire=false;else this.release()}
       touches.delete(e.pointerId)
     }
@@ -151,7 +154,7 @@ export class Controls{
   }
   reset(){
     this.keys.clear();this.fire=this.aim=this.run=this.shot=false
-    this.padAim=this.padRun=false
+    this.padAim=this.padRun=this.padBrake=this.braking=false
     this.forward=this.side=this.lookX=this.lookY=this.stickRX=this.stickRY=0
     this.drag=null
     document.querySelectorAll('#touch .on').forEach(b=>b.classList.remove('on'))
@@ -176,10 +179,10 @@ export class Controls{
       const axis=k=>Math.sign(k)*clamp((Math.abs(k)-.145)/.855)
       this.side=axis(g.axes[0]);this.forward=-axis(g.axes[1])
       this.stickRX=axis(g.axes[2]);this.stickRY=axis(g.axes[3])
-      this.padAim=btn[6];this.padRun=btn[10]
+      this.padAim=btn[6];this.padRun=btn[10];this.padBrake=btn[0]
       if(down(7))this.press()
       if(!btn[7]&&this.previousButtons[7])this.release()
-      for(const [i,code] of [[0,'Space'],[1,'KeyC'],[2,'KeyE'],[3,'KeyB'],[4,'KeyQ'],[5,'KeyR'],[8,'KeyM'],[9,'Escape'],[12,'ZoomIn'],[13,'ZoomOut']])if(down(i))this.action(code)
+      for(const [i,code] of [[0,'Space'],[15,'KeyX'],[1,'KeyC'],[2,'KeyE'],[3,'KeyB'],[4,'KeyQ'],[5,'KeyR'],[8,'KeyM'],[9,'Escape'],[12,'ZoomIn'],[13,'ZoomOut']])if(down(i))this.action(code)
     }else if(down(9)||down(1))this.action('Escape')
     this.previousButtons=btn
   }

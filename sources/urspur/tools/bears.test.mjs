@@ -88,12 +88,16 @@ test('No direct interaction with captured, released or already dazed animals.',(
 for(const state of ['stasis','fallen','hidden']){
  test('Entering '+state+' mid-flight cancels the effect.',()=>{
   const {bears,player,herd,run,events}=fixture()
-  run(.1)
+  // Keep the intended target unambiguous as the meadow population changes.
+  const target=herd.animals.find(a=>a.kind==='tri'&&Math.hypot(a.x,a.z)<30)
+  assert(target,'Missing Triceratops on the opening meadow')
+  const animals=[target]
+  run(.1,animals)
   assert(bears.summon(player))
-  for(let i=0;i<420&&!events.some(e=>e.name==='bearFire');i++)run(1/30)
+  for(let i=0;i<420&&!events.some(e=>e.name==='bearFire');i++)run(1/30,animals)
   assert(events.some(e=>e.name==='bearFire'))
-  herd.animals[0].state=state
-  run(5)
+  target.state=state
+  run(5,animals)
   assert(!events.some(e=>e.name==='bearHit'))
  })
 }

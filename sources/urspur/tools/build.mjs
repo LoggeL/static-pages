@@ -23,7 +23,7 @@ const pages=[['gallery','Urspur-Dinos','Urspur | Dinosaurier in 3D'],['game','Ur
 for(const [id,file,title] of pages){
   if(process.env.ONLY&&process.env.ONLY!==id)continue
   const bundle=await build({entryPoints:['src/'+id+'.js'],define:{__OCCLUSION__:JSON.stringify(ambient),__DEV__:String(!!process.env.DEV)},bundle:true,format:'iife',platform:'browser',write:false,target:['es2021'],minify:true,legalComments:'none'})
-  const css=await text('src/base.css')+'\n'+await text('src/'+id+'.css')
+  const css=await text('src/base.css')+'\n'+await text('src/'+id+'.css')+(id==='game'?'\n'+await text('src/showroom.css'):'')
   const js=bundle.outputFiles[0].text.replaceAll('</script','<\\/script')
   const content=`<!DOCTYPE html>
 <html lang="de"><head>

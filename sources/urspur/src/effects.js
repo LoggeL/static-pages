@@ -21,7 +21,7 @@ function fossil(){
   for(let i=0;i<300;i++){p.fillStyle='rgba(0,0,0,'+rng()*.64+')';p.fillRect(rng()*102-51,rng()*102-51,rng()*3,rng()*3)}
   const tex=new T.CanvasTexture(c);tex.anisotropy=4;return tex
 }
-function decals(scene,texture,cap,radial=false){
+export function decals(scene,texture,cap,radial=false){
   const pos=new T.BufferAttribute(new Float32Array(cap*12),3).setUsage(T.DynamicDrawUsage)
   const color=new T.BufferAttribute(new Float32Array(cap*16),4).setUsage(T.DynamicDrawUsage)
   const uv=[],idx=[]
@@ -96,55 +96,31 @@ export function createEffects(scene,env){
   const dots=sphereTexture(2.6),shadow=decals(scene,dots,240,true),prints=decals(scene,fossil(),350)
   const glows=decals(scene,dots,350),motes=sparkField(scene)
   const amber=col(0xf8a732).multiplyScalar(2.18),cyan=col(0x43f5e1).multiplyScalar(2.25),white=col(0xfee8ad).multiplyScalar(1.24),brown=col(0x2d1f15),black=col(0x080908)
-  const origin=v3(),end=v3(),axis=v3(),middle=v3(),up=v3(0,1,0),toe=v3()
-  const rays=[]
-  for(let i=0;i<3;i++){
-    const beam=new T.Mesh(new T.CylinderGeometry(1,1,1,9,1,true),new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
-    beam.frustumCulled=false;beam.visible=false;scene.add(beam);rays.push(beam)
-  }
+  const toe=v3()
   const impact=new T.Sprite(new T.SpriteMaterial({map:dots,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
   impact.visible=false;scene.add(impact)
   const ring=new T.Mesh(new T.TorusGeometry(1,.024,5,45),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
   ring.visible=false;scene.add(ring)
   let life=2,power=0,rayTint=cyan
-  function pulse(point,raw,hit,lethal,tip){
+  function pulse(point,raw,hit,lethal,dir){
     rayTint=lethal?amber:cyan
     life=0;power=raw
-    end.copy(point)
-    origin.copy(tip);origin.z=0;origin.unproject(env.camera).sub(env.camera.position).normalize().multiplyScalar(.71).add(env.camera.position)
-    for(const beam of rays)beam.material.color.copy(rayTint)
-    rays[0].material.color.set(0xeaffff)
-    axis.subVectors(end,origin);middle.copy(origin).addScaledVector(axis,.5)
-    const length=axis.length()
-    axis.normalize()
-    for(const beam of rays){
-      beam.position.copy(middle)
-      beam.quaternion.setFromUnitVectors(up,axis)
-      beam.scale.y=length
-    }
     impact.material.color.copy(rayTint)
-    impact.position.copy(end).addScaledVector(axis,-.26)
+    impact.position.copy(point).addScaledVector(dir,-.085)
     ring.position.copy(impact.position)
     ring.material.color.copy(rayTint)
     ring.quaternion.copy(env.camera.quaternion)
-    if(hit||length<166)motes.burst(impact.position,rayTint,.57+power)
+    if(hit||point.distanceTo(env.camera.position)<166)motes.burst(impact.position,rayTint,.57+power)
   }
   function update(dt,t,player,animals,atlas,tracks,highlight,selected){
     life+=dt
-    for(let i=0;i<3;i++){
-      const beam=rays[i]
-      beam.visible=life<.247
-      const r=(.006+i*i*.018)*(.93+life*3+power*1.306)
-      beam.scale.x=beam.scale.z=r
-      beam.material.opacity=Math.max(0,1-life*4.144)**2*[.97,.48,.105][i]
-    }
     impact.visible=life<.398
     if(impact.visible){
-      impact.scale.setScalar(4.4*power+2.7*life)
+      impact.scale.setScalar(1.76*power+1.41*life)
       impact.material.opacity=clamp(1-life*2.586)*1.273
     }
     ring.visible=life<.381
-    if(ring.visible){ring.scale.setScalar(.24+life*(1.847+power*2.24));ring.material.opacity=clamp(.65-life*1.7)}
+    if(ring.visible){ring.scale.setScalar(.09+life*(.63+power*1.52));ring.material.opacity=clamp(.65-life*1.7)}
     motes.update(dt,animals,t,env.camera)
     for(const d of atlas.values()){
       if(!d.mesh.visible)continue

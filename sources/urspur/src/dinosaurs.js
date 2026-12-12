@@ -1,3 +1,4 @@
+import {ragdoll,releaseRagdoll} from './ragdoll.js'
 import {plumeShader} from './plumage.js'
 import * as tri from './dino/tri.js'
 import * as para from './dino/para.js'
@@ -6,7 +7,8 @@ import * as raptor from './dino/raptor.js'
 import * as rex from './dino/rex.js'
 import * as brachio from './dino/brachio.js'
 import * as spino from './dino/spino.js'
-const designs={tri,para,stego,raptor,rex,brachio,spino}
+import * as hypsi from './dino/hypsi.js'
+const designs={tri,para,stego,raptor,rex,brachio,spino,hypsi}
 import * as T from 'three'
 import {col,hexMix,smooth,mix,clamp,TAU,rand,noise,PI,damp} from './math.js'
 import {species} from './species.js'
@@ -291,7 +293,7 @@ export function dinosaurMaterial(env,stasis=false){
 
 export function createDinosaur(kind,rare,material){
   const sculpt=loadSculpt(kind,!!rare)
-  const parts=instance(sculpt,material),{mesh}=parts
+  const parts=instance(sculpt,kind==='rex'?rex.material(material):material),{mesh}=parts
   return {...parts,spec:sculpt.spec,extra:sculpt.extra,limbs:sculpt.limbs,kind,phase:0,walk:0,grazing:0,down:0,lean:0,headYaw:0,terrainPitch:0,terrainRoll:0}
 }
 
@@ -319,6 +321,11 @@ function plant(limb,rig,phase,weight,run,bob,deltaY,down){
   rig[key+'toes'].rotation.x=ankle-c+lift*weight*.56
 }
 export function pose(d,a,time,dt,preview=false){
+  if(a.state==='fallen')return ragdoll(d,a,time,dt,preview,poseSkeleton)
+  releaseRagdoll(d)
+  poseSkeleton(d,a,time,dt,preview)
+}
+function poseSkeleton(d,a,time,dt,preview=false){
   const {mesh,rig:r,limbs,kind}=d,S=d.spec,factor=S.size*a.size
   const fallen=a.state==='fallen'
   if(fallen) time-=Math.max(0,a.age-.74)
@@ -408,7 +415,7 @@ export function dinosaurScene(scene,env){
         d.rare=!!a.rare
         all.set(a.id,d);scene.add(d.mesh)
       }
-      d.a=a;d.mesh.visible=true;d.mesh.material=a.state==='stasis'?tagged:normal
+      d.a=a;d.mesh.visible=true;d.mesh.material=a.state==='stasis'?tagged:a.kind==='rex'?rex.material(normal):normal
       d.mesh.castShadow=r2<60*60
       pose(d,a,time,dt)
     }

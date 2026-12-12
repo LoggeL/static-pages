@@ -1,38 +1,45 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Herd} from '../src/animals.js'
-import {height, camps} from '../src/terrain.js'
+import {height, camps, trail, biome} from '../src/terrain.js'
 import {ids, species} from '../src/species.js'
 
 const player=(x=0,z=0,more={})=>({x,z,y:height(x,z),speed:0,noise:0,cover:0,crouch:false,...more})
 const wind={x:0,z:1}
 const close=(a,b)=>Math.abs(a-b)<1e-5
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+const respawnWindow=a=>{
+  const [lo,hi]=a.kind==='hypsi'?[30,55]:a.kind==='rex'?[110,145]:[50,85]
+  return a.remaining>=lo && a.remaining<=hi
+}
 
-test('Seed, seven species, starter positions, route and one pale specimen',()=>{
+test('Seed, eight species, starter positions, route and one pale specimen',()=>{
   const h=new Herd({seed:361})
-  assert.ok(h.animals.length>=45 && h.animals.length<=65)
+  assert.equal(h.animals.length,78)
   assert.deepEqual(new Set(h.animals.map(a=>a.kind)),new Set(ids))
   assert.equal(h.animals.filter(a=>a.rare).length,1)
-  const [tri,brachio]=h.animals
+  const [hypsi,tri,brachio]=h.animals
+  assert.deepEqual([hypsi.kind,hypsi.x,hypsi.z],['hypsi',2.2,-11.6])
+  assert.ok(trail(hypsi.x,hypsi.z)>.75)
   assert.deepEqual([tri.kind,tri.x,tri.z,tri.yaw],['tri',7,-22,-1.14])
   assert.deepEqual([brachio.kind,brachio.x,brachio.z],['brachio',-42,-78])
-  const path=h.tracks.filter(t=>t.animalId===tri.id)
+  const path=h.tracks.filter(t=>t.animalId===hypsi.id)
   assert.ok(path.length>7)
   assert.ok(dist(path[0],player())<3)
-  assert.ok(dist(path.at(-1),tri)<2)
+  assert.ok(dist(path.at(-1),hypsi)<2)
   assert.ok(path.every((t,i)=>!i||path[i-1].side!==t.side && path[i-1].age>t.age))
   const roster=()=>h.animals.map(a=>[a.id,a.kind,a.x,a.z,a.size,a.yaw,a.rare])
   const before=roster()
   h.update(92,player(),{x:0,z:-1})
   assert.deepEqual([tri.x,tri.z,tri.progress,tri.state],[7,-22,0,'graze'])
+  assert.deepEqual([hypsi.x,hypsi.z,hypsi.progress,hypsi.state],[2.2,-11.6,0,'graze'])
   h.reset()
   assert.deepEqual(roster(),before)
 })
 
 test('Charged pulse grants exactly one claim, no movement while in stasis',()=>{
   const h=new Herd()
-  const a=h.animals[0], p=player()
+  const a=h.animals[1], p=player()
   assert.equal(h.claim(a),false)
   assert.equal(h.hit(a,1.16,p),true)
   assert.equal(a.state,'stasis')
@@ -57,7 +64,7 @@ test('Charged pulse grants exactly one claim, no movement while in stasis',()=>{
 test('A missed pickup expires and additional effects cannot stack',()=>{
   const events=[]
   const h=new Herd({emit:(e,d)=>events.push({e,d})})
-  const a=h.animals[0]
+  const a=h.animals[1]
   assert.equal(h.hit(a,.45,player()),false)
   assert.equal(a.state,'stalk')
   assert.equal(h.daze(a),true)
@@ -86,7 +93,7 @@ test('Species resistances determine number of pulses and partial charge decays o
     assert.equal(a.state,'stasis')
   }
   h.reset()
-  const tri=h.animals[0]
+  const tri=h.animals[1]
   h.hit(tri,.55)
   h.update(4,player(),wind)
   assert.ok(h.tracks.some(t=>t.animalId===tri.id && t.pulse))
@@ -100,7 +107,7 @@ test('Cover, sight lines, movement noise and wind all influence attention',()=>{
   const state=(crouch,cover,noise,z,wall)=>{
     const h=new Herd({occluded:()=>wall})
     h.update(2,player(7,-9,{crouch,cover,noise}),{x:0,z})
-    return h.animals[0].state
+    return h.animals[1].state
   }
   assert.equal(state(true,.7,0,1,false),'graze')
   assert.equal(state(true,.7,0,-1,false),'flee')
@@ -168,7 +175,8 @@ test('A Stegosaurus turns its tail toward the player and a charge can be dodged'
   h.hit(rex,.45,target)
   for(let i=0;i<300&&rex.strike===0;i++)h.update(1/60,target,wind)
   assert.ok(rex.strike>0)
-  h.update(.56,player(target.x+6,target.z),wind)
+  h.update(.85,player(target.x+6,target.z),wind)
+  assert.equal(rex.state,'recover')
   assert.equal(rexContact,false)
 })
 
@@ -176,7 +184,7 @@ test('All simulation states stay finite and respect obstacles, world edges and t
   const blocked=(x,z,r)=>Math.hypot(x-10,z+34)<7+r || Math.hypot(x-55,z-51)<9+r
   const h=new Herd({blocked,seed:55})
   const startIDs=new Set(h.tracks.map(t=>t.id))
-  h.hit(h.animals[0],.46)
+  h.hit(h.animals[1],.46)
   for(let i=0;i<360;i++){
     const p=player(Math.sin(i/34)*208,Math.sin(i/66)*170,{speed:5,noise:.7})
     h.update(.5,p,wind)
@@ -207,14 +215,14 @@ test('Every species responds to a near miss and a non-terminal hit even under co
       assert.equal(h.provoke(a,p),true)
       assert.equal(a.progress,0)
     }else{
-      assert.equal(h.hit(a,.45,p,mode==='partial'),false)
+      assert.equal(h.hit(a,Math.min(.45,species[kind].resistance*.68),p,mode==='partial'),false)
       assert.ok(a.progress>0 && a.progress<1)
     }
     assert.equal(a.state,'stalk',kind)
     h.scare(a.x,a.z,7)
     h.update(.8,p,wind)
     assert.equal(a.state,'stalk')
-    h.update(.4,p,wind)
+    h.update(.78,p,wind)
     assert.equal(a.state,'charge',kind)
     h.scare(a.x,a.z,7)
     assert.equal(a.state,'charge')
@@ -222,7 +230,9 @@ test('Every species responds to a near miss and a non-terminal hit even under co
     for(let i=0;i<240&&!hits.some(e=>e.animal===a);i++)h.update(1/30,p,wind)
     const own=hits.find(e=>e.animal===a)
     assert.ok(own,kind+' '+mode)
-    assert.ok(own.time>=1.4 && own.damage>0 && own.damage<40)
+    assert.ok(own.time>=1.4 && own.damage>0)
+    if(kind==='rex')assert.equal(own.damage,100)
+    else assert.ok(own.damage<40)
     assert.ok(dist(a,p)<previous)
   }
 })
@@ -231,7 +241,7 @@ test('Introductory Triceratops retaliates from the first meadow and lets the pla
   for(const mode of ['miss','partial']){
     const contacts=[]
     const h=new Herd({emit:(e,d)=>{if(e==='attack')contacts.push({...d,time:h.elapsed})}})
-    const a=h.animals[0],p=player()
+    const a=h.animals[1],p=player()
     if(mode==='miss')h.provoke(a,p)
     else h.hit(a,.45,p,true)
     h.update(2,p,wind)
@@ -257,7 +267,7 @@ test('A complete lethal pulse stays final until claimed, then repopulates the ho
     assert.equal(a.state,'fallen')
     assert.equal(a.speed,0)
     assert.equal(a.visible,true)
-    assert.equal(a.remaining,0)
+    assert.equal(a.remaining,240)
     assert.equal(h.provoke(a,p),false)
     assert.equal(h.daze(a),false)
     assert.equal(h.hit(a,1.16,p,false),false)
@@ -272,21 +282,22 @@ test('A complete lethal pulse stays final until claimed, then repopulates the ho
     assert.equal(h.claim(a),false)
     assert.equal(a.state,'hidden')
     assert.equal(a.visible,false)
+    assert.ok(respawnWindow(a))
     assert.equal(h.daze(a),false)
     assert.equal(h.provoke(a,p),false)
     assert.equal(h.hit(a,1.16,p,true),false)
     assert.equal(h.tracks.some(t=>t.animalId===a.id),false)
   }
-  h.update(63,p,wind)
+  h.update(29,p,wind)
   assert.ok(roster.every(a=>a.state==='hidden'))
   const seen=new Set()
-  for(let i=0;i<36;i++){
+  for(let i=0;i<118;i++){
     h.update(1,p,wind)
     for(const [index,a] of roster.entries()){
       if(!a.visible || seen.has(a))continue
       seen.add(a)
-      assert.ok(dist(a,old[index])>=18)
-      assert.ok(dist(a,p)>=25)
+      assert.ok(dist(a,old[index])>=(a.kind==='hypsi'?8:18))
+      assert.ok(dist(a,p)>=(a.kind==='hypsi'?14:25))
       assert.ok(dist(a,a.home)<=55)
       assert.equal(a.generation,1)
       assert.equal(a.state,'graze')
@@ -302,7 +313,7 @@ test('A complete lethal pulse stays final until claimed, then repopulates the ho
 test('A sweet daze stops a counter, while an actual follow-up pulse interrupts the daze',()=>{
   const contacts=[]
   const h=new Herd({emit:(e,d)=>{if(e==='attack')contacts.push(d)}})
-  const a=h.animals[0],p=player()
+  const a=h.animals[1],p=player()
   h.provoke(a,p)
   h.update(3.8,p,wind)
   assert.equal(a.state,'charge')
@@ -351,4 +362,196 @@ test('A small pursuing dinosaur cannot strike across the deep river',()=>{
   }
   assert.ok(rushed && stopped)
   assert.equal(attacks,0)
+})
+
+test('The starting prints and the animated Hypsilophodon are under the opening view',async()=>{
+  const T=await import('three')
+  const {Explorer,makeSpace}=await import('../src/player.js')
+  const {createDinosaur,pose}=await import('../src/dinosaurs.js')
+  const space=makeSpace([])
+  const h=new Herd(space)
+  const p=new Explorer(space,{cover:()=>0},()=>{})
+  const camera=new T.PerspectiveCamera(66,1.77,.065,2800)
+  const ray=new T.Raycaster(),direction=new T.Vector3()
+  const a=h.animals[0],d=createDinosaur(a.kind,false,new T.MeshBasicMaterial())
+  const path=h.tracks.filter(t=>t.animalId===a.id)
+  assert.ok(path.length>=10 && dist(path[0],p)<2)
+  assert.ok(path.every(t=>trail(t.x,t.z)>.8))
+  for(let i=0;i<24;i++){
+    const t=i*.38
+    h.update(.38,p,wind)
+    pose(d,a,t,.38)
+    d.mesh.updateMatrixWorld(true)
+    p.camera(camera,t,{motion:100,fov:66},0)
+    camera.getWorldDirection(direction)
+    ray.set(camera.position,direction)
+    ray.far=space.march(camera.position,direction,112)
+    assert.ok(ray.intersectObject(d.mesh,false).length>0,'time '+t)
+  }
+  d.mesh.material.dispose()
+  d.mesh.skeleton.dispose()
+})
+
+test('One short pulse completes the first hunt and leaves other beginner animals nearby',()=>{
+  const h=new Herd()
+  const p=player(),a=h.animals[0]
+  h.update(6.7,p,wind)
+  assert.equal(h.hit(a,.49,p,true),true)
+  h.scare(p.x,p.z,26)
+  h.scare(a.x,a.z,18)
+  for(let i=1;i<=30;i++)h.update(.1,player(a.x*i/30,a.z*i/30,{speed:3.71,noise:.52}),wind)
+  assert.equal(h.claim(a),true)
+  const neighbors=h.animals.filter(b=>b.visible && b.kind==='hypsi' && b.state==='graze' && dist(a,b)<22)
+  assert.ok(neighbors.length>=2)
+  assert.ok(h.animals.every(b=>b.state!=='charge'&&b.state!=='stalk'))
+  let time=0
+  while(!a.visible && time++<73)h.update(1,p,wind)
+  assert.equal(a.visible,true)
+  assert.ok(dist(a,a.home)<=22)
+  assert.ok(h.tracks.some(t=>t.animalId===a.id))
+})
+
+test('Only one adult T. rex. It warns the player, sprints and deals 100 on a connected bite',()=>{
+  const events=[]
+  const h=new Herd({emit:(e,d)=>{
+    if(d.animal.kind==='rex')events.push({event:e,call:d.type,damage:d.damage,time:h.elapsed})
+  }})
+  const bosses=h.animals.filter(a=>a.kind==='rex')
+  assert.equal(bosses.length,1)
+  const rex=bosses[0]
+  assert.equal(biome(rex.x,rex.z),'ridge')
+  assert.ok(dist(rex,player())>300 && dist(rex,camps[2])>58 && rex.size>1)
+  const p=player(rex.x+46,rex.z+8,{speed:3.71,noise:.52})
+  let sprint=0,chargeTime=null
+  for(let i=0;i<720&&!events.some(e=>e.event==='attack');i++){
+    h.update(1/60,p,wind)
+    if(rex.state==='charge')chargeTime??=h.elapsed
+    sprint=Math.max(sprint,rex.speed)
+  }
+  const roar=events.find(e=>e.call==='roar')
+  const bite=events.find(e=>e.event==='attack')
+  assert.ok(roar && bite)
+  assert.ok(chargeTime-roar.time>1.2 && bite.time-chargeTime>1.4)
+  assert.ok(sprint>13)
+  assert.equal(bite.damage,100)
+})
+
+test('The random sequence resumes at the stored cursor on a running or reset herd',()=>{
+  const original=new Herd({seed:123})
+  original.update(9.42,player(),wind)
+  const cursor=original.rngSeed
+  const sequence=Array.from({length:12},()=>original.rng())
+  const restored=new Herd({seed:999})
+  for(const reset of [false,true]){
+    if(reset)restored.reset()
+    restored.rngSeed=cursor
+    assert.deepEqual(Array.from({length:12},()=>restored.rng()),sequence)
+    assert.equal(restored.rngSeed,original.rngSeed)
+  }
+})
+
+test('Uncollected finds expire exactly once after four minutes across all eight species',()=>{
+  const expired=[],respawned=[]
+  const h=new Herd({emit:(name,{animal:a})=>{
+    if(name==='expired'){
+      assert.equal(a.visible,false)
+      assert.equal(a.state,'hidden')
+      assert.ok(respawnWindow(a))
+      assert.equal(h.tracks.some(t=>t.animalId===a.id),false)
+      expired.push(a.id)
+    }
+    if(name==='respawn'){
+      assert.equal(a.visible,true)
+      assert.equal(a.state,'graze')
+      assert.equal(a.remaining,0)
+      assert.equal(a.generation,1)
+      respawned.push(a.id)
+    }
+  }})
+  const p=player()
+  const targets=ids.map(kind=>h.animals.find(a=>a.kind===kind))
+  const expected=targets.map(a=>a.id).sort((a,b)=>a-b)
+  for(const a of targets)assert.ok(h.hit(a,species[a.kind].resistance,p,true))
+  h.update(239.94,p,wind)
+  assert.ok(targets.every(a=>a.visible && a.state==='fallen' && close(a.remaining,.06)))
+  assert.equal(expired.length,0)
+  h.update(.06,p,wind)
+  assert.deepEqual(expired,expected)
+  assert.ok(targets.every(a=>!h.claim(a) && !a.visible && a.progress===0))
+  h.update(29,p,wind)
+  assert.equal(respawned.length,0)
+  h.update(120,p,wind)
+  assert.deepEqual(respawned.sort((a,b)=>a-b),expected)
+  assert.deepEqual(expired,expected)
+  assert.ok(targets.every(a=>a.visible && a.generation===1))
+})
+
+test('All 78 slots survive repeated claim and expiry cycles with coarse elapsed-time updates',()=>{
+  const blocked=(x,z,r)=>Math.hypot(x-25,z-32)<14+r || Math.hypot(x+275,z-220)<11+r
+  let count=0,expired=0,p=player()
+  const h=new Herd({blocked,emit:(name,{animal:a})=>{
+    if(name==='expired')expired++
+    if(name!=='respawn')return
+    count++
+    assert.ok(!blocked(a.x,a.z,a.radius))
+    assert.ok(a.visible && a.state==='graze')
+    assert.ok(dist(a,p)>=(a.kind==='hypsi'?14:a.kind==='rex'?42:25))
+    assert.ok(close(a.y,height(a.x,a.z)))
+    assert.equal(h.animals[a.id-1],a)
+    assert.ok(h.families[a.group].members.includes(a))
+    assert.equal(a.progress+a.remaining+a.speed,0)
+    assert.ok(h.animals.every(b=>b===a||!b.visible||dist(a,b)>=a.radius+b.radius))
+  }})
+  for(let n=1;n<=12;n++){
+    const c=camps[n%camps.length]
+    p=player(c.x,c.z,{yaw:n*.72})
+    const collect=n%4!==0
+    for(const a of h.animals){
+      assert.ok(h.hit(a,species[a.kind].resistance,p,true))
+      if(collect){
+        assert.ok(h.claim(a))
+        assert.ok(respawnWindow(a))
+      }
+    }
+    h.update(collect?146:386,p,wind)
+    assert.equal(h.animals.length,78)
+    assert.ok(h.animals.every(a=>a.visible && a.generation===n))
+    assert.equal(count,n*78)
+    assert.equal(expired,Math.floor(n/4)*78)
+    assert.ok(h.tracks.length<=340)
+  }
+})
+
+test('A replacement avoids the camera when open sites behind the player exist',()=>{
+  const p=player(2.2,-11.6,{yaw:Math.PI})
+  for(const seed of [0,5,1091,89038]){
+    const h=new Herd({seed}),a=h.animals[0]
+    h.hit(a,.49,p,true)
+    h.claim(a)
+    h.update(a.remaining+.001,p,wind)
+    assert.ok(a.visible)
+    const cosine=((a.x-p.x)*Math.sin(p.yaw)-(a.z-p.z)*Math.cos(p.yaw))/dist(a,p)
+    assert.ok(cosine<=.12)
+  }
+})
+
+test('Obstructed territory retries and expands instead of permanently losing an animal',()=>{
+  let births=0
+  const p=player()
+  const h=new Herd({emit:name=>{if(name==='respawn')births++}})
+  const a=h.animals[0]
+  h.hit(a,.49,p,true)
+  h.claim(a)
+  h.update(a.remaining-.07,p,wind)
+  h.blocked=()=>true
+  h.update(.09,p,wind)
+  assert.equal(a.visible,false)
+  assert.equal(a.state,'hidden')
+  assert.ok(a.remaining>0 && a.remaining<=3)
+  assert.equal(births,0)
+  h.blocked=(x,z,r)=>Math.hypot(x-a.home.x,z-a.home.z)<118+r
+  h.update(3.1,p,wind)
+  assert.ok(a.visible)
+  assert.equal(births,1)
+  assert.ok(dist(a,a.home)>118 && !h.blocked(a.x,a.z,a.radius))
 })

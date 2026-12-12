@@ -7,9 +7,12 @@ import {clamp,smooth,damp,fmt,v3,col,PI,TAU,sphereTexture} from './math.js'
 import {createLens} from './lens.js'
 import {comparison} from './comparison.js'
 
-const motionList=[['idle','Ruhe',10],['eat','Fressen',8],['walk','Gehen',6],['run','Rennen',5],['call','Rufen',4],['attack','Angriff',3.65],['fall','Erlegt',4]]
-const order=['rex','tri','raptor','stego','brachio','spino','para']
+const motionList=[['idle','Ruhe',10],['eat','Fressen',8],['walk','Gehen',6],['run','Rennen',5],['call','Rufen',4],['attack','Angriff',3.65],['fall','Erlegt',4.25]]
+// Preserve the familiar number keys while automatically appending new species.
+const featured=['rex','tri','raptor','stego','brachio','spino','para']
+const order=[...new Set([...featured,...ids])].filter(id=>ids.includes(id))
 const hint={
+  hypsi:'Achte auf den schlanken Schwanz. Beim Beschleunigen gleicht er die schnellen Schritte auf den Hinterbeinen aus.',
   tri:'Beobachte die Nüstern beim Atmen. Vor dem Ansturm senkt der Triceratops seinen Schild und richtet die Hörner nach vorn.',
   rex:'Achte beim Brüllen auf den Unterkiefer und die bewegliche Kehlhaut. Der Schwanz hält den schweren Kopf im Gleichgewicht.',
   raptor:'Die gefiederten Arme öffnen sich im Sprung. Dreh das Modell zur Seite, um die gebogene Klaue am Fuß zu sehen.',
@@ -18,9 +21,30 @@ const hint={
   brachio:'Die Halsgelenke bewegen sich nacheinander. Achte beim Gehen darauf, wie sich das Gewicht zwischen den vier Füßen verlagert.',
   spino:'In der Seitenansicht erkennst du die einzelnen Rippen des Rückensegels. Beim Angriff schnellt der lange Kiefer vor.'
 }
+const joints={
+  torso:'Rumpf',neck:'Halsansatz',cervical:'Hals',hyCervix:'Hals',head:'Kopf',jaw:'Unterkiefer',
+  tail:'Schwanzansatz',tip:'Schwanzmitte',end:'Schwanzende',tailWhip:'Schwanzspitze',stegoWhip:'Schwanzstacheln',
+  fin:'Schwanzflosse',fan:'Federfächer',crown:'Federhaube',arm:'Schulter',elbow:'Ellenbogen',wrist:'Handgelenk',
+  hand:'Hand',fingers:'Finger',sickle:'Sichelkralle',eye:'Auge',stegoEye:'Auge',gaze:'Blick',iris:'Iris',
+  rim:'Unterlid',lower:'Unterlid',lid:'Oberlid',naris:'Nasenloch',nostril:'Nasenloch',stegoNose:'Nasenloch',
+  gular:'Kehlhaut',throat:'Kehle',ribs:'Brustkorb',stegoRibs:'Brustkorb',chest:'Brustkorb',hyBreath:'Brustkorb',
+  lungs:'Brustkorb',tongue:'Zunge',tongueTip:'Zungenspitze',hyTongue:'Zunge',upperLid:'Oberlid',lowerLid:'Unterlid'
+}
+function jointLabel(name){
+  const leg=/^([bf])([lr])(hip|knee|ankle|toes|digit(\d))$/.exec(name)
+  if(leg){
+    const front=leg[1]==='f'
+    const part={hip:front?'Schulter':'Hüfte',knee:front?'Ellenbogen':'Knie',ankle:front?'Handgelenk':'Fußgelenk',toes:front?'Finger':'Zehen'}
+    return [part[leg[3]]||'Zehe '+(Number(leg[4])+1),(front?'Vorne ':'Hinten ')+(leg[2]==='l'?'links':'rechts')]
+  }
+  if(/^cervical\d+$/.test(name))return ['Halsgelenk '+name.slice(8),'Hals']
+  const side=name.endsWith('L')?'Links':name.endsWith('R')?'Rechts':''
+  const code=side?name.slice(0,-1):name
+  return [joints[code]||code,side]
+}
 function button(id,key,name){return `<button class="square" id="${id}" title="${name}" aria-label="${name}">${icon(key)}</button>`}
 const urlKind=location.hash.slice(1)
-let kind=ids.includes(urlKind)?urlKind:'rex'
+let kind=order.includes(urlKind)?urlKind:order[0]
 el('app').innerHTML=`
 <header>${brand}<div class="rule"></div>
 <nav id="views" aria-label="Ansicht">
@@ -31,21 +55,22 @@ el('app').innerHTML=`
   </button>
 </nav><div class="spacer"></div>
 <a id="gameLink" href="Urspur.html" aria-label="Zum Spiel">${icon('mountain')}<span>Zum Spiel</span>${icon('right',17)}</a>${button('full','full','Vollbild')}</header>
-<section id="comparison" aria-label="Größenvergleich der sieben Spielmodelle" hidden>
+<section id="comparison" aria-label="Größenvergleich der ${order.length} Spielmodelle" hidden>
   <div id="compareStage">
-    <canvas id="measure" aria-label="Länge und Höhe der sieben Arten im selben Maßstab. Der Mensch ist 1,80 m groß."></canvas>
+    <canvas id="measure" aria-label="Länge und Höhe der ${order.length} Arten im selben Maßstab. Der Mensch ist 1,80 m groß."></canvas>
     <div id="targets"></div>
     ${button('saveComparison','save','Größenvergleich als PNG speichern')}
   </div>
 </section>
 <div id="gallery">
   <nav id="collection" aria-label="Dinosaurier">
-    <div class="caption"><small>Arten</small><span>07</span></div>
+    <div class="caption"><small>Arten</small><span>${String(order.length).padStart(2,'0')}</span></div>
     <div id="list">${order.map((id,i)=>`<button data-id="${id}" title="${species[id].name}"><span class="silhouette"><img alt="" id="thumb-${id}"/></span><span>${species[id].short}</span></button>`).join('')}</div>
   </nav>
   <div id="main">
     <section id="stage">
       <canvas id="model" aria-label="Drehbares 3D-Modell"></canvas>
+      <div id="jointTip" hidden><span aria-live="polite"></span></div>
       <div id="about">
         <small class="kicker" id="type"></small><h1></h1>
         <div id="subheading"></div>
@@ -60,7 +85,8 @@ el('app').innerHTML=`
       </div>
       <div id="foot">
         <span id="spec"></span>
-        <span class="mouse">${icon('orbit',17)} Ziehen zum Drehen <i></i> Rad zum Zoomen <i></i> Rechts ziehen zum Verschieben</span>
+        <span class="mouse normalHelp">${icon('orbit',17)} Ziehen zum Drehen <i></i> Rad zum Zoomen <i></i> Rechts ziehen zum Verschieben</span>
+        <span class="mouse rigHelp">${icon('rig',17)} Punkt wählen <i></i> Mit ↑ und ↓ durch die Gelenke wechseln</span>
       </div>
     </section>
     <div id="animationbar">
@@ -69,6 +95,7 @@ el('app').innerHTML=`
         ${button('play','pause','Pause oder Wiedergabe (Leertaste)')}
         <input type="range" min="0" max="1000" id="scrub" aria-label="Animationszeit" value="0">
         <span id="time">0,0 s</span>
+        <button id="fallSide" aria-label="Fallrichtung wechseln" title="Fallrichtung wechseln" hidden>${icon('loop',17)}<span>Seite wechseln</span></button>
         <select id="speed" aria-label="Wiedergabetempo"><option value=".2">0,2 ×</option><option value=".5">0,5 ×</option><option value="1" selected>1,0 ×</option><option value="1.5">1,5 ×</option></select>
       </div>
     </div>
@@ -118,7 +145,43 @@ async function init(){
   scene.add(dome)
   const disc=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI*.5),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.83,map:sphereTexture(1.6),depthWrite:false}))
   scene.add(disc)
-  let seek=true,previousT=0,bodyClock=0,d,animal,helper,dots,lines,zoom=1,axis=.484,vertical=.162,t=0,run=true,move=0,rig=false,spin=false,rare=false,head=false,R=1,H=1,ctr=v3(),pan=v3(),scale=1
+  let seek=true,bodyClock=0,d,animal,helper,dots,lines,zoom=1,axis=.484,vertical=.162,t=0,run=true,move=0,rig=false,spin=false,rare=false,head=false,R=1,H=1,ctr=v3(),pan=v3(),scale=1
+  let bind,initial,fallSide=-1
+  let joint=-1,pinned=false,tap=null
+  const tip=el('jointTip'),point=v3()
+  function chooseJoint(index,hold=false){
+    pinned=hold&&index>=0
+    if(index===joint)return
+    joint=index
+    if(joint<0){tip.hidden=true;return}
+    const [label,part]=jointLabel(d.mesh.skeleton.bones[joint].name)
+    tip.firstElementChild.textContent=label+(part?' · '+part:'')
+  }
+  function projectJoint(index){
+    point.setFromMatrixPosition(d.mesh.skeleton.bones[index].matrixWorld).project(camera)
+    point.x=(point.x+1)*canvas.clientWidth/2
+    point.y=(1-point.y)*canvas.clientHeight/2
+    return point
+  }
+  function pickJoint(e,lock=false){
+    const rect=canvas.getBoundingClientRect()
+    const x=e.clientX-rect.left,y=e.clientY-rect.top
+    let best=-1,near=e.pointerType==='touch'?31:17
+    for(let i=0;i<bind.length;i++){
+      const p=projectJoint(i),dist=Math.hypot(p.x-x,p.y-y)
+      if(p.z<=1&&dist<near){best=i;near=dist}
+    }
+    chooseJoint(lock&&pinned&&best===joint?-1:best,lock)
+  }
+  function showJoint(){
+    if(!rig||joint<0)return
+    const p=projectJoint(joint),w=canvas.clientWidth,h=canvas.clientHeight
+    tip.hidden=p.z>1||p.x<0||p.y<0||p.x>w||p.y>h
+    if(tip.hidden)return
+    tip.style.transform='translate3d('+Math.round(p.x)+'px,'+Math.round(p.y)+'px,0)'
+    tip.classList.toggle('left',p.x>w*.5)
+    tip.classList.toggle('under',p.y<55)
+  }
   const center=v3(),target=v3()
   function fit(){
     if(!canvas.clientWidth||!canvas.clientHeight)return
@@ -127,6 +190,8 @@ async function init(){
     const ratio=Math.max(.6,Math.min(window.devicePixelRatio,1.8,Math.sqrt(3276800/(w*h))))
     renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false);camera.updateProjectionMatrix()
+    document.querySelector('#list .on')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    document.querySelector('.tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   const observer=new ResizeObserver(fit);observer.observe(el('stage'))
   const showProfiles=comparison(renderer,id=>select(id))
@@ -145,18 +210,23 @@ async function init(){
   function changePose(id){
     move=motionList.findIndex(e=>e[0]===id);t=0;seek=true;bodyClock=0
     run=true;el('play').innerHTML=icon('pause')
-    for(const b of document.querySelectorAll('[data-move]'))b.classList.toggle('on',b.dataset.move===id)
-    if(d){
-      d.grazing=d.walk=d.down=d.phase=0
-      if(id==='run'||id==='walk')d.walk=1
-      if(id==='eat')d.grazing=1
+    el('fallSide').hidden=id!=='fall'
+    for(const b of document.querySelectorAll('[data-move]')){
+      b.classList.toggle('on',b.dataset.move===id)
+      if(b.dataset.move===id)b.scrollIntoView({block:'nearest',inline:'nearest'})
     }
+  }
+  el('fallSide').onclick=()=>{
+    fallSide*=-1
+    if(run)changePose('fall')
+    else seek=true
   }
   function home(){
     zoom=1;axis=kind==='brachio'?.324:.533;vertical=kind==='brachio'?.109:.155;pan.set(0,0,0)
     head=false;el('head').classList.remove('on')
   }
   function select(id,keep=false){
+    chooseJoint(-1)
     if(comparing()){
       view(false)
       if(rig)el('skeleton').click()
@@ -186,7 +256,8 @@ async function init(){
     Object.assign(key.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:R*.1,far:R*4})
     key.shadow.normalBias=.0011*R
     key.shadow.camera.updateProjectionMatrix()
-    animal={id:5,kind,size:1,x:0,y:0,z:0,speed:0,state:'alert',call:0,lean:0,strike:0,yaw:0,age:0,rare,alert:0,progress:0}
+    initial={...d}
+    bind=d.mesh.skeleton.bones.map(b=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()])
     helper=new T.SkeletonHelper(d.mesh)
     helper.visible=rig;helper.material.depthTest=false;helper.material.transparent=true;helper.material.opacity=.6;helper.renderOrder=8
     scene.add(helper)
@@ -202,7 +273,7 @@ async function init(){
     document.querySelector('h1').textContent=spec.name
     el('subheading').textContent=spec.range
     el('spec').textContent=fmt(geo.index.count/3)+' Dreiecke   ·   '+d.mesh.skeleton.bones.length+' Gelenke'
-    el('spec').title=hint[id]
+    el('spec').title=hint[id]||spec.tip||''
     for(const b of document.querySelectorAll('[data-id]')){
       b.classList.toggle('on',b.dataset.id===id)
       if(b.dataset.id===id)b.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -211,6 +282,22 @@ async function init(){
     try{history.replaceState(null,'','#'+id)}catch{}
   }
   const output=v3(),up=v3(0,1,0),right=v3()
+  function rewind(){
+    // Discard pose-specific integrators (neck, gait, fall) when seeking.
+    // Keep the original geometry, skin and bone objects bound to the rig.
+    d={...initial}
+    for(const [bone,p,q,s] of bind){
+      bone.position.copy(p);bone.quaternion.copy(q);bone.scale.copy(s)
+    }
+    animal={id:5,kind,size:1,x:0,y:0,z:0,speed:0,state:'alert',call:0,lean:0,strike:0,yaw:0,age:0,rare,alert:0,progress:0}
+    if(move===6)animal.fall={x:0,y:species[kind].view,z:0,dx:fallSide,dy:0,dz:0}
+    sample(0,0,0)
+    for(let i=1;i<=Math.ceil(t*45);i++){
+      const next=Math.min(i/45,t)
+      sample(next,next-(i-1)/45,next)
+    }
+    bodyClock=t;seek=false
+  }
   function sample(t,dt,total){
     const s=species[kind],duration=motionList[move][2]
     const a=animal, firing=move===5&&t>.578&&t<2.39
@@ -238,16 +325,16 @@ async function init(){
   function tick(dt){
     const s=species[kind],duration=motionList[move][2]
     const delta=run?dt*Number(el('speed').value):0
-    if(run){t=(t+delta)%duration;bodyClock+=delta}
-    env.time.value=bodyClock
+    if(run){
+      if(move===6&&t+delta>=duration)seek=true
+      t=(t+delta)%duration;bodyClock+=delta
+    }
     if(seek){
-      d.grazing=d.walk=d.down=d.phase=0
-      bodyClock=t
-      for(let j=0;j<t*45;j++)sample(j/45,Math.min(1/45,t-j/45),j/45)
-      sample(t,0,t);seek=false
+      rewind()
     }else if(delta>0){
       sample(t,delta,move===6?t:bodyClock)
     }
+    env.time.value=bodyClock
     d.mesh.updateMatrixWorld(true)
     if(rig){
       const bones=d.mesh.skeleton.bones,pt=dots.geometry.attributes.position,ln=lines.geometry.attributes.position
@@ -255,7 +342,7 @@ async function init(){
         const b=bones[j]
         output.setFromMatrixPosition(b.matrixWorld)
         pt.setXYZ(j,output.x,output.y,output.z);ln.setXYZ(j*2,output.x,output.y,output.z)
-        output.setFromMatrixPosition(b.parent.matrixWorld)
+        if(b.parent.isBone)output.setFromMatrixPosition(b.parent.matrixWorld)
         ln.setXYZ(j*2+1,output.x,output.y,output.z)
       }
       pt.needsUpdate=ln.needsUpdate=true
@@ -264,19 +351,31 @@ async function init(){
     const z=Math.max(R*.632/camera.aspect,H*.862,R*.313)/tangent
     if(spin)axis+=dt*.242
     target.copy(ctr)
+    const settle=move===6?smooth(.84,1.86,t):0
     if(head){
       d.rig.head.getWorldPosition(target)
-      target.z+=.43*s.size
+      target.z+=(kind==='hypsi'?.18:.43)*s.size
+    }else if(settle){
+      // Follow the centre of mass to keep a falling animal in frame.
+      d.rig.torso.getWorldPosition(output)
+      target.x+=output.x*settle*.7
+      target.z+=output.z*settle*.7
+      target.y-=H*settle*.255
     }
     center.copy(target).add(pan)
-    const framing=kind==='raptor'&&move===5?1.27:kind==='brachio'&&move===5?1.19:move===4||move===5?1.065:1
-    const length=(head?4.75*s.size:z*framing)/zoom
+    const jump=move===5&&(kind==='raptor'||kind==='hypsi')
+    const wideAttack=move===5&&['brachio','stego','para'].includes(kind)
+    const framing=jump?1.27:wideAttack?1.19:kind==='brachio'&&move===4?1.16:
+      move===6?1.08+settle*.042:move===4||move===5?1.065:1
+    const detail=(kind==='hypsi'?2.29:4.75)*s.size*Math.max(1,.78/camera.aspect)
+    const length=(head?detail:z*framing)/zoom
     scale=length*2*tangent/canvas.clientHeight
     const lift=head?0:Math.min(H*.15,length*tangent*.087)
-    center.y+=lift+(head?0:kind==='raptor'&&move===5?.318:0)
+    center.y+=lift+(!head&&jump?s.size*.59:0)
     camera.position.set(Math.cos(axis)*Math.cos(vertical),Math.sin(vertical),Math.sin(axis)*Math.cos(vertical)).multiplyScalar(length).add(center)
     camera.position.y=Math.max(camera.position.y,.069)
     camera.lookAt(center);camera.updateMatrixWorld()
+    showJoint()
     dome.position.copy(camera.position)
     render(scene,{focus:length,exposure:.926,aperture:0,vignette:1.02,sun:false})
     el('time').textContent=t.toFixed(1).replace('.',',')+' s'
@@ -287,7 +386,7 @@ async function init(){
   fit();select(kind);tick(.016)
   const thumbs=portraits(renderer)
   for(const [j,id] of order.entries()){
-    await loading(33+j*9,'Modell '+(j+1)+' von 7')
+    await loading(33+Math.round(63*j/order.length),'Modell '+(j+1)+' von '+order.length)
     el('thumb-'+id).src=thumbs.get(id)
   }
   thumbs.dispose()
@@ -295,6 +394,7 @@ async function init(){
   let separation=0
   canvas.onpointerdown=e=>{
     canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])
+    tap=rig&&pointers.size===1&&e.button===0?[e.clientX,e.clientY]:null
     if(pointers.size===2)separation=distance()
     spin=false;el('orbit').classList.remove('on')
   }
@@ -302,7 +402,12 @@ async function init(){
   function zoomBy(r){zoom=clamp(zoom*r,.48,7.3)}
   canvas.onpointermove=e=>{
     const p=pointers.get(e.pointerId)
-    if(!p)return
+    if(!p){
+      if(rig&&!pinned&&e.pointerType!=='touch')pickJoint(e)
+      return
+    }
+    if(tap&&Math.hypot(tap[0]-e.clientX,tap[1]-e.clientY)>7)tap=null
+    if(!pinned)chooseJoint(-1)
     const dx=e.clientX-p[0],dy=e.clientY-p[1]
     p[0]=e.clientX;p[1]=e.clientY
     if(pointers.size===2){
@@ -314,12 +419,18 @@ async function init(){
       pan.clampLength(0,R*.65)
     }else{axis+=dx*.0091;vertical=clamp(vertical+dy*.0084,-.342,1.46)}
   }
-  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+  canvas.onpointerleave=()=>{if(!pinned)chooseJoint(-1)}
+  canvas.onpointerup=e=>{
+    if(tap&&rig)pickJoint(e,true)
+    tap=null;pointers.delete(e.pointerId)
+  }
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{tap=null;pointers.delete(e.pointerId)}
   canvas.oncontextmenu=e=>e.preventDefault()
   canvas.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0017))}
   canvas.ondblclick=()=>el('head').click()
   el('skeleton').onclick=()=>{
     rig=!rig;dots.visible=lines.visible=helper.visible=rig;el('skeleton').classList.toggle('on',rig)
+    chooseJoint(-1);el('stage').classList.toggle('showRig',rig)
     material.transparent=rig;material.opacity=rig?.52:1;material.needsUpdate=true
   }
   el('rare').onclick=()=>{rare=!rare;el('rare').classList.toggle('on',rare);select(kind,true)}
@@ -336,19 +447,30 @@ async function init(){
   window.onkeydown=e=>{
     if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return
     const code=e.code
+    if(e.target===el('scrub')&&code.startsWith('Arrow'))return
+    if(/^Digit\d$/.test(code)){
+      const index=(Number(code[5])||10)-1
+      if(order[index]){
+        select(order[index]);document.querySelector('#list .on').focus({preventScroll:true})
+      }
+      return
+    }
     if(comparing()){
-      if(code==='Escape')view(false)
-      else if(/^Digit[1-7]$/.test(code))select(order[+code[5]-1])
+      if(code==='Escape'){view(false);el('solo').focus({preventScroll:true})}
       return
     }
     if(code==='Space'&&e.target!==el('compare')){e.preventDefault();el('play').click()}
     if(code==='KeyR')el('skeleton').click()
     if(code==='KeyH')el('head').click()
+    if(rig&&code==='Escape')chooseJoint(-1)
+    if(rig&&(code==='ArrowDown'||code==='ArrowUp')&&e.target!==el('scrub')){
+      e.preventDefault()
+      chooseJoint(joint<0?0:(joint+(code==='ArrowDown'?1:-1)+bind.length)%bind.length,true)
+    }
     if(code==='ArrowRight'||code==='ArrowLeft'){
       e.preventDefault();const id=order[(order.indexOf(kind)+(code==='ArrowRight'?1:-1)+order.length)%order.length]
       select(id)
     }
-    if(/^Digit[1-7]$/.test(code))select(order[+code[5]-1])
   }
   if(urlKind==='vergleich')view(true)
   await loading(100,'Galerie bereit')

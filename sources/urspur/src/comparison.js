@@ -64,20 +64,31 @@ function layout(items,width,height){
   const ratio=width/height
   const narrow=width<510||ratio<.78||(width<640&&ratio<1.38),flat=!narrow&&height<516
   const small=narrow&&height<612
-  const rows=narrow?
-    [['brachio','person'],['spino','raptor'],['rex','tri'],['stego','para']]:
+  const preferred=narrow?
+    [['brachio','person'],['tri','hypsi','raptor'],['rex','stego'],['spino','para']]:
     ratio<1.38?
-      [['person','raptor','brachio'],['spino','rex'],['tri','para','stego']]:
-      [['spino','raptor','person','brachio'],['rex','stego','para','tri']]
+      [['person','hypsi','brachio'],['spino','rex','raptor'],['tri','para','stego']]:
+      [['spino','raptor','person','hypsi','brachio'],['rex','stego','para','tri']]
+  const rows=preferred.map(row=>row.filter(id=>items[id])).filter(row=>row.length)
+  const slot=id=>id==='person'?3.18:Math.max(items[id].w+.95,6.26)
+  const extent=row=>row.reduce((sum,id)=>sum+slot(id),0)
+  // Keep the intended composition but include future models automatically.
+  for(const id of Object.keys(items)){
+    if(rows.some(row=>row.includes(id)))continue
+    const row=rows.reduce((a,b)=>extent(a)<extent(b)?a:b)
+    if(extent(row)+slot(id)>(narrow?27:ratio<1.38?36:54))rows.push([id])
+    else row.push(id)
+  }
+  const titleAbove=narrow||!items.brachio
   const size=clamp(Math.min(width/1450,height/796),.74,2)
   const margin=narrow?10:flat?14:Math.round(34*size)
   const startX=margin+(narrow?28:flat?30:42*size),span=width-startX-margin
   const pack=rows.map(row=>{
-    const members=row.map(id=>({...items[id],id,slot:id==='person'?3.18:id==='raptor'?6.26:items[id].w+.95}))
+    const members=row.map(id=>({...items[id],id,slot:slot(id)}))
     return {members,h:Math.ceil(Math.max(...members.map(d=>d.h))),w:members.reduce((n,d)=>n+d.slot,0)}
   })
   const gap=small?44:narrow?57:flat?42:Math.max(58,78*size)
-  const top=small?79:narrow?93:flat?15:31*size
+  const top=small?79:titleAbove?93:flat?15:31*size
   const bottom=narrow?3:flat?0:6*size
   const available=height-bottom-top-pack.length*gap
   const total=pack.reduce((n,row)=>n+row.h,0)
@@ -95,11 +106,11 @@ function layout(items,width,height){
     }
     y+=gap+space
   }
-  return {width,height:Math.round(Math.max(y+bottom,height)),margin,pack,size,startX,span,ppm,narrow,flat,small}
+  return {width,height:Math.round(Math.max(y+bottom,height)),margin,pack,size,startX,span,ppm,narrow,flat,small,titleAbove}
 }
 
 function draw(canvas,chart,ratio,hover='',exporting=false){
-  const {width,height,margin,pack,size,startX,span,ppm,narrow,flat,small}=chart
+  const {width,height,margin,pack,size,startX,span,ppm,narrow,flat,small,titleAbove}=chart
   if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)
   }
@@ -149,12 +160,12 @@ function draw(canvas,chart,ratio,hover='',exporting=false){
       if(lit)line(d.x-d.hitWidth*.33,y-1,d.hitWidth*.66,2,gold)
     }
   }
-  const lead=narrow?margin+7:startX+Math.round(.7*ppm)
-  const heading=small?9:narrow?14:flat?19:pack[0].base-(11.3*ppm)
-  const root=small?23:narrow?29:flat?26:Math.min(49*size,ppm*1.95)
+  const lead=titleAbove?margin+7:startX+Math.round(.7*ppm)
+  const heading=small?9:titleAbove?14:flat?19:pack[0].base-((pack[0].h-.7)*ppm)
+  const root=small?23:titleAbove?29:flat?26:Math.min(49*size,ppm*1.95)
   c.textAlign='left';c.textBaseline='top'
   const big=pack[0].members.find(d=>d.id==='brachio')
-  const limit=narrow?width-78:Math.min(span*.49,big.x-big.w*ppm*.5-lead-14)
+  const limit=titleAbove?width-78:Math.min(span*.49,big.x-big.w*ppm*.5-lead-14)
   const y=heading
   font(root,800);c.fillStyle=ink
   c.fillText('GRÖSSENVERGLEICH',lead,y,limit)

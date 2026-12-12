@@ -9,12 +9,12 @@ const {sin,cos,abs,exp,sqrt,pow}=Math
 const fall=u=>exp(-u*u)
 const spot=(s,t)=>exp(-s*s-t*t)
 const Z=3
-const tongueBase=0x8c4642
+const tongueBase=0x94332d
 const gums=0x682f2a
 const throat=0x29121a
 
 export function configure(S){
-  S.palette=[0x89593c,0x332c28,0xb6a285,0xc07940,0x181b1e]
+  S.palette=[0x89593c,0x302725,0xb6a285,0xc07940,0x181b1e]
   S.hind=[-.63,3.16,.684,.615,.32]
   S.tail=-1.52
   S.neck=1.35
@@ -110,8 +110,8 @@ function skullSkin(c,k,y,f,inner,lower){
   if(inner>0.1){
     const border=smooth(.01,.5,inner)
     t.lerp(col(gums),border).lerp(col(throat),smooth(.537,1,inner))
-    if(inner>.87)t.lerp(col(0x301017),clamp(.489+.438*cos(31*k)))
-    return t.multiplyScalar(.84+.302*n+.116*micro)
+    if(inner>.87)t.lerp(col(0x68232b),clamp(.489+.438*cos(31*k)))
+    return t.multiplyScalar(.81+.26*n+.111*micro)
   }
   if(lower){
     const rim=smooth(.16,.27,f)*smooth(.74,.396,f)
@@ -139,6 +139,7 @@ function skullSkin(c,k,y,f,inner,lower){
 function sculptJaws(c){
   const {m,head,jaw}=c
   c.extra.faceStart=m.p.length
+  c.extra.inner=[]
   for(const upper of [true,false]){
     const section=upper?maxilla:dentary, width=section.length*2-2
     const steps=(skullSections.length-1)*(upper?4:3)
@@ -163,7 +164,7 @@ function sculptJaws(c){
           y+=.043*u*smooth(1.711,2.025,k)*smooth(.492,.038,f)
           x=w*u+u*cheek(k,y,f)*(1-inside)
           x+=peak*.033+(.007*sin(63*k+.71)+jawSwell)*u*rear*antic*fall((f-.142)/.117)
-          if(inside>.15)y+=.012*sin(k*53.1-.53*u)*inside
+          if(inside>.15)y+=.014*sin(k*49.1-1.6*u)*inside+.009*cos(29*u+k*7)
         }else{
           inside=smooth(10,14,q)
           const cords=.022*sin(26*k+9*f+sin(5*f))*smooth(.32,.08,k)
@@ -172,6 +173,8 @@ function sculptJaws(c){
           y=edge-depth*f-.019+.005*sin(65*k+f*10)
           if(k>1.92)y+=.026*smooth(1.92,2.026,k)
         }
+        const index=m.p.length/3
+        if(inside>.15)c.extra.inner.push([index,index+1,.159,4.13])
         m.point(i===steps?0:s*x,y,Z+kf,skullSkin(c,k,y,f,inside,!upper),bone)
       }
       if(i)m.join(block-width,width)
@@ -197,8 +200,60 @@ function sculptJaws(c){
       }
     }
   }
-  m.oval(0,3.497,3.324,.494,.389,.326,throat,(x,y)=>[head,jaw,smooth(3.71,3.31,y)],14,9)
+  throatLining(c)
   return web
+}
+
+// The pharynx folds inwards behind the mobile tongue. Its lower half opens
+// with the mandible, while the top stays attached to the palate.
+function throatLining(c){
+  const {m,head,jaw}=c
+  const p=m.p.length/3
+  const rings=[
+    [0,3.54,3.188,.38,.29],[0,3.523,3.391,.49,.332],
+    [0,3.493,3.544,.488,.309],[0,3.49,3.635,.421,.269],
+    [0,3.474,3.647,.349,.23],[0,3.481,3.66,.319,.201],
+    [0,3.475,3.634,.282,.187],[0,3.47,3.577,.222,.153],
+    [0,3.497,3.551,.186,.121],[0,3.53,3.54,.018,.012],
+    [0,3.53,3.533,.001,.001]
+  ]
+  m.loft(rings,(x,y,z,s,q,t)=>{
+    const rim=fall((t-.423)/.112)*(.62+.16*noise(x*32,y*35)+.14*cos(23*s))
+    return hexMix(0x0d0306,0x994339,rim)
+  },(x,y)=>[head,jaw,smooth(3.76,3.283,y)],37,2,'z',
+    (v,s,q,t)=>{
+      const h=fall((t-.477)/.29)
+      v.z+=.016*h*(.73*sin(23*s+1.57*q)+.42*cos(42*q))
+      v.y+=.022*h*sin(11*s+q)
+    })
+  c.extra.inner.push([p,m.p.length/3,.158,4.81])
+}
+
+// Each filament tapers, stretches between both jaws and curls back into
+// the gingival margin when the mouth shuts.
+function moisture(c){
+  const {m,head,jaw}=c
+  const start=m.p.length/3
+  for(const [a,k,r,drift] of [[1,.829,.0053,.049],[1,.916,.0027,-.064],
+    [-1,.996,.0044,.087],[-1,1.353,.0024,-.052],[1,1.621,.0038,.053]]){
+    const [,w,y]=skullAt(k)
+    const path=[]
+    for(let i=0;i<11;i++){
+      const u=i*.1,h=sin(u*PI),x=a*w*(.813-.228*u-.07*h)
+      const width=r*(1+.18*sin(14*u)+3.6*pow(1-h,4)+1.2*fall((u-.754)/.081))
+      path.push([x,y+.048-.201*u,Z+k+drift*u-.038*h,width,width])
+    }
+    m.loft(path,(x,y,z,s,q,t)=>hexMix(0x301c19,0x9e8d7a,.5+.28*q+.148*sin(14*t)),
+      (x,y,z,s,q,t)=>[head,jaw,t],7,1,'down')
+  }
+  for(const [a,k,h] of [[-1,1.68,.083],[1,1.105,.171],[1,1.779,.097],[-1,1.479,.153]]){
+    const [,w,y]=skullAt(k)
+    const x=a*w*.772,z=Z+k
+    m.loft([[x,y+.06,z,.012,.014],[x,y,z,.006,.007],[x,y-.55*h,z-.013,.003,.003],
+      [x,y-.883*h,z-.019,.007,.008],[x,y-.97*h,z-.021,.009,.009],[x,y-h,z-.022,.001,.001]],
+      (x,y,z,s,q,t)=>hexMix(0x423129,0x96826b,.44+.261*s),head,8,2,'down')
+  }
+  surface(c,start,.021,6.11)
 }
 
 function mouth(c){
@@ -228,11 +283,23 @@ function mouth(c){
           y+dir*length*t,z+length*(rear*t+.036*inc*t+.064*sin(t*PI)),r*b,r*b*(upper?1.14:1.04)]
         return point
       }
+      const gum=m.p.length/3
+      m.oval(x*.973,y+dir*.009,z,r*1.286,r*.88,r*1.497,
+        (x,y,z,s,q,t)=>hexMix(0x40161a,0x944339,.46+.259*s+.128*sin(t*16.5+3*q)),
+        crown,8,4)
+      c.extra.inner.push([gum,m.p.length/3,.19,4.08])
       const root=hexMix(0x865235,0xb28c69,rng()), ivory=hexMix(0xcbb88d,0xffefbf,rng())
       const enamel=(x,y,z,s,q,t)=>root.clone().lerp(ivory,smooth(.01,.687,t))
         .multiplyScalar(.875+.137*q+.04*cos(9*s+q))
-      m.loft([toothAt(-.156,.72),toothAt(.193,1.04),toothAt(.492,.84),
-        toothAt(.753,.49),toothAt(1,.018)],enamel,crown,9,1,upper?'down':'up')
+      const chipped=(i===3&&a===-1&&upper)||(i===9&&a===1&&!upper)
+      m.loft([toothAt(-.156,.72),toothAt(.131,1.002),toothAt(.273,.979),
+        toothAt(.492,.84),toothAt(.753,.493),toothAt(chipped?.812:.932,chipped?.422:.163),
+        toothAt(chipped?.863:1,.018)],enamel,crown,13,1,upper?'down':'up',(v,s,q,t)=>{
+          const ridge=.0015*sin(21*s+14*q+1.5*t)*sin(PI*t)
+          v.x+=ridge*s
+          v.z+=ridge*q
+          if(chipped)v.y+=.014*sin(3*q+1.15*s)*smooth(.62,.95,t)
+        })
     }
   }
   const enamelEnd=m.p.length/3
@@ -240,12 +307,12 @@ function mouth(c){
   const tip=m.joint('tongueTip',0,3.285,4.217,muscle)
   const path=[
     [0,3.38,3.293,.095,.028],[0,3.399,3.532,.324,.129],[0,3.332,3.817,.299,.123],
-    [0,3.256,4.118,.205,.107],[0,3.217,4.386,.166,.082],[0,3.217,4.538,.154,.059],
-    [0,3.217,4.652,.095,.052],[0,3.219,4.706,.001,.001]
+    [0,3.25,4.118,.206,.102],[0,3.232,4.386,.171,.087],[0,3.224,4.523,.16,.056],
+    [0,3.21,4.577,.122,.035],[0,3.202,4.625,.066,.016],[0,3.194,4.645,.002,.001]
   ]
-  m.loft(path,(x,y,z,s,q,t)=>hexMix(throat,tongueBase,smooth(.13,.74,t)).lerp(col(0xb36257),.47*clamp(q))
+  m.loft(path,(x,y,z,s,q,t)=>hexMix(throat,tongueBase,smooth(.13,.74,t)).lerp(col(0xb85552),.47*clamp(q))
     .multiplyScalar(.901+.12*noise(z*74,x*95)-.21*fall(s/.089)),(x,y,z)=>[muscle,tip,smooth(4.09,4.358,z)],20,4,'z',
-    (v,s,q,t)=>{if(q>0)v.y+=q*(.004*cos(51*v.z+s*2)-.024*fall(s/.185))})
+    (v,s,q,t)=>{if(q>0)v.y+=q*(.005*cos(66*v.z+s*2)*sin(PI*t)-.022*fall(s/.204)*smooth(4.567,4.115,v.z)+.004*sin(83*v.x+v.z*9)*sin(PI*t))})
   return enamelEnd
 }
 
@@ -286,8 +353,8 @@ function orbit(c,side,origin,normal,tangent){
   const eyeStart=m.p.length/3, n=27
   const rings=[
     [-.021,.052,0x231d18],[.017,.063,0x241914],[.037,.052,0x150f0a],
-    [.047,.047,0x291e0d],[.051,.042,0x875223],[.053,.04,0xc57726],
-    [.055,.034,0xe89c33],[.058,.03,0xffd66b],[.059,.028,0xcd8934],
+    [.047,.047,0x291e0d],[.051,.042,0x875223],[.053,.04,0xcc7022],
+    [.055,.034,0xe89c33],[.058,.03,0xffce52],[.059,.028,0xcd8934],
     [.06,.025,0x100b06],[.062,.019,0x0b0806],[.063,.008,0x0b0806],[.064,.001,0x0b0806]
   ]
   m.loft(rings.map(([d,w])=>[origin.x+d*normal.x,origin.y+d*normal.y,
@@ -412,15 +479,15 @@ function facialDetails(c,side){
   const broad=m.p.length/3
 
   if(side===1){
-    const tones=[.088,.195,.351,.229,.062],height=[-.003,.001,.005,.003,-.002]
+    const tones=[.069,.147,.46,.268,.041],height=[-.003,.001,.005,.003,-.002]
     for(let i=0;i<3;i++){
       const N=32
       for(let j=0;j<=N;j++){
         const f=j/N
         const local=.043*sin(i*7.14)
-        const z=1.089+.096*i+.232*f+.006*sin(j*.47)+.009*cos(16*f+i)
+        const z=1.089+.096*i+.232*f+.0095*sin(j*.47)+.012*cos(16*f+i)
         const y=4.061+local-.388*f-.071*i+.009*sin(13.45*f)-.023*i*f
-        const r=(.0135+.004*cos(18*f+i))*(.017+pow(sin(PI*f),.64))
+        const r=(.0162+.004*cos(18*f+i))*(.017+pow(sin(PI*f),.64))
         for(let l=0;l<5;l++){
           const k=z+(l-2)*r*.58,h=y+(l-2)*r*.316
           const x=facialSurface(c,k,h)+height[l]
@@ -766,6 +833,9 @@ export function sculpt(c){
   surface(c,dental,.067,2.33)
   surface(c,tongue,.226,3.58)
   for(const s of sides){brow(c,s);facialDetails(c,s)}
+  moisture(c)
+  extra.coats.push(...extra.inner)
+  delete extra.inner
   const n=m.p.length/3
   extra.skinStrength=new Float32Array(n).fill(1)
   extra.skinFrequency=new Float32Array(n).fill(1.07)
@@ -816,6 +886,10 @@ function follow(d,key,to,hz,dt){
   return d[key]=damp(d[key]??to,to,hz,dt)
 }
 export function animate(d,a,time,dt,preview){
+  if(d.finaleProps){
+    d.finaleProps.mist.visible=d.finaleProps.silhouette.visible=false
+    d.mesh.renderOrder=d.finaleProps.order
+  }
   const rig=d.rig
   const down=d.down, awake=1-down, id=a.id||1
   const speed=a.speed/(a.size||1)
@@ -946,4 +1020,58 @@ export function animate(d,a,time,dt,preview){
       rig[key+'knee'].rotation.z=twist*(free?-.646:.08+.031*sin(PI*land))
     }
   }
+}
+
+// Keep the shared air, lighting and hide shaders. A dedicated variant adds
+// a thin water film and glints to living tissue without touching other species.
+const finishes=new WeakMap()
+export function material(source){
+  if(!source?.isMeshStandardMaterial)return source
+  if(finishes.has(source))return finishes.get(source)
+  const mat=source.clone()
+  mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-rex'
+  mat.onBeforeCompile=(shader,renderer)=>{
+    source.onBeforeCompile(shader,renderer)
+    if(!shader.fragmentShader.includes('vDermis'))return
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        float glass=1.-smoothstep(.003,.01,vDermis.x);
+        float thread=smoothstep(5.5,5.9,vDermis.y);
+        float ivory=1.-smoothstep(.002,.006,abs(vDermis.x-.067));
+        float tissue=smoothstep(.104,.154,vDermis.x)*(1.-smoothstep(.24,.315,vDermis.x));
+        float innerMouth=1.-smoothstep(.06,.14,abs(vDermis.y-4.81));
+        float wet=max(.253*tissue*(1.-innerMouth),max(glass,thread));
+        float ripple=sin(vBind.z*152.+3.7*sin(vBind.x*48.+vBind.y*66.));
+        float stria=sin(167.*(vBind.x+vBind.z)+1.2*sin(24.*vBind.y));
+        diffuseColor.rgb*=1.+.037*ivory*stria+.149*tissue*(s.b-.54+.17*ripple);
+        roughnessFactor=mix(roughnessFactor,.24+.054*stria,ivory);
+        roughnessFactor=mix(roughnessFactor,.26+.085*(hide-.53),tissue);
+        roughnessFactor=mix(roughnessFactor,.143,max(glass,thread));
+      `)
+      .replace('plumage(vDermis,',`
+        relief+=tissue*(.00057*(broad.b-.5)+.00031*s.g+.00047*ripple)+.00013*stria*ivory;
+        plumage(vDermis,`)
+      .replace('#include <opaque_fragment>',`
+        vec3 viewR=reflect(-normalize(vViewPosition),normal);
+        float upperSky=smoothstep(.29,.92,viewR.y+.16*viewR.z);
+        float windowLight=pow(max(0.,dot(viewR,vec3(-.6,.64,.48))),24.);
+        float catchlight=pow(max(0.,dot(viewR,vec3(.52,.48,.706))),136.);
+        float reflected=.057*upperSky+.41*windowLight+.86*catchlight;
+        float coatLight=reflected*(.444*ivory+wet)+.018*wet+.16*edge*wet;
+        vec3 amber=vec3(1.,.51,.128)*smoothstep(.034,.65,diffuseColor.r);
+        outgoingLight*=mix(vec3(1.),vec3(.746,.546,.553),innerMouth);
+        float oralShade=mix(.26,1.,smoothstep(3.43,4.72,vBind.z));
+        outgoingLight*=mix(1.,oralShade,tissue);
+        outgoingLight+=tissue*(1.-innerMouth)*vec3(.031,.004,.003);
+        float detail=1.-smoothstep(5.,11.,length(vViewPosition));
+        outgoingLight+=detail*(coatLight*vec3(.899,.865,.836)+
+          glass*(amber*.852+vec3(1.4*windowLight+2.7*catchlight))+
+          thread*vec3(.298,.337,.34)*(.077+edge+upperSky*.53));
+        #include <opaque_fragment>
+      `)
+  }
+  finishes.set(source,mat)
+  finishes.set(mat,mat)
+  return mat
 }

@@ -13,6 +13,7 @@ const voices = {
   para:   [161, 2.15, .16, [300, 610,  926, 1680], [.72, 1.05, 1.33, 1.35, 1.18, .99, .72] ],
   stego:  [ 83, 1.73, .81, [289, 617, 1550, 2600], [.73, 1.13, .72, .92, .74, .55, .44] ],
   raptor: [422,  .98, .51, [790, 1630, 2570, 4290],[.54, 1.24, 1.57, 1.24, .81, .92, .48] ],
+  hypsi:  [326, 1.09, .12, [495, 1150, 1880, 3490],[.66, 1.07, 1.21, 1.14, 1.08, .89, .78] ],
   rex:    [ 71, 2.65, .95, [202, 442, 827, 1660], [.56, 1.22, 1.37, 1.24, .92, .74, .41] ],
   brachio:[ 44, 3.28, .23, [129, 281, 415, 1050], [.72, .93, 1.23, 1.26, 1.11, .83, .67] ],
   spino:  [ 89, 2.31, .76, [244, 545, 1030, 2290], [.55, .96, 1.29, .83, 1.14, .82, .67] ]
@@ -24,6 +25,7 @@ const phrasing = {
   para:   [[0,.21,.56,.72,.92,1,.97,.98,.91,.72,.46,.17,0], [0,.38,.72,.86,.97,1,.93,.97,.89,.78,.5,.21,0]],
   stego:  [[0,.77,.94,.64,.41,.69,.97,.71,.39,.2,0], [0,1,.87,.62,.34,.81,.94,.56,.46,.27,0]],
   raptor: [[0,.68,1,.81,.73,.92,.72,.49,.25,0], [0,.92,1,.71,.68,.85,.58,.35,.19,0]],
+  hypsi:  [[0,.41,.81,1,.88,.79,.64,.36,.15,0], [0,.72,.97,.99,.87,.68,.53,.27,.12,0]],
   rex:    [[0,.24,.92,1,.99,.78,.71,.89,.85,.78,.81,.73,.67,.41,.52,.36,.19,.09,0],
            [0,.21,.95,1,.91,.74,.66,.92,.96,.91,.96,.72,.63,.36,.44,.28,.27,.12,0]],
   brachio:[[0,.32,.61,.89,.92,.97,.98,.94,.86,.74,.55,.42,.19,0], [0,.51,.73,.82,.98,1,.97,.91,.76,.72,.59,.53,.21,0]],
@@ -76,9 +78,9 @@ function vocal(ctx,kind,type){
   const pitch = base * (mild ? .77 : alarm ? 1.22 : loud ? 1 : 1.4)
   const fast = kind === 'raptor'
   const chestLevel = kind === 'rex' ? .14 : kind==='brachio' ? .086 : .073
-  const horn = kind === 'para' || kind === 'brachio'
+  const horn = kind === 'para' || kind === 'brachio' || kind === 'hypsi'
   const close = fast ? .127 : horn ? .082 : .033
-  const callSteps = alarm || (mild && (fast || kind === 'tri' || kind === 'stego')) ? 2 : 1
+  const callSteps = alarm || (mild && (fast || kind === 'tri' || kind === 'stego' || kind === 'hypsi')) ? 2 : 1
   const wobble = 4.3 + base*.009
   let p = 0, q = 0, glottis = 0, jitter = 0, breath = 0, filter = 0
   let open = 0, freq = 0, amp = 0, envelope = 0
@@ -182,6 +184,27 @@ function footfall(ctx,surface){
   return buf
 }
 
+// A dry snap followed by short, increasingly scattered hollow knocks.
+function crack(ctx){
+  const buf=ctx.createBuffer(1,Math.floor(rate*.425),rate)
+  const data=buf.getChannelData(0)
+  const times=[0,.006,.017,.031,.047,.072,.089,.129,.19,.228,.304]
+  for(let j=0;j<times.length;j++){
+    const start=Math.floor(rate*times[j])
+    const scale=1+noise()*.29, level=j===0?1:.64*Math.exp(-j*.148)
+    const low=new Resonator(392*scale,5.1)
+    const mid=new Resonator(1259*scale,13)
+    const high=new Resonator(2970*scale,17)
+    for(let i=0;i<2000;i++){
+      const thwack=noise()*Math.exp(-i/(j===0?138:62))*limit(i/6)
+      const x=low.sample(thwack)*3.1+mid.sample(thwack)*2+high.sample(thwack)*.83
+      data[start+i]+=level*(x+thwack*.134)
+    }
+  }
+  normalize(data,.89)
+  return buf
+}
+
 // Uneven twin-cylinder exhaust pulses at a reference speed of 3600 rpm.
 // Wrap the tails of the last pulses through frame zero for a seamless loop.
 function engine(ctx){
@@ -246,6 +269,7 @@ export function makeBank(ctx){
     noise:noiseBuf,
     reverb:reflections(ctx),
     engine(){return get('quad',()=>engine(ctx))},
+    crack(){return get('crack',()=>crack(ctx))},
     voice(kind,type){return get(kind+'-'+type,()=>vocal(ctx,kind,type))},
     foot(ground){return get(ground+(Math.random()*3|0),()=>footfall(ctx,ground))}
   }

@@ -1,12 +1,12 @@
 # Urspur
 
-Ein eigenständiges 3D-Jagdspiel im Nebeltal für Browser mit WebGL 2. Die Spielwelt, sieben animierte Dinosaurier, Vegetation, Wettereffekte, 3D-Modelle und Klänge entstehen lokal. Der 3D-Betrachter ist eine zweite, eigenständig ausführbare HTML-Datei.
+Ein eigenständiges 3D-Jagdspiel im Nebeltal für Browser mit WebGL 2. Die Spielwelt, acht animierte Dinosaurier, Vegetation, Wettereffekte, 3D-Modelle und Klänge entstehen lokal. Der 3D-Betrachter ist eine zweite, eigenständig ausführbare HTML-Datei.
 
 ## Spielen
 
 [Im Browser spielen](https://loggel.github.io/static-pages/urspur/) · [Dino-Galerie](https://loggel.github.io/static-pages/urspur/Urspur-Dinos.html) · [Größenvergleich](https://loggel.github.io/static-pages/urspur/Urspur-Dinos.html#vergleich)
 
-Die erste Fährte liegt vor dir am Bernsteinsee. Lies sie mit E. Nimm das Fernglas mit B, schau den Triceratops einen Moment lang an und markiere ihn mit E. Mit B setzt du das Glas ab. Halte die linke Maustaste für einen stärkeren Energiepuls und lass los. Überlebt das Tier oder verfehlst du es knapp, greift es an. Gehe nach der Jagd zum Tier und drücke E, um die Trophäe einzutragen.
+Die erste Fährte liegt vor dir am Bernsteinsee. Lies sie mit E. Nimm das Fernglas mit B, schau den Hypsilophodon einen Moment lang an und markiere ihn mit E. Mit B setzt du das Glas ab. Mit einem Linksklick schießt du einen Kristall ab. Überlebt das Tier oder verfehlst du es knapp, greift es an. Gehe nach der Jagd zum Tier und drücke E, um die Trophäe einzutragen.
 
 | Eingabe | Funktion |
 | --- | --- |
@@ -16,8 +16,11 @@ Die erste Fährte liegt vor dir am Bernsteinsee. Lies sie mit E. Nimm das Ferngl
 | B, Mausrad | Fernglas, Vergrößerung |
 | Q | Fährten der Umgebung aufleuchten lassen |
 | Rechte Maustaste oder Z | Anvisieren |
-| Linke Maustaste oder F | Puls laden und beim Loslassen abgeben |
-| R | Energie auffüllen |
+| Linke Maustaste oder F | Schießen |
+| R | Kristalle nachladen |
+| U, T | Werkstatt, Trophäenraum |
+| X | Quad rufen, aufsteigen oder absteigen |
+| Leertaste | Zeitlupe überspringen, auf dem Quad bremsen |
 | M | Reservatskarte. Klick auf einen Lagernamen für die Schnellreise |
 | J | Feldbuch, Aufträge, Trophäen, seltene Begegnungen |
 | P, V | Foto speichern, Anzeigen ein- oder ausblenden |
@@ -27,7 +30,11 @@ Bei gesperrtem Mauszeiger löst Esc die Sperre. Unterstützt der Browser die Spe
 
 Im Modus Jagd kannst du Dinos erlegen. In Stasis hast du 90 Sekunden für eine Probe, danach wacht der Dino auf. Die sechs Bären aus der Bildvorlage tauchen nur gelegentlich auf. Ihre Comic-Raketen lösen einen kurzen Sternenwirbel aus. Nach sechs Sichtungen lässt sich die Bande im Feldbuch rufen.
 
-Der Browser speichert Trophäen, Punkte, Aufträge, Sichtungen, Einstellungen und das letzte Lager lokal. Die Positionen einzelner Tiere werden beim Neustart neu berechnet. Offline-Datei und Website haben getrennte Spielstände.
+Die erste Marke reicht für das Upgrade auf Stufe 2. Die weiteren Upgrades kosten 4, 8 und 12 Marken. Die Trophäen bleiben erhalten. Am Roten Grat lebt ein T. rex. Er lässt sich erst auf Stufe 5 erlegen. Du kannst Zeitlupe und Schreckmoment in den Einstellungen abschalten.
+
+Für eine Trophäe hast du vier Minuten Spielzeit. Nach dem Einsammeln oder Verfallen besiedeln neue Tiere die Reviere. Das dauert bei Hypsilophodon 30 bis 55 Sekunden, beim T. rex 110 bis 145 Sekunden und bei den übrigen Arten 50 bis 85 Sekunden. Die Uhr läuft nur im Spiel.
+
+Der Browser speichert Trophäen, Punkte, Upgrades, Aufträge, Sichtungen, Einstellungen, Herden, Quad und Position lokal. Offline-Datei und Website haben getrennte Spielstände.
 
 ## Galerie
 

@@ -79,7 +79,7 @@ export class Explorer{
     this.space=space;this.flora=flora;this.fx=fx;this.reset()
   }
   reset(){
-    Object.assign(this,{x:0,z:0,y:height(0,0),yaw:.115,pitch:-.061,vy:0,dx:0,dz:0,speed:0,bob:0,
+    Object.assign(this,{x:0,z:0,y:height(0,0),yaw:.187,pitch:-.129,vy:0,dx:0,dz:0,speed:0,bob:0,
       crouch:false,low:false,sprint:false,water:false,swim:false,grounded:true,exhausted:false,
       stamina:100,hp:100,noise:0,cover:0,energy:1,damageFlash:0,blink:0,timeSinceDamage:100,
       shake:0,lean:0,eye:1.715,swayF:0,aim:0,binocular:false,optic:0,zoom:3,reticle:0,tower:null,
@@ -188,7 +188,7 @@ export class Explorer{
     cam.rotation.set(this.pitch+rise*Math.sin(t*33.2)+sway*(.0028*Math.sin(t*1.718)+.0045*this.bob*Math.sin(this.footfall)),
       -this.yaw+rise*.55*Math.sin(t*52.7)+sway*.0025*Math.sin(t*1.618),this.lean*sway+rise*.84*Math.cos(t*33.5),'YXZ')
     const gameFov=settings.fov*(cam.aspect<1?1.15:1)
-    const fov=mix(mix(gameFov+(this.sprint?3:0)*motion,gameFov*.524,this.aim),gameFov/this.zoom,this.optic)
+    const fov=mix(mix(gameFov+(this.sprint?3:0)*motion,gameFov/(this.zoomSight||2),this.aim),gameFov/this.zoom,this.optic)
     if(Math.abs(cam.fov-fov)>.002){cam.fov=fov;cam.updateProjectionMatrix()}
     cam.updateMatrixWorld()
   }

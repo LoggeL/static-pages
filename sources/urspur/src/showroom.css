@@ -1,0 +1,80 @@
+.showroom{--gap:clamp(23px,3vw,67px);--edgeY:clamp(18px,3.5vh,58px);--panel:clamp(302px,26vw,427px);--header:clamp(94px,13.3vh,157px);--footer:clamp(89px,14.4vh,178px);position:absolute;inset:0;background:linear-gradient(180deg,#071718bf,transparent 24%,transparent 68%,#071516db),linear-gradient(270deg,#051116a6,transparent 38%);color:var(--light);overflow:hidden}
+.showHeader{position:absolute;top:var(--edgeY);left:var(--gap);right:var(--gap);display:flex;align-items:center;gap:14px}
+.showHeader h1,.plaque h2{font:800 clamp(35px,3.55vw,72px)/1 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin-top:3px}
+.showHeader h1{text-shadow:0 2px 9px #0e0e0a80}
+.showHeader .mini{min-height:42px}
+.showHeader .currency{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--gold);padding:10px 12px}
+.plaque{position:absolute;top:calc((100% + var(--header) - var(--footer))*.5);transform:translateY(-50%);right:var(--gap);width:var(--panel);max-height:calc(100% - var(--header) - var(--footer));background:linear-gradient(135deg,#162925e6,#0b191ae8 95%);border:1px solid #d5ca9538;border-top:2px solid #d3a75c;backdrop-filter:blur(16px);box-shadow:0 13px 39px #09101355;padding:clamp(17px,2.4vh,37px) clamp(18px,1.76vw,38px);overflow:auto;border-radius:4px;scrollbar-color:#918460 transparent;scrollbar-width:thin;touch-action:pan-y}
+.plaque h2{font-size:clamp(29px,2.78vw,52px);margin-top:7px;word-break:normal;overflow-wrap:anywhere}
+.plaque h3{margin:clamp(14px,2.3vh,27px) 0 9px;text-transform:uppercase;font:700 14px var(--display);letter-spacing:.13em;color:var(--muted)}
+.plaque p{font-size:16px;line-height:1.43;color:#c3d0c9;margin-top:14px}
+.plaque .primary{margin-top:clamp(15px,2.16vh,30px);width:100%;font-size:clamp(17px,1.31vw,23px);padding:12px 16px;min-height:44px}
+.plaque .primary:disabled{background:#c9d8c719;color:#b8cdbf;opacity:1}
+.showFooter{display:flex;position:absolute;bottom:var(--edgeY);left:var(--gap);right:var(--gap);gap:clamp(9px,1.2vw,25px);align-items:center;justify-content:center}
+.showFooter>.square{flex-shrink:0}
+.showSlides{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;max-width:100%}
+.showSlides button,.trophyPick,.showPoses button{background:#0e1e1fe3;border:1px solid #ecf7f334;border-radius:4px;color:#dfe4db}
+.showSlides .on,.showSlides button:hover,.showPoses button:is(.on,:hover){border-color:var(--gold);color:var(--gold);background:#352e20e8}
+.trophyPick,.rankPick{height:clamp(53px,8.5vh,108px);width:clamp(91px,9vw,199px);position:relative;overflow:hidden;flex-shrink:0}
+.trophyPick img{width:85%;height:86%;object-fit:contain}
+.trophyPick span{position:absolute;bottom:5px;left:8px;color:#fff4d8;font:600 13px/1 var(--display);text-shadow:1px 2px 3px #000}
+.missing{opacity:.42;filter:grayscale(1);display:grid;place-items:center}
+.rankPick{width:clamp(130px,15.2vw,261px);padding:0 1.24vw;gap:clamp(7px,.9vw,16px);justify-content:flex-start;line-height:1.17}
+.rankPick>span{font:700 clamp(20px,2vw,40px) var(--display);color:var(--metal)}
+.rankPick>div{text-align:left}
+.rankPick b{display:block;font:700 clamp(16px,1.35vw,25px)/1.1 var(--display)}
+.rankPick small{font:500 clamp(12px,.96vw,16px)/1.28 var(--font);letter-spacing:0;text-transform:none;color:#bccdc7}
+.rankPick svg{margin-left:auto}
+.hallScore{margin-top:8px;display:flex;gap:10px;align-items:center;font-weight:600}
+.hallScore .stars{letter-spacing:.11em}
+.hallStats{margin-top:clamp(10px,1.8vh,19px)}
+.hallStats .detail{padding:clamp(7px,1.07vh,15px) 0}
+.hallStats .detail:last-child{border-bottom:1px solid var(--edge)}
+.hallViewport{cursor:grab;position:absolute;inset:var(--header) calc(var(--gap) + var(--panel)) var(--footer) 0;touch-action:none}
+.hallViewport:active{cursor:grabbing}
+.showTools{display:flex;gap:6px;position:absolute;left:var(--gap);bottom:calc(var(--footer) + 2px)}
+.showTools button{background:#122323ae}
+.showPoses{display:flex;gap:6px}
+.showPoses button{flex:1;padding:9px 5px;font:600 14px var(--font);background:#1b2b29}
+.shopAnimals button{display:flex;justify-content:flex-start;align-items:center;gap:9px;font-size:15px;width:100%;padding:5px 9px;background:#ffffff09;border-radius:3px;margin-top:6px}
+.shopAnimals button:hover{background:#ffbf4719}
+.shopAnimals img{height:clamp(32px,5vh,57px);width:23%;object-fit:contain}
+.shopAnimals svg{margin-left:auto;color:var(--gold)}
+.shopBottom p{font-size:14px}
+.unlockedNow .plaque{animation:lit .64s ease-out}
+@keyframes lit{from{box-shadow:inset 0 0 65px #ffae4166,0 0 55px #ffbf4799}to{box-shadow:0 13px 39px #09101355}}
+@media(max-height:765px),(max-width:1020px){
+  .showroom{--gap:19px;--edgeY:16px;--header:89px;--footer:86px;--panel:clamp(268px,28vw,326px)}
+  .showHeader h1{font-size:36px}.plaque{padding:16px 19px}
+  .plaque h2{font-size:29px;margin-top:5px}.plaque h3{font-size:13px;margin:12px 0 7px}
+  .plaque p,.shopAnimals button,.showPoses button{font-size:14px}.plaque .primary{margin-top:13px;padding:10px 12px;min-height:40px}
+  .hallStats .detail{font-size:14px;padding:6px 0}.hallStats{margin-top:9px}
+  .trophyPick,.rankPick{height:55px}.showSlides{gap:6px}.shopBottom p{font-size:13px;margin-top:9px}
+  .showTools .square{width:34px;height:34px}.rankPick svg{display:none}
+}
+@media(max-width:745px) and (orientation:portrait){
+  .showroom{--header:77px;--footer:78px;--edgeY:13px;--gap:12px;--panel:calc(100% - 24px);--details:min(40%,325px)}
+  .showHeader{gap:6px}.showHeader .kicker{font-size:11px;letter-spacing:.063em}.showHeader h1{font-size:28px}
+  .showHeader .currency{font-size:14px;padding:0 6px;gap:5px}
+  .showHeader .mini span{display:none}.showHeader .mini,.showHeader .square{width:31px;height:34px;min-height:34px;padding:0}
+  .plaque{transform:none;top:auto;bottom:var(--footer);height:var(--details);padding:13px}
+  .plaque .kicker{font-size:11px}.plaque h2{font-size:24px;margin-top:3px}
+  .plaque p{font-size:13px}.plaque .primary{font-size:16px;margin-top:11px;padding:8px;min-height:36px}
+  .plaque .hallStats{display:grid;grid-template-columns:repeat(2,1fr);gap:0 13px}
+  .plaque .detail{font-size:12px;padding:5px 0}.plaque .detail b{font-size:12px}.plaque h3{display:none}
+  .hallScore{position:absolute;top:15px;right:13px;font-size:11px;margin:0}
+  .showPoses,.shopAnimals{margin-top:8px}.showPoses button{padding:6px}
+  .shopAnimals{display:flex;gap:4px}.shopAnimals button{display:flex;font-size:12px;gap:4px;padding:4px 5px}.shopAnimals img{height:30px}
+  .showTools{bottom:calc(var(--footer) + var(--details) + 8px)}.showTools button{width:29px;height:29px}
+  .hallViewport{inset:var(--header) 0 calc(var(--footer) + var(--details)) 0}
+  .showSlides{gap:4px}.showFooter{gap:5px}.showFooter>.square{width:31px;height:40px}
+  .trophyPick{width:74px}.rankPick{width:122px;padding:0 10px}.rankPick>span{font-size:19px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .showroom{--header:64px;--footer:61px;--gap:14px;--edgeY:8px;--panel:clamp(228px,35vw,328px)}
+ .showHeader h1{font-size:24px}.showHeader .kicker{font-size:10px}.showHeader .mini,.showHeader .square{height:34px;min-height:34px}
+ .plaque{padding:10px 14px}.plaque h2{font-size:23px}
+ .rankPick,.trophyPick{height:43px}.showTools .square{width:30px;height:30px}
+ .showFooter>.square{width:30px;height:38px}.rankPick{width:120px}.rankPick b{font-size:14px}
+ .plaque .primary{font-size:15px;padding:8px 11px;min-height:35px}
+}
