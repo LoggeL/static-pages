@@ -213,10 +213,18 @@ export class BoxingRing {
     this.update(0);
   }
 
+  private get turn(): number {
+    return THREE.MathUtils.smoothstep(this.intro, 0, 1);
+  }
+
+  private greetingX(): number {
+    return this.active && this.options.camera.aspect <= 1 ? 0.06 : 0.46;
+  }
+
   private idle(): void {
     this.player.root.visible = this.shadowLeft.visible = false;
-    this.jonny.root.position.x = this.shadowRight.position.x = this.active && this.options.camera.aspect <= 1 ? 0.06 : 0.46;
-    this.jonny.root.rotation.y = -0.24;
+    this.jonny.root.position.x = this.shadowRight.position.x = this.greetingX();
+    this.jonny.root.rotation.y = this.active ? -0.51 : -0.24;
     this.greeting.wave = THREE.MathUtils.smoothstep(Math.sin((this.age + 0.3) * 1.1), 0.05, 0.7);
     this.jonny.pose(this.age, this.greeting);
   }
@@ -233,13 +241,16 @@ export class BoxingRing {
   private frame(): void {
     const { camera } = this.options;
     const portrait = camera.aspect <= 1;
-    const t = this.intro;
-    const x = t * (portrait ? 0.04 : -0.51);
-    const y = 1.13 - t * (portrait ? 0.77 : 0.06);
-    const distance = 4.12 - 0.65 * t;
-    const halfHeight = Math.max(1.61 - 0.29 * t, (1.29 - (portrait ? 0.47 * t : 0)) / camera.aspect,
-      portrait ? 1.65 + 0.58 * t : 0);
-    camera.position.set(x, 1.58 - 0.25 * t, distance);
+    // Frame the greeting closer, reserving the left or bottom for the invitation.
+    // Pull back to fit both fighters before the timer starts.
+    const t = this.turn;
+    const x = t * (portrait ? 0 : .46 - THREE.MathUtils.clamp(.72 * camera.aspect - .59, .33, .79));
+    const y = THREE.MathUtils.lerp(1.13, portrait ? .915 : 1.4, t);
+    const distance = THREE.MathUtils.lerp(4.12, portrait ? 3.05 : 2.52, t);
+    const ringHeight = Math.max(1.61, 1.29 / camera.aspect);
+    const greetingHeight = portrait ? Math.max(1.57, .715 / camera.aspect) : Math.max(.872, 1.12 / camera.aspect);
+    const halfHeight = THREE.MathUtils.lerp(ringHeight, greetingHeight, t);
+    camera.position.set(x, 1.58 - 0.2 * t, distance);
     this.target.set(x, y, 0);
     this.root.localToWorld(camera.position);
     this.root.localToWorld(this.target);
@@ -259,13 +270,15 @@ export class BoxingRing {
     else {
       this.feedbackTime -= dt;
       m.step(dt);
-      this.intro = Math.max(0, this.intro - dt * 1.8);
+      this.intro = Math.max(0, this.intro - dt * 1.38);
+      const turn = this.turn;
       this.player.root.visible = this.shadowLeft.visible = true;
-      this.jonny.root.rotation.y = -Math.PI / 2;
+      this.jonny.root.rotation.y = THREE.MathUtils.lerp(-Math.PI / 2, -.51, turn);
       const offset = (p: BoxerPose) => 0.68 - p.jab * 0.12 - p.cross * 0.15 + p.hit * 0.06;
       this.player.root.position.x = this.shadowLeft.position.x = -offset(m.player.pose);
-      this.jonny.root.position.x = this.shadowRight.position.x = offset(m.jonny.pose);
+      this.jonny.root.position.x = this.shadowRight.position.x = THREE.MathUtils.lerp(offset(m.jonny.pose), this.greetingX(), turn);
       this.player.pose(this.age, m.player.pose);
+      m.jonny.pose.wave = this.greeting.wave * turn;
       this.jonny.pose(this.age, m.jonny.pose);
       this.hud(m);
     }

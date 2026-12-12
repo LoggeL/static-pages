@@ -1,13 +1,14 @@
 # Kindenheim 3D
 
 Build in this directory with Node.js, npm and Python 3 with Pillow and WebP support.
-The polygon and boxing tests use Node 24 to import TypeScript directly.
+The geometry and boxing tests use Node 24 to import TypeScript directly.
 
 ```sh
 npm ci
 npm run build
 node scripts/test_polygon_grid.mjs
 node scripts/test_boxing.mjs
+node scripts/test_boxers.mjs
 python3 scripts/check_web_build.py
 npm run preview
 ```
