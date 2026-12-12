@@ -545,3 +545,8 @@ body{background:#0d1d1b}
   .touch #ident{top:27%}
 }
 .touch .mainFrame{overflow:hidden}
+
+@media(max-width:365px){
+  .journal .tabrow{gap:3px}
+  .journal .tabrow button{padding:9px 5px;font-size:13px}
+}

@@ -46,7 +46,8 @@ export class Controls{
       if(type==='aim'||type==='run'){this[type]=!this[type];target.classList.toggle('on',this[type])}
       else if(type==='fire')this.press()
       else if(type==='move')touchMove(e)
-      else if(type!=='look'&&type!=='KeyE')action(type)
+      // A second finger (for example while moving) does not generate a click.
+      else if(type!=='look'&&(type!=='KeyE'||!e.isPrimary))action(type)
     }
     const touchEnd=(e,cancel=false)=>{
       const item=touches.get(e.pointerId)

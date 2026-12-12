@@ -511,6 +511,9 @@ export function createMap(canvas,{onWaypoint,onCamp}={}){
     canvas.addEventListener(type,fn,opt)
     cleanup.push(()=>canvas.removeEventListener(type,fn,opt))
   }
+  // Selecting a tent may scroll its controls under the finger. Suppress
+  // the synthetic click that would otherwise use the new layout.
+  handle('touchstart',e=>e.preventDefault(),{passive:false})
   handle('pointerdown',e=>{
     if(!n||e.button!==0)return
     e.preventDefault()
