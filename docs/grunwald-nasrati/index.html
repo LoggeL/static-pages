@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090c12">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Grunwald vs. Nasrati | Blaue Ecke</title>
+<meta name="description" content="Alex holt den Titel im K-1 bis 85 kg. Fünf Runden aus seiner Ecke, mit 30 Szenen aus zwei Perspektiven, Standbildern und Trainingsplan.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Grunwald vs. Nasrati · Die Kampfanalyse">
+<meta property="og:description" content="Alex holt den Titel. 30 Szenen, zwei Kameras und der Blick aus der blauen Ecke.">
+<meta property="og:image" content="https://loggel.github.io/static-pages/grunwald-nasrati/media/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://loggel.github.io/static-pages/grunwald-nasrati/">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="preload" href="fonts/barlow.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="fight.js"></script><script defer src="app.js"></script>
+</head>
+<body id="oben">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#oben" aria-label="Blaue Ecke, zum Anfang"><img src="mark.svg" alt="" width="34" height="34"><b>BLAUE ECKE</b></a>
+    <nav id="nav" aria-label="Kapitel">
+      <a href="#runden">Runden</a><a href="#vergleich">Vergleich</a><a href="#bewertung">Bewertung</a><a href="#ring">Ringkarte</a><a href="#training">Training</a>
+    </nav>
+    <button class="share quiet" id="share" aria-label="Analyse teilen"><i data-icon="share"></i><span>Teilen</span></button>
+    <button id="menu" class="quiet" aria-expanded="false" aria-controls="nav" aria-label="Kapitelmenü"><i data-icon="menu"></i></button>
+  </div>
+</header>
+<main>
+<section class="hero" aria-labelledby="heading">
+  <div class="back"><img src="media/cover.jpg" fetchpriority="high" alt="Alexander Grunwald mit blauen Handschuhen und Omed Nasrati mit roten Handschuhen vor dem ersten Gong"></div>
+  <div class="wrap heroInner">
+    <div class="headline">
+      <div class="eyebrow heroTag"><span class="slash"></span>Kampfanalyse <em></em> K-1 <em></em> bis 85 kg</div>
+      <h1 id="heading"><span><span class="sr">Alexander </span>Grunwald</span><span><b>vs</b> <span class="sr">Omed </span>Nasrati</span></h1>
+      <div class="herodesc">Internationale Deutsche Meisterschaft</div>
+      <div class="keys"><a class="btn primary" href="#runden"><i data-icon="play"></i>Zur Videoanalyse</a><a class="btn simple" href="#bewertung">Trainerurteil<i data-icon="down"></i></a></div>
+    </div>
+    <button class="result" data-decision aria-label="3 zu 0 für Grunwald. Urteilsverkündung mit Ton ansehen, 20 Sekunden">
+      <span class="resultNum">3<span>:</span>0</span>
+      <span class="resultText"><strong>Sieg für Grunwald</strong><small>Urteil ansehen · 0:20</small></span>
+      <span class="playRing"><i data-icon="play"></i></span>
+    </button>
+  </div>
+</section>
+<section class="intro">
+  <div class="wrap statement">
+    <div class="label"><span class="slash"></span> Aus deiner Ecke</div>
+    <div><h2>Alex, der zweite Schritt entscheidet.</h2>
+      <p>Mit dem vorderen Bein hältst du Omed auf Abstand. Wenn er trotzdem durchkommt, gehst du oft zweimal gerade zurück. Dann stehst du am Seil. Bei <a href="#szene-12">09:09</a> zeigst du die Lösung schon selbst. Du setzt den Fuß zur Mitte, drehst dich zu ihm und plötzlich hat er die Seile im Rücken.</p></div>
+  </div>
+</section>
+<section id="runden" class="block wrap">
+  <div class="sectionTop"><div><div class="label"><b>01</b> Videoanalyse</div><h2>Runde für Runde</h2></div><div class="meta"><span class="blue dot"></span>Alex Grunwald<span class="red dot"></span>Omed Nasrati</div></div>
+  <div id="roundTabs" class="roundTabs" role="group" aria-label="Runde wählen"></div>
+  <div class="roundIntro" id="roundIntro"></div>
+  <div class="studio" id="studio">
+    <div class="leftPlayer">
+      <div id="player" class="player">
+        <div class="angles">
+          <div class="segments" role="group" aria-label="Perspektive"><button data-angle="a" aria-pressed="true">Hauptkamera</button><button data-angle="b" aria-pressed="false">Tribüne</button></div>
+          <button id="zoom" class="plain" aria-pressed="false" aria-label="Auf die Markierung zoomen" title="Bild vergrößern"><i data-icon="zoom"></i><span>Zoom</span></button>
+        </div>
+        <div class="screen" id="screen">
+          <div id="viewPort">
+            <video id="film" playsinline muted preload="none" aria-label="Gewählte Kampfszene ohne Ton"></video>
+            <img id="freeze" alt="Standbild zur Beobachtung">
+            <div class="marker" id="marker"></div>
+          </div>
+          <button id="toggleScreen" class="screenButton" aria-label="Szene abspielen oder pausieren"><span class="circle"><i data-icon="play"></i></span></button>
+          <span id="videoError" hidden>Video konnte nicht geladen werden. Bitte erneut starten.</span>
+        </div>
+        <div class="transport">
+          <div class="line"><input type="range" min="0" max="7.58" value="3.6" step=".02" aria-label="Position im Ausschnitt" id="seek"><span class="keymark"></span></div>
+          <div class="controlrow">
+            <button id="start" class="ctrl" aria-label="Szene abspielen" title="Abspielen"><i data-icon="play"></i></button>
+            <button data-step="-1" class="ctrl" aria-label="Ein Bild zurück" title="Ein Bild zurück"><i data-icon="prev"></i></button>
+            <button data-step="1" class="ctrl" aria-label="Ein Bild vor" title="Ein Bild vor"><i data-icon="next"></i></button>
+            <span class="timer" id="pos"></span>
+            <button id="speed" class="ctrl speed" title="Wiedergabetempo ändern" aria-label="Wiedergabetempo ändern">1×</button>
+            <button id="repeat" class="ctrl" aria-pressed="false" aria-label="In Schleife abspielen" title="Schleife"><i data-icon="repeat"></i></button>
+            <button id="expand" class="ctrl" aria-label="Vollbild umschalten" title="Vollbild"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <button id="target" class="focusLabel" title="Zum markierten Standbild der Hauptkamera"><i data-icon="target"></i><span id="detail"></span><b>Standbild</b></button>
+      </div>
+    </div>
+    <div id="sceneCopy" class="copy" aria-live="polite"></div>
+  </div>
+  <div class="sceneNav"><strong id="sceneCount"></strong><button class="plain" id="shareScene"><i data-icon="link"></i> Szenenlink</button></div>
+  <div id="scenes" class="strip" role="group" aria-label="Szenen dieser Runde"></div>
+  <div class="corner"><i data-icon="quote"></i><div><div class="label" id="cornerLabel"></div><p id="cornerCopy"></p></div></div>
+</section>
+<section id="vergleich" class="contrast"><div class="block wrap">
+  <div class="sectionTop"><div><div class="label"><b>02</b> Direktvergleich</div><h2>Was macht den Unterschied?</h2></div></div>
+  <div id="pairTabs" role="group" class="pickers" aria-label="Vergleich wählen"></div>
+  <div id="split" class="split"></div>
+  <div class="compareControls">
+    <button class="btn primary" id="both"><i data-icon="play"></i>Beide abspielen</button>
+    <input id="pairSeek" aria-label="Beide Clips gemeinsam spulen" type="range" min="0" max="7.55" step="0.02" value="3.6">
+    <button class="ctrl speed" id="pairSpeed" aria-label="Vergleichstempo ändern">0,5×</button>
+  </div>
+  <div class="pairText" id="pairText"></div>
+</div></section>
+<section id="bewertung" class="block wrap">
+  <div class="sectionTop"><div><div class="label"><b>03</b> Trainerurteil</div><h2>Dein Leistungsprofil</h2></div></div>
+  <div class="gradeArea">
+    <div><p class="lead">In den ersten drei Runden wählst du den Abstand für deine Kicks gut. In Runde vier kommst du beim Nachsetzen zu nah heran. In der fünften lässt du dich zu oft an die Seile drängen.</p>
+    <div id="scores"></div><p class="muted small">Trainereinschätzung auf einer Skala von 1 bis 5. Wähle eine Zahl aus.</p></div>
+    <article id="gradeCopy" aria-live="polite"></article>
+  </div>
+  <details class="scale"><summary>Wie entstehen diese Noten?</summary>
+  <p>Wir bewerten pro Runde, wie gut du die passende Reichweite wählst, dich während und nach der Aktion schützt, stabil stehst und den Raum bestimmst. Ein höherer Wert bedeutet, dass es dir in diesem Durchgang zuverlässiger gelingt.</p>
+  <ol><li>Mehrfach deutlich problematisch</li><li>Oft anfällig</li><li>Wechselhaft</li><li>Überwiegend überzeugend</li><li>Durchgehend besonders stark</li></ol>
+  <p>Die offizielle Ansage nennt 3:0 Punktrichterstimmen für Alex. Wie die Punktrichter einzelne Runden gewertet haben, geht daraus nicht hervor.</p></details>
+</section>
+<section id="ring" class="contrast"><div class="block wrap">
+  <div class="sectionTop"><div><div class="label"><b>04</b> Ringkarte</div><h2>Wer steht in der Mitte?</h2></div>
+    <div id="mapTabs" class="pickers" role="group" aria-label="Zeitraum der Ringkarte"></div></div>
+  <div class="mapArea">
+    <div><div class="mat" id="mat"><canvas id="canvas" width="900" height="900" role="img" aria-label="Standpositionen von Alex und Omed im Ring"></canvas><div class="redPost"></div><div class="bluePost"></div></div>
+    <div class="legend"><span><span class="dot blue"></span>Alex</span><span><span class="dot red square"></span>Omed</span><span><span class="dashed"></span>Mitte</span></div></div>
+    <div class="mapStory"><div id="mapStats" aria-live="polite"></div><div class="sample"><div class="photo"><img alt="Kontrollbild für den gewählten Zeitpunkt" id="pinImg" loading="lazy"></div>
+    <div class="sampleNav"><button data-move="-1" aria-label="Vorige Stichprobe"><i data-icon="left"></i></button><button id="showAll">Alle Punkte</button><span id="pinLabel"></span><button data-move="1" aria-label="Nächste Stichprobe"><i data-icon="right"></i></button></div>
+    <input type="range" id="pinSeek" aria-label="Zur nächsten Standposition" min="0" value="0" step="1"></div></div>
+  </div>
+  <details class="scale"><summary>So liest du die Ringkarte</summary><p id="mapMethod"></p><p>Die gestrichelte Fläche ist das mittlere Viertel des Rings. Für Alex zählt der Stand zwischen seinen Füßen, für Omed ebenso. Beide können gleichzeitig in der Mitte sein. Die Punkte sind Momentaufnahmen. Daraus lässt sich weder die genaue Zeit im Zentrum noch die Zahl der erzielten Treffer ablesen.</p></details>
+</div></section>
+<section class="wrap block" id="training">
+  <div class="sectionTop"><div><div class="label"><b>05</b> Nächste Einheit</div><h2>Was wir jetzt trainieren</h2></div><span class="small soft">3 Runden à 3 Minuten</span></div>
+  <div class="practice">
+    <div class="drills" id="drills"></div>
+    <div class="clock"><div class="label" id="drillName"></div><div class="clockFace" role="timer" id="countdown">03:00</div><div class="progress"><div id="elapsed"></div></div>
+      <div class="clockKeys"><button id="clockStart" class="btn primary">Timer starten</button><button id="reset" class="quiet" aria-label="Timer zurücksetzen"><i data-icon="reset"></i></button></div>
+      <div id="goal"></div>
+    </div>
+  </div>
+</section>
+<section class="end"><div class="wrap champ"><div><div class="label"><span class="slash"></span> Das Urteil</div><h2>Alle drei Stimmen für Alex.</h2><p>Nach fünf Runden erklärt der Ringsprecher Alexander Grunwald zum neuen internationalen deutschen Meister im K-1 bis 85 kg.</p><button class="btn primary" data-decision><i data-icon="play"></i>Urteil mit Ton · 0:20</button></div><img loading="lazy" src="media/decision.jpg" alt="Der Ringrichter hebt Alex’ Hand bei der Urteilsverkündung"></div></section>
+</main>
+<footer><div class="wrap"><details class="scale"><summary>Quellen und Grenzen der Auswertung</summary>
+<p>Grundlage sind die 33:11 Minuten lange Aufnahme „Fight 17“ und je ein Tribünenvideo pro Runde. Alle Zeitmarken beziehen sich auf die Hauptaufnahme einschließlich Einmarsch und Unterbrechungen. Die Kameras wurden anhand der Bewegungen im Ring abgeglichen. In der zweiten Perspektive können einzelne Bilder abweichen. Die Zeitmarken für den Gong sind gerundet. Runde drei enthält eine längere Unterbrechung.</p>
+<p>Die 30 kurzen Ausschnitte laufen ohne Ton. Der gelbe Kreis im Standbild markiert das Detail, über das wir sprechen. Das Urteil ist im Originalton zu hören. Die Auswahl der Szenen und die Noten sind eine KI-gestützte Videoanalyse aus Alex’ Perspektive. Das tatsächliche Trainerteam und die Punktrichter haben diese Einschätzungen nicht abgegeben.</p>
+<p>Wenn Seile, Arme oder der Ringrichter die Sicht verdecken, bleibt offen, was genau getroffen hat. Gerade die beiden Stürze in Runde vier lassen sich so nicht als gewertete Niederschläge einordnen.</p></details>
+<div class="under"><a class="brand" href="#oben"><img src="mark.svg" alt="" width="27" height="27">Blaue Ecke</a><a class="plain" href="#oben">Nach oben <i data-icon="up"></i></a></div></div></footer>
+<dialog id="verdict" aria-labelledby="vtitle"><div class="dialogBar"><h3 id="vtitle">Urteilsverkündung</h3><button class="ctrl" id="close" aria-label="Schließen"><i data-icon="close"></i></button></div><video controls id="judgement" playsinline preload="none" poster="media/decision.jpg" aria-label="Das einstimmige Urteil und die Verkündung des Titels" src="media/decision.mp4"><track kind="captions" srclang="de" label="Deutsch" src="decision.vtt" default></video><p>3:0 Punktrichterstimmen für Alexander Grunwald · Original ab 30:02</p></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Bitte aktiviere JavaScript für die interaktiven Videos und die Auswertung.</noscript>
+</body></html>
