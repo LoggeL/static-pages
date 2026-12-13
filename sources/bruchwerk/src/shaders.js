@@ -43,6 +43,7 @@ flat out float state;
 flat out int mat;
 flat out float id;
 uniform highp sampler2D canalGrid;
+uniform bool hasCanal;
 float tide(ivec2 p){
   return texelFetch(canalGrid,clamp(p,ivec2(0),textureSize(canalGrid,0)-1),0).r;
 }
@@ -53,7 +54,10 @@ void main(){
   albedo=tint*2.;
   uv=texcoord;
   mat=int(info.y);
-  if(mat==24){
+  // Valley streams use the same material but have ordinary UVs, no
+  // simulation grid. Never use them as indices into the pose texture.
+  if(mat==24&&!hasCanal)uv=vec2(0.);
+  if(mat==24&&hasCanal){
     ivec2 at=ivec2(texcoord);
     vec2 wave=texelFetch(canalGrid,at,0).rg;
     float dx=tide(at-ivec2(1,0))-tide(at+ivec2(1,0));
@@ -198,7 +202,23 @@ void main(){
   if(dot(n,view)<0.)n=-n;
   vec3 geo=n;
   vec3 c=albedo;
-  float rough=.82,metal=0.,ambient=1.,shine=0.;
+  float rough=.82,metal=0.,shine=0.;
+  // Keep the entire cutout path together. In WebKit, allowing discarded
+  // atlas texels to fall through the general PBR path can leave black quads.
+  if(mat==13||mat==14){
+    vec4 stamp=texture(atlas,uv);
+    if(stamp.a<.32)discard;
+    vec3 surface=albedo*stamp.rgb;
+    bool foliage=mat==14;
+    vec3 normal=foliage?normalize(n+vec3(0.,1.4,0.)):n;
+    float cosine=max(0.,dot(normal,sun));
+    float diffuse=foliage?.14+cosine*.78:cosine;
+    float lit=shade(geo,cosine);
+    vec3 hemi=mix(vec3(.168,.141,.129),vec3(.39,.585,.818),normal.y*.5+.5);
+    vec3 radiance=pow(max(surface,vec3(0.)),vec3(2.2))*(hemi*(.63-.1*daylight)+sunTint*diffuse*lit);
+    outColor=vec4(air(film(radiance),-view,dist),1.);
+    return;
+  }
   bool facade=mat==20||mat==21||mat==22;
   bool glass=mat==10;
   vec2 pane=vec2(0.);
@@ -318,12 +338,6 @@ void main(){
     float stripe=step(.49,fract(uv.x*5.-uv.y*.75));
     c=mix(c,vec3(.096,.109,.115),stripe);
     c*=.73+dirt(uv)*.58;
-  }else if(mat==13||mat==14){
-    vec4 stamp=texture(atlas,uv);
-    if(stamp.a<.32)discard;
-    c*=stamp.rgb;
-    if(mat==14){n=normalize(n+vec3(0.,1.4,0.));ambient=1.07;}
-    else c*=.81+.42*dirt(uv*8.);
   }else if(mat==16){
     float noise=dirt(world.xz*.19);
     if(noise<.22)discard;
@@ -360,7 +374,7 @@ void main(){
   vec3 hemi=mix(vec3(.168,.141,.129),vec3(.39,.585,.818),n.y*.5+.5);
   hemi*=.63-.1*daylight;
   vec3 radiance=(base*(1.-metal*.65)+D*G*F*1.37)*sunTint*ndl*sunVis;
-  radiance+=base*hemi*ambient*occlusion;
+  radiance+=base*hemi*occlusion;
   float fres=pow(max(0.,1.-nv),4.);
   vec3 refl=reflect(-view,n);
   if(glass){

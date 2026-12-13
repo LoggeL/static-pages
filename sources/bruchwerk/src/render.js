@@ -328,6 +328,7 @@ export class Renderer {
   }
   uploadCanal(m){
     const c=this.canal,g=this.g
+    m.i('hasCanal',c?1:0)
     if(!c){m.i('canalGrid',0);return}
     const create=!this.canalGrid
     if(create)this.canalGrid=g.createTexture()

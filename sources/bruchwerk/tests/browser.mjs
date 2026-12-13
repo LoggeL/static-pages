@@ -1,6 +1,7 @@
 import {chromium,webkit} from 'playwright'
 import {strict as assert} from 'node:assert'
 import {mkdir} from 'node:fs/promises'
+import sharp from 'sharp'
 import {sites} from '../src/sites.js'
 import {pathFor,chapters} from '../src/campaign.js'
 
@@ -40,6 +41,29 @@ const moves=async n=>p.waitForFunction(n=>document.querySelector('#moveInfo').in
 const drag=async(x,y,a,b,button='left')=>{
   await p.mouse.move(x,y);await p.mouse.down({button})
   await p.mouse.move(a,b,{steps:9});await p.mouse.up({button})
+}
+// A failed alpha test on Metal left dark rectangles behind the trees.
+async function horizonView(){
+  const rgb=await sharp(await p.screenshot()).resize(360,225).removeAlpha().raw().toBuffer()
+  let black=0
+  for(let y=60;y<91;y++)for(let x=307;x<358;x++){
+    const i=3*(360*y+x)
+    if(rgb[i]<18&&rgb[i+1]<18&&rgb[i+2]<18)black++
+  }
+  assert.ok(black<80,'Schwarze Flächen am Waldrand, dunkle Pixel '+black)
+}
+// The shallow valley stream shares a material with the city canal. Using
+// vehicle poses as wave heights can hide both red pylons behind a white sheet
+// of water without raising a WebGL error. Check the actual composite.
+async function bridgeView(){
+  const rgb=await sharp(await p.screenshot()).resize(360,225).removeAlpha().raw().toBuffer()
+  let bright=0,paint=0
+  for(let y=26;y<168;y++)for(let x=75;x<285;x++){
+    const i=3*(360*y+x),r=rgb[i],g=rgb[i+1],b=rgb[i+2]
+    if(r>167&&g>227&&b>221)bright++
+    if(r>96&&g<r*.51&&b<r*.51)paint++
+  }
+  assert.ok(bright<2600&&paint>65,'Hochbahn verdeckt, helle Pixel '+bright+', rote Pixel '+paint)
 }
 try{
   await navigate('#nordstadt')
@@ -156,6 +180,7 @@ try{
   await on('#stats')
   await wait(740)
   await shot('12-evening')
+  await horizonView()
   await p.reload()
   await $('#loading').waitFor({state:'hidden',timeout:30000})
   await click('#sites')
@@ -171,6 +196,11 @@ try{
   await shot('14-lower')
   await click('#help');await on('.guide')
   await key('Escape')
+  await navigate('#hochbahn')
+  await p.waitForFunction(()=>document.querySelector('#siteName').innerText==='Hochbahn')
+  await wait(230)
+  await bridgeView()
+  await shot('15-bridge')
   if(process.env.ALL){
     for(let i=0;i<sites.length;i++){
       await navigate(pathFor(2,i))
