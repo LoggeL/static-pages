@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)** is a German 3D demolition game with 36 missions and a sandbox. Time a rockfall to send a wave over a weir, pour molten metal into two molds or open a canal crossing for a loaded barge. Explore 247 city blocks and replay a collapse from a different angle. The WebGL 2 renderer, WebAssembly physics engine, assets and tests live in [sources/bruchwerk/](sources/bruchwerk/).
+
 - **[Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)** is a German dark fantasy tower defense RPG. Combine seven damage types and parry six bosses across three regions. Each defeated boss leaves an echo you can equip on future runs. When the refuge falls, spend your souls on towers, spells, equipment and permanent talents. Upgrade the Aschenhof and send out patrols to gather embers and souls offline for up to 48 hours. An optional steward can run battles while the game is open. Source, art, tests and the offline packager live in `sources/aschenschwur/`.
 
 - **[SV Horchheim 1:2 SV Obersülzen](https://loggel.github.io/static-pages/spielbericht-obersuelzen/)** covers the Bezirksliga Rheinhessen match on 8 November 2026. This German match report links 100 scenes to the original recording and includes annotated stills, tactical analysis, [player ratings](https://loggel.github.io/static-pages/spielbericht-obersuelzen/#bewertungen), both lineups and an [11-page PDF](https://loggel.github.io/static-pages/spielbericht-obersuelzen/spielbericht.pdf).
@@ -101,6 +103,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)
 - [Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)
 - Fabelhain · Monster-Arena: <https://loggel.github.io/static-pages/fabelhain/>
 - Urspur: <https://loggel.github.io/static-pages/urspur/>

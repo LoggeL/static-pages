@@ -1,0 +1,28 @@
+{
+  "name": "bruchwerk",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/browser.mjs",
+    "engine": "sh scripts/engine.sh",
+    "solve": "node tests/solutions.mjs",
+    "touch": "node tests/touch.mjs",
+    "chain": "node tests/chain.mjs",
+    "benchmark": "node tests/framebench.mjs",
+    "stress": "node tests/stress.mjs",
+    "views": "node scripts/views.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6"
+  }
+}

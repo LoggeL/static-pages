@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#111519">
+  <meta name="description" content="Bringe Hochhäuser zu Fall oder steuere den Abfluss am Staudamm. Spiele Bruchwerk, ein 3D-Abrissspiel mit eigener Physik, Zeitlupe und frei drehbaren Wiederholungen.">
+  <title>Bruchwerk · 3D-Abriss</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view" aria-label="3D-Baustelle. Klicken oder tippen setzt das Werkzeug ein. Zum Drehen ziehen." tabindex="0"></canvas>
+  <div id="shade"></div>
+  <div id="hud">
+    <div id="feedback" aria-live="polite"></div>
+    <div id="brand" aria-label="Bruchwerk">
+      <svg viewBox="0 0 60 40" fill="currentColor" aria-hidden="true"><path d="M0 39 15 1h11L11 39zm16 0L31 1h11L27 39zm16 0 7.4-18h11L43 39zm9.5-24L47 1h11l-5.5 14z"/></svg>
+      <h1>BRUCHWERK</h1>
+    </div>
+    <section class="mission glass" aria-label="Abrissauftrag">
+      <button type="button" id="sites" aria-label="Baustelle auswählen">
+        <span class="overline"><i data-icon="stack"></i><span id="siteNo"></span></span>
+        <span id="siteName"></span><i data-icon="down"></i>
+      </button>
+      <div class="objective">
+        <div class="meter-label"><span id="objectiveName">Abriss</span><strong id="percent">0 %</strong><span id="target"></span></div>
+        <div class="meter" role="progressbar" aria-label="Abgerissener Anteil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="meterFill"></div><i id="goal"></i>
+        </div>
+        <div id="moveInfo"></div>
+        <p id="brief"></p>
+        <div id="guard" hidden></div>
+      </div>
+      <button type="button" id="next" hidden><span>Weiter</span><i data-icon="next"></i></button>
+    </section>
+    <nav id="utilities" aria-label="Spieloptionen">
+      <button type="button" class="square glass" data-label="Ton einschalten · M" aria-pressed="false" id="sound"><i data-icon="mute"></i></button>
+      <button type="button" class="square glass" data-label="Lasten anzeigen · T" aria-pressed="false" id="stress"><i data-icon="stress"></i></button>
+      <button type="button" class="square glass" data-label="Vollbild · F" id="full"><i data-icon="fullscreen"></i></button>
+      <button type="button" class="square glass" data-label="Steuerung · ?" id="help"><i data-icon="help"></i></button>
+      <button type="button" class="square glass" data-label="Einstellungen" id="settings"><i data-icon="settings"></i></button>
+    </nav>
+    <aside id="legend" class="glass" hidden>
+      <strong>Auslastung</strong><span class="spectrum"></span><small><span>Gering</span><span>Bruchgrenze</span></small>
+    </aside>
+    <div id="markers" aria-hidden="true"></div>
+    <div id="message" aria-live="polite"></div>
+    <div id="measure" hidden></div>
+    <div id="stageActions" hidden>
+      <button id="farView" class="glass" type="button">Oberer Damm</button>
+      <button id="nearView" class="glass" type="button">Unterer Damm</button>
+    </div>
+    <div id="reticle" aria-hidden="true">
+      <svg viewBox="0 0 60 60" fill="none">
+        <path stroke="white" stroke-width="2.2" d="M30 7v10m0 26v10M7 30h10m26 0h10"/>
+        <circle cx="30" cy="30" r="13.8" stroke="white" stroke-width="1.25" opacity=".92"/>
+        <circle cx="30" cy="30" r="3" fill="#ffc028" stroke="#181710" stroke-width=".8"/>
+        <path id="hitmark" stroke="#ffca37" stroke-width="3" d="m13 13 8 8m26-8-8 8M13 47l8-8m26 8-8-8"/>
+      </svg>
+    </div>
+    <svg id="line" aria-hidden="true" hidden>
+      <line stroke="#21180b" stroke-width="5"/><line stroke="#ffc231" stroke-width="3" stroke-dasharray="9 3"/>
+      <circle r="5" fill="#ffc231" stroke="#25170b" stroke-width="1.5"/>
+    </svg>
+    <div id="timeFlag" class="glass" hidden></div>
+    <div id="bottom">
+      <section id="power" class="glass" aria-label="Werkzeugkraft">
+        <div class="power-label"><i data-icon="bolt"></i><label for="strength">Kraft</label><output id="powerValue" for="strength">100 %</output></div>
+        <div class="rangeRow">
+          <button type="button" id="less" aria-label="Kraft verringern"><i data-icon="minus"></i></button>
+          <div class="rangeBox"><div id="steps"></div><input type="range" min="10" max="120" step="5" value="100" id="strength" aria-label="Kraft in Prozent"></div>
+          <button type="button" id="more" aria-label="Kraft erhöhen"><i data-icon="plus"></i></button>
+        </div>
+      </section>
+      <section id="dock" aria-label="Werkzeuge"></section>
+      <section id="time" aria-label="Zeit und Neustart">
+        <button type="button" id="pause" class="glass square" data-label="Pause · P"><i data-icon="pause"></i></button>
+        <button type="button" id="slow" class="glass" aria-pressed="false" data-label="Zeitlupe · Leertaste"><i data-icon="slow"></i><span>Zeitlupe</span></button>
+        <button type="button" id="reset" class="glass square" data-label="Neu aufbauen · R"><i data-icon="reset"></i></button>
+      </section>
+    </div>
+    <div id="hints"></div>
+    <section id="tape" class="glass" aria-label="Wiederholung" hidden>
+      <div class="tape-head">
+        <div><i data-icon="replay"></i> Wiederholung</div>
+        <span id="tapeTime"></span>
+        <button type="button" id="closeTape" data-label="Zurück zum Spiel · Esc"><i data-icon="close"></i></button>
+      </div>
+      <div class="tape-line">
+        <button type="button" id="playTape" aria-label="Wiederholung pausieren"><i data-icon="pause"></i></button>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Zeitpunkt wählen">
+        <button type="button" id="speed" aria-label="Wiedergabegeschwindigkeit ändern">0,5×</button>
+      </div>
+    </section>
+    <section id="schedule" class="glass" hidden aria-label="Ablauf planen">
+      <div id="scheduleHeader"><i data-icon="plan"></i><strong>Abfolge</strong><span id="slotCount"></span><button type="button" id="cancelPlan" data-label="Abbrechen · Esc"><i data-icon="close"></i></button></div>
+      <div id="jobs"></div>
+      <div id="scheduleControl">
+        <button id="undo" data-label="Letztes Ziel entfernen" type="button"><i data-icon="undo"></i></button>
+        <button id="interval" type="button" data-label="Abstand zwischen Zügen">0,5 s</button>
+        <button type="button" id="execute"><i data-icon="play"></i>Start</button>
+      </div>
+    </section>
+    <div id="tapeActions">
+      <button type="button" id="plan" class="glass" data-label="Ablauf planen · B"><i data-icon="plan"></i><span>Planen</span></button>
+      <button type="button" id="replay" hidden class="glass" data-label="Wiederholung · V"><i data-icon="replay"></i><span>Replay</span></button>
+      <button type="button" id="home" class="glass" data-label="Kamera zurücksetzen · C"><i data-icon="recenter"></i></button>
+    </div>
+    <div id="stats" hidden></div>
+    <div id="tally" class="glass" hidden></div>
+  </div>
+  <button type="button" id="restore" class="square glass" aria-label="Bedienung einblenden" hidden><i data-icon="stack"></i></button>
+  <dialog id="dialog" class="glass">
+    <header><h2></h2><button type="button" data-label="Schließen" id="closeModal"><i data-icon="close"></i></button></header>
+    <div id="content"></div>
+  </dialog>
+  <div id="tip" role="tooltip" hidden></div>
+  <div id="loading" role="status">
+    <div class="splash"><div><b>///</b> BRUCHWERK</div><div class="bar"><span id="loadingBar"></span></div><p id="loadText">Baustelle wird vorbereitet</p></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
