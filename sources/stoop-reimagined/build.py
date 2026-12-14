@@ -10,7 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--only", help="chapter number prefix, e.g. 20")
 ap.add_argument("--out", help="output directory (default: public/stoop-reimagined)")
+ap.add_argument("--no-editor", action="store_true", help="leave the editor page out and link to the original demo")
 args = ap.parse_args()
+with_editor = not args.no_editor and (ROOT / "editor" / "index.html").is_file()
 out = pathlib.Path(args.out).resolve() if args.out else ROOT.parents[1] / "public" / "stoop-reimagined"
 
 def wanted(p, shared):
@@ -38,9 +40,9 @@ html = html.replace("<!--CSS-->", "\n".join(f'<link rel="stylesheet" href="css/{
 html = html.replace("<!--PARTS-->", "\n".join(p.read_text(encoding="utf-8").strip() for p in parts))
 html = html.replace("<!--JS-->", "\n".join(f'<script type="module" src="js/{p.name}"></script>' for p in js))
 # until our own editor page exists, its links go to the original demo
-if not (ROOT / "editor" / "index.html").is_file():
+if not with_editor:
     html = html.replace('href="editor/"', 'href="https://stoop.gg/editor/" target="_blank" rel="noopener"')
 (out / "index.html").write_text(html, encoding="utf-8")
-if (ROOT / "editor").is_dir():
+if with_editor:
     shutil.copytree(ROOT / "editor", out / "editor", dirs_exist_ok=True)
 print(f"built {out}: {len(parts)} parts, {len(css)} css, {len(js)} js")

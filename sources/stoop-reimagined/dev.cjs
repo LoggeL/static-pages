@@ -5,16 +5,17 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
+const os = require('os');
 
 const SRC = __dirname;
-const OUT = path.resolve(SRC, '../../public/stoop-reimagined');
+const OUT = path.join(os.tmpdir(), 'stoop-live'); // never public/: that is the deploy build
 const PORT = +process.argv[2] || 5599;
 const clients = new Set();
 const pending = new Set();
 let timer = null;
 let lastBuild = 0;
 
-const build = done => execFile('python3', ['-I', path.join(SRC, 'build.py')], (err, out, errOut) => {
+const build = done => execFile('python3', ['-I', path.join(SRC, 'build.py'), '--out', OUT], (err, out, errOut) => {
   if (err) console.error(errOut || err.message); else console.log(out.trim());
   done?.(err);
 });
