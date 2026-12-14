@@ -1,0 +1,20 @@
+.face summary{color:var(--blue);font-size:16px;font-weight:650;cursor:pointer;padding:15px 20px}
+.face summary span{color:var(--muted);font-weight:500;display:inline-block;margin-left:12px;font-size:14px}
+.facebody{padding:0 20px 14px}
+.facelabel{font-size:14px;font-weight:650;margin-bottom:7px}
+.facelabel span{color:var(--muted);font-size:13px;font-weight:400;padding-left:8px}
+.relaygrid,.fusegrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;border:1px solid #bacbd1;background:#e6edef;padding:9px;border-radius:8px;margin-bottom:14px}
+.fusegrid{grid-template-columns:repeat(22,minmax(0,1fr))}
+.face button[data-front]{text-align:center;min-height:44px;background:white;border-radius:4px;border:1px solid #adbec4;color:var(--ink);box-shadow:0 2px 0 #c6d3d9;padding:5px 0;overflow-wrap:anywhere}
+.face button[data-front] b{font:600 14px var(--mono)}
+.face button[data-front] span{display:block;font-size:13px}
+.face button[data-front]:hover{border-color:var(--blue);background:var(--soft)}
+.face button[data-front][aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 0 var(--deep)}
+.facenote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--soft);border:1px solid #cce5e7;padding:12px 14px;color:var(--deep);margin-bottom:12px;border-radius:7px}
+.facenote p{font-size:14px;margin-top:3px}
+.facenote .btn{min-height:38px;white-space:normal}
+@media (max-width:1180px){.fusegrid{grid-template-columns:repeat(11,minmax(0,1fr))}}
+@media (max-width:960px){.face button[data-front] span{display:none}}
+@media (max-width:630px){.fusegrid{grid-template-columns:repeat(6,minmax(0,1fr))}.facebody{padding:0 10px 12px}.face summary{padding:12px}.face summary span{display:block;margin-left:19px}.facelabel span{padding:0;display:block}.fusegrid,.relaygrid{padding:4px;gap:4px}.facenote{padding:10px}.face button[data-front] b{font-size:13px}}
+@media print{.graphic{max-height:93mm}.face{break-inside:avoid}.facenote button{display:none}.face button[data-front] span{display:block;font-size:10px}.face button[data-front]{padding:2px;min-height:28px}.facebody{padding:0 8px 8px}.face summary{padding:10px}}
+@media print{#plan p.safety{display:none}.printhead{font-size:11px;line-height:1.35}.canvas-grid .main-inspect{break-inside:avoid}.tbl tr,.face .facenote,.safety{break-inside:avoid}}

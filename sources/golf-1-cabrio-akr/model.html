@@ -1,0 +1,25 @@
+<div id="room" aria-label="Räumlicher Schaltplan">
+<div class="threebar" role="group" aria-label="Modell auswählen">
+<button data-part="loom" aria-pressed="true">Kabelbaum</button>
+<button data-part="back" aria-pressed="false">ZE hinten</button>
+<button data-part="front" aria-pressed="false">ZE vorn</button>
+<button data-part="dash" aria-pressed="false">Tacho</button>
+<button data-part="car" aria-pressed="false">Golf 1</button>
+</div>
+<div class="stage" id="arena">
+<div id="space"></div><div id="markers"></div>
+<div class="scalemark" aria-hidden="true">3D &nbsp; / &nbsp; <span id="scaletitle">CE2</span></div>
+<div class="floating" id="camBar">
+<button data-cam="full" aria-label="Ansicht vergrößern" title="Ansicht vergrößern" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+<button data-cam="closer" aria-label="Heranzoomen" title="Heranzoomen">+</button>
+<button data-cam="farther" aria-label="Herauszoomen" title="Herauszoomen">−</button>
+<button data-cam="home" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen">↺</button>
+</div>
+<div id="hoverpin" hidden></div>
+<div id="bounds3" hidden role="status"></div>
+</div>
+<div class="threeActions"><div class="row" id="modelActions"></div><span class="draghelp">Ziehen dreht · Mausrad oder zwei Finger zoomen</span></div>
+<div id="selected3" aria-live="polite"></div>
+<div id="route3"></div>
+<div class="modelnote" id="modelnote"></div>
+</div>

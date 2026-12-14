@@ -4,7 +4,7 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
-- **[Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)** is a German interactive wiring reference for fitting a 2.0 AKR engine, wiring harness and CE2 fuse box to a Golf 1 Cabriolet while keeping its instruments and switches. Explore 27 diagrams, compare 97 contacts and export a CSV checklist. The plan flags connections that still need verification on the car.
+- **[Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)** is a German interactive wiring reference for fitting a 2.0 AKR engine, wiring harness and CE2 fuse box to a Golf 1 Cabriolet while keeping its instruments and switches. Explore 27 diagrams, compare 97 contacts and export a CSV checklist. The [3D viewer](https://loggel.github.io/static-pages/golf-1-cabrio-akr/#3d) shows the harness, both sides of the CE2, the cluster and the car. Routing is schematic. The plan flags connections that still need verification on the car. [Source and build](sources/golf-1-cabrio-akr/).
 
 - **[Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)** is a German 3D demolition game with 36 missions and a sandbox. Time a rockfall to send a wave over a weir, pour molten metal into two molds or open a canal crossing for a loaded barge. Explore 247 city blocks and replay a collapse from a different angle. The WebGL 2 renderer, WebAssembly physics engine, assets and tests live in [sources/bruchwerk/](sources/bruchwerk/).
 
