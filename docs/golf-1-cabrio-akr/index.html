@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf 1 Cabrio · AKR mit CE2 | Schaltplan</title>
+<style>
+:root{--ink:#172933;--muted:#516875;--line:#d6e0e3;--paper:#fff;--bg:#edf2f3;--blue:#006478;--deep:#094958;--soft:#e1f3f5;--red:#af372e;--gold:#91520a;--sand:#fff4df;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--shadow:0 2px 6px #0f394509}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:transparent;border:0;text-align:left;padding:0;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid #0091b5;outline-offset:2px}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}button:hover:not(:disabled){color:var(--blue)}[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2.1vw,30px);letter-spacing:-.7px;line-height:1.16}h2{font-size:24px;line-height:1.22;letter-spacing:-.55px}h3{font-size:16px;letter-spacing:-.12px}small,.small{font-size:13px;color:var(--muted)}b{font-weight:650}code,.mono{font-family:var(--mono);letter-spacing:-.35px}.label{font:600 11px/1.45 var(--mono);text-transform:uppercase;letter-spacing:1.15px;color:var(--muted)}
+.top{background:var(--paper);border-bottom:1px solid #bfced3}.wrap{max-width:1536px;margin:auto;padding-inline:clamp(14px,3vw,48px)}
+.brand{display:flex;align-items:center;gap:22px;padding-block:19px 16px}.car{width:181px;flex:none}.title{flex:1;min-width:0}.title p{display:flex;flex-wrap:wrap;row-gap:0}.title p{margin-top:5px;color:var(--muted);font-size:14px}.title span{white-space:nowrap}.title h1 span{color:var(--blue)}.thin{color:#8ba1ac;padding-inline:6px}
+.tools,.nav,.row,.leads,.pillrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;border:1px solid #c6d3d9;border-radius:7px;background:white;padding:7px 12px;font-size:13px;font-weight:600;white-space:normal}.btn:hover{border-color:var(--blue)}
+.nav{gap:26px;flex-wrap:nowrap}.nav button{font-weight:550;font-size:14px;padding:12px 0 11px;white-space:nowrap;border-bottom:3px solid transparent;color:var(--muted)}.nav button[aria-pressed=true]{color:var(--deep);border-color:var(--blue)}.nav .notice{font:500 12px var(--mono);margin-left:auto;color:var(--gold);display:flex;align-items:center;gap:7px}.notice:before,.status:before{content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
+main{padding-block:20px 34px}.shell{display:grid;grid-template-columns:244px minmax(0,1fr);gap:20px;align-items:start}.card{border:1px solid var(--line);border-radius:11px;background:var(--paper);box-shadow:var(--shadow);min-width:0}
+.aside{padding:12px 9px;position:sticky;top:12px;max-height:calc(100vh - 26px);overflow:auto;scrollbar-width:thin}
+.searchbox{display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #cbd9de;border-radius:7px;background:#fbfcfd;min-height:39px;margin:0 3px;color:var(--muted)}
+.searchbox input{width:100%;min-width:0;border:none;background:none;outline:0;font-size:14px;padding:9px 0;color:var(--ink)}
+.searchbox:focus-within{box-shadow:0 0 0 2px #048497}.searchbox svg{flex:none}.searchbox input::placeholder{color:#607984}
+.sidegroup{margin:18px 8px 6px;font-size:10.5px;letter-spacing:.65px}.item{display:flex;align-items:flex-start;gap:9px;width:100%;border-radius:6px;padding:8px 9px;line-height:1.32;font-size:14px}.item span{margin-top:2px;color:#74858d;font:12px var(--mono)}.item:hover{background:#f2f7f8}.item[aria-pressed=true]{color:var(--deep);background:var(--soft);font-weight:650}.item[aria-pressed=true] span{color:var(--deep)}.none{font-size:14px;color:var(--muted);padding:16px}.phone{display:none}
+.heading{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:14px}.heading h2{margin-top:4px}.heading .label strong,.sheetnum{color:var(--blue)}.pager{display:flex;gap:6px}.pager button{font-size:18px;height:36px;width:36px;padding:0}.sectiontitle{padding:18px 19px;border-bottom:1px solid var(--line)}
+.canvas-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,340px);gap:16px;align-items:start}.diagram{overflow:hidden}.blueprint{background-color:#fbfdfd;background-image:radial-gradient(#d5dfe2 .75px,transparent .9px);background-size:16px 16px;overflow:hidden}.ds{border-bottom:1px solid #d5e0e4}.ds:last-child{border:0}.graphic{display:block;width:100%;font-family:inherit}.svtitle{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#455f6c;background:#f2f7f8;border-bottom:1px solid #dde7eb;padding:11px 16px}.svtitle i{color:#76919e;font:12px var(--mono);margin-right:5px}
+.graphic .tap{cursor:pointer}.graphic .tap:hover rect.pin,.graphic .tap:focus rect.pin{stroke-width:2.4px}.graphic .tap:focus{outline:none}.notefoot{font-size:12px;line-height:1.5;color:var(--muted);padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:7px 14px;flex-wrap:wrap}
+.keyitem{display:inline-flex;align-items:center;gap:6px}.keymark{display:inline-block;width:19px;height:0;border-top:2px solid #496572}.keymark.blue{border-color:#007893}.keymark.gap{border-top:2px dashed #aa610c}.keymark.pin{border:1.5px solid var(--blue);background:var(--soft);width:15px;height:11px;border-radius:3px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}.inspector{padding:16px;min-width:0}.inspector .leadtitle{display:flex;align-items:center;justify-content:space-between;gap:8px}.status{display:inline-flex;align-items:center;gap:6px;border-radius:5px;font:550 12px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;padding:4px 7px;background:var(--soft);color:var(--deep)}.status.check{background:var(--sand);color:var(--gold)}.status.original{background:#e8ebf3;color:#4e567b}
+.inspector h3{margin:7px 0 10px;font-size:18px}.pinpair{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}.pinpair>div{padding:9px 11px;min-width:0}.pinpair>div+div{background:var(--soft);border-left:1px solid var(--line);color:var(--deep)}.pinpair small{display:block;font-size:12px;margin-bottom:2px}.pinpair b{font:650 22px/1.2 var(--mono)}.pinpair .textcode{font:600 14px/1.25 inherit}.wirechip{display:flex;align-items:center;gap:8px;margin:11px 0 8px;font-size:13px;color:var(--muted)}.sample{width:44px;height:9px;border-radius:4px;border:1px solid #9aabb8;flex:none}.detail{font-size:14px;color:#344e5b;line-height:1.5}.sock{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:13px}.sock svg{max-width:42%;height:auto;flex:none}.sock small{display:block}.sock b{font-size:14px}.link{color:var(--blue);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}.sock .link{margin-top:6px}
+.safety{font-size:13px;color:#624118;margin:13px 0 0;padding:11px 13px;border:1px solid #e8d5b6;background:#fff9ef;border-radius:7px}
+.legendchip{font-family:var(--mono);font-size:12px}.summary{padding:15px 16px;font-size:14px;color:#314957}.summary h3{font-size:15px;color:var(--ink);margin-bottom:5px}.summary .refs{padding-top:12px;border-top:1px solid var(--line);margin-top:13px;font-size:12px;color:var(--muted)}.summary .refs strong{display:block;margin-bottom:3px;font:600 12px/1.35 var(--mono)}.summary .refs a{margin-right:7px;display:inline-block}.meter{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;margin-top:12px}
+.tabcard{padding:18px 20px}.spaced{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tabcard h2+p,.sectiontitle h2+p{margin-top:5px;color:var(--muted);font-size:14px}.sub{color:var(--muted);font-size:14px;max-width:78ch}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid #dde5e8;vertical-align:middle}.tbl th{font-size:12px;background:#f2f7f8;letter-spacing:.2px;font-weight:600;color:#48616b}.tbl tr:last-child td{border-bottom:none}.tbl .go,.pill{font:600 14px var(--mono);color:var(--blue);min-height:32px;padding:5px 8px;border-radius:6px;background:#eef7f7}.tbl .go:hover,.pill:hover{box-shadow:0 0 0 1px var(--blue)}.tbl tr.now,.tbl tbody tr:hover{background:#f5fbfb}.tbl tr.now .go,.pill[aria-pressed=true]{background:var(--deep);color:white}.tbl td:first-child{width:auto}.tbl td .label{display:none}.tbl label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}.tbl input{width:17px;height:17px;accent-color:var(--blue);flex:none}.tdsmall{font-size:12px;color:var(--muted)}.pinlist{margin-top:16px;overflow:hidden}.select{background:white;border:1px solid #bdcdd3;border-radius:6px;font-size:14px;padding:9px;max-width:100%}.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:15px}.filters .searchbox{flex:1;min-width:180px;margin:0}.phone-line{display:none}
+.board{padding:18px;background:#f6fafb;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.boardgrid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));column-gap:5px;row-gap:14px;position:relative;background:#dce6e9;border:1px solid #aebfc6;border-radius:10px;box-shadow:inset 0 0 0 4px #cdd9de;padding:17px 13px}
+.plug{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-start;position:relative;min-width:0;border:1px solid #a9b9be;border-radius:5px;background:#f8fbfb;padding:8px 1px 5px;color:#203e4a}.plug b{font:650 14px/1 var(--mono)}.plug svg{max-width:100%;height:auto}.plug[aria-pressed=true]{background:#e8fafa;outline:3px solid #00778c;outline-offset:0px}.plug:disabled{opacity:.52;cursor:default}.plugsmall{display:grid;gap:3px}.plugsmall .plug{justify-content:center;padding:3px 1px}.plugsmall .plug b{font-size:12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:18px;align-items:start}.tstack{display:flex;flex-direction:column;gap:16px}.subheader{padding:15px 17px;border-bottom:1px solid var(--line)}.subheader h3{margin-bottom:2px}.ki{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:15px 0}.ki button{padding:10px 9px;background:#eff5f6;border:1px solid var(--line);border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;line-height:1.28;min-height:100px}.ki button b{font:650 17px var(--mono)}.ki button span{font-size:13px;overflow-wrap:anywhere}.ki button code{color:var(--blue);font-weight:600}.ki button:disabled{background:#fbfbfa;color:#637681;cursor:initial}.ki button:disabled code{color:#637681}.ki button:hover:not(:disabled){border-color:var(--blue);background:var(--soft)}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:20px}.prose{font-size:15px;line-height:1.55}.prose p,.prose li{margin:8px 0}.prose h3:not(:first-child){margin-top:20px}.prose ul,.prose ol{padding-left:22px}.source{padding:13px 0;border-top:1px solid #e4eaed}.source:first-child{border:0}.source a{font-weight:600;overflow-wrap:anywhere}.source p{font-size:14px;color:var(--muted);margin:4px 0 0}.sourcegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 25px}.printhead{display:none}
+@media(min-width:1200px){.main-inspect{position:sticky;top:13px}}
+@media(max-width:1180px){.shell{grid-template-columns:213px minmax(0,1fr);gap:13px}.canvas-grid{grid-template-columns:minmax(0,1fr) 264px;gap:12px}.wrap{padding-inline:19px}.item{font-size:13px;padding:7px}.inspector,.summary{padding:13px}.ki{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1010px){.car{width:135px}.brand{gap:13px}.aside{display:none}.phone{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}.phone .select{flex:1}.shell{display:block}.canvas-grid{grid-template-columns:minmax(0,1fr) min(33%,300px)}.nav{gap:20px}.nav .notice{font-size:11px}.title p{font-size:13px}.boardgrid{gap:8px 3px}.split{grid-template-columns:minmax(0,1fr) 275px}.tbl th,.tbl td{padding:10px}.ki{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.brand{padding-block:14px 7px;gap:8px}.car{width:104px}.title p{font-size:12px}.tools .btn{min-height:40px;padding:8px}.tools span{display:none}.nav{justify-content:space-between;gap:6px}.nav button{font-size:13px}.nav .notice{display:none}.wrap{padding-inline:13px}main{padding-block:12px 24px}.canvas-grid,.split,.intro,.sourcegrid{display:flex;flex-direction:column;gap:13px}.canvas-grid>*,.split>*,.intro>*{width:100%}.phone .select{font-size:16px;min-height:44px;width:100%}.heading h2{font-size:21px}.heading{margin-bottom:10px}.heading .label{font-size:10px}.pager button{height:40px;width:40px}.board{padding:10px}.boardgrid{grid-template-columns:repeat(7,minmax(0,1fr));padding:11px;gap:7px 5px}.plug{padding:6px 0}.plug b{font-size:13px}.plugsmall .plug{min-height:30px}.boardgrid .plug svg{max-height:59px}.boardgrid .cap{display:block;grid-column:1/-1;color:var(--muted);font:600 11px var(--mono);padding-top:4px}.ki{grid-template-columns:repeat(3,minmax(0,1fr))}.ki button span{font-size:13px}.tabcard,.sectiontitle{padding:14px}.searchbox input,.select{font-size:16px}.filters .select,.filters .btn{flex-grow:1}.main-inspect{scroll-margin:10px}.leadtitle .status{font-size:12px}.stack{gap:11px}.sock svg{max-height:135px}.summary .refs{padding-top:9px;margin-top:9px}.notefoot{font-size:12px}.tbl th,.tbl td{padding:8px 9px}.tbl .go{min-height:39px}.btn,.select{min-height:42px}.prose{font-size:14px}.phone-line{display:block;font-size:12px;color:var(--gold);margin-top:3px}.card{border-radius:9px}.pinlist{margin-top:12px}}
+@media(min-width:761px){.boardgrid .cap{display:none}}
+@media(max-width:620px){.car{display:none}.title h1{font-size:20px}.nav{display:grid;grid-template-columns:repeat(4,auto);gap:6px}.nav button{font-size:12px;padding:11px 0 9px}.title p{line-height:1.65}.title .thin{padding:0 3px}.pager{gap:5px}.tbl thead{display:none}.tbl,.tbl tbody{display:block;width:100%}.tbl tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 10px;border-bottom:1px solid #d9e3e7;padding:12px 14px}.tbl tr:last-child{border-bottom:0}.tbl td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}.tbl td:first-child{grid-column:1/-1;font-weight:600}.tbl td .label{display:block;font-size:10px;letter-spacing:.55px;margin-bottom:2px}.tbl td .go{padding:7px 9px}.tbl td .status{padding:5px 6px}.tbl td label{min-height:40px}.tbl .wirechip{margin:3px 0}.tbl .sample{width:25px}.card h2{font-size:21px}.safety{margin-top:10px}.ki button span{font-size:12px}.heading .label{letter-spacing:.6px}.phone .label{display:none}.svtitle{font-size:12px}.boardgrid{gap:6px 4px}.small{font-size:13px}.subheader{padding:12px 14px}}
+@media(max-width:389px){.title .thin{display:none}.title p{flex-direction:column;line-height:1.45}.tools .btn{width:42px}}
+@media(max-width:355px){.wrap{padding-inline:8px}.nav button{font-size:11.5px}.brand h1{font-size:18px}.ki{grid-template-columns:repeat(2,minmax(0,1fr))}.pager button{width:32px}.tabcard,.sectiontitle{padding:12px}.heading h2{font-size:19px}.title p{font-size:11px}}
+@media print{
+ @page{size:A4 portrait;margin:12mm}body{background:white;font-size:12px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrap{max-width:none;padding:0}.brand{padding:0 0 10px}.title h1{font-size:20px}.car{width:117px}.title p{font-size:11px}.tools,nav,.nav,.aside,.phone,.pager,.filters,.link,.noprint,.phone-line{display:none!important}.shell,.split{display:block}.printhead{display:block;color:#763f07;font-size:11px;margin:7px 0 13px}.card{box-shadow:none}.canvas-grid{display:grid;grid-template-columns:1fr 225px;gap:10px}.graphic{max-height:123mm}.ds,tr,.summary,.inspector,.source,.tbl tr{break-inside:avoid}.detail,.summary,.safety,.tbl{font-size:11px}.summary,.inspector{padding:9px}.tbl th,.tbl td{padding:5px 6px}.tbl .go{font-size:12px;min-height:0}.pinlist,.diagram,.card{overflow:visible}.pinlist{margin-top:10px}.svtitle{padding:6px 10px}h2{font-size:18px}.boardgrid{grid-template-columns:repeat(14,minmax(0,1fr))}.boardgrid .cap{display:none}.ki{grid-template-columns:repeat(5,minmax(0,1fr))}.ki button{min-height:82px}.sectiontitle,.tabcard{padding:12px}.main-inspect{position:static}.safety{padding:6px 7px}.stack{gap:10px}.prose,.source p{font-size:12px}
+}
+.canvas-grid{grid-template-rows:auto 1fr}.canvas-grid .main-inspect{grid-row:1/3;grid-column:2}.canvas-grid .pinlist{grid-row:2;grid-column:1;margin:0}.canvas-grid .pinlist .tbl td,.canvas-grid .pinlist .tbl th{padding:8px 12px}.canvas-grid .pinlist .tbl .go{white-space:nowrap}.canvas-grid .pinlist .tbl td code{white-space:nowrap}.pinlist .subheader{padding:11px 15px}
+@media(min-width:761px) and (max-width:1180px){.pinlist .tbl{font-size:13px}.canvas-grid .pinlist .tbl td,.canvas-grid .pinlist .tbl th{padding:8px 6px}.pinlist .subheader{padding:10px}.pinlist .status{font-size:11.5px}}
+@media(max-width:760px){.canvas-grid .pinlist{order:3}.canvas-grid .pinlist .tbl td{padding:0}.pinlist .tbl .go{min-height:42px}}
+@media(min-width:621px) and (max-width:760px){.canvas-grid .pinlist .tbl td{padding:8px 10px}}
+@media print{.canvas-grid{display:block}.canvas-grid .main-inspect{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;align-items:start}.canvas-grid .pinlist{margin-top:7px}.pinlist .subheader{padding:5px 8px}.pinlist .subheader h3{font-size:12px}.canvas-grid .pinlist .tbl td,.canvas-grid .pinlist .tbl th{padding:3px 6px}.tbl .go{min-height:0;padding:2px 6px}.graphic{max-height:105mm}.printhead{margin-block:4px}.heading{margin-bottom:6px}.sock svg{max-height:23mm}.inspector h3{font-size:14px;margin:2px 0 6px}.sock{margin-top:5px;padding-top:5px}.pinpair>div{padding:4px 8px}.wirechip{margin:6px 0}.pinpair b{font-size:16px}.refs{padding-top:4px!important;margin-top:4px!important}.notefoot{padding:6px 11px}.heading .label,.tbl small{font-size:10px}.summary .refs{font-size:11px}.safety{margin-top:6px}.svtitle{padding:6px 12px}.noprint{display:none}}
+.face summary{color:var(--blue);font-size:16px;font-weight:650;cursor:pointer;padding:15px 20px}
+.face summary span{color:var(--muted);font-weight:500;display:inline-block;margin-left:12px;font-size:14px}
+.facebody{padding:0 20px 14px}
+.facelabel{font-size:14px;font-weight:650;margin-bottom:7px}
+.facelabel span{color:var(--muted);font-size:13px;font-weight:400;padding-left:8px}
+.relaygrid,.fusegrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;border:1px solid #bacbd1;background:#e6edef;padding:9px;border-radius:8px;margin-bottom:14px}
+.fusegrid{grid-template-columns:repeat(22,minmax(0,1fr))}
+.face button[data-front]{text-align:center;min-height:44px;background:white;border-radius:4px;border:1px solid #adbec4;color:var(--ink);box-shadow:0 2px 0 #c6d3d9;padding:5px 0;overflow-wrap:anywhere}
+.face button[data-front] b{font:600 14px var(--mono)}
+.face button[data-front] span{display:block;font-size:13px}
+.face button[data-front]:hover{border-color:var(--blue);background:var(--soft)}
+.face button[data-front][aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 0 var(--deep)}
+.facenote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--soft);border:1px solid #cce5e7;padding:12px 14px;color:var(--deep);margin-bottom:12px;border-radius:7px}
+.facenote p{font-size:14px;margin-top:3px}
+.facenote .btn{min-height:38px;white-space:normal}
+@media (max-width:1180px){.fusegrid{grid-template-columns:repeat(11,minmax(0,1fr))}}
+@media (max-width:960px){.face button[data-front] span{display:none}}
+@media (max-width:630px){.fusegrid{grid-template-columns:repeat(6,minmax(0,1fr))}.facebody{padding:0 10px 12px}.face summary{padding:12px}.face summary span{display:block;margin-left:19px}.facelabel span{padding:0;display:block}.fusegrid,.relaygrid{padding:4px;gap:4px}.facenote{padding:10px}.face button[data-front] b{font-size:13px}}
+@media print{.graphic{max-height:93mm}.face{break-inside:avoid}.facenote button{display:none}.face button[data-front] span{display:block;font-size:10px}.face button[data-front]{padding:2px;min-height:28px}.facebody{padding:0 8px 8px}.face summary{padding:10px}}
+@media print{#plan p.safety{display:none}.printhead{font-size:11px;line-height:1.35}.canvas-grid .main-inspect{break-inside:avoid}.tbl tr,.face .facenote,.safety{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<div class="brand">
+<svg class="car" viewBox="0 0 222 72" aria-hidden="true">
+<defs><g id="tyre"><circle r="15" fill="#192c37"/><circle r="10.6" fill="#c1d0d5" stroke="white" stroke-width="1.2"/><circle r="7.7" fill="none" stroke="#435561" stroke-width="3.2" stroke-dasharray="2.8 2.6"/><circle r="3" fill="#8196a1" stroke="#14323a" stroke-width="1"/></g></defs>
+<g stroke="#172933" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#d94b40" d="M5 36L12 31 63 26 86 5 91 6 72 26 135 26 135 6 142 6 145 26 188 26 193 28 213 28 216 36 217 50 209 54 193 54 A18 18 0 0 0 157 54 L64 54 A18 18 0 0 0 28 54L9 52 5 48Z"/>
+<path fill="#b9d1db" d="M69 25L89 6 96 24Z"/>
+<path fill="#344b56" d="M85 24L94 18 96 23 85 25Z M112 25L118 11Q122 9 124 12L122 24M159 25L164 16 171 17 171 25 M172 24 Q192 15 207 25Z"/>
+<path fill="#23343c" d="M6 38H29L26 43H6Z M195 38H217V43H198Z M64 39H156L154 42H66Z M67 52H154V55H67Z M2 44H20V50H2Z M201 44H220V50H201Z"/>
+<path fill="none" stroke-width="1" d="M68 28L70 48H133L135 28 M14 33H208M81 28H128 M121 30H128 M144 29H187"/>
+<path d="M6 36L17 34V38H6Z" fill="#ffefc0"/><path d="M204 30H214V37H204Z" fill="#912624"/>
+</g>
+<use href="#tyre" x="46" y="52"/><use href="#tyre" x="175" y="52"/>
+</svg>
+<div class="title">
+<h1>Golf 1 Cabrio <span>AKR mit CE2</span></h1>
+<p><span>Typ 155 · 1989 · RE 1,6 l</span><span class="thin">/</span><span>Spender 1E · MJ 1999 · AKR 2,0 l</span></p>
+<div class="phone-line">Arbeitsentwurf · Belegung am Fahrzeug prüfen</div>
+</div>
+<div class="tools"><button id="print" class="btn" aria-label="Ansicht drucken"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M6 9V3H18V9M6 18H3V9H21V18H18M6 14H18V22H6ZM16 11.5H18"/></svg><span>Drucken</span></button></div>
+</div>
+<nav class="nav" aria-label="Ansichten"><button data-view="plan">Stromlauf</button><button data-view="plugs">Stecker &amp; Tacho</button><button data-view="list">Leitungsliste</button><button data-view="notes">Hinweise</button><span class="notice">Arbeitsentwurf · Fahrzeugprüfung offen</span></nav>
+</div></header>
+<main class="wrap" id="app">
+<div class="printhead">Arbeitsentwurf · CE1 entfällt. Nur spannungsfrei am abgesteckten Strang prüfen. Querschnitt und Absicherung klären.</div>
+<section id="plan" class="shell">
+<aside class="card aside"><label class="searchbox"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13L18 18"/></svg><input type="search" id="search" aria-label="Stromkreis oder Pin suchen" placeholder="Stromkreis oder Pin"></label><div id="menulist"></div></aside>
+<div>
+<label class="phone"><span class="label">Stromkreis</span><select id="mobile" class="select" aria-label="Stromkreis wählen"></select></label>
+<div class="heading"><div><div class="label" id="pagenum"></div><h2 id="pagetitle"></h2></div><div class="pager"><button class="btn" id="prev" aria-label="Vorheriges Schaltbild">←</button><button class="btn" id="next" aria-label="Nächstes Schaltbild">→</button></div></div>
+<div class="canvas-grid">
+<div class="card diagram"><div class="blueprint" id="diagram"></div>
+<div class="notefoot"><span class="keyitem"><i class="keymark pin"></i> CE2-Pin auswählen</span><span class="keyitem"><i class="keymark blue"></i> Ausgewählter Zweig</span><span class="keyitem"><i class="keymark gap"></i> Zuordnung offen</span></div></div>
+<div id="pinlist" class="card pinlist"></div>
+<div class="stack main-inspect"><div id="inspector" class="card inspector" aria-live="polite"></div><div class="card summary" id="summary"></div></div>
+</div>
+<p class="safety"><b>Vor dem Umpinnen</b> &nbsp; CE1 bezeichnet die alte Position derselben Funktion. Die alte ZE entfällt. Nur spannungsfrei am abgesteckten Strang prüfen. Kabelquerschnitte und Sicherungswerte müssen zum Umbau passen.</p>
+
+</div>
+</section>
+<section id="plugs" class="tstack" hidden></section>
+<section id="list" class="tstack" hidden>
+<div class="card"><div class="sectiontitle"><div class="spaced"><h2>Leitungsliste</h2><button class="btn" id="export">CSV exportieren ↓</button></div><p>Je Zeile eine CE2-Position. Die Spalte CE1 dient dazu, den bisherigen Leitungszweig zu finden. Ein Häkchen dokumentiert nur deine eigene Prüfung.</p>
+<div class="filters"><label class="searchbox"><input type="search" id="filter" aria-label="Nach Funktion, Stecker oder Tacho-Pin suchen" placeholder="Funktion, CE1, CE2 oder T14/…"></label><select class="select" id="kind" aria-label="Zeilen auswählen"><option value="">Alle Kontakte</option><option>Vergleich</option><option>Spender</option><option value="prüfen">Prüfpunkt</option><option value="open">Noch nicht abgehakt</option></select></div>
+<div class="meter"><div id="count" aria-live="polite"></div><small id="save"></small></div></div>
+<div id="rows"></div></div>
+</section>
+<section id="notes" class="tstack" hidden></section>
+<noscript>Bitte JavaScript aktivieren, um den interaktiven Stromlaufplan zu öffnen.</noscript>
+</main>
+<script>
+'use strict';
+const wires={};
+function leads(block) {
+ for (const line of block.trim().split('\n')) {
+  const [id,old,name,col,how,tip]=line.trim().split('|');
+  if(wires[id]||!tip) throw new Error('Datenfehler '+id);
+  wires[id]={id,old,name,col,how,tip};
+ }
+}
+leads(`
+Y/3|P|Batterieplus zur ZE|ro|prüfen|Die CE1 hat mehrere rote Einzelkontakte P. Y/3 nur nach Gehäuseprägung und Leitungsziel bestimmen. Die Einspeisung der CE2 am Spender verfolgen. Querschnitt und Hauptabsicherung mit dem gesamten Bordnetz abgleichen.
+Z2||Masse der ZE|br|prüfen|Eigener Masseanschluss der CE2. Masseband zur Karosserie und zum Getriebe separat prüfen. Der Anlasserstrom darf nicht über die ZE zurückfließen.
+H1/2|P|Zündschloss 30|ro|prüfen|Dauerplus vom Verteiler zum Golf-1-Zündanlassschalter. Die bisherige Leitung an P nach ihrem Ziel unterscheiden.
+H1/4|A/8|Zündschloss 15|sw|Vergleich|Geschaltetes Plus für Zündung und Start. Abzweige am Zündschloss und zum Kombiinstrument im Golf-1-Strang erfassen.
+H1/3|B/10|Zündschloss X|sw/ge|prüfen|Der X-Kontakt steuert das Entlastungsrelais. Am Golf 1 kann der Lichtschalter im selben Zweig liegen. Die Leitungen einzeln verfolgen.
+R/10|B/10|Lichtschalter X|sw/ge|prüfen|Eingang am Lichtschalter. Den vorhandenen Abzweig am X-Kontakt prüfen. H1/3 und R/10 sind zwei Enden desselben Steuerzweigs.
+H1/1|B/8|Startsignal 50|ro/sw|prüfen|Vom originalen Zündanlassschalter. Einen vorhandenen Sperrkreis nach Getriebeplan erhalten.
+F/1|D/24|Startsignal zum Motor|ro/sw|Spender|Im AKR-Strang belassen. Verlauf zum Magnetschalter oder zur Anlasssperre am Spender prüfen. Die dicke Starterleitung läuft separat.
+F/3|C/2|Generator D+|bl|Spender|Den Erregeranschluss am AKR-Generator bis zum Stecker F prüfen. B+ ist die separate Ladeleitung.
+U2/12|A/16|Ladekontrolle|bl|Vergleich|Zum Golf-1-Instrument T14/12. Auch die Funktion der Erregerschaltung und das Erlöschen der Kontrolllampe prüfen lassen.
+G1/4||Motorversorgung 15|sw|Spender|CE2-Referenz für Klemme 15 im Motorstrang. Abzweige und Sicherungen nach dem passenden AKR-Plan prüfen.
+G1/3||Pumpenrelais, Steuerung|ro/ge|prüfen|Allgemeiner CE2-Prüfpunkt für das Steuersignal des Benziners. Die AKR-Ausführung muss am passenden J17-Stromlaufplan bestätigt werden. Keine Spannung einspeisen.
+M/2||Plus zur Kraftstoffpumpe|ro/ge|prüfen|CE2-Referenz für den abgesicherten Pumpenausgang. Beim bisherigen Vergaser ist ein passender Pumpenstrang nicht vorausgesetzt. Last, Sicherung und Leitung zusammen auslegen lassen.
+M/1||Masse der Pumpe|br|prüfen|Pumpenrückleitung nach Spenderplan prüfen. Nicht mit dem Messkreis der Tankanzeige zusammenlegen.
+G1/12|D/26|Drehzahlsignal vom Motor|var.|Spender|Nur Vergleich der Funktionen. D/26 führte das alte Zündsignal. Signalquelle des AKR im Motorstrang identifizieren. Nicht mit Klemme 1 zusammenschalten.
+U1/6|B/19|Drehzahl zum Instrument|var.|prüfen|T14/5 am Golf 1 erwartet bei entsprechender Ausstattung Klemme 1. Pegel und Impulszahl des AKR prüfen, gegebenenfalls geeigneten Signalwandler verwenden. Dynamische Öldruckwarnung mitprüfen.
+G1/11||Geschwindigkeitsgeber|ws/bl|Spender|G22 gehört zur elektronischen Geschwindigkeitserfassung. Impulsweg und Bedarf des Steuergeräts separat prüfen.
+U1/11||Elektronischer Tacho|var.|prüfen|Vergleichspunkt für das Spenderinstrument. Die mechanische Tachowelle des Golf 1 hat keinen elektrischen Anschluss dafür.
+G2/10|D/21|Öldruck, obere Schwelle|ge|Spender|F1 und Schaltschwelle am AKR bestimmen. Den Schaltertyp und die Zuordnung zum alten Instrument separat abgleichen.
+G2/11|D/1|Öldruck, untere Schwelle|bl/sw|Spender|F22 und seine Schaltlogik am Motor prüfen. Die Kabelfarbe allein genügt nicht zur Unterscheidung.
+U1/3|B/15|Öldruckwarnung, oben|ge|prüfen|Golf 1 T14/9. Schwelle und Schaltverhalten mit der dynamischen Öldruckkontrolle des Golf 1 abgleichen.
+U1/5|A/4|Öldruckwarnung, unten|bl/sw|prüfen|Golf 1 T14/11. Schaltverhalten und Zuordnung am Motor sowie am Instrument kontrollieren.
+G2/3|D/29|Temperaturgeber G2|ge/ro|Spender|Nur der Anzeigezweig des Gebers. Den separaten Eingang G62 der Simos im AKR-Leitungssatz belassen.
+U2/9|B/7|Temperaturanzeige|ge/ro|prüfen|Golf 1 T14/4. Kennlinie und Massebezug des Anzeigegebers G2 gegen das Golf-1-Instrument prüfen.
+M/3|E/5|Tankgeber|li/sw|prüfen|Golf-1-Tankgeber und dessen Masse identifizieren. Falls der Geber wechselt, Widerstandsbereich mit der Tankanzeige vergleichen.
+U1/12|B/3|Tankanzeige|li/sw|Vergleich|Golf 1 T14/3. Das Gebersignal bleibt vom Motor der Kraftstoffpumpe getrennt.
+U1/10||Instrumentenmasse|br|prüfen|Golf 1 T14/2. Vorhandenen Massepunkt des Golf 1 mitprüfen. Sensorbezug, Karosseriemasse und Pumpenmasse getrennt betrachten.
+U2/11|B/12|Uhr, Dauerplus|ro|Vergleich|Golf 1 T14/6, sofern Uhr oder MFA vorhanden. CE2-Versorgung über S21 prüfen.
+U2/1||Instrument, Zündplus|sw|prüfen|Golf 1 T14/14 benötigt Klemme 15. CE2-Einspeisung von U2/1 über E/2 ist ausstattungsabhängig. Nur mit nachgewiesener Absicherung übernehmen.
+U1/14|A/1|Skalenbeleuchtung|gr/bl|Vergleich|Zum Instrument T14/1. Die regelbare Beleuchtung und den Dimmerzweig des Golf 1 zusammen prüfen.
+U2/7|A/28|Fernlichtkontrolle|bl/ws|Vergleich|Zum Golf-1-Instrument T14/7. Bei CE2 hängt die Anzeige am linken Fernlicht, bei CE1 am rechten.
+U2/6|A/17|Blinkkontrolle|bl/ro|prüfen|Golf 1 T14/13 hat eine gemeinsame Kontrolle. Das gemeinsame 49a-Signal nur nach Prüfung des Blinkgebers verwenden. Links und rechts getrennt halten.
+R/5|B/23|Lichtschalter 30|ro|Vergleich|Versorgung für Stand- und Schlusslicht am Golf-1-Lichtschalter. Vom X-Eingang unterscheiden.
+R/9|A/9|Lichtschalter 56|ws/sw|prüfen|Hauptlicht zum Abblendschalter. Beim Golf 1 den vorhandenen Abzweig zum Lenkstockschalter verfolgen.
+J/2||Abblendschalter 56|ws/sw|prüfen|Zuleitung zum Umschalter. Falls Licht- und Lenkstockschalter im Golf-1-Strang direkt verbunden sind, diesen Verlauf berücksichtigen.
+J/4|B/13|Lichthupe 30|ro/ge|prüfen|Dauerplus am Umschalter. Die CE2-Vergleichstabelle nennt hier auch den Warnblinkschalter. Die tatsächliche Absicherung beider Zweige am Spender ist offen. Keine Brücke herstellen.
+J/3|A/21|Abblendschalter 56b|ge|Vergleich|Eingang von Klemme 56b des Lenkstockschalters. Im CE2-Stromlauf speist er die beiden getrennten Abblendsicherungen S1 und S2.
+A1/1|C/5|Abblendlicht links|ge/sw|Vergleich|Leitung zur linken Lampe, Anschluss 56b. Alter Stromkreis über S21. Je nach Kabelbaum ist die Nebenfarbe abweichend.
+A2/3|C/6|Abblendlicht rechts|ge|Vergleich|Leitung zur rechten Lampe, Anschluss 56b. Alter Stromkreis über S22.
+J/1|B/22|Abblendschalter 56a|ws|Vergleich|Geschaltetes Fernlicht vom Lenkstockschalter. Vorhandene Zusatzscheinwerfer und Leistungsbedarf separat prüfen.
+A1/6|C/17|Fernlicht links|ws/sw|Vergleich|Zur linken Lampe 56a. Bisher S10. Bei CE2 liegt die Fernlichtkontrolle auf diesem Zweig hinter S11.
+A2/7|C/16|Fernlicht rechts|ws|Vergleich|Zur rechten Lampe 56a. Bisher S9 mit Kontrolllampe. Den alten Abzweig der Kontrolle beachten.
+R/2|B/27|Standlichtschalter 58L|gr/sw|Vergleich|Linker Lichtzweig des Golf 1. Die separate Parklichtfunktion am Blinkerhebel prüfen.
+R/6|B/26|Standlichtschalter 58R|gr/ro|Vergleich|Rechter Lichtzweig des Golf 1. Die separate Parklichtfunktion am Blinkerhebel prüfen.
+A1/4|C/4|Standlicht links|gr/sw|Vergleich|Linke vordere Standlichtlampe. Gemeinsame Absicherung mit dem Schlusslicht links.
+A2/2|C/14|Standlicht rechts|gr/ro|Vergleich|Rechte vordere Standlichtlampe. Gemeinsame Absicherung mit dem Schlusslicht rechts.
+K/3|E/9|Schlusslicht links|gr/sw|Vergleich|Heckstrang zur linken Schlussleuchte. Vorher S7, CE2 S8.
+K/2|E/18|Schlusslicht rechts|gr/ro|Vergleich|Heckstrang zur rechten Schlussleuchte. Vorher S8, CE2 S7.
+R/7|A/24|Lichtschalter 58|gr/gn|Vergleich|Eingang von Klemme 58 für Kennzeichen und Dimmer. Links und rechts laufen separat.
+K/5|E/1|Kennzeichenleuchte|gr/gn|Vergleich|Zur Kennzeichenbeleuchtung. Den vorhandenen Abzweig für die Kofferraumleuchte am Cabrio prüfen.
+R/3|A/26|Versorgung Dimmer|gr|prüfen|Ausgang hinter S3. Lage des Reglers und der Verzweigung im vorhandenen Golf-1-Lichtschalter prüfen.
+R/4|A/1|Dimmerausgang 58b|gr/bl|prüfen|Helligkeitsgeregelter Ausgang. A/1 ist im Golf-1-Strang ein gemeinsamer Zweig. Vorhandene Abzweige erhalten und getrennt dokumentieren.
+E/4|C/3|Bremslichtschalter, Plus|ro/ge|Vergleich|Vom abgesicherten Ausgang S20 zum Bremslichtschalter. Die zweite Seite des Schalters ist der Rückweg E/3.
+E/3|C/1|Bremslichtschalter, Ausgang|ro/sw|Vergleich|Rückweg vom Schalter zum Heckstrang. Zusätzliche Signalleitungen des Spenders nach Ausführung prüfen.
+K/4|E/16|Bremslichter|sw/ro|Vergleich|Zum Heckstrang. Beide Bremslichter und gegebenenfalls dritte Bremsleuchte einzeln kontrollieren.
+F/6|C/20|Rückfahrschalter, Plus|sw|Spender|Bei Schaltgetriebe Schalter F4 am Getriebe verfolgen. Die CE1 hat zusätzlich D/16 als Abzweig. Spenderstecker F im Motorstrang lassen.
+F/7|C/21|Rückfahrschalter, Ausgang|sw/bl|Spender|Schaltgetriebe als Vergleich. Bei Automatik den Wählhebel- und Sperrkreis nach Schaltplan prüfen.
+K/8|E/12|Rückfahrleuchten|sw|Vergleich|Leitung zu den Rückfahrleuchten. Vom Bremslichtzweig unterscheiden.
+H2/6|A/20|Blinkerschalter links|sw/ws|prüfen|Linker Ausgang des Originalschalters. Parklichtkontakte und Warnblinkfunktion getrennt verfolgen.
+H2/4|A/7|Blinkerschalter rechts|sw/gn|prüfen|Rechter Ausgang des Originalschalters. Andere Seite nicht mitverbinden.
+A1/2|C/19|Blinker vorn links|sw/ws|Vergleich|Vom linken Blinkzweig zum vorderen Blinker.
+A2/4|C/8|Blinker vorn rechts|sw/gn|Vergleich|Vom rechten Blinkzweig zum vorderen Blinker.
+K/1|E/6|Blinker hinten links|sw/ws|Vergleich|Linker Blinkzweig zum Heck.
+K/7|E/11|Blinker hinten rechts|sw/gn|Vergleich|Rechter Blinkzweig zum Heck.
+H1/5|A/13|Blinker, Klemme 15|sw/bl|prüfen|S17 ist nur eine CE2-Referenz für frühe Schaltungen. VW nimmt das Cabrio ab 10/98 ausdrücklich aus. Belegung der Schalter und Sicherung nachweisen.
+J/8|A/18|Blinkgeber 49|ws|prüfen|Eingang am Blinkgeber. Warnblinkschalter, mögliche Zusatzrelais und anliegende Klemmen nach Spenderstand vergleichen.
+H2/8|A/10|Blinkgeber 49a|sw/ws/gn|prüfen|Gemeinsamer Taktausgang. Das Blinksystem als Einheit mit Warnblinkschalter und Kontrolllampe prüfen lassen.
+J/7|B/9|Wischerschalter 53a|sw/gr|Vergleich|Einspeisung des Wischerhebels über S5. Parkstellung und Relaistyp prüfen.
+J/5|A/2|Wischerschalter 53|gn|Vergleich|Langsamlauf über die Intervallsteuerung J31. Nicht mit Parkkontakt 53e verwechseln.
+J/6|A/12|Intervallkontakt|br/sw|prüfen|Ansteuerung der Intervallfunktion am Golf-1-Hebel, sofern vorhanden. Relaisvariante beachten.
+J/10|A/5|Wischerschalter 53b|gn/ge|Vergleich|Schnelle Wischerstufe. Leitung vom Hebel getrennt von der langsamen Stufe prüfen.
+J/9|A/6|Parkkontakt zum Hebel|gn/sw|Vergleich|Rückmeldung 53e vom Wischermotor. Ruhestellung vor Inbetriebnahme prüfen.
+S/1|D/20|Wischermotor 53a|sw/gr|Vergleich|Versorgung des Endschalters. S/1 bedeutet Stecker S, Kontakt 1. S1 ohne Schrägstrich ist eine Sicherung.
+S/2|D/12|Wischermotor 53|gn|Vergleich|Stufe 1, Relaisausgang 53M. Endstellung mitprüfen.
+S/3|D/22|Wischermotor 31|br|Vergleich|Masse des Wischermotors. Den Massepfad und die Verzweigung im vorhandenen Strang identifizieren.
+S/4|D/17|Wischermotor 53e|gn/sw|Vergleich|Parkkontakt. Die Rückspeisung wechselt mit der Stellung des Wischers.
+S/5|D/9|Wischermotor 53b|gn/ge|Vergleich|Schnelle Stufe über den Hebelkontakt, nicht über den Langsamlaufausgang des Relais.
+H1/8|A/19|Waschkontakt|gn/ro|prüfen|Waschkontakt am Hebel, mit Ansteuerung der Wischautomatik. Cabrio-Pumpe und Rückleiter prüfen.
+C/2|C/9|Waschpumpe vorn|gn/ro|prüfen|Golf 1 Cabrio mit Frontpumpe. Je nach Leitungssatz gibt es unterschiedliche Rückleiter oder eine umpolbare Pumpe. Schaltung vor Anschluss klären.
+H2/1|L/4|Hupentaster|br/bl|prüfen|Masseschaltung über den Golf-1-Taster prüfen. Einzel- und Doppelhorn unterscheiden sich.
+A1/7|C/13|Hupe, Plus|sw/ge|Vergleich|Abgesicherte Versorgung des Horns. Beim Doppelhorn wird die Masse über J4 geschaltet.
+A1/8|C/15|Hupe, geschaltete Masse|br/sw|prüfen|Rückweg des Horns zum Relaiskontakt. CE1-Verbindung über L und B/25 berücksichtigen. Keine pauschale Massebrücke.
+Q/2|A/23|Frischluftgebläse|sw/ro|prüfen|Zum originalen Gebläseschalter mit Vorwiderstand. Motorstrom, Leitungsquerschnitt und tatsächliche Absicherung an beiden Fahrzeugen vergleichen.
+P/2|A/22|Heckscheibe, Schalterplus|sw/ge|prüfen|Nur bei vorhandener Heckscheibenheizung. Schalterbelastbarkeit und Leitung im beweglichen Verdeck prüfen.
+P/3|B/21|Heckscheibe, Rückweg|ws/gn|prüfen|Geschalteter Pluszweig zur ZE. Kontrolllampe und Schaltermasse separat prüfen.
+K/12|E/15|Heizscheibe hinten|var.|prüfen|Versorgung der Heizscheibe. Abzweige des Spenders zu beheizten Spiegeln nicht voraussetzen.
+L/7|E/3|Innenleuchte|ro|Vergleich|Dauerplus für die Innenleuchte. Türkontakte schalten separat. Zusätzliche Funktionen des Cabrio-Spenders abgrenzen.
+Q/3|B/11|Radio und Anzünder|var.|prüfen|Dauerpluszweig. Radioanschlüsse, Strombedarf und Absicherung separat prüfen. Schaltplus nicht mit Dauerplus verbinden.
+P/6|B/2|Nebelschlusslicht, Schalter|var.|prüfen|Geschaltetes Signal der Nebelschlussleuchte, sofern vorhanden. Einschaltbedingungen und Kontrollleuchte gesondert prüfen.
+K/10|E/10|Nebelschlussleuchte|var.|prüfen|Leitung zur hinteren Nebelleuchte, sofern vorhanden. Anhängersteckdose und Abschaltung berücksichtigen.
+`);
+
+leads(`
+E/2||Einspeisung zum Instrument|sw|prüfen|Allgemeiner CE2-Pfad zu U2/1. Die Einspeisung und den vorgeschalteten Schutz im Spenderstrang identifizieren. Eine vorhandene Verbindung nicht blind nachbilden.
+M/6||Tankgeber, Bezugspotenzial|br/bl|prüfen|Referenz für den Geberrückleiter bei CE2. Den Massebezug des Golf-1-Gebers separat verfolgen. M/1 ist für die Pumpe vorgesehen.
+G2/7||Fahrertürkontakt, Variante|br/ws|prüfen|In der CE2-Übersicht für das Cabrio A3.5 als Eingang am Pumpenrelais aufgeführt. F2 und TV17 sind Prüfstellen bei passender Ausstattung. A125 ist ein separates Unfallsignal. Keine Signale nachbilden oder überbrücken.
+C/1|C/12|Bremsflüssigkeitsstand|bl/br|prüfen|Warnkontakt am Behälter. CE1 C/12 ist die Vergleichsposition aus dem Golf-1-Cabrio-Plan. Den tatsächlichen Rückweg und eine vorhandene ABS-Ausführung prüfen.
+L/6||Handbremsschalter|br/ge|prüfen|Den Schalter am Handbremshebel und die Warnleuchte am Golf 1 als funktionierende Einheit erfassen. Der Kontakt ist ein Suchpunkt am Spender.
+E/1|A/15|Bremswarnleuchte, Schalttafel|var.|prüfen|Die alte CE1-Referenz A/15 führt zum Warnkreis. Einbauort und Ansteuerung der Golf-1-Leuchte prüfen. E/1 ist eine mögliche Ausführung der CE2.
+U2/10||Bremswarnleuchte, Spenderinstrument|br|prüfen|Referenz für die im Spenderinstrument integrierte Warnung. U2/10 ist kein gleichnamiger Pin am Golf-1-Tacho. Den Verlauf über die tatsächlich verbauten Schalter ermitteln.
+`);
+
+const sheets=[];
+let group='Motor und Versorgung';
+function page(key,title,ref,info,sections,flag=false){
+ const tracks=sections.map(([caption,stem,...legs])=>{
+   const parse=s=>s?s.split(';').map(txt=>{
+    if(wires[txt])return {id:txt,k:'@',t:txt,sub:wires[txt].old?'bisher '+wires[txt].old:'CE2'};
+    if(!'+~_!o*>:=^%'.includes(txt[0]))throw Error('Knoten '+txt);
+    const [t,sub='']=txt.slice(1).split('|');return {k:txt[0],t,sub};
+   }):[];
+   return {caption,stem:parse(stem),legs:legs.map(parse)}
+ });
+ const pins=[...new Set(tracks.flatMap(t=>[...t.stem,...t.legs.flat()].map(p=>p.id)).filter(Boolean))];
+ sheets.push({key,group,title,ref,info,tracks,pins,flag});
+}
+page('feed','Batterie und Masse','031/2 · 057/2 · 201','Die CE2 ersetzt die bisherige ZE. Die beiden P-Leitungen des Golf 1 nach ihrem Ziel unterscheiden. B+ von Anlasser und Generator sowie die Massebänder sind eigene Hochstrompfade. Die Zeichnung zeigt nur den ZE-Zweig.',[
+ ['Einspeisung und Rückleitung','','+Batterie +|Klemme 30;!Hauptleitung|Schutz prüfen;Y/3;:Verteilung 30|in der CE2',':ZE-Masse|Klemme 31;Z2;!Massepunkt|prüfen;_Batterie −|Karosserie'],
+ ['Massebänder','',':Motor / Getriebe;!Masseband|Zustand prüfen;_Karosserie 31',':Licht und Heck;!Massepunkte|lokal prüfen;_Karosserie 31']
+],true);
+page('ign','Zündschloss und X-Kontakt','031/2 · 057/2','Am Zündschloss bleiben 15, X und 50 getrennt. Klemme 15 versorgt die Zündung auch beim Anlassen. X entlastet den geschalteten Verbraucherkreis während des Starts. Der Relaiskontakt hat seine eigene Einspeisung.',[
+ ['Zündanlassschalter im Golf 1','+Verteilung 30;H1/2','>Zündung 15;H1/4;:Klemme 15|zur CE2','>Entlastung X;H1/3;:X-Steuerzweig|unten'],
+ ['Entlastungsrelais J59, Platz 4','',':X-Steuerzweig;=J59 Spule|86 und 85;_Masse 31','+Verteilung 30;>J59 Kontakt|30 und 87;:X-Schiene|zu S5, S6, S9']
+]);
+page('start','Anlasser','028/2 · 044/2 · 031/2','Die Strecke gilt als Vergleich für ein Schaltgetriebe. Die Getriebeausführung ist offen. Bei Automatik oder vorhandener Startsperre gilt der entsprechende Spenderplan. Alle Sperrfunktionen erhalten. Die Starter-Hauptleitung ist hier nicht dargestellt.',[
+ ['Steuerleitung zum Anlasser','','+Klemme 30;H1/2;>Startstellung|Klemme 50;H1/1;:Weiter zu F/1',':Von H1/1;F/1;!Sperrkreis|Getriebe klären;=Magnetschalter|Anlasser B;_Motormasse']
+],true);
+page('ecu','AKR und Wegfahrsicherung','028/3 bis 6 · 044/3 bis 6 · 051 / 062','Den AKR-Strang mit dem 28-poligen Motorstecker T28a und den zugehörigen Verteilern erhalten. Der Motorcode allein legt die Kontaktbelegung des T68 nicht fest. Für die Wegfahrsicherung das zum Motorsteuergerät passende System mit Lesespule und Transponder einplanen und bei Bedarf fachgerecht anlernen lassen.',[
+ ['Versorgung und Startfreigabe, funktional','', '+Klemme 15;G1/4;!AKR-Plan|Versorgung;^J361 Simos|T68', '^Transponder|Schlüssel;!Lesespule|Zuordnung;^J362|Wegfahrsicherung;!Freigabe|zu J361'],
+ ['Stromversorgung und Diagnose','', '+Klemme 30;!Schutzpfad|Spenderplan;=J363|Simos-Versorgung;!AKR-Strang|zu J361','^J361|Diagnose;!Diagnoseleitung|Verteiler prüfen;^Diagnosebuchse|Versorgung prüfen']
+],true);
+page('pump','Kraftstoffpumpe','028/2, 4 · 044/2, 4 · 201','Der RE ist ein Vergasermotor. Die elektrische Einspritzpumpe des AKR braucht einen passenden Pumpenstrang und eine vom Motorsteuergerät gesteuerte Abschaltung. S18, M/2 und die Versorgung über 30B sind Prüfpunkte. Je nach Ausführung kommen Türkontakt oder Unfallsignal hinzu. Diese Zweige nur nach dem gültigen AKR-Plan bewerten. Keine Dauerstrombrücke.',[
+ ['J17, Steuer- und Lastkreis getrennt','', '^J361 Simos|AKR;!Steuerausgang|Variante offen;G1/3;=J17 Steuerung|Relaisplatz prüfen','+Klemme 30;!Einspeisung|Spender prüfen;>J17 Kontakt|Pumpenrelais;~S18|CE2-Referenz;M/2;!Pumpenstrang|neu prüfen;*Pumpe G6;M/1;_Masse 31'],
+ ['Nur bei passender Ausführung, Eingänge getrennt prüfen','', '>F2|Fahrertür;!TV17|Leitung offen;G2/7;!J17|Variante prüfen','^Unfallsignal|A125;!Spenderplan|044/4 prüfen;:Abschaltung|nicht überbrücken']
+],true);
+page('cool','Kühlerlüfter','024 · 028/6 · 044/7 · 201','Den Lüfterkreis passend zu Motor, Kühler, Klimaausstattung und Nachlauf auslegen. Der AKR-Plan führt einen zweistufigen Lüfter als eigenes Thema. Den alten RE-Lüfterkreis und dessen Sicherung nicht ungeprüft weiterverwenden.',[
+ ['Funktionsübersicht, keine Pinzuordnung','','+Klemme 30;!Sicherungen|Lüfterzweig;^Schaltstufen|nach Ausstattung;*Kühlerlüfter;_Masse 31','%Temperatur|Thermoschalter;!Steuerpfad|Variante prüfen;^Nachlauf / Klima|falls vorhanden']
+],true);
+group='Golf-1-Instrument';
+page('cluster','Tacho und Kontrolllampen','031/3 bis 6 · 057/4 bis 6 · T14','T14 bezeichnet hier ausschließlich den 14-poligen Hauptstecker des Golf-1-Instruments. Die Nummern U1 und U2 gehören zur CE2. Bei der Zündversorgung E/2, die belegten Brücken im Spenderstrang und die Absicherung überprüfen.',[
+ ['Versorgung des 14-poligen Golf-1-Instruments','','+Klemme 15;!Schutz prüfen|Einspeisung;E/2;U2/1;:T14/14|Zündung','+Klemme 30;~S21;U2/11;:T14/6|Uhr, falls verbaut'],
+ ['Masse und geregelte Beleuchtung','', ':T14/2|Masse;!Masseverlauf|prüfen;U1/10;_Masse 31',':Vom Dimmer|58b;R/4;U1/14;:T14/1|Beleuchtung']
+],true);
+page('rpm','Drehzahl und Tachowelle','028/3, 7 bis 9 · 044/7 bis 9 · T14','Drehzahl und Geschwindigkeit sind zwei verschiedene Signale. T14/5 erwartet beim Golf-1-Benziner ein Klemme-1-Signal. Die Verträglichkeit mit dem AKR-Signal ist offen. Pegel, Impulse und dynamische Öldruckwarnung prüfen, gegebenenfalls einen passenden Wandler vorsehen. Der Tachoantrieb bleibt mechanisch.',[
+ ['Zwei getrennte Signalwege','', '^AKR|Drehzahlsignal;G1/12;U1/6;!Pegel prüfen|ggf. Wandler;:T14/5|Drehzahl','%G22|Getriebegeber;G1/11;U1/11;!Elektrisches|Spendersignal']
+],true);
+page('oil','Öldruckwarnung','028/7, 8 · 044/7, 8 · T14','Die dynamische Warnung wertet Öldruck und Drehzahl zusammen aus. Beide Schalter nach Kennzeichnung, Schaltdruck und Öffner- oder Schließerfunktion identifizieren. Die Sollschwellen des Golf-1-Instruments am konkreten Teil abgleichen. Warnfunktion vor der Fahrt prüfen lassen.',[
+ ['Signale zur dynamischen Öldruckkontrolle','','%F22|untere Schwelle;G2/11;U1/5;!Schalter prüfen;:T14/11|untere Schwelle','%F1|obere Schwelle;G2/10;U1/3;!Schalter prüfen;:T14/9|obere Schwelle']
+],true);
+page('gauges','Tank und Temperatur','028/2, 4, 8 · 044/3, 9 · T14','Die Geberkennlinien bestimmen die Anzeige. Den Öl- oder Kühlmittelwarnkreis nicht stilllegen. Das Kühlmittelsignal G62 für das Motorsteuergerät bleibt vom Anzeigezweig G2 getrennt. Die Tankanzeige ist unabhängig von der Pumpe.',[
+ ['Analoge Gebersignale','','%Tankgeber|Golf 1;M/3;U1/12;!Kennlinie|und Masse;:T14/3|Tankanzeige','%G2|Anzeigegeber;G2/3;U2/9;!Kennlinie|prüfen;:T14/4|Temperatur'],
+ ['Tankgeber und Pumpenmasse getrennt prüfen','',':Tankgeber|Rückleiter;!Massebezug|am Golf 1;M/6;:Gebermasse|CE2-Referenz',':Kraftstoffpumpe|Rückleiter;M/1;_Masse 31|Pumpenkreis']
+],true);
+page('charge','Lade- und Fernlichtkontrolle','028/2 · 044/9 · 031/4 · 057/4 · T14','D+ führt das Signal der Ladekontrolle. B+ am Generator gehört zur separaten Ladeleitung. Die blaue Fernlichtkontrolle wechselt bei CE2 auf die linke Sicherungsseite.',[
+ ['Kontrollleuchten im Originalinstrument','',':Generator D+|Klemme 61;F/3;U2/12;:T14/12;oLadekontrolle',':Fernlicht 56a;~S11|links;U2/7;:T14/7;oFernlicht']
+]);
+page('brakewarn','Bremswarnleuchte','031/5, 7 · 057/5, 7 · CE1 A/15, C/12','Diese Warnung ist vom Bremslicht getrennt. Beim Golf 1 die originale Warnleuchte mit dem Handbremskontakt und der Füllstandswarnung erhalten. E/1 und U2/10 zeigen mögliche Varianten. Die Anschlüsse dürfen nicht allein nach dieser Übersicht verbunden werden. Beide Warnfunktionen einzeln prüfen lassen.',[
+ ['Schalter am Behälter und am Handbremshebel','', '>Füllstand|Bremsflüssigkeit;C/1;!Warnkreis|Variante offen','>Handbremse|Schalter;L/6;!Warnkreis|Variante offen'],
+ ['Vergleich der Anzeigevarianten','', 'E/1;!Golf 1|Zuordnung offen;oWarnleuchte|Schalttafel','U2/10;!Nur Vergleich|kein T14-Pin;^Instrument|Spender']
+],true);
+group='Licht und Signale';
+page('switch','Lichtschalter','031/13, 16 · 057/16, 18','Erst die Abzweige am Golf-1-Schalter bestimmen. Die Leitungen zwischen Licht- und Lenkstockschalter können bereits im alten Strang verbunden sein. Die Schalterkontakte 56a und 56b führen zu den getrennten Fern- und Abblendlichtzweigen.',[
+ ['Originalschalter mit Lichthupe','',':X-Steuerzweig;R/10;>Lichtschalter|E1;R/9;J/2;:Umschalter 56|E4','+Klemme 30;J/4;>Lichthupe|E4;:Fernlicht 56a;J/1;:Zu S11 und S12'],
+ ['Standlichtversorgung','+Klemme 30;R/5;>Lichtschalter|E1','R/2;:58L|zu S8','R/6;:58R|zu S7']
+]);
+page('low','Abblendlicht','031/12, 13 · 057/14, 16 · 201','Die Leitung 56b vom Golf-1-Lenkstockschalter erreicht die CE2 an J/3. Dahinter versorgt S1 die linke und S2 die rechte Lampe. Die alten Kontakte C/5 und C/6 bezeichnen die beiden Leitungen im vorhandenen Frontkabelbaum.',[
+ ['Abblendlicht ab Lenkstockschalter','>E4 · Abblendschalter|Ausgang 56b;J/3','~S1|links;A1/1;oLinks · 56b|Scheinwerfer;_Masse 31','~S2|rechts;A2/3;oRechts · 56b|Scheinwerfer;_Masse 31']
+]);
+page('high','Fernlicht','031/12, 13 · 057/14, 16 · 201','Die Kontrolllampe am Golf-1-Tacho wird im CE2-Vergleich vom linken Zweig versorgt. Den alten Abgriff über die rechte Seite beachten. Zusätzliche Fernscheinwerfer sind im Lastvergleich gesondert zu erfassen.',[
+ ['Fernlicht ab Lenkstockschalter','>E4 · Umschalter|Ausgang 56a;J/1','~S11|auch U2/7;A1/6;oLinks · 56a;_Masse 31','~S12|rechts;A2/7;oRechts · 56a;_Masse 31']
+]);
+page('tail','Stand- und Schlusslicht','031/12, 14 bis 16 · 057/14, 16 bis 18','Bei der CE2 liegt links auf S8 und rechts auf S7. Die Sicherungsnummern sind gegenüber CE1 vertauscht. Stand- und Schlusslicht einer Seite hängen jeweils am selben abgesicherten Zweig.',[
+ ['Links','>Lichtschalter 58L;R/2;~S8','A1/4;oVorn links;_Masse 31','K/3;oHinten links;_Masse 31'],
+ ['Rechts','>Lichtschalter 58R;R/6;~S7','A2/2;oVorn rechts;_Masse 31','K/2;oHinten rechts;_Masse 31']
+]);
+page('plate','Kennzeichen und Dimmer','031/8, 16 · 057/17, 18','Der Lichtschalter gibt Klemme 58 an R/7 aus. S3 speist den Zweig zur Kennzeichenleuchte und den Eingang des Dimmers. Die regelbare Beleuchtung 58b separat von 58 und dem Standlicht links und rechts halten.',[
+ ['Lichtschalter und Helligkeitsregler','>Lichtschalter 58;R/7;~S3','K/5;oKennzeichen;_Masse 31','R/3;%Dimmer;R/4;:58b|zu U1/14']
+]);
+page('brake','Bremslicht','031/19 · 057/21','Die CE2 führt Dauerplus über S20 zum Bremslichtschalter und den geschalteten Rückweg über E/3 an K/4. Die konkrete Schalterausführung und eventuelle weitere Anschlüsse des Spenders prüfen.',[
+ ['Versorgung und Rückweg über den Schalter','','+Klemme 30;~S20;E/4;>Bremsschalter|F;:Weiter zu E/3',':Vom Schalter F;E/3;K/4;oBremslichter|links und rechts;_Masse 31']
+]);
+page('reverse','Rückfahrlicht','031/17 · 057/21','Vergleich für Schaltgetriebe mit F4. Bei Automatik ist die Schaltung vom Wählhebel und Sperrkreis abhängig. Am Motorstrang F/6 und F/7 belassen und den Heckzweig separat identifizieren.',[
+ ['Rückfahrlicht bei Schaltgetriebe','','+Klemme 15;~S14;F/6;>F4|Getriebe;:Weiter zu F/7',':Von F4;F/7;K/8;oRückfahrlicht;_Masse 31']
+],true);
+page('turn','Blinker links und rechts','031/12 bis 15 · 057/14 bis 17','Die frühe Variante passt zum Zulassungsdatum und zur Fahrgestellnummer des Spenders. Die linke und rechte Blinkerseite bleiben getrennt. Für die gemeinsame Anzeige des Golf 1 gilt der eigene 49a-Zweig im Blatt Warnblinker.',[
+ ['Ausgang links','>Blinkerschalter L;H2/6','A1/2;oVorn links;_Masse 31','K/1;oHinten links;_Masse 31'],
+ ['Ausgang rechts','>Blinkerschalter R;H2/4','A2/4;oVorn rechts;_Masse 31','K/7;oHinten rechts;_Masse 31']
+]);
+page('haz','Warnblinker und 49a','031/13 · 042 · 057/12, 15, 16 · 201','Die frühe Ausführung ist angesetzt. J/4 ist laut allgemeiner CE2-Tabelle ein Prüfpunkt für Dauerplus. Der Golf-1-Warnblinkschalter benötigt auch abgesichertes Dauerplus für den Betrieb bei ausgeschalteter Zündung. Den tatsächlichen 30-Zweig, die Kontakte 49 und 49a sowie die Kontrolllampe gesondert prüfen. B/28 ist die alte Position für 30.',[
+ ['Versorgung des Golf-1-Warnblinkschalters','','+Klemme 15;~S17|frühe Referenz;H1/5;:Schalter 15','+Klemme 30;!Sicherung und Pin|am Spender klären;:Bisher B/28;:Schalter 30'],
+ ['Blinkgeber und gemeinsames Kontrollsignal', '>Warnblinkschalter|Ausgang 49;J/8;=J2 · Blinkgeber|Platz 6, 49a','H2/8;:Schalter 49a|Blinkerhebel','U2/6;!Signal prüfen;:T14/13|Blinkkontrolle']
+],true);
+page('fog','Nebelschlussleuchte','031/15, 16 · 057/17, 18','Nur für vorhandene Nebelschlussleuchte. Die Zulässigkeit des Einschaltens, die Kontrolllampe und die Abschaltung mit Anhängersteckdose hängen vom Schalter und von der Ausstattung ab.',[
+ ['Schalter und Heckleitung','','!Freigabe und S10|prüfen;>Nebelschalter;P/6;:Zu K/10',':Von P/6;K/10;oNebelschluss;_Masse 31']
+],true);
+group='Bedienung und Innenraum';
+page('wiper','Frontwischer','031/18 · 057/20 · 201','Die beiden Stufen des Golf-1-Wischermotors laufen auf getrennten Leitungen. Der Parkkontakt 53e und seine Versorgung 53a sorgen für das Rückstellen. Die Nummer der Sicherung S5 sagt nichts über den passenden Nennstrom des umgebauten Strangs aus.',[
+ ['Versorgung des Hebels und des Endschalters','+X-Schiene;~S5','J/7;:Hebel 53a','S/1;:Motor 53a'],
+ ['Langsame und schnelle Stufe','', '>Hebel 53;J/5;=J31|Platz 8;S/2;*Motor 53|langsam','>Hebel 53b;J/10;S/5;*Motor 53b|schnell'],
+ ['Rückstellung und Intervall','',':Motor 53e;S/4;J/9;:Hebel 53e','>Intervall;J/6;=J31|Steuereingang'],
+ ['Gemeinsamer Massepfad','',':Motor 31;S/3;_Masse 31']
+]);
+page('wash','Scheibenwaschanlage','031/18 · 057/20, 21','Hier zählt die Ausführung der originalen Frontpumpe. Die Rückleitung am Fahrzeug verfolgen. Die Funktion der Wischautomatik über J31 bei der Prüfung einbeziehen.',[
+ ['Frontpumpe','>Waschkontakt|am Lenkstock;H1/8','C/2;*Waschpumpe;!Rückleiter|prüfen','=J31|Waschsignal;:Wischautomatik']
+],true);
+page('horn','Hupe','031/17 · 057/19','Dargestellt ist die Schaltung mit Relais für das Doppeltonhorn. Der Hupentaster schaltet die Masse des Steuerkreises. Bei anderer Hupenausstattung den Relaisplatz und die vorhandene Rückleitung prüfen.',[
+ ['Doppeltonhorn, Steuer- und Lastkreis','', '+Klemme 15;=J4 Spule|Platz 11;H2/1;>Hupentaster;_Masse 31','+Klemme 15;~S13;A1/7;*Signalhorn;A1/8;>J4 Kontakt;_Masse 31']
+],true);
+page('heat','Gebläse und Heckscheibe','031/3, 7 · 057/3, 7','Die originalen Schalter und Leitungen bleiben für ihre tatsächliche Last ausgelegt. Vor Übernahme Querschnitt und Schutz je Stromkreis prüfen. Bei der Heckscheibe auch den beweglichen Abschnitt im Verdeck kontrollieren.',[
+ ['X-Verbraucher','+X-Schiene','~S6;Q/2;>Gebläseschalter;%Vorwiderstand|je nach Stufe;*Gebläse;_Masse 31','~S9;P/2;>Heizschalter;P/3;K/12;%Heizscheibe;_Masse 31']
+],true);
+page('inside','Innenlicht und Radio','031/8 bis 10 · 057/8, 11, 12','Die CE1 vereinte mehrere Verbraucher hinter S3. Bei der CE2 sind Innenlicht und Radio auf unterschiedliche Sicherungen verteilt. Vorhandene Verzweigungen am Golf 1 identifizieren, damit sich getrennt abgesicherte Kreise nicht gegenseitig speisen.',[
+ ['Getrennte Dauerpluszweige','+Klemme 30','~S21;L/7;oInnenlicht;>Türkontakt;_Masse 31','~S22;Q/3;!Abzweige|prüfen;^Radio / Anzünder;_Masse 31']
+],true);
+const findSheet=key=>sheets.find(p=>p.key===key);
+const forPin=id=>sheets.filter(s=>s.pins.includes(id));
+const tacho=[
+ ['Beleuchtung 58b','U1/14','cluster'],['Masse 31','U1/10','cluster'],['Tankgeber','U1/12','gauges'],['Kühlmittel','U2/9','gauges'],['Drehzahl · Kl. 1','U1/6','rpm'],['Uhr · Kl. 30','U2/11','cluster'],['Fernlicht','U2/7','charge'],['MFA, sofern vorhanden','',''],['Öldruck oben','U1/3','oil'],['Ausstattungsabhängig','',''],['Öldruck unten','U1/5','oil'],['Generator D+','U2/12','charge'],['Blinkkontrolle','U2/6','haz'],['Zündplus 15','U2/1','cluster']
+];
+
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const no=n=>('0'+n).slice(-2);
+const groups=[...new Set(sheets.map(s=>s.group))];
+const codes={
+ ro:['Rot','#bc322c'],sw:['Schwarz','#202c34'],ws:['Weiß','#fff'],gn:['Grün','#419056'],ge:['Gelb','#f4c51d'],gr:['Grau','#a2adb1'],br:['Braun','#885034'],bl:['Blau','#2772b4'],li:['Lila','#8e5c9b']
+};
+function swatch(c){
+ if(c==='var.')return '<div class="wirechip">Farbe variantenabhängig</div>';
+ const [a,b,d]=c.split('/').map(k=>codes[k][1]);
+ const bg=d?`linear-gradient(180deg,${a} 36%,${b} 36% 66%,${d} 66%)`:b?`linear-gradient(180deg,${a} 62%,${b} 62%)`:a;
+ return `<span class="wirechip"><i class="sample" style="background:${bg}"></i><span>${c.split('/').map(k=>codes[k][0]).join('/')}</span></span>`;
+}
+const boxes={
+ A1:[8,2,'Front links','gelb'],A2:[8,2,'Front rechts','gelb'],B:[6,2,'Scheinwerferwaschanlage','grün'],C:[8,2,'Front, weitere Verbraucher','grün'],
+ D:[12,2,'Zusatzausstattung','grün'],E:[5,1,'Schalttafel','grün'],F:[9,2,'Motorraum','weiß'],G1:[12,2,'Motorleitungssatz','weiß'],G2:[12,2,'Motor und Geber','weiß'],
+ H1:[10,2,'Zündschloss und Lenkstock','rot'],H2:[8,2,'Lenkstock','rot'],J:[10,2,'Lenkstock','rot'],
+ K:[12,2,'Heckleuchten','schwarz'],L:[7,2,'Innenraum und Heck','schwarz'],M:[6,2,'Tank und Pumpe','schwarz'],N:[6,1,'Zusatzfunktionen','grün'],
+ P:[9,2,'Heckscheibe und Nebellicht','blau'],Q:[6,1,'Schalttafel','blau'],R:[10,2,'Lichtschalter','blau'],S:[5,1,'Wischermotor','weiß'],
+ T:[2,1,'Zusatzfunktionen','grün'],U1:[14,2,'Kombiinstrument','blau'],U2:[14,2,'Kombiinstrument','blau'],V:[4,2,'MFA','grün'],W:[6,2,'Zusatzfunktionen','grün'],X:[8,2,'Warnleuchten','grün'],
+ Y:[4,4,'Einzelkontakte 30',''],Z2:[1,1,'Massekontakt 31','']
+};
+const pos=id=>id.split('/')[0];
+const boxPins=plug=>Object.keys(wires).filter(id=>pos(id)===plug).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
+let current='low',sel='A1/1',view='plan',plug='A1';
+const active=()=>findSheet(current);
+const stateKey='g1-155-akr-ce2-kontakte-v1';
+let checked=new Set(),persist=true;
+try{checked=new Set(JSON.parse(localStorage.getItem(stateKey)||'[]').filter(id=>wires[id]))}catch{persist=false}
+function save(){
+ try{localStorage.setItem(stateKey,JSON.stringify([...checked]))}catch{persist=false}
+ $('save').textContent=persist?'Häkchen bleiben in diesem Browser. CSV sichert alle Zeilen.':'Häkchen nur in dieser Sitzung. CSV zum Sichern nutzen.';
+}
+function flag(how){
+ const label=how==='prüfen'?'Prüfpunkt':how;
+ return `<span class="status ${how==='prüfen'?'check':how==='Spender'?'original':''}">${label}</span>`;
+}
+function socket(k,id='',mini=false){
+ const [n,cols,name,color]=boxes[k],rows=Math.ceil(n/cols),unit=mini?8:24,xgap=mini?4:8,ygap=mini?5:10;
+ const w=xgap*2+cols*unit,h=ygap*2+rows*unit;
+ const fill=({gelb:'#f5d875',weiß:'#fafbfe',blau:'#b7d9ed',grün:'#bedebd',rot:'#f0b5b0',schwarz:'#a7bcc3'})[color]||'#e3eaed';
+ let str=`<svg role="img" aria-label="Steckplatz ${k} an der Rückseite der CE2${id?', '+id+' markiert':''}" viewBox="0 0 ${w} ${h}" width="${mini?(cols===1?20:32):Math.max(52,w+4)}"><path d="M1 4H${w*.31}V1H${w*.69}V4H${w-1}V${h-1}H1Z" stroke="#516876" stroke-width="1" fill="${fill}"/>`;
+ for(let i=0;i<n;i++){
+   const j=k==='Y'?n-i:i+1,x=xgap+(i%cols+.5)*unit,y=ygap+(Math.floor(i/cols)+.5)*unit;
+   const hit=id===k+'/'+j||k==='Z2'&&id===k;
+   if(mini){
+    str+=`<rect x="${x-1.6}" y="${y-2.6}" width="3.2" height="5.2" rx=".45" fill="#435764"/>`;
+   }else{
+    str+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="${hit?'#004f61':'#ffffff'}" stroke="${hit?'#004f61':'#8095a0'}"/><text x="${x}" y="${y+4.4}" text-anchor="middle" fill="${hit?'#fff':'#203d49'}" font-size="12" font-family="var(--mono)" font-weight="600">${k==='Z2'?'−':j}</text>`;
+   }
+ }
+ return str+'</svg>';
+}
+const seq=(s,trigger)=>s.split(' ').map(k=>`<button class="pill" data-${trigger}="${k}">${k}</button>`).join('');
+function inspector(id,where){
+ if(!id)return '<div class="label">Funktionsübersicht</div><h3>Kein Pin zugewiesen</h3><div class="detail">Die vorliegenden Unterlagen belegen die Funktion. Die konkrete Kontaktbelegung bleibt bis zum Abgleich mit dem AKR-Kabelbaum offen.</div>';
+ const r=wires[id],k=pos(id),[n,cols,name,color]=boxes[k];
+ const label=r.old?esc(r.old):'offen';
+ const near=forPin(id).filter(s=>s.key!==current||where!=='plan');
+ const ti=tacho.findIndex(row=>row[1]===id);
+ return `<div class="leadtitle"><div class="label">Kontakt ${id}</div>${flag(r.how)}</div>
+ <h3>${esc(r.name)}</h3>
+ <div class="pinpair"><div><small>Golf 1 · CE1</small><b>${r.old?label:'<span style="font-size:15px">ohne Angabe</span>'}</b></div><div><small>Cabrio · CE2</small><b>${id}</b></div></div>
+ ${ti>=0?`<div class="meter"><span>Golf-1-Instrument</span><strong class="mono">T14/${ti+1}</strong></div>`:''}
+ ${swatch(r.col)}
+ <p class="detail">${esc(r.tip)}</p>
+ <div class="sock">${k==='Y'?'':socket(k,id)}<div><b>${k==='Y'||k==='Z2'?k:'Stecker '+k}</b>${color?' · '+color:''}<small>${name}${color?' · '+n+'-fach':''}</small><small>ZE-Rückseite, schematisch</small>
+ ${where==='plan'?`<button class="link" data-socket="${id}">Steckplatz ansehen →</button>`:''}</div></div>
+ ${near.length?'<div style="margin-top:11px" class="pillrow">'+near.map(p=>`<button class="link" data-jump="${p.key}" data-pin="${id}">${p.title} →</button>`).join('')+'</div>':''}`;
+}
+const statusText='Werte am Fahrzeug prüfen';
+const displayName=(n)=>n.k==='@'?n.t+' · '+wires[n.id].name:n.t;
+function picture(section,width){
+ const {caption,stem,legs}=section;
+ const W=Math.max(266,Math.floor(width)),units=legs.length;
+ const step=W<390?58:60,top=31;
+ const maxLen=Math.max(...legs.map(l=>l.length)),fork=stem.length&&units>1?20:0;
+ const baseY=top+stem.length*step+fork;
+ const h=baseY+(maxLen-1)*step+37;
+ const sig=leg=>leg.some(n=>n.id===sel),contains=sig(stem)||legs.some(sig);
+ const line='#5a7280',hi='#00728a',warn='#9c5407',ink='#193742',soft='#536c78',paper='#fbfdfd';
+ let out=[],nodes=[];
+ const xy=(i,n)=>Math.round((i+.5)*W/n-Math.min(74,W/n*.5-(W<420?19:31)));
+ const mid=xy(0,1),first=xy(0,units),last=xy(units-1,units);
+ function path(d,on,gap=false){out.push(`<path d="${d}" fill="none" stroke="${gap?warn:on?hi:line}" stroke-width="${on?2.45:1.75}" stroke-linecap="round" stroke-linejoin="round" ${gap?'stroke-dasharray="4.5 5"':''}/>`)}
+ const textItem=(x,y,t,size,fill,weight=500,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" ${extra}>${esc(t)}</text>`;
+ function draw(n,x,y,on,space){
+  const k=n.k,hit=n.id===sel&&k==='@',isPin=k==='@',isGap=k==='!',c=isGap?warn:on?hi:line,tx=x+(W<400?18:22);
+  const a=space-(tx-x)-6;
+  let icon='',label='';
+  const ellipse=(r,fill=paper)=>`<circle r="${r}" fill="${fill}"/>`;
+  const trace=d=>`<path fill="none" d="${d}"/>`;
+  const dot=(cy)=>`<circle cy="${cy}" r="2.6" fill="${paper}"/>`;
+  switch(k){
+   case '+':icon=ellipse(10)+trace('M-5 0H5 M0 -5V5');break;
+   case '_':icon='<rect x="-3" y="-4" width="6" height="10" stroke="none" fill="'+paper+'"/>'+trace('M0 -12V-3M-11 -3H11 M-7 1H7 M-3 5H3');break;
+   case '~':icon='<rect x="-5.5" y="-13" width="11" height="26" fill="'+paper+'"/>'+trace('M0 -13V13');break;
+   case '>':icon='<rect x="-2.5" y="-10" width="5" height="20" stroke="none" fill="'+paper+'"/>'+dot(-10)+dot(10)+trace('M0 7.4 L9 -8');break;
+   case 'o':icon=ellipse(11)+trace('M-7.5 -7.5L7.5 7.5 M-7.5 7.5L7.5 -7.5');break;
+   case '=':icon='<rect x="-8" y="-11" width="16" height="22" fill="'+paper+'"/>'+trace('M-8 11L8 -11');break;
+   case '^':icon='<rect x="-10" y="-9" width="20" height="18" rx="2" fill="'+paper+'"/>'+trace('M-5 -3H5 M-5 2H5 M-13 -4H-10 M-13 4H-10 M13 4H10 M13 -4H10');break;
+   case '*':icon=ellipse(11)+textItem(0,4,'M',12,c,600,'stroke="none" text-anchor="middle"');break;
+   case '%':icon='<rect x="-5" y="-12" width="10" height="24" fill="'+paper+'"/>'+trace('M-10 9L10 -9 M4 -9H10V-3');break;
+   case '!':icon=ellipse(10,'#fff2d6')+textItem(0,4.4,'?',14,warn,700,'stroke="none" text-anchor="middle"');break;
+   case ':':icon=ellipse(5);break;
+   case '@':{
+     const code=n.t,old=wires[code].old;
+     icon=ellipse(6,hit?hi:paper)+(hit?'<circle r="2.4" fill="white" stroke="none"/>':'');
+     const ww=Math.min(a+4,Math.max(63,code.length*10+19));
+     label=`<rect class="pin" x="${tx-3}" y="${y-(old?21:14)}" width="${ww}" height="27" rx="5" stroke="${hit?hi:'#779ba7'}" fill="${hit?hi:'#edf7f8'}"/>`+
+     textItem(tx-3+ww/2,y+(old?-2.5:5),code,15,hit?'white':'#054e5f',650,'text-anchor="middle" font-family="var(--mono)"');
+     if(old)label+=textItem(tx-2,y+21,'CE1 '+old,12,soft,500,'font-family="var(--mono)"');
+    }break;
+  }
+  if(!isPin){
+    const lsize=W<425?13:14,ssize=W<425?11.8:12.4;
+    const fit=(t,z)=>Math.max(11.1,Math.min(z,a/(Math.max(1,t.length)*.54)));
+    const paint=(txt,dy,z,fc,bold)=>{
+      let fs=fit(txt,z);const measure=document.createElement('canvas').getContext('2d');measure.font=bold+' '+fs+'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      let tw=measure.measureText(txt).width;
+      const fl=tw>a?' textLength="'+Math.max(30,a)+'" lengthAdjust="spacingAndGlyphs"':'';
+      return textItem(tx,y+dy,txt,fs,fc,bold,fl);
+    };
+    label=paint(n.t,n.sub?-2:5,lsize,isGap?warn:ink,600);
+    if(n.sub)label+=paint(n.sub,15,ssize,isGap?warn:soft,450);
+  }
+  nodes.push(`<g ${isPin?`role="button" class="tap" tabindex="0" aria-label="${esc(displayName(n))}" aria-pressed="${!!hit}" data-node="${n.id}"`:''}>
+  ${isPin?`<title>${esc(displayName(n))}</title><rect x="${x-14}" y="${y-25}" width="${Math.min(180,space+12)}" height="52" fill="transparent"/>`:''}
+  <g transform="translate(${x} ${y})" stroke="${c}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icon}</g>${label}</g>`);
+ }
+ function chain(list,x,start,on,space){
+  for(let i=0;i<list.length;i++){
+    const n=list[i],y=start+i*step;
+    if(i>0)path(`M${x} ${y-step}V${y}`,on,n.k==='!'||list[i-1].k==='!');
+    draw(n,x,y,on,space);
+  }
+ }
+ if(stem.length){
+  chain(stem,mid,top,contains,W-mid);
+  const branch=baseY-38;
+  if(units>1){
+   path(`M${mid} ${baseY-step-fork}V${branch}`,contains);
+   legs.forEach((leg,i)=>path(`M${mid} ${branch}H${xy(i,units)}V${baseY}`,sig(stem)||sig(leg),leg[0].k==='!'));
+   out.push(`<circle cx="${mid}" cy="${branch}" r="3.3" fill="${contains?hi:line}"/>`);
+  }else path(`M${mid} ${baseY-step}V${baseY}`,contains);
+ }
+ legs.forEach((leg,i)=>{let x=xy(i,units);chain(leg,x,baseY,sig(stem)||sig(leg),W/units*(i+1)-x)});
+ return `<svg class="graphic" viewBox="0 0 ${W} ${h}" role="group" aria-label="${esc(caption)}"><desc>${esc([stem,...legs].map(l=>l.map(displayName).join(' → ')).join('. '))}</desc>${out.join('')}${nodes.join('')}</svg>`;
+}
+function renderDiagram(){
+ const host=$('diagram');if(view!=='plan'||host.clientWidth===0)return;
+ host.innerHTML=active().tracks.map((s,i)=>`<div class="ds"><div class="svtitle">${active().tracks.length>1?'<i>'+String.fromCharCode(65+i)+'</i>':''}${esc(s.caption)}</div>${picture(s,host.clientWidth)}</div>`).join('');
+}
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ß','ss').replace(/[\s.:-]/g,'')}
+function match(id,q){
+ const r=wires[id];
+ if(!q)return true;
+ const check=q.match(/^(ce1|ce2)?([a-z][12]?|t14)\/0*(\d+)$/);
+ if(check){
+  const pin=check[2].toUpperCase()+'/'+Number(check[3]);
+  if(check[2]==='t14')return tacho[Number(check[3])-1]?.[1]===id;
+  return check[1]==='ce1'?r.old===pin:check[1]==='ce2'?id===pin:r.old===pin||id===pin;
+ }
+ return norm([r.id,r.old,r.name,r.col,r.tip].join(' ')).includes(q);
+}
+function matching(s,q){
+ return !q||norm(s.title+' '+s.group).includes(q)||s.pins.some(id=>match(id,q))||s.tracks.some(t=>[...t.stem,...t.legs.flat()].some(n=>n.k!=='@'&&norm(n.t).includes(q)));
+}
+function menu(){
+ const q=norm($('search').value);
+ const visible=sheets.filter(s=>matching(s,q));
+ $('menulist').innerHTML=groups.map(g=>{
+  const items=visible.filter(s=>s.group===g);if(!items.length)return '';
+  return '<div class="label sidegroup">'+g+'</div>'+items.map(p=>`<button class="item" data-jump="${p.key}" data-pin="${q?p.pins.find(i=>match(i,q))||'':''}" aria-pressed="${current===p.key}"><span>${no(sheets.indexOf(p)+1)}</span>${esc(p.title)}</button>`).join('');
+ }).join('')||'<div class="none">Kein passender Stromkreis. Suche nach A1/1, T14/5 oder einem Bauteil.</div>';
+}
+const col=(t,html)=>`<td><span class="label">${t}</span>${html}</td>`;
+function table(ids,mode='plan'){
+ if(!ids.length)return '<p class="none">Für diese Auswahl sind keine Einzelkontakte hinterlegt.</p>';
+ const list=mode==='list', ck=list?'Eigene Prüfung':'';
+ return `<table class="tbl"><thead><tr><th>Leitung</th><th>CE1 · bisher</th><th>CE2 · Spender</th><th>Einordnung</th>${list?'<th>'+ck+'</th>':''}</tr></thead><tbody>`+ids.map(id=>{
+ const r=wires[id],ti=tacho.findIndex(row=>row[1]===id);
+ return `<tr class="${sel===id&&!list?'now':''}"><td>${esc(r.name)}${ti!==-1?' <span class="tdsmall mono">T14/'+(ti+1)+'</span>':''}${list?'<div class="tdsmall">'+r.col+' · '+forPin(id).map(s=>s.title).join(', ')+'</div>':''}</td>${col('CE1 · bisher','<code>'+(r.old||'k. A.')+'</code>')}${col('CE2 · Spender',`<button class="go" data-choose="${id}" aria-label="${id} · ${esc(r.name)} anzeigen">${id}</button>`)}${col('Einordnung',flag(r.how))}
+ ${list?col(ck,`<label><input type="checkbox" data-mark="${id}" ${checked.has(id)?'checked':''} aria-label="${id} geprüft">geprüft</label>`):''}</tr>`;
+ }).join('')+'</tbody></table>';
+}
+function setView(v,scroll=true){
+ view=v;
+ for(const id of ['plan','plugs','list','notes'])$(id).hidden=v!==id;
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===v));
+ if(v==='plan')drawPage();
+ if(v==='plugs')showPlugs();
+ if(v==='list')renderRows();
+ if(v==='notes')notes();
+ if(scroll)window.scrollTo(0,0);
+}
+function choosePage(key,id='',scroll=true){
+ current=key;
+ sel=active().pins.includes(id)?id:active().pins.find(k=>wires[k].how==='Vergleich')||active().pins[0]||'';
+ if(current==='low'&&!id)sel='A1/1';
+ setView('plan',scroll);
+ if(!scroll&&window.scrollY>150)$('plan').scrollIntoView({block:'start'});
+ const it=document.querySelector('.aside [aria-pressed=true]'),bar=document.querySelector('.aside');
+ if(it&&bar.clientHeight&& (it.offsetTop<bar.scrollTop+40||it.offsetTop>bar.scrollTop+bar.clientHeight-45))bar.scrollTop=it.offsetTop-bar.clientHeight/2;
+}
+function showPin(id,scroll){
+ sel=id;renderDiagram();
+ $('inspector').innerHTML=inspector(id,'plan');
+ $('pinlist').hidden=!active().pins.length;
+ $('pinlist').innerHTML=`<div class="subheader spaced"><h3>Anschlüsse im Schaltbild</h3><small>CE1 und CE2 im Vergleich</small></div>`+table(active().pins);
+ if(scroll&&($('inspector').getBoundingClientRect().bottom>innerHeight+40||$('inspector').getBoundingClientRect().top<0))$('inspector').scrollIntoView({block:'nearest'});
+}
+function drawPage(){
+ const s=active();
+ $('pagetitle').textContent=s.title;
+ $('pagenum').innerHTML=`<strong>Blatt ${no(sheets.indexOf(s)+1)}/${sheets.length}</strong> · CE2-Referenz`;
+ $('mobile').value=s.key;
+ $('summary').innerHTML=`<h3>${s.flag?'Am Fahrzeug klären':'Zum Umbau'}</h3><p>${esc(s.info)}</p><div class="refs"><strong>VW-Pläne zum Abgleich</strong>${esc(s.ref)}<br><button data-view="notes" class="link" style="margin-top:7px">Belege und Grenzen →</button></div>`;
+ showPin(sel,false);menu();
+}
+function renderRows(){
+ const q=norm($('filter').value),kind=$('kind').value;
+ const ids=Object.keys(wires).sort((a,b)=>a.localeCompare(b,'de',{numeric:true})).filter(id=>(!kind||kind===wires[id].how||(kind==='open'&&!checked.has(id)))&&match(id,q));
+ $('rows').innerHTML=table(ids,'list');
+ $('count').innerHTML=`<small>${ids.length} von ${Object.keys(wires).length} Kontakten · ${checked.size} abgehakt</small>`;
+ $('save').textContent=persist?'Häkchen bleiben in diesem Browser. CSV sichert alle Zeilen.':'Häkchen nur in dieser Sitzung. CSV zum Sichern nutzen.';
+}
+function exportCsv(){
+ let data=[['Golf 1 Typ 155 RE / 1E AKR','CE1 bisher','CE2 Vergleich','KI Golf 1','Farbe (Richtwert)','Einordnung','Schaltbild','Hinweis zur Prüfung, ungeprüfter Arbeitsentwurf','Selbst geprüft']];
+ for(const r of Object.values(wires)){
+  const n=tacho.findIndex(row=>row[1]===r.id);
+  data.push([r.name,r.old||'ohne Angabe',r.id,n<0?'':'T14/'+(n+1),r.col,r.how,forPin(r.id).map(p=>p.title).join(', '),r.tip,checked.has(r.id)?'ja':'offen']);
+ }
+ const body=data.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='Golf-1-AKR-Leitungen.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+
+const frontMap={
+ R:[
+  ['Klimaanlage','Nur bei passender Ausstattung.'],
+  ['Heckwischer','Allgemeiner CE2-Platz. Beim Cabrio entfällt der Heckwischer.'],
+  ['Stromversorgung der Motorsteuerung','Je nach Motor verschieden. Den Platz von J363 für den AKR am Spender feststellen.','ecu'],
+  ['Entlastungsrelais J59','Beim Starten werden die Verbraucher auf der X-Schiene entlastet.','ign H1/3','heat Q/2'],
+  ['Kühlmittelstand','Bei einzelnen CE2-Ausführungen sitzt hier die Auswertung der Füllstandswarnung. Belegung offen.'],
+  ['Blinkgeber J2','Frühe Ausführung mit getrenntem Blinkgeber. Schalter und Relais am Spender prüfen.','haz J/8','turn H2/6'],
+  ['Scheinwerferwaschanlage','Nur bei entsprechender Ausstattung. Eigener Kreis für die Scheinwerfer.'],
+  ['Wisch- und Waschautomatik J31','Steuert Wischintervall und Nachwischen.','wiper J/6','wash H1/8'],
+  ['Warnsummer','Licht- oder Radiowarnung je nach Ausstattung.'],
+  ['Nebelscheinwerfer','Optionale Frontleuchten. Die Nebelschlussleuchte hat einen eigenen Schaltweg.'],
+  ['Doppeltonhorn J4','Ausführung des Hupenkreises am Fahrzeug prüfen.','horn H2/1'],
+  ['Kraftstoffpumpenrelais J17','Position und Ausführung am AKR prüfen. Die Pumpenabschaltung muss erhalten bleiben.','pump G1/3']
+ ],
+ S:[
+  ['Abblendlicht links','Linker Zweig nach dem Abblendschalter.','low A1/1'],
+  ['Abblendlicht rechts','Rechter Zweig nach dem Abblendschalter.','low A2/3'],
+  ['Kennzeichenleuchte und Dimmer','Spannungsversorgung des Helligkeitsreglers vom regelbaren Ausgang unterscheiden.','plate K/5','cluster U1/14'],
+  ['Heckwischer','Allgemeiner CE2-Platz. Beim Cabrio entfällt der Heckwischer.'],
+  ['Wischer und Waschanlage','Versorgung über die X-Schiene.','wiper J/7','wash H1/8'],
+  ['Frischluftgebläse','Je nach Ausstattung auch Klimaanlage.','heat Q/2'],
+  ['Stand- und Schlusslicht rechts','Ausgang für die rechte Fahrzeugseite.','tail A2/2'],
+  ['Stand- und Schlusslicht links','Ausgang für die linke Fahrzeugseite.','tail A1/4'],
+  ['Heckscheibenheizung','Versorgung des Heizschalters.','heat P/2'],
+  ['Nebelschlussleuchte','Schalterausführung und Freigabe am Fahrzeug prüfen.','fog P/6'],
+  ['Fernlicht links','Bei CE2 auch zur blauen Kontrolllampe.','high A1/6','charge U2/7'],
+  ['Fernlicht rechts','Rechter Scheinwerfer. Auf der CE1 hing hier zusätzlich die Fernlichtanzeige.','high A2/7'],
+  ['Signalhorn','Schaltung nach Art des Signalhorns abgleichen.','horn A1/7'],
+  ['Rückfahrlicht','Je nach Ausführung mit weiteren Verbrauchern.','reverse F/6'],
+  ['Motorelektrik','Genaue Verbraucher und Sicherungsweg dem gültigen AKR-Plan entnehmen.','ecu'],
+  ['Kombiinstrument','Klemme 15 laut Grundbelegung. Tatsächliche Einspeisung zum Instrument prüfen.','cluster U2/1'],
+  ['Blinker bei eingeschalteter Zündung','Frühe Variante. Im VW-Verzeichnis ist das Cabrio ab Oktober 1998 ausgenommen.','haz H1/5','turn H2/6'],
+  ['Kraftstoffpumpe','Im allgemeinen VW-Verzeichnis auch Lambdasonde. AKR-Lastkreis und Sicherung prüfen.','pump M/2'],
+  ['Kühlerlüfter','Je nach Ausführung auch Klimarelais. Separate Sicherungen am Spender prüfen.','cool'],
+  ['Bremslicht','Versorgung des Bremslichtschalters.','brake E/4'],
+  ['Innenbeleuchtung und Instrument','Dauerplus. Je nach Ausführung auch Diagnose.','inside L/7','cluster U2/11'],
+  ['Radio und Zigarettenanzünder','Abzweige des Golf 1 getrennt prüfen.','inside Q/3']
+ ]
+};
+let frontSelected='S1';
+function frontItem(code){return frontMap[code.charAt(0)][+code.slice(1)-1]}
+function frontTitle(code){return code[0]==='R'?'Relaisplatz '+code.slice(1):'Sicherung '+code}
+function frontDetail(code){
+ const [title,desc,...links]=frontItem(code);
+ return '<div><h3>'+frontTitle(code)+' · '+title+'</h3><p>'+desc+'</p></div><div class="row">'+links.map(link=>{
+   const [key,id='']=link.split(' ');
+   return '<button class="btn" data-jump="'+key+'" data-pin="'+id+'">'+findSheet(key).title+' →</button>';
+ }).join('')+'</div>';
+}
+function frontView(){
+ const btns=t=>frontMap[t].map(([title],i)=>{
+   const code=t+(i+1);
+   return '<button data-front="'+code+'" aria-pressed="'+(code===frontSelected)+'" aria-label="'+frontTitle(code)+' · '+title+'" title="'+title+'"><b>'+(t==='R'?i+1:code)+'</b>'+(t==='R'?'<span>'+['Klima','Heckwischer','Motor','X-Kontakt','Füllstand','Blinker','Scheinwerferwäsche','Wischintervall','Summer','Nebellicht','Hupe','Pumpe'][i]+'</span>':'')+'</button>';
+ }).join('');
+ return '<details class="card face"><summary>CE2 · Vorderseite <span>Relais und Sicherungen</span></summary>'+
+ '<div class="facebody"><div class="facelabel">Relaisplätze 1 bis 12</div><div class="relaygrid">'+btns('R')+'</div>'+
+ '<div class="facelabel">Sicherungen <span>Eine Reihe am Kasten, von links nach rechts</span></div><div class="fusegrid">'+btns('S')+'</div>'+
+ '<div class="facenote" id="fdetail" aria-live="polite">'+frontDetail(frontSelected)+'</div>'+
+ '<p class="small">Die Grundbelegung zeigt mögliche Funktionen. Die Zahl am Relaisplatz bezeichnet die Position. Der Aufdruck auf dem Relais kann davon abweichen. Bestückung und Sicherungswerte am Spender und im passenden VW-Plan abgleichen.</p></div></details>';
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-front]');
+ if(!b)return;
+ frontSelected=b.dataset.front;
+ for(const x of document.querySelectorAll('button[data-front]'))x.setAttribute('aria-pressed',String(x===b));
+ $('fdetail').innerHTML=frontDetail(frontSelected);
+ if($('fdetail').getBoundingClientRect().bottom>innerHeight)$('fdetail').scrollIntoView({block:'nearest'});
+});
+
+function renderBoard(){
+ function b(k){
+   const enabled=boxPins(k).length>0;
+   return `<button class="plug" data-plug="${k}" aria-label="Steckplatz ${k}${enabled?'':' ohne zugeordnete Kontakte'}" aria-pressed="${k===plug}" ${enabled?'':'disabled'}><b>${k}</b>${boxes[k]?socket(k,'',true):''}</button>`;
+ }
+ const part=(s,caption)=>'<span class="cap">'+caption+'</span>'+s.split(' ').map(b).join('');
+ return `<div class="board"><div class="boardgrid">
+ ${part('A1 A2 B C D E F','Obere Reihe · links')+part('G1 G2 H1 H2 J 30','Obere Reihe · rechts')}<div class="plugsmall">${b('Z1')+b('30B')}</div>
+ ${part('K L M N P Q R','Untere Reihe · links')+part('S T U1 U2 V W X','Untere Reihe · rechts')}
+ </div><div class="spaced" style="margin-top:11px"><div class="row"><button class="btn" aria-pressed="${plug==='Z2'}" data-plug="Z2">Z2 · Masse</button><button class="btn" aria-pressed="${plug==='Y'}" data-plug="Y">Y · Klemme 30</button></div><small>Einzelkontakte separat · blass = ohne Planinhalt</small></div></div>`;
+}
+function showPlugs(to=''){
+ if(!boxPins(plug).includes(sel))sel=boxPins(plug)[0];
+ const [n,cols,name,color]=boxes[plug];
+ $('plugs').innerHTML=frontView()+`<div class="card"><div class="sectiontitle"><h2>CE2 · Rückseite</h2><p>Blick auf die Anschlüsse der ausgebauten ZE. Die Lage ist schematisch. Direkt am Gehäuse die eingeprägten Zeichen prüfen. Die Kabelseite des Gegensteckers kann spiegelverkehrt erscheinen.</p></div>
+ ${renderBoard()}
+ <div style="padding:12px 16px" class="small">Farben helfen beim Suchen. Maßgeblich sind Steckerkennung und Kammernummer. Ein hier fehlender Kontakt kann im Fahrzeug belegt sein.</div></div>
+ <div class="split" id="plugdata"><div class="card"><div class="subheader"><h3>${plug} · ${name}</h3><span class="small">${color?color+' · '+n+'-fach · ':''}${boxPins(plug).length} Kontakte im Plan</span></div>${table(boxPins(plug),'plug')}</div>
+ <div class="card inspector" aria-live="polite" id="plugdetail">${inspector(sel,'plug')}</div></div>
+ <div class="card tabcard" id="ki"><h2>Golf 1 · T14</h2><p>Hauptstecker des Originalinstruments. Die Kontakte sind numerisch sortiert, die Darstellung zeigt keine Steckrichtung. Wähle eine Funktion für den zugehörigen Stromlauf.</p>
+ <div class="ki">${tacho.map(([name,id,key],i)=>`<button ${key?'data-jump="'+key+'" data-pin="'+id+'"':'disabled'}><b>${i+1}</b><span>${name}</span><code>${id||'offen'}</code></button>`).join('')}</div>
+ <p class="safety"><b>T14/5</b> &nbsp; Drehzahlsignal des AKR erst nach Prüfung der Signalform und der Öldruckwarnung zuordnen. T14/8 und T14/10 hängen von der Instrumentenausstattung ab.</p>
+ </div>`;
+ if(to){const el=$(to);if(el.getBoundingClientRect().top<0||el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'nearest'});}
+}
+const ref=[
+ ['Volkswagen Classic Parts · 357 937 039','https://www.volkswagen-classic-parts.com/catalog/de_de/part/357937039','Referenzteil für Golf 4 Cabrio, Modelljahre 1999 bis 2002. Die eingeprägte Teilenummer des vorhandenen Kastens steht noch aus.'],
+ ['Volkswagen Classic Parts · Blink-Warnlicht-Relais','https://www.volkswagen-classic-parts.com/catalog/de_de/part/1E0953227','Das spätere 1E0 953 227 ist ab 1E-X-024 000 gelistet. Der Spender liegt davor. Daraus folgt noch keine vollständige Schalterbelegung.'],
+ ['VW-Stromlaufpläne · Verzeichnis Golf 4 Cabrio 1V','https://dms.kfz-verlag.de/pub/more_downloads/vw-golfcabrio-1v-0039.pdf','Themen und Blattnummern der AKR- und Karosseriepläne. Das frei einsehbare Verzeichnis enthält keine vollständigen Einzelschaltbilder.'],
+ ['Stromlaufpläne · Register als Webseite','https://www.originalanleitungen.de/vw-golf-cabrio-95-02-stromlaufplaene-schaltplaene-komplett','Im Inhaltsverzeichnis stehen für AKR die Nummern 028 und 044. Die Datumsgrenzen des konkreten Plans sind separat zu prüfen.'],
+ ['VW · Einbauorte, Sicherungen und Relais','https://www.originalanleitungen.de/mwdownloads/download/link/id/5837#page=4','Auszug Golf/Vento, Ausgabe 06.99, Einbauorte Nr. 1/2. CE2-Sicherungsplätze mit Ausnahme für den Cabrio-Blinkkreis ab 10/98.'],
+ ['Golf 1 Wiki · Fahrgestellnummer','https://golf1wiki.de/index.php/Fahrgestellnummer','Modelljahrcodes K und X. Beide Nummern wurden nur zur Einordnung der Fahrzeugunterlagen herangezogen.'],
+ ['Golf 1 Wiki · RE-Motor','https://golf1wiki.de/index.php/Technische_Daten_1.6er_Motoren','Der 1,6-l-RE hat 53 kW und einen 2E2-Vergaser.'],
+ ['Golf 1 Wiki · Stecker des Kombiinstruments','https://golf1wiki.de/index.php/Steckerbelegung_Golf_1_Kombiinstrument','Vergleich für den 14-poligen Hauptstecker. Instrumentenausführung und Ausstattung am 1989er prüfen.'],
+ ['Golf 1 Wiki · Sicherungen ab 08/82','https://golf1wiki.de/index.php/Sicherungstabelle','CE1-Funktionsgruppen und Sicherungsplätze für das Golf 1 Cabrio.'],
+ ['Golf 1 Wiki · Vergleichsplan ab 08/89','https://golf1wiki.de/index.php/Stromlaufplan_Golf_1_Cabrio,_Motorkennbuchstabe_2H','Zum Abgleich der Karosserieleitungen eines späteren Golf 1 Cabrios. Es handelt sich um den 2H, der Motorstromlauf ist hier nicht auf den RE übertragen.'],
+ ['Cabby Info · Stecker der späten ZE','https://cabby-info.com/files/electrical/ElectricalSystem.pdf#page=10','Seiten 10 bis 14 als Gegenprüfung für CE1. Marktbedingte Unterschiede, etwa beim Standlicht, sind möglich.'],
+ ['A2Resource · CE1','https://a2resource.com/electrical/CE1.html','Funktionsvergleich der alten Stecker am Golf 1 Cabrio, ergänzt um die europäischen Lichtzweige.'],
+ ['A2Resource · CE2','https://a2resource.com/electrical/CE2.html','Allgemeine Kontaktfunktionen, Relais- und Sicherungszuordnung. Die Tabelle deckt mehrere VW-Modelle ab.'],
+ ['Cabrio 1V7 · Ansicht Mehrfachstecker','https://charm.li/Volkswagen/2000/Cabrio%20%281V7%29%20L4-2.0L%20%28ABA%29/Repair%20and%20Diagnosis/Locations/Fuse%20and%20Fusible%20Link%20Locations/Fuse%2FRelay%20Panel/Multi-Pin%20Connector%20Wiring/','Anordnung und Nummerierung der CE2-Stecker, Zeichnung 97-3001. US-Vergleichsfahrzeug mit ABA, keine Quelle für AKR-Pins.'],
+ ['Cabrio 1V7 · Lichtzweige, Blatt 08/12','https://charm.li/Volkswagen/2000/Cabrio%20%281V7%29%20L4-2.0L%20%28ABA%29/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Power%20and%20Ground%20Distribution/Diagram%2008%2F12%20%28Track%20141-154%29/','Abgleich der CE2-Pfade für das Fahrlicht an einer anderen Marktversion. Abweichende Sicherungswerte anderer Verbraucher sind keine Umbauvorgabe.'],
+ ['AKR · Komponenten und Steckverbindungen 1998','https://portal-diagnostov.com/en/2021/01/24/6625755-vw-golf-1998-2-0-l-85-kw-simos-engine-code-akr-wiring-diagrams-pin-con/','Simos, Pumpenrelais, Wegfahrsicherung und Motorstecker laut Bauteilverzeichnis. Die Bildervorschau erlaubt keine vollständige Pinprüfung.'],
+ ['AKR · Komponenten und Steckverbindungen 1999','https://portal-diagnostov.com/en/2021/01/24/6625767-vw-golf-1999-2-0-ltr-85-kw-simos-engine-code-akr-wiring-diagrams-pin-c/','Weitere AKR-Ausführung mit J361, J362, J363, J17, T28a und T68. Der Kabelbaum entscheidet über die konkrete Belegung.'],
+ ['ADAC · Batterie abklemmen','https://www.adac.de/rund-ums-fahrzeug/reparatur-pflege-wartung/wartung-inspektion/autobatterie-wechseln/','Vorgehen und Vorsichtsmaßnahmen bei Arbeiten an der Fahrzeugbatterie.'],
+ ['Fluke · Durchgangsprüfung','https://www.fluke.com/de-de/mehr-erfahren/blog/digitalmultimeter/anleitung-zum-pruefen-auf-durchgang','Spannungsfreier Leitungsabgleich mit dem Multimeter.']
+];
+function notes(){
+ $('notes').innerHTML=`<div class="card tabcard prose"><h2>Fahrzeugstand und Umbau</h2>
+ <p>Der Golf 1 behält sein Kombiinstrument, die Schalter und die Karosserieleitungen. Der Spender liefert den AKR, seinen Motorkabelbaum und die Zentralelektrik. Die CE2 ersetzt die CE1.</p>
+ <div class="intro"><div><h3>Golf 1 Cabrio · Typ 155</h3><p>Modelljahr 1989, vorher RE, 1,6 l mit 53 kW (72 PS). Das Typenschild bestätigt Typ und Modelljahr. CE1 mit 22 Flachsicherungen und das 14-polige Instrument sind Annahmen für den Serienstand.</p></div>
+ <div><h3>Golf 4 Cabrio · Typ 1E</h3><p>Erstzulassung Juli 1998, Modelljahr 1999, 1.984 cm³ und 85 kW (115 PS). Der Motorkennbuchstabe AKR stammt aus der Fahrzeugangabe. Im Fahrzeugschein ist er nicht separat ausgewiesen. Die frühe Blinkervariante ist zugrunde gelegt.</p></div></div>
+ <div class="safety"><b>Arbeitsentwurf für den Leitungsvergleich.</b> Die Pläne zeigen ausgewählte Strompfade, keine vollständige Einbau- oder Einschaltfreigabe. Querschnitte, Sicherungswerte, Leitungsverbindungen im Fahrzeug und der konkrete AKR-Ausführungsstand sind nicht geprüft.</div></div>
+ <div class="intro"><div class="card tabcard prose"><h3>So liest du den Plan</h3>
+ <p>Von oben nach unten lesen. Ein Punkt kennzeichnet die Verzweigung. Die Kontaktbezeichnung im Rahmen gehört zur neuen ZE. Darunter steht die alte Position derselben Funktion. Die blaue Markierung verfolgt den gewählten Zweig und zeigt keinen gemessenen Stromfluss.</p>
+ <p><b>A1/1</b> bedeutet Stecker A1, Kammer 1. <b>S1</b> bezeichnet Sicherung 1. <b>S/1</b> ist Kammer 1 am Stecker S. Ein Fragezeichen unterbricht einen noch zu prüfenden Pfad.</p>
+ <p>Die Klemmen 30, 15, 50 und 31 stehen für Dauerplus, Zündplus, Startsignal und Masse. X bezeichnet die Entlastung beim Starten. Die Farbmuster sind Suchhilfen aus Vergleichsplänen. Ein fehlender CE1-Eintrag lässt die alte Position offen.</p>
+ <p>${flag('Vergleich')} Dieselbe Funktion ist in den Referenzunterlagen auffindbar. Die Eignung am Auto bleibt zu prüfen.</p>
+ <p>${flag('Spender')} Diesen Abschnitt möglichst im AKR-Leitungssatz belassen. Die alte Position erklärt nur die bisherige Funktion.</p>
+ <p>${flag('prüfen')} Die Ausführung, das Signal oder der Strompfad muss geklärt werden. Auch nach dem Abhaken bleibt das ein Prüfpunkt.</p></div>
+ <div class="card tabcard prose"><h3>Vor dem ersten Einschalten</h3>
+ <ol><li>Zündung aus, Batterie nach Herstellervorgabe abklemmen, Minus zuerst. Durchgang nur an spannungsfreien, beidseitig getrennten Leitungen messen. Airbag- und Gurtstrafferkreise sind ausgenommen.</li>
+ <li>Nummern der beiden ZE, Kontaktseite, Getriebe, Teilenummern von Simos und Kombiinstrument sowie tatsächliche Leitungsenden dokumentieren. Jede Leitung über ihre Funktion identifizieren.</li>
+ <li>Den richtigen AKR-Plan anhand der Gültigkeitsangaben auswählen. Pumpenabschaltung, Simos-Versorgung, Diagnose und Wegfahrsicherung als System erhalten. Keine Relais oder Sicherungen überbrücken.</li>
+ <li>Querschnitte, zulässige Lasten, Sicherungen, Massebänder, fachgerechte Crimpungen und Scheuerschutz durch eine Kfz-Elektrofachkraft prüfen lassen. Eine Sicherungsnummer bestimmt keinen Amperewert.</li>
+ <li>Nach kontrollierter Inbetriebnahme die Bremswarnleuchte, Ölwarnung mit Drehzahlsignal, Ladekontrolle, Kühlung, Pumpenabschaltung, Beleuchtung, Warnblinkanlage, Hupe und Wischerfunktion prüfen lassen. Verdeck, Zusatzausstattung und mechanischer Umbau sind separat zu planen.</li></ol></div></div>
+ <div class="card tabcard prose"><h3>Welche VW-Unterlagen dazugehören</h3><p>Die Blattverweise dienen zum Nachschlagen. Im Verzeichnis für das Golf 4 Cabrio stehen zwei AKR-Pläne. Nr. 028 umfasst die Seiten 185 bis 193, Nr. 044 die Seiten 291 bis 299. Der Gültigkeitskopf des vollständigen Plans und der tatsächliche Kabelbaum entscheiden. Eine feste T68-Pinliste wäre mit den verfügbaren Angaben nicht belastbar.</p>
+ <p>Für die Karosserie sind Nr. 031 und je nach Verkaufstyp Nr. 057 (1V7) relevant. Nr. 051 beziehungsweise 062 betreffen die Wegfahrsicherung, Nr. 024 die zweistufige Lüftung des Kühlers und Nr. 201 bis 203 die Einbauorte. Die spätere Warnblinkausführung ab 10/98 ist beim originalen Spender nicht angesetzt.</p></div>
+ <div class="card tabcard"><h2>Quellen und Beleggrenzen</h2><p>Die Schaltbilder sind eine eigene Zusammenstellung. Die Hauptfunktionen lassen sich ohne Internet ansehen. Für externe Quellen ist eine Verbindung erforderlich.</p>
+ <div class="sourcegrid">${ref.map(([t,url,d])=>`<div class="source"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a><p>${esc(d)}</p></div>`).join('')}</div></div>`;
+}
+function step(n){
+ const i=(sheets.indexOf(active())+n+sheets.length)%sheets.length;
+ $('search').value='';choosePage(sheets[i].key);
+}
+$('mobile').innerHTML=groups.map(g=>`<optgroup label="${g}">${sheets.filter(s=>s.group===g).map(s=>`<option value="${s.key}">${no(sheets.indexOf(s)+1)} · ${s.title}</option>`).join('')}</optgroup>`).join('');
+$('mobile').onchange=e=>choosePage(e.target.value);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('filter').oninput=renderRows;$('kind').onchange=renderRows;$('search').oninput=menu;
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('menulist').querySelector('.item')?.click()});
+$('print').onclick=()=>window.print();$('export').onclick=exportCsv;
+document.addEventListener('change',e=>{
+ const id=e.target.dataset.mark;if(!id)return;
+ if(e.target.checked)checked.add(id);else checked.delete(id);save();
+ if($('kind').value==='open')renderRows();else $('count').innerHTML=`<small>${$('rows').querySelectorAll('tbody tr').length} von ${Object.keys(wires).length} Kontakten · ${checked.size} abgehakt</small>`;
+});
+document.addEventListener('keydown',e=>{
+ const n=e.target.closest('[data-node]');
+ if(n&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();const id=n.dataset.node;showPin(id,false);
+  $('diagram').querySelector('[data-node="'+id+'"]')?.focus({preventScroll:true});
+ }
+});
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('button,[data-node]');if(!el||el.disabled)return;
+ const d=el.dataset;
+ if(d.view){if(d.view==='plugs'&&sel)plug=pos(sel);setView(d.view)}
+ else if(d.jump){if(!el.classList.contains('item'))$('search').value='';choosePage(d.jump,d.pin||'',!el.classList.contains('item'))}
+ else if(d.node)showPin(d.node,true);
+ else if(d.socket){plug=pos(d.socket);sel=d.socket;setView('plugs');if(innerWidth<=760)$('plugdata').scrollIntoView({block:'start'})}
+ else if(d.plug){plug=d.plug;sel=boxPins(plug)[0];showPlugs('plugdata')}
+ else if(d.choose){
+   const id=d.choose;
+   if(view==='list'){$('search').value='';choosePage(forPin(id)[0].key,id)}
+   else if(view==='plugs'){sel=id;showPlugs('plugdetail')}
+   else showPin(id,true);
+ }
+});
+let lastWidth=0;
+new ResizeObserver(()=>{const w=$('diagram').clientWidth;if(w&&w!==lastWidth){lastWidth=w;renderDiagram()}}).observe($('diagram'));
+window.addEventListener('beforeprint',()=>{if(view==='plan')renderDiagram()});
+window.addEventListener('afterprint',()=>{if(view==='plan')requestAnimationFrame(renderDiagram)});
+setView('plan',false);
+
+</script>
+</body></html>

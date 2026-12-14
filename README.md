@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)** is a German interactive wiring reference for fitting a 2.0 AKR engine, wiring harness and CE2 fuse box to a Golf 1 Cabriolet while keeping its instruments and switches. Explore 27 diagrams, compare 97 contacts and export a CSV checklist. The plan flags connections that still need verification on the car.
+
 - **[Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)** is a German 3D demolition game with 36 missions and a sandbox. Time a rockfall to send a wave over a weir, pour molten metal into two molds or open a canal crossing for a loaded barge. Explore 247 city blocks and replay a collapse from a different angle. The WebGL 2 renderer, WebAssembly physics engine, assets and tests live in [sources/bruchwerk/](sources/bruchwerk/).
 
 - **[Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)** is a German dark fantasy tower defense RPG. Combine seven damage types and parry six bosses across three regions. Each defeated boss leaves an echo you can equip on future runs. When the refuge falls, spend your souls on towers, spells, equipment and permanent talents. Upgrade the Aschenhof and send out patrols to gather embers and souls offline for up to 48 hours. An optional steward can run battles while the game is open. Source, art, tests and the offline packager live in `sources/aschenschwur/`.
@@ -103,6 +105,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)
 - [Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)
 - [Aschenschwur](https://loggel.github.io/static-pages/aschenschwur/)
 - Fabelhain · Monster-Arena: <https://loggel.github.io/static-pages/fabelhain/>
