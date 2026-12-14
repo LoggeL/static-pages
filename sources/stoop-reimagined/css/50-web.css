@@ -143,7 +143,7 @@
 @keyframes web-nudge { 20% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(88,101,242,.45); } 45% { transform: translateX(-5px) scale(1.08); } 65% { transform: translateX(4px) scale(1.06); } }
 #web .web-hid { display: none; padding: 6px 9px; border-radius: 7px; border: 1px dashed #ffbba6; color: #ffbba6; font: 700 11px/1 var(--f-sans); white-space: nowrap; }
 
-#web .web-panes { position: relative; flex: 1; min-height: 0; }
+#web .web-panes { position: relative; flex: 1; min-height: 0; overflow: clip; } /* the raised wall must not cover the header */
 #web .web-pane { position: absolute; inset: 0; container-type: inline-size; overflow: clip; visibility: hidden; opacity: 0; transform: scale(.96); transition: opacity .35s, transform .5s var(--ease), visibility 0s .5s; }
 #web .web-win[data-pane="board"] .web-pane-board,
 #web .web-win[data-pane="land"] .web-pane-land,
@@ -164,6 +164,11 @@
   #web .web-pane-board .sboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #web .web-pane-board .sb-boost, #web .web-pane-board .sb-minecraft { display: none; }
 }
+/* the Discord view is drawn scaled down: grow touch targets so they still measure 40px */
+@media (pointer: coarse) {
+  #web .web-win.is-dc .web-pane-board :is(.sb-opt, .sb-btn, .sb-chip), #web .web-win.is-dc .web-tabs button { min-height: var(--tap, 40px); }
+}
+
 /* anonymous web visitors can look, members can vote */
 #web .web-win.is-anon .sb-poll h4::after, #web .web-win.is-anon .sb-roles h4::after { content: "Sign in to vote"; float: right; margin-top: -3px; padding: 4px 7px; border-radius: 6px; background: color-mix(in srgb, var(--blurple) 30%, transparent); color: #c3c8ff; text-transform: none; letter-spacing: 0; font-size: 10px; }
 #web .web-win.is-anon .sb-roles h4::after { content: "Sign in"; }
@@ -180,6 +185,10 @@
 #web .web-gate-btn { width: 100%; min-height: 46px; border: 0; border-radius: 10px; background: var(--blurple); color: #fff; font: 700 14px/1 var(--f-sans); transition: background .2s; }
 #web .web-gate-btn:hover { background: #4752c4; }
 #web .web-pane-hidden .web-gate { border-style: dashed; border-color: #ffbba6; color: #ffbba6; }
+#web .web-gate small { font: 500 12.5px/1.4 var(--f-sans); color: #d6d4e0; overflow-wrap: anywhere; }
+#web .web-win[data-pane="hidden"] .web-tabs { display: none; }
+#web .web-chip { position: absolute; z-index: 3; top: 16px; right: 16px; padding: 7px 10px; border-radius: 8px; background: #2b2b31; border: 1px solid #ffbba6; color: #ffbba6; font: 700 11px/1 var(--f-sans); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .4s var(--ease); }
+#web .web-chip.on { opacity: 1; transform: none; }
 
 /* public landing page */
 #web .web-pane-land { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; }
@@ -261,6 +270,25 @@
 #web .web-serp.empty .web-hit { display: none; }
 #web .web-serp.empty .web-none { display: block; }
 
+/* docked beside (or under) the porch while the landing page is up */
+#web .web-serp.docked { position: relative; inset: auto; display: flex; flex-direction: column; width: auto; min-width: 0; min-height: 0; align-self: stretch; transform: none; transition: none; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 36px -12px rgba(255,187,166,.6); animation: web-dock .6s var(--ease) both; }
+#web .web-serp.docked .web-hit { flex: 1; display: flex; flex-direction: column; }
+#web .web-serp.docked .f { margin-top: auto; }
+@keyframes web-dock { from { opacity: 0; translate: 0 26px; } }
+#web .web-pane-land.has-serp .web-land-blocks { display: none; }
+#web .web-pane-land.has-serp .web-land-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@container (max-width: 560px) {
+  #web .web-pane-land.has-serp .web-land-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  #web .web-pane-land.has-serp .web-hero { flex-wrap: nowrap; gap: 10px; padding: 10px 12px; }
+  #web .web-pane-land.has-serp .web-hero-t b { font-size: 21px; }
+  #web .web-pane-land.has-serp .web-hero-t p { display: none; }
+  #web .web-pane-land.has-serp .web-joinblock { width: auto; flex: none; }
+  #web .web-pane-land.has-serp .web-join { min-height: 44px; padding: 0 16px; }
+  #web .web-serp.docked { padding: 10px; }
+  #web .web-serp.docked .d, #web .web-serp.docked .c, #web .web-serp.docked .f { display: none; }
+  #web .web-serp.docked .web-q { height: 30px; margin-bottom: 7px !important; }
+}
+
 /* ---------- tall-enough desktop only; short screens tighten up ---------- */
 @media (min-width: 980px) and (max-height: 760px) {
   #web .web-kicker { margin-bottom: 10px; }
@@ -270,6 +298,9 @@
   #web .web-claim { margin-top: 10px; }
   #web .web-pane-board .sb { padding: 10px; }
   #web .web-pane-board .sboard > .sb-banner { min-height: 84px; }
+  #web .web-serp.docked { padding: 10px; }
+  #web .web-serp.docked .c { display: none; }
+  #web .web-serp.docked .web-q { height: 30px; margin-bottom: 8px !important; }
 }
 
 /* ---------- stacked: tablet and phone ---------- */
@@ -314,6 +345,7 @@
   #web .sb-count { font-size: 10px; letter-spacing: 0; }
   #web .web-serp { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 12px; }
   #web .web-hit .t { font-size: 16px; }
+  #web .web-win.is-dc + .web-serp :is(.d, .c, .f) { display: none; }
 }
 @media (max-width: 560px) {
   #web .web-sitename { display: none; }
@@ -340,6 +372,7 @@
   #web .web-pane-board .sb-banner .sb-stats { display: none; }
   #web .web-kicker { margin-bottom: 4px; }
   #web .web-serp .d, #web .web-serp .f { display: none; }
+  #web .web-serp.docked .web-q, #web .web-pane-land.has-serp .web-joinblock > span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

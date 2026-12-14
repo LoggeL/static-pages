@@ -25,20 +25,67 @@
         <div class="b-bar">
           <span class="b-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="b-file">block.json</span>
-          <span class="b-status" role="status">live</span>
+          <span class="b-status" role="status">example</span>
         </div>
-        <div class="b-code">
+        <!-- static example below; the script overwrites it -->
+        <div class="b-code" style="--full:484px">
           <div class="b-scale">
             <div class="b-gutter" aria-hidden="true"><div></div></div>
             <div class="b-area">
               <div class="b-errline" hidden></div>
-              <pre aria-hidden="true"><code></code></pre>
-              <textarea aria-label="Block JSON, editable. The block preview updates as you type." spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+              <pre aria-hidden="true"><code>{
+  "tree": {
+    "type": "section",
+    "children": [
+      { "type": "stat", "label": "players online",
+        "value": { "$data": "/players" },
+        "indicator": "success" },
+      { "type": "progress", "value": { "$data": "/online" },
+        "max": 100 },
+      { "type": "text", "variant": "caption", "muted": true,
+        "content": { "$data": "/meta" } }
+    ],
+    "accessory": { "type": "button", "label": "Copy address",
+      "style": "secondary",
+      "action": { "type": "copy",
+        "text": { "$data": "/address" } } }
+  },
+  "data": {
+    "players": "42 / 100",
+    "online": 42,
+    "meta": "Version 1.21, Survival",
+    "address": "play.pixelraiders.gg"
+  }
+}</code></pre>
+              <textarea aria-label="Block JSON, editable. The block preview updates as you type." spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">{
+  "tree": {
+    "type": "section",
+    "children": [
+      { "type": "stat", "label": "players online",
+        "value": { "$data": "/players" },
+        "indicator": "success" },
+      { "type": "progress", "value": { "$data": "/online" },
+        "max": 100 },
+      { "type": "text", "variant": "caption", "muted": true,
+        "content": { "$data": "/meta" } }
+    ],
+    "accessory": { "type": "button", "label": "Copy address",
+      "style": "secondary",
+      "action": { "type": "copy",
+        "text": { "$data": "/address" } } }
+  },
+  "data": {
+    "players": "42 / 100",
+    "online": 42,
+    "meta": "Version 1.21, Survival",
+    "address": "play.pixelraiders.gg"
+  }
+}</textarea>
             </div>
           </div>
         </div>
         <button type="button" class="b-more" aria-expanded="false" hidden>Show all</button>
-        <noscript><p class="note">The live editor needs JavaScript.</p></noscript>
+        <noscript><p class="note b-nojs">The live editor needs JavaScript. The API is early and will change.</p></noscript>
       </div>
 
       <div class="b-beam" aria-hidden="true"><span></span></div>
@@ -49,8 +96,8 @@
           <div class="b-ghost b-ghost-1" aria-hidden="true"><i></i><i></i></div>
           <div class="b-slot">
             <article class="sb b-block" data-theme="dark">
-              <h4></h4>
-              <div class="b-body"></div>
+              <h4>Minecraft server</h4>
+              <div class="b-body"><div class="b-sec has-acc"><div class="b-main"><div class="b-stats"><div class="b-stat"><span class="b-stat-v"><i class="b-ind success"></i><span data-v>42 / 100</span></span><span class="b-stat-l">players online</span></div></div><div class="b-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" aria-label="Progress"><span class="sb-meter"><i style="--v:42.0%" data-pct="42.0"></i></span></div><p class="b-caption sb-muted">Version 1.21, Survival</p></div><div class="b-acc"><span class="sb-btn b-btn-secondary">Copy address</span></div></div></div>
             </article>
             <span class="b-shine" aria-hidden="true"></span>
           </div>
@@ -77,6 +124,7 @@
       </div>
 
       <p class="b-say" aria-live="polite">Board open: Stoop asks your bot on your interval.</p>
+      <noscript><p class="lede">Even with your bot down, the block shows its last saved content.</p></noscript>
 
       <div class="b-stage">
         <svg class="b-wires" aria-hidden="true"></svg>
@@ -116,4 +164,15 @@
       </div>
     </div>
   </div>
+  <noscript>
+    <style>
+      /* no script: show the static example, drop the controls that would do nothing */
+      #bots .rv { opacity: 1; transform: none; }
+      #bots .b-tools, #bots .b-themes, #bots .b-controls, #bots .b-say, #bots .b-stage, #bots .b-gutter, #bots .b-area pre { display: none; }
+      #bots .b-area textarea { color: #d9d7e8; }
+      #bots .b-editor, #bots .b-lab .b-preview { height: auto; }
+      #bots .b-editor .b-code { flex: none; height: calc(var(--full) * var(--k, 1)); }
+      #bots .b-nojs { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); }
+    </style>
+  </noscript>
 </section>

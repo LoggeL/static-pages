@@ -66,6 +66,7 @@ function travel(from, to, word) {
   const s = from.pop();
   if (!s) return;
   to.push(snap());
+  toastEl.classList.remove('on');     // its Undo belongs to the step that was just taken
   state = JSON.parse(s.s); ui.view = s.view; ui.tab = s.tab; ui.renaming = null; lastMerge = null;
   applyColor(); render();
   announce(word);
@@ -240,13 +241,16 @@ function decorate(el, b, row, ph) {
   /* tools and handles only for the selected block */
   const want = edit && !ph && ui.sel === b.id;
   const old = $(':scope > .ed-tools', el);
+  /* a finger may be on the grip or a handle: detaching it mid-gesture would lose the touch */
+  const held = !!dnd?.active;
+  if (held && !want) { $$(':scope > .ed-tools, :scope > .ed-h', el).forEach(n => { n.hidden = true; }); el.dataset.tools = ''; return; }
   const stack = isStack(), all = stack ? [] : M.allowedSpans(row, b), spans = all.length > 1 ? all : [], name = esc(blockName(b));
   const can = dir => { const copy = M.clone(rowsNow()); return stack ? M.moveLinear(copy, b.id, dir) : M.move(copy, b.id, dir); };
   /* rebuild only when something in it changed, so it does not pop on every keystroke */
   const sig = want ? JSON.stringify([name, spans, b.span, stack, row.indexOf(b) === row.length - 1, ['left', 'up', 'down', 'right'].map(can)]) : '';
   if (want && old && el.dataset.tools === sig) return;
   el.dataset.tools = sig;
-  $$(':scope > .ed-tools, :scope > .ed-h', el).forEach(n => n.remove());
+  $$(held ? ':scope > .ed-tools' : ':scope > .ed-tools, :scope > .ed-h', el).forEach(n => n.remove());
   if (!want) return;
   const mv = dir => `<button type="button" data-act="mv" data-v="${dir}" data-fk="mv-${dir}" aria-label="Move ${dir}" title="Move ${dir} (arrow ${dir})" ${can(dir) ? '' : 'disabled'}>${icon(dir, 15)}</button>`;
   const tools = h('div', old ? 'ed-tools still' : 'ed-tools', `
@@ -257,25 +261,30 @@ function decorate(el, b, row, ph) {
     <button type="button" data-act="del" data-fk="t-del" aria-label="Remove" title="Remove (Delete)">${icon('trash', 15)}</button>`);
   tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', blockName(b) + ' tools');
   el.append(tools);
-  if (spans.length) {
+  if (spans.length && !$(':scope > .ed-h-w', el)) {
     const side = row.indexOf(b) === row.length - 1 ? 'left' : 'right';
     const w = h('span', 'ed-h ed-h-w ' + side, `<b></b>`); w.dataset.side = side; w.setAttribute('aria-hidden', 'true'); el.append(w);
   }
+  if ($(':scope > .ed-h-h', el)) return;
   const hh = h('span', 'ed-h ed-h-h', '<b></b>'); hh.setAttribute('aria-hidden', 'true'); el.append(hh);
 }
+/* a saved view limited to roles, with no role picked: members get nothing of it */
+const unseen = () => { const v = viewOf(shown()); return !editing() && ui.peek === 'members' && v.who === 'roles' && !v.roles.length; };
 function renderTabs() {
   const v = viewOf(shown()), edit = editing();
-  tabsEl.hidden = !v.tabbed;
+  tabsEl.hidden = !v.tabbed || unseen();
   if (!v.tabbed) { tabsEl.innerHTML = ''; return; }
+  /* keep what is being typed if something else re-renders the tabs */
+  const input = $('.ed-rename', tabsEl), typed = input?.dataset.tab === ui.renaming ? input.value : null;
   tabsEl.innerHTML = `<div class="ed-tablist" role="tablist" aria-label="Board tabs">${v.tabs.map((t, i) => {
     const on = i === ui.tab, name = t.name || 'Untitled';
-    if (edit && ui.renaming === t.id) return `<span class="ed-tab on" data-tabdrop="${i}"><input class="ed-rename" data-fk="rename" data-tab="${t.id}" value="${esc(t.name)}" maxlength="40" aria-label="Tab name" size="10"></span>`;
+    if (edit && ui.renaming === t.id) return `<span class="ed-tab on" data-tabdrop="${i}"><input class="ed-rename" data-fk="rename" data-tab="${t.id}" value="${esc(typed ?? t.name)}" maxlength="40" aria-label="Tab name" size="10"></span>`;
     return `<span class="ed-tab${on ? ' on' : ''}" data-tabdrop="${i}"><button type="button" role="tab" data-act="tab" data-v="${i}" data-fk="tab-${t.id}" aria-selected="${on}"${edit && on ? ' title="Click again to rename"' : ''}>${esc(name)}</button>${edit && on ? `<button type="button" class="ed-tab-x" data-act="tab-x" data-v="${i}" data-fk="tabx" aria-label="Remove tab ${esc(name)}">${icon('x', 11)}</button>` : ''}</span>`;
-  }).join('')}</div>${edit ? `<button type="button" class="ed-tab-add" data-act="tab-add" data-fk="tab-add">${icon('plus', 13)}Tab</button>` : ''}`;
+  }).join('')}</div>${edit ? `<button type="button" class="ed-tab-add" data-act="tab-add" data-fk="tab-add" ${v.tabs.length >= M.MAX_TABS ? `disabled title="${M.MAX_TABS} tabs is the most"` : ''}>${icon('plus', 13)}Tab</button>` : ''}`;
 }
 function renderBoard({ rows, ph, animate = true } = {}) {
-  const st = shown();
-  rows ||= tabOf(st).rows;
+  const st = shown(), secret = unseen();
+  rows ||= secret ? [] : tabOf(st).rows;
   board.dataset.theme = ui.theme;
   renderTabs();
   flip(() => {
@@ -287,15 +296,25 @@ function renderBoard({ rows, ph, animate = true } = {}) {
       el.dataset.ri = ri;
       row.forEach((b, ci) => {
         const s = slotFor(b);
+        s.hidden = false;
         if (el.children[ci] !== s) el.insertBefore(s, el.children[ci] || null);
         decorate(s, b, row, ph);
       });
     });
     const keep = new Set(rows.flat().map(b => b.id));
-    for (const s of $$('.ed-slot', rowsEl)) if (!keep.has(s.dataset.id) || cache.get(s.dataset.id)?.el !== s) s.parentElement.removeChild(s);
+    for (const s of $$('.ed-slot', rowsEl)) {
+      const current = cache.get(s.dataset.id)?.el === s;
+      if (current && keep.has(s.dataset.id)) continue;
+      /* a touch drag keeps sending its events to the slot it started on, so that
+         node stays in the document, hidden, until the finger lifts */
+      if (current && dnd?.active) { s.hidden = true; board.append(s); }
+      else s.remove();
+    }
+    if (!dnd?.active) $$(':scope > .ed-slot', board).forEach(s => s.remove());
     while (rowsEl.children.length > rows.length) rowsEl.removeChild(rowsEl.lastElementChild);
     $('.ed-empty', board).hidden = rows.length > 0;
-    $('.ed-empty p', board).textContent = !editing() ? 'Nothing on this board yet.' : isMobile() ? 'Tap “Add block” to start.' : 'Drag a block here, or click one on the left to add it.';
+    $('.ed-empty span', board).hidden = !editing();
+    $('.ed-empty p', board).textContent = secret ? 'Only Manage Server sees this view.' : !editing() ? 'Nothing on this board yet.' : isMobile() ? 'Tap “Add block” to start.' : 'Drag a block here, or click one on the left to add it.';
     rowsEl.style.minHeight = '';
     measure();
   }, animate);
@@ -393,9 +412,9 @@ function viewPanel() {
       <p class="ed-hintline">${v.who === 'roles' && !v.roles.length ? 'No role picked: only people with Manage Server see it.' : 'People with Manage Server always see every view.'}</p>
       ${v.who === 'all' ? sw('Show on the web', v.web, 'data-act="web" data-fk="web"', v.web ? 'Anyone with the link sees it, no sign-in.' : 'Members only. On the web they sign in with Discord.') : ''}
       ${v.who === 'all' && v.web ? sw('Hide in Discord', v.hide, 'data-act="hide" data-fk="hide"', v.hide ? 'Web only, for example a page that invites people in.' : 'Shows in Discord and on the web.') : ''}
-      <h3>Server colour</h3>
-      <div class="ed-swatches" role="group" aria-label="Server colour">${M.COLORS.map(([c, n]) => `<button type="button" class="ed-swatch" style="--c:${c}" data-act="color" data-v="${c}" data-fk="c-${c.slice(1)}" aria-label="${n}" title="${n}" aria-pressed="${c === state.color.toLowerCase()}">${icon('check', 14)}</button>`).join('')}
-        <label class="ed-swatch ed-custom${custom ? ' on' : ''}" title="Custom colour"><input type="color" data-color data-fk="c-custom" value="${esc(state.color)}" aria-label="Custom colour">${icon('plus', 14)}</label></div>
+      <h3>Server color</h3>
+      <div class="ed-swatches" role="group" aria-label="Server color">${M.COLORS.map(([c, n]) => `<button type="button" class="ed-swatch" style="--c:${c}" data-act="color" data-v="${c}" data-fk="c-${c.slice(1)}" aria-label="${n}" title="${n}" aria-pressed="${c === state.color.toLowerCase()}">${icon('check', 14)}</button>`).join('')}
+        <label class="ed-swatch ed-custom${custom ? ' on' : ''}" title="Custom color"><input type="color" data-color data-fk="c-custom" value="${esc(state.color)}" aria-label="Custom color">${icon('plus', 14)}</label></div>
       <p class="ed-hintline">For buttons, progress bars and highlights.</p>
       ${hl.length ? `<h3>Link preview</h3><div class="ed-linkpv"><b>Pixel Raiders</b>${hl.map(b => `<span>${icon(b.type, 13)}${esc(blockName(b))}</span>`).join('')}</div>` : ''}
       <button type="button" class="ed-danger" data-act="view-del" data-fk="view-del" ${state.views.length < 2 ? 'disabled' : ''}>${icon('trash', 15)}Delete this view</button>
@@ -565,6 +584,7 @@ function goView(id) {
   announce(`${viewOf(shown()).name} view.`);
 }
 function newView() {
+  if (state.views.length >= M.MAX_VIEWS) return toast(`${M.MAX_VIEWS} views is the most.`);
   const view = M.makeView('New view');
   mutate(() => state.views.push(view));
   if (!editing()) ui.mode = 'edit';
@@ -590,7 +610,7 @@ function splitTabs() {
 }
 function addTab() {
   const id = M.uid('t');
-  if (!mutate(() => { const v = viewOf(); if (v.tabs.length < 12) v.tabs.push({ id, name: 'New tab', rows: [] }); })) return;
+  if (!mutate(() => { const v = viewOf(); if (v.tabs.length < M.MAX_TABS) v.tabs.push({ id, name: 'New tab', rows: [] }); })) return;
   ui.tab = viewOf().tabs.length - 1; ui.sel = null;
   startRename(id);
 }
@@ -604,8 +624,10 @@ function endRename(input, commit) {
   if (!ui.renaming) return;
   const id = ui.renaming; ui.renaming = null;
   if (commit) mutate(() => { const t = viewOf().tabs.find(x => x.id === id); if (t) t.name = input.value.trim().slice(0, 40) || t.name; });
-  render();
+  /* leave the panel alone if the user has already moved into it */
+  render({ skipInsp: insp.contains(document.activeElement) });
 }
+const commitRename = () => { const input = $('.ed-rename', tabsEl); if (input && ui.renaming) endRename(input, true); };
 function removeTab(i) {
   const n = viewOf().tabs[i].rows.flat().length;
   mutate(() => {
@@ -647,10 +669,18 @@ function ring(x, y, big = false) {
   r.animate([{ transform: 'scale(0)', opacity: .9 }, { transform: `scale(${size})`, opacity: 0 }], { duration: big ? 1100 : 800, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => r.remove();
 }
 function setColor(c, from) {
-  if (!mutate(() => { state.color = c; }, 'color')) return;
+  /* each swatch click is its own Undo step; only the picker's stream of values merges */
+  if (!mutate(() => { state.color = c; }, from ? null : 'color')) return;
   applyColor();
-  if (from) { const r = from.getBoundingClientRect(); ring(r.left + r.width / 2, r.top + r.height / 2); wave(r, true); scene.pulse(); }
-  render();
+  if (from) {
+    const r = from.getBoundingClientRect(); ring(r.left + r.width / 2, r.top + r.height / 2); wave(r, true); scene.pulse();
+    return render();
+  }
+  /* custom picker: rebuilding the panel would detach the open picker, so only mark the swatches */
+  const now = c.toLowerCase();
+  $$('.ed-swatch[data-v]', insp).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === now));
+  $('.ed-custom', insp)?.classList.toggle('on', !M.COLORS.some(x => x[0] === now));
+  render({ skipInsp: true });
 }
 
 /* ---------- save ---------- */
@@ -746,9 +776,12 @@ function openMenu(btn, html, label) {
   menu.innerHTML = html; menu.setAttribute('aria-label', label); menu.hidden = false;
   const r = btn.getBoundingClientRect();
   menu.style.top = r.bottom + 8 + 'px';
+  menu.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + 'px';
   menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
   btn.setAttribute('aria-expanded', 'true');
-  ($('[aria-checked="true"]', menu) || $('[role^="menuitem"]', menu))?.focus({ preventScroll: true });
+  const first = $('[aria-checked="true"]', menu) || $('[role^="menuitem"]', menu);
+  first?.focus({ preventScroll: true });
+  if (first) menu.scrollTop = first.offsetTop + first.offsetHeight + 6 - menu.clientHeight;
 }
 function closeMenu(refocus = false) {
   if (!menuFrom) return;
@@ -759,7 +792,7 @@ function closeMenu(refocus = false) {
 function viewsMenu(btn) {
   const st = shown(), cur = viewOf(st).id;
   openMenu(btn, st.views.map(v => `<button type="button" role="menuitemradio" aria-checked="${v.id === cur}" data-act="view" data-v="${v.id}">${icon(viewIcon(v), 16)}<span><b>${esc(v.name || 'Untitled')}</b><small>${esc(viewSub(v))}</small></span>${v.id === cur ? icon('check', 15) : ''}</button>`).join('')
-    + `<hr><button type="button" role="menuitem" data-act="view-new">${icon('plus', 16)}<span><b>New view</b></span></button>`, 'Views');
+    + `<hr><button type="button" role="menuitem" data-act="view-new" ${state.views.length >= M.MAX_VIEWS ? 'disabled' : ''}>${icon('plus', 16)}<span><b>New view</b>${state.views.length >= M.MAX_VIEWS ? `<small>${M.MAX_VIEWS} views is the most</small>` : ''}</span></button>`, 'Views');
 }
 function moreMenu(btn) {
   openMenu(btn, `<button type="button" role="menuitem" data-act="keys">${icon('keys', 16)}<span><b>Keyboard shortcuts</b></span></button>
@@ -858,9 +891,11 @@ const ACT = {
 
 document.addEventListener('click', e => {
   const item = e.target.closest('.ed-item');
+  const act = e.target.closest('[data-act]');
+  /* commit a pending tab name before the click does its own re-render */
+  if (item || act) commitRename();
   if (item) return addBlock(item.dataset.type);
   if (menuFrom && !menu.contains(e.target) && !menuFrom.contains(e.target)) closeMenu();
-  const act = e.target.closest('[data-act]');
   if (act) { if (!act.disabled) ACT[act.dataset.act]?.(act, e); return; }
   if (!editing()) return;
   const slot = e.target.closest('.ed-slot');
@@ -919,14 +954,27 @@ tabsEl.addEventListener('keydown', e => {
     } else if (e.key === 'F2' && editing()) startRename(viewOf().tabs[ui.tab].id);
   }
 });
-tabsEl.addEventListener('focusout', e => { if (e.target.matches('.ed-rename') && e.target.isConnected) setTimeout(() => { if (ui.renaming && document.activeElement !== e.target) endRename(e.target, true); }, 0); });
+/* re-rendering between pointerdown and click would swallow that click,
+   so a rename left by pointer is committed only after the pointer lifts */
+let pointerHeld = false;
+addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+addEventListener('pointerup', () => { pointerHeld = false; }, true);
+addEventListener('pointercancel', () => { pointerHeld = false; }, true);
+tabsEl.addEventListener('focusout', e => {
+  if (!e.target.matches('.ed-rename') || !e.target.isConnected) return;
+  const later = () => setTimeout(() => { if (document.activeElement !== $('.ed-rename', tabsEl)) commitRename(); }, 0);
+  if (!pointerHeld) return later();
+  const lifted = () => { removeEventListener('pointerup', lifted); removeEventListener('pointercancel', lifted); later(); };
+  addEventListener('pointerup', lifted); addEventListener('pointercancel', lifted);
+});
 
 /* ---------- keyboard ---------- */
 menu.addEventListener('keydown', e => {
-  const items = $$('[role^="menuitem"]', menu), i = items.indexOf(document.activeElement);
+  const items = $$('[role^="menuitem"]:not(:disabled)', menu), i = items.indexOf(document.activeElement);
   const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
   if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
-  if (e.key === 'Tab') closeMenu();
+  /* back to the menu button first, so Tab carries on from there */
+  if (e.key === 'Tab') closeMenu(true);
 });
 addEventListener('keydown', e => {
   const t = e.target instanceof Element ? e.target : document.body;

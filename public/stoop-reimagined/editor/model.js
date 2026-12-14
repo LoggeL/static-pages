@@ -3,6 +3,7 @@
 import { DEFS, ROLES, CHANNELS } from './blocks.js';
 
 export const KEY = 'stoop-reimagined-editor';
+export const MAX_VIEWS = 20, MAX_TABS = 12;
 export const HEIGHTS = [['auto', 'Auto'], ['short', 'Short'], ['medium', 'Medium'], ['tall', 'Tall'], ['none', 'No limit']];
 export const SPANS = [3, 4, 6, 8, 9];
 export const SPAN_LABEL = { 3: '1/4', 4: '1/3', 6: '1/2', 8: '2/3', 9: '3/4', 12: 'Full' };
@@ -61,8 +62,8 @@ export function sanitize(data) {
   const id = (v, p) => { let x = /^[\w-]{1,24}$/.test(v) ? v : uid(p); while (seen.has(x)) x = uid(p); seen.add(x); return x; };
   return {
     color: /^#[0-9a-f]{6}$/i.test(data.color) ? data.color : '#5865f2',
-    views: data.views.slice(0, 20).map(v => {
-      const tabs = (Array.isArray(v.tabs) && v.tabs.length ? v.tabs : [{}]).slice(0, 12).map(t => ({
+    views: data.views.slice(0, MAX_VIEWS).map(v => {
+      const tabs = (Array.isArray(v.tabs) && v.tabs.length ? v.tabs : [{}]).slice(0, MAX_TABS).map(t => ({
         id: id(t.id, 't'), name: str(t.name, 40),
         rows: (Array.isArray(t.rows) ? t.rows : []).map(row => (Array.isArray(row) ? row : []).filter(b => b && Object.hasOwn(DEFS, b.type)).slice(0, 4).map(b => ({
           id: id(b.id, 'b'), type: b.type, span: int(b.span, 3, 12, 12), title: str(b.title, 80), card: b.card !== false, hl: !!b.hl,

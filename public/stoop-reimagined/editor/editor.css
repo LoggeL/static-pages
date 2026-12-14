@@ -10,6 +10,8 @@ body.ed {
   display: flex; flex-direction: column;
 }
 body.ed::before {
+  content: ""; position: fixed; inset: -20vh -20vw; z-index: -1; pointer-events: none;
+  --glow: inherit;
   background:
     radial-gradient(38vw 46vh at 80% 16%, color-mix(in srgb, var(--glow) 40%, transparent), transparent 70%),
     radial-gradient(46vw 42vh at 10% 96%, color-mix(in srgb, var(--porch) 30%, transparent), transparent 70%),
@@ -254,8 +256,9 @@ body.ed:not(.is-preview) .ed-slot.sel:hover::before { border-style: solid; borde
 
 /* ---------- preview ---------- */
 body.is-preview .ed-win { --cols-l: 0px; --cols-r: 0px; }
-body.is-preview .ed-palette { transform: translateX(-60px); opacity: 0; visibility: hidden; transition: transform .5s var(--ed-ease), opacity .3s, visibility 0s .5s; }
-body.is-preview .ed-insp { transform: translateX(60px); opacity: 0; visibility: hidden; transition: transform .5s var(--ed-ease), opacity .3s, visibility 0s .5s; }
+/* the slide stays inside the window's side margin, or the page would scroll sideways */
+body.is-preview .ed-palette { transform: translateX(-14px); opacity: 0; visibility: hidden; transition: transform .5s var(--ed-ease), opacity .3s, visibility 0s .5s; }
+body.is-preview .ed-insp { transform: translateX(14px); opacity: 0; visibility: hidden; transition: transform .5s var(--ed-ease), opacity .3s, visibility 0s .5s; }
 body.is-preview .ed-hint { visibility: hidden; }
 body.is-preview .ed-toolrow { margin-bottom: 20px; }
 body.is-preview .ed-sb { cursor: auto; }
@@ -329,6 +332,7 @@ body.is-preview .ed-sb { cursor: auto; }
 .ed-save:active { transform: scale(.95); }
 .ed-toast { position: absolute; bottom: calc(100% + 10px); padding: 9px 9px 9px 16px; border-radius: 12px; background: var(--cream); color: var(--ink); font: 600 13px/1.35 var(--f-sans); white-space: nowrap; box-shadow: 0 18px 40px -14px #000; visibility: hidden; opacity: 0; translate: 0 12px; transition: translate .35s var(--ed-ease), opacity .25s, visibility 0s .3s; }
 .ed-toast.on { visibility: visible; opacity: 1; translate: 0 0; transition: translate .35s var(--ed-ease), opacity .25s; }
+.ed-toast:not(.on) { pointer-events: none; }
 .ed-toast button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ink); color: var(--cream); font: 700 12px/1 var(--f-sans); }
 .ed-toast span { padding: 5px 7px 5px 0; }
 
@@ -348,13 +352,14 @@ body.is-preview .ed-sb { cursor: auto; }
 .ed-sheen b { display: block; width: 38%; height: 100%; transform: translateX(-130%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ed-accent) 45%, rgba(255, 255, 255, .42)), transparent); }
 
 /* ---------- menu, dialog ---------- */
-.ed-menu { position: fixed; z-index: 75; min-width: 236px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 14px; background: #1d1d30; border: 1px solid rgba(246, 241, 234, .16); box-shadow: 0 30px 60px -18px #000; animation: ed-pop .26s cubic-bezier(.2, .9, .25, 1.2); }
+.ed-menu { position: fixed; z-index: 75; min-width: 236px; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 6px; border-radius: 14px; background: #1d1d30; border: 1px solid rgba(246, 241, 234, .16); box-shadow: 0 30px 60px -18px #000; animation: ed-pop .26s cubic-bezier(.2, .9, .25, 1.2); }
 .ed-menu button, .ed-menu a { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 42px; padding: 6px 10px; border: 0; border-radius: 9px; background: none; color: var(--cream); text-align: left; text-decoration: none; font: 500 13px/1.3 var(--f-sans); }
 .ed-menu button > span, .ed-menu a > span { flex: 1; min-width: 0; }
 .ed-menu b { display: block; font-weight: 650; }
 .ed-menu small { display: block; font-size: 11.5px; color: var(--dim); }
 .ed-menu button:hover, .ed-menu a:hover, .ed-menu button:focus-visible { background: rgba(255, 255, 255, .08); }
 .ed-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--ed-accent) 22%, transparent); }
+.ed .ed-menu button:disabled { opacity: .55; background: none; }
 .ed-menu hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
 .ed-dialog { width: min(520px, calc(100vw - 24px)); max-height: min(80dvh, 720px); padding: 0; border-radius: 18px; border: 1px solid rgba(246, 241, 234, .16); background: #161625; color: var(--cream); box-shadow: 0 40px 90px -20px #000; }
 .ed-dialog[open] { display: flex; flex-direction: column; animation: ed-pop .35s cubic-bezier(.2, .9, .25, 1.15); }
@@ -405,7 +410,12 @@ body.is-preview .ed-sb { cursor: auto; }
   .ed-viewbtn { height: 42px; }
   .ed-viewbtn span { max-width: 26vw; }
   .ed-seg button { min-height: 40px; min-width: 40px; }
-  .ed-switch::after { content: ""; position: absolute; inset: -9px -4px; }
+  /* 40px touch targets; the visible switch track stays 28px tall */
+  .ed .ed-switch { width: 48px; height: 40px; background: none; }
+  .ed-switch::before { content: ""; position: absolute; inset: 6px 0; border-radius: 99px; background: rgba(246, 241, 234, .18); transition: background .25s; }
+  .ed-switch[aria-checked="true"]::before { background: var(--ed-accent); }
+  .ed .ed-switch i { top: 9px; width: 22px; height: 22px; }
+  .ed .ed-switch[aria-checked="true"] i { translate: 20px 0; }
   .ed-ib { width: 42px; height: 42px; }
   .ed .ed-wide { display: none; }
   .ed .ed-narrow { display: inline-grid; }
@@ -418,7 +428,9 @@ body.is-preview .ed-sb { cursor: auto; }
   .ed-themes button[aria-pressed="true"] { border-color: transparent; box-shadow: inset 0 0 0 2px var(--cream); }
   .is-phone .ed-board.sboard { min-height: 0; }
   .ed-tab button[role="tab"], .ed-tab-add, .ed-rename { min-height: 40px; }
-  .ed-tab-x { width: 36px; height: 40px; }
+  .ed-tab-x { width: 40px; height: 40px; }
+  .ed-toast { padding: 5px 5px 5px 16px; }
+  .ed-toast button { min-width: 56px; min-height: 40px; }
   .ed-slot { scroll-margin-block: 140px; }
   .ed-h { display: none; }
   .ed-tools { display: none; }
@@ -442,9 +454,6 @@ body.is-preview .ed-sb { cursor: auto; }
   .ed-sheet .ed-seg button { min-height: 40px; }
   .ed-sheet .ed-check { min-height: 42px; }
   .ed-sheet .ed-add, .ed-sheet .ed-danger, .ed-sheet .ed-btn { min-height: 44px; }
-  .ed-sheet .ed-switch { width: 48px; height: 28px; }
-  .ed-sheet .ed-switch i { width: 22px; height: 22px; }
-  .ed-sheet .ed-switch[aria-checked="true"] i { translate: 20px 0; }
   .ed-sheet .ed-swatch { width: 42px; height: 42px; }
   .ed-sheet .ed-swatches { grid-template-columns: repeat(auto-fill, 42px); gap: 12px; }
   .ed-sheet .ed-search kbd { display: none; }

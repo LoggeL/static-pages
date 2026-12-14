@@ -212,7 +212,7 @@ S.ui = {
         poll.parentElement.querySelector('[data-total]').textContent = total;
       }
       if (chip) chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') !== 'true');
-      if (int) { const on = int.getAttribute('aria-pressed') !== 'true'; int.setAttribute('aria-pressed', on); int.textContent = `Interested · ${+int.dataset.interested + (on ? 1 : 0)}`; }
+      if (int) { const on = int.getAttribute('aria-pressed') !== 'true'; int.setAttribute('aria-pressed', on); int.textContent = `${on ? '✓ ' : ''}Interested · ${+int.dataset.interested + (on ? 1 : 0)}`; }
       if (copy) { navigator.clipboard?.writeText(copy.dataset.copy).catch(() => {}); copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy address', 1600); }
     });
   },
@@ -279,6 +279,10 @@ S.tex = (type, { server = 'pixel', w = 512, h = 320, theme } = {}) => {
   return tex;
 };
 
+/** tint the page's ambient light */
+let ambient;
+S.glow = color => (ambient ??= document.querySelector('.ambient'))?.style.setProperty('--glow', color);
+
 /* ---------- boot (runs after all chapter modules have executed) ---------- */
 function boot() {
   doc.classList.add('js');
@@ -293,10 +297,14 @@ function boot() {
     for (const e of es) if (e.isIntersecting) {
       const id = e.target.id;
       links.forEach(a => { const on = a.getAttribute('href') === '#' + id; a.classList.toggle('on', on); if (a.closest('.top-nav')) a.setAttribute('aria-current', on); });
-      document.body.style.setProperty('--glow', e.target.dataset.glow || '#ff5b2e');
+      S.glow(e.target.dataset.glow || '#ff5b2e');
     }
   }, { rootMargin: '-48% 0px -48% 0px' });
   chapters.forEach(c => active.observe(c));
+  const near = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '200px 0px' });
+  chapters.forEach(c => near.observe(c));
+  // icons without a name of their own are decoration
+  document.querySelectorAll('svg:not([role]):not([aria-label]):not([aria-labelledby])').forEach(s => { if (!s.querySelector('title')) s.setAttribute('aria-hidden', 'true'); });
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'complete') boot(); else addEventListener('DOMContentLoaded', boot, { once: true });

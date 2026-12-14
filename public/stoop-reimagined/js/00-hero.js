@@ -44,7 +44,7 @@ function hero() {
     const look = LOOKS[key];
     buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.server === key));
     root.dataset.glow = look.glow;
-    document.body.style.setProperty('--glow', look.glow);
+    S.glow(look.glow);
     fillFallback(key);
     alt.textContent = `Now showing the example server ${S.servers[key].name}: ${look.says}.`;
     scene3d?.swap(key);
@@ -540,6 +540,14 @@ function hero() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
+    /* reduced motion: nothing moves by itself, so a frame is only computed and drawn after something changed */
+    let dirty = true, drawnFocus = null;
+    const invalidate = () => { dirty = true; };
+    if (still) {
+      api.render = () => { if (dirty) { dirty = false; renderer.render(scene, camera); } };
+      canvas.addEventListener('webglcontextrestored', invalidate);
+    }
+
     const G = .12, W = 4.0, BH = 1.2;
     let RH, TOTAL, isNarrow;
     const setMetrics = () => { isNarrow = narrow(); RH = isNarrow ? 1.27 : 1.04; TOTAL = BH + 3 * RH + 3 * G; };
@@ -883,6 +891,7 @@ function hero() {
       built = true;
       born = null;
       populate(!still);
+      invalidate();
       /* paint the other two servers when idle so the first switch doesn't stutter */
       const idle = window.requestIdleCallback || (f => setTimeout(f, 400));
       setTimeout(() => Object.keys(LOOKS).forEach(k => idle(() => getSet(k))), 2600);
@@ -890,6 +899,7 @@ function hero() {
 
     /* ---------- switching servers ---------- */
     function swap(key) {
+      invalidate();
       const L = LOOKS[key];
       col.lampT.set(L.lamp); col.rimT.set(L.rim); col.flyT.set(L.fly);
       themePanel(key, still);
@@ -934,13 +944,15 @@ function hero() {
       const hit = ray.intersectObjects(getSet(shown).list.filter(c => c.group.visible && !c.anim).map(c => c.face), false)[0];
       return hit ? hit.object.userData.card : null;
     };
-    root.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setNdc(e); pointerIn = !overUi(e); });
-    root.addEventListener('pointerleave', () => { pointerIn = false; });
+    const refocus = () => { if (still && (picked || (pointerIn && S.fine ? pick() : null)) !== drawnFocus) invalidate(); };
+    root.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setNdc(e); pointerIn = !overUi(e); refocus(); });
+    root.addEventListener('pointerleave', () => { pointerIn = false; refocus(); });
     root.addEventListener('click', e => {
       if (overUi(e)) return;
       setNdc(e);
       const c = pick();
       picked = c && c !== picked ? c : null;
+      refocus();
     });
 
     /* ---------- camera framing ---------- */
@@ -964,6 +976,7 @@ function hero() {
     function frameCamera() {
       const Wp = api.width, Hp = api.height;
       if (!Wp || !Hp) return;
+      invalidate();
       const cr = canvas.getBoundingClientRect(), fr = frameEl.getBoundingClientRect();
       const H0 = canvas.parentElement.clientHeight || Hp;
       canvasTop = cr.top - root.getBoundingClientRect().top;
@@ -991,6 +1004,7 @@ function hero() {
     let yaw = 0, pitch = 0;
 
     function frame(_, t, dt) {
+      if (still && !dirty) return;
       clock = t;
       if (born === null) born = t;
       const age = t - born, time = still ? 3.2 : t;
@@ -1040,7 +1054,7 @@ function hero() {
         root.style.cursor = hovered ? 'pointer' : '';
       } else { hovered = null; root.style.cursor = ''; }
       if (fall > .2) picked = null;
-      const focus = picked || hovered;
+      const focus = drawnFocus = picked || hovered;
 
       panelU.uOpacity.value = (still ? 1 : easeOut(S.clamp((age - .35) / .7))) * (1 - S.smooth(fall, 0, .6));
       shadowPlate.visible = panelU.uOpacity.value > .5;

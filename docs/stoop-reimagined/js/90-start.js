@@ -100,21 +100,82 @@ function start() {
   build();
 
   /* =================================================================== 3D */
+  // Not S.stage: it builds and compiles everything in one go once the chapter comes near, a long hitch
+  // on a slow CPU. Here the scene is put together ahead of time, one small slice at a time.
   function build() {
-    let W;  // scene handles
-    S.stage(canvas, {
-      fov: 35, alpha: false, maxDpr: S.mobile ? 1.5 : 1.75,
-      init(api) {
-        try { W = world(api); } catch (err) { root.classList.remove('is-live'); throw err; }
-      },
-      resize(api) { W.resize(api); measure(); },
-      frame(api, t, dt) { W.frame(api, t, dt); },
+    let api = null, W = null, started = false;
+    const waiting = () => S.near(root, 1);   // the visitor is (almost) here
+    let since = 0;   // when the current run of work began
+    const slice = () => {
+      const near = waiting();
+      if (near && performance.now() - since < 6) return Promise.resolve();   // still room in this frame
+      return new Promise(done => {
+        const go = () => { since = performance.now(); done(); };
+        if (near) requestAnimationFrame(() => setTimeout(go, 0));
+        else if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 500 });
+        else setTimeout(go, 50);
+      });
+    };
+
+    const make = async () => {
+      await S.fontsReady; await slice();
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 200);
+      api = { renderer, scene, camera, width: 0, height: 0 };
+      const view = await world(api, slice);
+
+      const fit = () => {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        api.width = w; api.height = h;
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.mobile ? 1.5 : 1.75));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        view.resize(); measure();
+      };
+      await slice(); fit();
+      new ResizeObserver(fit).observe(canvas);
+
+      // warm up, piece by piece: shader programs, textures, then geometry and shadows by drawing
+      const parts = scene.children.filter(o => !o.isLight);
+      const seen = new Set();
+      for (const o of parts) {
+        const fresh = [];
+        o.traverse(c => { if (c.material && !seen.has(c.material)) { seen.add(c.material); fresh.push(c); } });
+        for (const c of fresh) { await slice(); await renderer.compileAsync(c, camera, scene); }
+      }
+      for (const t of new Set([...seen].flatMap(m => [m.map, m.bumpMap]).filter(Boolean))) { await slice(); renderer.initTexture(t); }
+      const shown = parts.map(o => o.visible);
+      parts.forEach(o => { o.visible = false; });
+      for (let i = 0; i < parts.length; i += 2) {
+        await slice();
+        for (const o of parts.slice(i, i + 2)) o.visible = true;
+        renderer.shadowMap.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+      parts.forEach((o, i) => { o.visible = shown[i]; });
+      W = view;
+      root.classList.add('is-gl');
+    };
+    const start = () => {
+      if (started) return;
+      started = true;
+      // no context or a broken scene: back to the illustrated staircase
+      make().catch(err => { console.error(err); W = null; root.classList.remove('is-live'); });
+    };
+
+    const whenIdle = () => window.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200);
+    if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
+
+    S.onFrame((t, dt) => {
+      if (!W) { if (!started && waiting()) start(); return; }
+      if (!S.near(canvas, .05)) return;
+      W.frame(api, t, dt);
+      api.renderer.render(api.scene, api.camera);
     });
-    // if the context cannot be created, fall back to the illustrated staircase
-    S.onFrame(() => { if (root.classList.contains('is-live') && canvas.parentElement.classList.contains('no-webgl')) root.classList.remove('is-live'); }, root);
   }
 
-  function world(api) {
+  async function world(api, slice) {
     const { renderer, scene, camera } = api;
     const narrowGL = S.mobile;
     renderer.setClearColor(0x0a0a12, 1);
@@ -150,8 +211,9 @@ function start() {
       if (!statics.has(key)) statics.set(key, { mat, cast, list: [] });
       statics.get(key).list.push(geo.clone().applyMatrix4(dummy.matrix));
     };
-    const bake = () => {
+    const bake = async () => {
       for (const { mat, cast, list } of statics.values()) {
+        await slice();
         const flat = list.map(g => g.index ? g.toNonIndexed() : g);
         const merged = new THREE.BufferGeometry();
         for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) {
@@ -177,6 +239,7 @@ function start() {
       return g;
     };
 
+    await slice();
     /* ----- textures ----- */
     const brickTex = tex(1024, 1024, (g, w, h) => {
       g.fillStyle = '#2a2028'; g.fillRect(0, 0, w, h);
@@ -189,11 +252,13 @@ function start() {
       }
       for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,220,200'},${rnd() * .09})`; g.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 6, 2 + rnd() * 4); }
     }, { repeat: true });
+    await slice();
     const stoneTex = tex(512, 512, (g, w, h) => {
       g.fillStyle = '#b9b3bd'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 9000; i++) { const v = rnd(); g.fillStyle = v < .5 ? `rgba(40,32,52,${rnd() * .28})` : `rgba(255,248,240,${rnd() * .22})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, rnd() * rnd() * 4.5 + .6, 0, 7); g.fill(); }
       for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(30,24,44,${rnd() * .07})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 20 + rnd() * 60, 0, 7); g.fill(); }
     }, { repeat: true });
+    await slice();
     const paveTex = tex(512, 512, (g, w, h) => {
       g.fillStyle = '#0c0b13'; g.fillRect(0, 0, w, h);
       const s = w / 4;
@@ -201,6 +266,7 @@ function start() {
       for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .06})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
     }, { repeat: true });
     paveTex.repeat.set(26, 26);
+    await slice();
     const glowTex = tex(256, 256, (g, w) => {
       const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -211,6 +277,7 @@ function start() {
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
+    await slice();
     const spillTex = tex(256, 256, (g, w, h) => {  // soft sided trapezoid of light, bright at the top of the canvas (door side)
       for (let y = 0; y < h; y++) {
         const t = y / h, half = w * (.27 + .2 * t), a = Math.pow(1 - t, 1.1) * .95 + .05;
@@ -220,6 +287,7 @@ function start() {
       }
     });
 
+    await slice();
     /* ----- sky, stars, moon ----- */
     const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
@@ -254,6 +322,7 @@ function start() {
          gl_PointSize = (1.2 + aR.w*aR.w*aR.w*3.6) * uPx; }`,
       `varying float vA; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(1.,.95,.9, smoothstep(.5,.1,d)*vA); }`);
 
+    await slice();
     const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(256, 256, (g) => {
       const gr = g.createRadialGradient(128, 128, 40, 128, 128, 128); gr.addColorStop(0, 'rgba(190,190,255,.28)'); gr.addColorStop(1, 'rgba(190,190,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
       const m = document.createElement('canvas'); m.width = m.height = 256; const c = m.getContext('2d');
@@ -266,6 +335,7 @@ function start() {
     /* ----- ground ----- */
     put(new THREE.PlaneGeometry(90, 70), std(0xffffff, .95, 0, { map: paveTex }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
 
+    await slice();
     /* ----- the house ----- */
     const brick = std(0xffffff, .92, 0, { map: brickTex, bumpMap: brickTex, bumpScale: 2.4 });
     const trim = std(0x6d5a74, .7);
@@ -284,6 +354,7 @@ function start() {
     // water table
     put(box(HW * 2 - 0, .12, .14), trimDark, 0, .5, .02);
 
+    await slice();
     // door frame
     for (const s of [-1, 1]) {
       put(rbox(.2, 3.24, .16), trim, s * .83, 2.82, .06);
@@ -304,6 +375,7 @@ function start() {
     const transom = new THREE.Mesh(new THREE.PlaneGeometry(1.44, .48), transomMat);
     transom.position.set(0, 4.2, .005); scene.add(transom);
 
+    await slice();
     // windows
     const frameMat = trim;
     const windowTex = (warm, curtain) => tex(256, 420, (g, w, h) => {
@@ -318,7 +390,9 @@ function start() {
       g.strokeStyle = '#2b2238'; g.lineWidth = 11; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * .42); g.lineTo(w, h * .42); g.stroke(); g.lineWidth = 18; g.strokeRect(0, 0, w, h);
     });
     const winWarm = basic(0xbdbdbd, { map: windowTex(['#ffd9a0', '#a8481f'], 'rgba(120,40,30,.62)'), toneMapped: false });
+    await slice();
     const winCool = basic(0xaaaaaa, { map: windowTex(['#9aa3ff', '#232a70'], 'rgba(20,20,60,.6)'), toneMapped: false });
+    await slice();
     const winDark = std(0x1a1830, .2, .4);
     const addWindow = (x, y, w, h, mat) => {
       put(new THREE.PlaneGeometry(w, h), mat, x, y, .015, { cast: false });
@@ -331,6 +405,7 @@ function start() {
     addWindow(-2.22, 4.86, .86, .9, winDark);
     addWindow(0, 5.12, .7, .62, winDark);
     addWindow(2.22, 4.86, .86, .9, winWarm);
+    await slice();
     // window boxes
     const leaf = std(0x2c5248, .9, 0, { flatShading: true });
     const leaf2 = std(0x3a6a52, .9, 0, { flatShading: true });
@@ -340,6 +415,7 @@ function start() {
       for (let i = 0; i < 16; i++) { const r = .06 + rnd() * .07; put(ico, rnd() < .5 ? leaf : leaf2, x - .5 + i / 15, 1.95 + rnd() * .06, .2 + rnd() * .06, { sx: r, sy: r, sz: r, rx: rnd() * 3, ry: rnd() * 3 }); }
     }
 
+    await slice();
     /* ----- the stoop ----- */
     const stoneRiser = std(0x6f6a7c, .9, 0, { map: stoneTex, bumpMap: stoneTex, bumpScale: 1.2 });
     const stoneTread = std(0xa59fac, .82, 0, { map: stoneTex, bumpMap: stoneTex, bumpScale: 1 });
@@ -359,6 +435,7 @@ function start() {
       put(rbox(.46, .1, .46, .03), stoneTread, s * 2.2, .55, 2.98);
     }
 
+    await slice();
     // step lights (LED under each nosing) and numbers
     const leds = STEPS.map(s => {
       const m = basic(0x000000, { toneMapped: false });
@@ -378,8 +455,8 @@ function start() {
       p.position.set(0, s.top - .26, s.z1 + .022); scene.add(p);
       return m;
     });
-    S.fontsReady.then(() => nums.forEach((m, i) => { m.map.dispose(); m.map = numTex(i + 1); m.needsUpdate = true; }));
 
+    await slice();
     // iron railings
     const iron = std(0x2a2636, .34, .85);
     const brass = std(0xe0a864, .28, .9, { emissive: 0x2a1404 });
@@ -407,6 +484,7 @@ function start() {
       for (const z of [.9, .46]) rod([s * 1.46, 1.2, z], [s * 1.46, 2.12, z], .016, iron);
     }
 
+    await slice();
     // welcome mat
     const mat = std(0xffffff, 1, 0, { map: tex(512, 300, (g, w, h) => {
       g.fillStyle = '#4a2a22'; g.fillRect(0, 0, w, h);
@@ -416,6 +494,7 @@ function start() {
     }) });
     put(new THREE.PlaneGeometry(1.15, .66), mat, 0, 1.204, .55, { rx: -Math.PI / 2, cast: false });
 
+    await slice();
     // pots and shrubs
     const clay = std(0x7b3f31, .8);
     for (const s of [-1, 1]) {
@@ -427,11 +506,13 @@ function start() {
     for (const [cx, cz, n, sc] of [[-2.75, .7, 40, 1], [2.85, .75, 40, 1.05], [-3.5, 1.5, 18, .7], [3.55, 1.9, 16, .6]]) {
       for (let i = 0; i < n; i++) { const r = (.13 + rnd() * .2) * sc, a = rnd() * 6.28, rr = rnd() * .55 * sc; put(ico, rnd() < .55 ? leaf : leaf2, cx + Math.cos(a) * rr, r * .55 + rnd() * .35 * sc * (1 - rr), cz + Math.sin(a) * rr * .6, { sx: r, sy: r, sz: r, rx: rnd() * 3, ry: rnd() * 3 }); }
     }
+    await slice();
     // a tree beside the house
     const bark = std(0x2a1e28, 1);
     rod([-5.6, 0, -.6], [-5.5, 2.6, -.7], .16, bark); rod([-5.5, 2.3, -.7], [-4.9, 3.4, -.8], .07, bark); rod([-5.5, 2.1, -.7], [-6.3, 3.2, -.6], .08, bark);
     for (let i = 0; i < 170; i++) { const r = .16 + rnd() * .27, a = rnd() * 6.28, b = Math.acos(2 * rnd() - 1), rr = .2 + Math.sqrt(rnd()) * 1.3; put(ico, rnd() < .6 ? leaf : leaf2, -5.55 + Math.sin(b) * Math.cos(a) * rr * 1.1, 3.9 + Math.cos(b) * rr, -.8 + Math.sin(b) * Math.sin(a) * rr * .7, { sx: r, sy: r, sz: r, rx: rnd() * 3, ry: rnd() * 3, cast: false }); }
 
+    await slice();
     // neighbours
     const nb = basic(0x1d1b36), nbRoof = basic(0x17152c), nbWarm = basic(0x9c6440), nbCool = basic(0x474f9c);
     const roofGeo = (w, h) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath(); return new THREE.ExtrudeGeometry(sh, { depth: .4, bevelEnabled: false }); };
@@ -445,6 +526,7 @@ function start() {
       }
     }
 
+    await slice();
     /* ----- porch lamp ----- */
     const LX = 1.3, LY = 3.38, LZ = .34;
     put(box(.16, .32, .05), iron, LX, LY + .16, .03);
@@ -463,6 +545,7 @@ function start() {
     const lampGlow = sprite(0xff9a4a, 2.2, 2.2, .75); lampGlow.position.set(LX, LY, LZ + .16);
     const lampCore = sprite(0xffe2b8, .7, .8, .85); lampCore.position.set(LX, LY, LZ + .18);
 
+    await slice();
     /* ----- the door ----- */
     const paint = std(0x333b8c, .46, .12);
     const paintHi = std(0x414aa6, .42, .12);
@@ -475,6 +558,7 @@ function start() {
     part(rbox(.34, .075, .02, .008), brass, .72, 1.06, .06);
     part(new THREE.TorusGeometry(.085, .016, 8, 24), brass, .72, 2.5, .06);
 
+    await slice();
     /* ----- inside: warm room with the finished board ----- */
     const roomTex = tex(512, 640, (g, w, h) => {
       const gr = g.createRadialGradient(w / 2, h * .42, 20, w / 2, h * .5, h * .7);
@@ -490,13 +574,15 @@ function start() {
 
     const inner = new THREE.Group(); inner.position.set(0, 2.56, -1.15); scene.add(inner);
     const tiles = [['banner', 0, .46, 1.12, .46], ['event', -.29, -.03, .54, .42], ['poll', .29, -.03, .54, .42], ['roles', 0, -.47, 1.12, .36]];
-    const tileMats = tiles.map(([type, x, y, w, h]) => {
-      const m = basic(0xffffff, { transparent: true, toneMapped: false });
+    const tileMats = [];
+    for (const [type, x, y, w, h] of tiles) {
+      await slice();
+      const m = basic(0xffffff, { map: S.tex(type, { w: Math.round(w * 880), h: Math.round(h * 880) }), transparent: true, toneMapped: false });
       const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, 0); inner.add(p);
-      S.fontsReady.then(() => { m.map = S.tex(type, { w: Math.round(w * 880), h: Math.round(h * 880) }); m.needsUpdate = true; });
-      return m;
-    });
+      tileMats.push(m);
+    }
 
+    await slice();
     // light that pours out when the door opens
     const spills = [];
     const spill = (w, d, x, y, z, strength) => {
@@ -521,6 +607,7 @@ function start() {
     ray([[-.7, 3.8, .06], [.7, 3.8, .06], [-2.1, 4.1, 2.6], [2.1, 4.1, 2.6]], .1);
     const doorGlow = sprite(0xffa45c, 5, 6, 0); doorGlow.position.set(0, 2.6, .2);
 
+    await slice();
     /* ----- holo emitters: a ring and a column of light on the active step ----- */
     const EMIT = STEPS.map((s, i) => new THREE.Vector3(i === 2 ? .95 : 1.25, s.top + .012, s.z1 - .36));
     const emitter = new THREE.Group(); scene.add(emitter);
@@ -531,8 +618,9 @@ function start() {
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(.36, .18, .72, 32, 1, true), coneMat); cone.position.y = .36; emitter.add(cone);
     const puck = sprite(0xffb08a, .7, .42, .9); emitter.add(puck); puck.position.y = .02;
 
-    bake();
+    await bake();
 
+    await slice();
     /* ----- fireflies ----- */
     points(narrowGL ? 26 : 46, i => {
       const side = i % 2 ? 1 : -1;
@@ -548,6 +636,7 @@ function start() {
       `varying float vA; void main(){ float d = length(gl_PointCoord-.5);
          float a = smoothstep(.5,.0,d); gl_FragColor = vec4(1.,.86,.42, (a*a*.6 + smoothstep(.13,.06,d))*vA); }`);
 
+    await slice();
     /* ----- lights ----- */
     scene.add(new THREE.HemisphereLight(0x6a73c4, 0x1d1420, 1.25));
     const moonLight = new THREE.DirectionalLight(0x93a2ff, .95); moonLight.position.set(-7, 9, 7); scene.add(moonLight);
@@ -717,6 +806,8 @@ function start() {
         beamGrad.setAttribute('x2', (q[1][0] + q[2][0]) / 2); beamGrad.setAttribute('y2', (q[1][1] + q[2][1]) / 2);
       }
     };
+
+    pose(0); camera.position.copy(camPos); camera.lookAt(camAt);   // the warm-up draws from the opening shot
 
     return { resize, frame };
   }

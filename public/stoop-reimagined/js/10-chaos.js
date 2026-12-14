@@ -20,6 +20,7 @@ function build(root) {
   const isShort = () => S.mobile && !S.reduce && pin.clientHeight > 0 && pin.clientHeight < 720;
   const fill = () => {
     narrow = S.mobile; short = isShort();
+    device.classList.toggle('short', short);
     const types = !narrow ? ['banner', 'event', 'poll', 'roles', 'announce', 'minecraft', 'leaderboard']
       : short ? ['banner', 'event', 'poll', 'roles'] : ['banner', 'event', 'poll', 'roles', 'announce'];
     slot.innerHTML = S.ui.board('pixel', { types, className: 'cboard' });
@@ -66,8 +67,16 @@ function build(root) {
     u = narrow ? clamp(W / 390, .85, 1.3) * .69 : clamp(Math.min(W / 1440, H / 860), .66, 1.2);
     const bw = narrow ? Math.min(W - 20, 440) : Math.min(940, W - 128);
     device.style.width = bw + 'px';
-    const natH = device.offsetHeight, headH = headB.offsetHeight, gap = narrow ? 24 : 36, top0 = 64;
-    k = Math.min(narrow ? 1.04 : 1.08, (H - top0 - headH - gap - 28) / natH);
+    const headH = headB.offsetHeight, gap = narrow ? 24 : 36, top0 = 64;
+    let natH = 0;
+    for (let pass = 0, tap = 40; pass < 8; pass++) {
+      device.style.setProperty('--tap', tap + 'px');
+      natH = device.offsetHeight;
+      k = Math.min(narrow ? 1.04 : 1.08, (H - top0 - headH - gap - 28) / natH);
+      const need = Math.ceil(40 / Math.min(1, k));
+      if (need <= tap) break;
+      tap = need;
+    }
     const top = top0 + Math.max(2, (H - top0 - headH - gap - natH * k) * .46);
     headB.style.top = top + 'px';
     device.style.top = (top + headH + gap) + 'px';

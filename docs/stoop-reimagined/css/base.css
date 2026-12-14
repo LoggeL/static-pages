@@ -1,7 +1,7 @@
 /* Core design system. Owned by the lead; chapters must not edit. */
 @font-face { font-family: "Figtree"; src: url("../assets/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("../assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@property --glow { syntax: "<color>"; inherits: true; initial-value: #ff5b2e; }
+@property --glow { syntax: "<color>"; inherits: false; initial-value: #ff5b2e; }
 
 :root {
   --ink: #0a0a12;
@@ -32,16 +32,17 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--ink); color: var(--cream);
   font: 400 16px/1.55 var(--f-sans); -webkit-font-smoothing: antialiased;
-  overflow-x: clip; --glow: #ff5b2e; transition: --glow 1.1s linear;
+  overflow-x: clip;
 }
 /* porch light: one ambient glow that takes the colour of the active chapter */
-body::before {
-  content: ""; position: fixed; inset: -20vh -20vw; z-index: -1; pointer-events: none;
+.ambient {
+  --glow: #ff5b2e; transition: --glow 1.1s linear; position: fixed; inset: -20vh -20vw; z-index: -1; pointer-events: none;
   background:
     radial-gradient(45vw 45vh at 72% 22%, color-mix(in srgb, var(--glow) 20%, transparent), transparent 70%),
     radial-gradient(55vw 50vh at 14% 92%, color-mix(in srgb, var(--blurple) 13%, transparent), transparent 70%);
 }
 img, svg, canvas, video { display: block; max-width: 100%; }
+main :is(a, button, input, textarea, [tabindex]) { scroll-margin-top: 80px; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -116,3 +117,6 @@ button.chip[aria-pressed="true"], button.chip[aria-selected="true"], button.chip
   .js .rv { opacity: 1; transform: none; }
   [data-words] .w > i { transform: none; }
 }
+
+/* chapters far from the viewport keep their looping animations still */
+.off, .off *, .off *::before, .off *::after { animation-play-state: paused !important; }

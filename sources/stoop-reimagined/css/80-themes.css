@@ -244,3 +244,14 @@
 @media (prefers-reduced-motion: reduce) {
   #themes .th-themes button:hover { transform: none; }
 }
+
+/* ---------- before the boards are built, and without JavaScript ---------- */
+@media (max-width: 899px) { .js #themes:not(.th-ready) .th-stage { min-height: 590px; } }
+#themes .th-fallback { display: none; }
+html:not(.js) #themes :is(.th-deck, .th-floor, .th-beams, .th-controls) { display: none; }
+html:not(.js) #themes .th-stage { display: flex; align-items: center; justify-content: center; }
+html:not(.js) #themes .th-fallback { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; width: min(640px, 100%); margin: 0; padding: 0; list-style: none; }
+#themes .th-fallback b { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font: 700 13px/1 var(--f-sans); }
+#themes .th-fallback b i { width: 12px; height: 12px; border-radius: 99px; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(246, 241, 234, .4); }
+#themes .th-fallback .sboard { grid-template-columns: minmax(0, 1fr); box-shadow: 0 0 0 1px rgba(246, 241, 234, .13); }
+#themes .th-fallback .sb { grid-column: 1 / -1; }

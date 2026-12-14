@@ -37,6 +37,7 @@
             </div>
 
             <div class="web-body">
+              <span class="web-chip" aria-hidden="true"></span>
               <div class="web-side" aria-hidden="true">
                 <div class="web-servers"><span class="on" style="--c:#5865f2">PR</span><span style="--c:#3ba7c9">D</span><span style="--c:#9b84ec">ML</span><span class="plus">+</span></div>
                 <div class="web-chans"><b>Pixel Raiders</b><span># announcements</span><span># lfg</span><span># clips</span><span class="on">Stoop</span><small>Voice</small><span>Squad 1</span><span>Squad 2</span></div>
@@ -67,7 +68,17 @@
                 </div>
 
                 <div class="web-panes">
-                  <div class="web-pane web-pane-board"></div>
+                  <div class="web-pane web-pane-board">
+                    <!-- shown without JavaScript; the script redraws it -->
+                    <div class="sboard is-home" data-theme="dark" style="--s-accent:#5865f2">
+                      <article class="sb sb-banner " data-type="banner" style="--s-accent:#5865f2"><div class="sb-name">Pixel Raiders</div><p>A friendly server for co-op games. New here? Pick your games below.</p><div class="sb-stats"><div><b>12,480</b><span>members</span></div><div><b>1,284</b><span>online</span></div><div><b>38</b><span>in voice</span></div></div></article>
+                      <article class="sb sb-event " data-type="event" style="--s-accent:#5865f2"><h4>Next event</h4><p class="sb-title">Friday game night</p><p class="sb-muted">Lethal Company in Squad 1</p><span class="sb-count" data-countdown>Starts in 2d 4h</span><div class="sb-row"><button type="button" class="sb-btn primary" data-interested="86" aria-pressed="false">Interested · 86</button><span class="sb-btn">Open #lfg</span></div></article>
+                      <article class="sb sb-poll " data-type="poll" style="--s-accent:#5865f2"><h4>Poll</h4><p class="sb-title" style="margin-bottom:10px">Next co-op game?</p><div data-poll="212"><button type="button" class="sb-opt" data-votes="114" aria-pressed="false"><span class="l"><span>Deep Rock Galactic</span><span data-pct="">54%</span></span><span class="bar"><i style="--v:54%"></i></span></button><button type="button" class="sb-opt" data-votes="66" aria-pressed="false"><span class="l"><span>Peak</span><span data-pct="">31%</span></span><span class="bar"><i style="--v:31%"></i></span></button><button type="button" class="sb-opt" data-votes="32" aria-pressed="false"><span class="l"><span>R.E.P.O.</span><span data-pct="">15%</span></span><span class="bar"><i style="--v:15%"></i></span></button></div><p class="sb-muted"><span data-total="">212</span> votes · closes Sunday</p></article>
+                      <article class="sb sb-minecraft " data-type="minecraft" style="--s-accent:#5865f2"><h4>Minecraft server</h4><p class="sb-big"><span class="sb-dot"></span> 42 / 100</p><p class="sb-muted">players online</p><div class="sb-row"><span class="sb-code">play.pixelraiders.gg</span></div><p class="sb-muted" style="margin-top:8px">Version 1.21 · Survival</p><div class="sb-row"><button type="button" class="sb-btn" data-copy="play.pixelraiders.gg">Copy address</button></div></article>
+                      <article class="sb sb-roles " data-type="roles" style="--s-accent:#5865f2"><h4>Your games</h4><p class="sb-muted">Pick your games to see their channels.</p><div class="sb-chips"><button type="button" class="sb-chip" data-role="" aria-pressed="false">Deep Rock Galactic</button><button type="button" class="sb-chip" data-role="" aria-pressed="false">Lethal Company</button><button type="button" class="sb-chip" data-role="" aria-pressed="false">Peak</button><button type="button" class="sb-chip" data-role="" aria-pressed="false">R.E.P.O.</button></div></article>
+                      <article class="sb sb-announce " data-type="announce" style="--s-accent:#5865f2"><h4>Latest in #announcements</h4><ul class="sb-list"><li><span>Season 3 tournament signups are open</span><span class="sb-muted">2h</span></li><li><span>New #clips channel, post your best plays</span><span class="sb-muted">1d</span></li><li><span>Minecraft server moved to 1.21</span><span class="sb-muted">3d</span></li></ul></article>
+                      <article class="sb sb-boost " data-type="boost" style="--s-accent:#5865f2"><h4>Boost goal</h4><p class="sb-big">11 / 14 <span class="sb-muted">boosts</span></p><span class="sb-meter"><i style="--v:78.5%"></i></span><p class="sb-muted" style="margin-top:8px">3 more boosts unlock level 3.</p></article></div>
+                  </div>
 
                   <div class="web-pane web-pane-wall">
                     <div class="web-ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -118,7 +129,7 @@
                   </div>
 
                   <div class="web-pane web-pane-hidden">
-                    <div class="web-gate"><b>Hidden in Discord</b></div>
+                    <div class="web-gate"><b>Hidden in Discord</b><small>Still on the web at stoop.gg/s/<span data-slug>your-server</span></small></div>
                   </div>
                 </div>
               </div>

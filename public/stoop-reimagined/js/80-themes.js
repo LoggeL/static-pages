@@ -1,6 +1,7 @@
 /* 80 themes: ONE board, rendered four times on the same spot.
    wide:   scroll cuts it diagonally into four (like a prism); your theme wipes back over the whole board and
            the other copies are dealt out from behind it, side by side, as cards to pick.
+           Picking recolours in place; it never moves the page.
    narrow: the four-way cut follows the scroll until you swipe or tap; then themes wipe over each other. */
 import { S } from './core.js';
 
@@ -26,7 +27,8 @@ function themes() {
   let single = false;        // narrow: one theme fills the board
   let wipe = null;           // narrow: { over, dir, w, goal }
   let W = 480, H = 500, stageW = 800, fit = 1, fs = 1;
-  let split = 0, fan = 0, grow = 0;   // grow: narrow only, the chosen band taking over the board
+  let split = 0, fan = 0, grow = 0;   // grow: the chosen band taking over the board
+  let held = null;                    // wide: scroll position at which a theme was picked
   let cards = [];
   const cutNow = [null, null, null, null];
 
@@ -47,34 +49,37 @@ function themes() {
     if (count) count.textContent = 'Starts in 2d 4h 0m 0s';
   }
 
-  function build() {
+  function addCard(key, i) {
     const types = wide ? ['banner', 'event', 'poll', 'announce', 'roles'] : ['banner', 'poll', 'announce'];
+    const el = document.createElement('div');
+    el.className = 'th-card'; el.dataset.k = key;
+    el.innerHTML = `<span class="th-halo"></span><div class="th-face">${S.ui.board('pixel', { types, theme: key })}<span class="th-shade"></span></div>`
+      + `<span class="th-tag" data-k="${key}" aria-hidden="true"><i></i>${NAMES[i]}</span>`
+      + `<button type="button" class="th-pick" tabindex="-1" aria-hidden="true" hidden></button>`;
+    deck.append(el);
+    const card = {
+      el, face: el.querySelector('.th-face'), board: el.querySelector('.sboard'), shade: el.querySelector('.th-shade'),
+      tag: el.querySelector('.th-tag'), pick: el.querySelector('.th-pick'), halo: el.querySelector('.th-halo'),
+      L: 0, R: 0, x: null, z: 0, ry: 0, dim: 0, tx: null, tagW: 80, mode: '', hover: 0, over: 0, css: {},
+    };
+    dress(card.board);
+    card.pick.addEventListener('click', e => { e.stopPropagation(); choose(i); });
+    card.pick.addEventListener('pointerenter', () => { card.over = 1; });
+    card.pick.addEventListener('pointerleave', () => { card.over = 0; });
+    cards[i] = card;
+  }
+  function build() {
     deck.textContent = '';
-    cards = KEYS.map((key, i) => {
-      const el = document.createElement('div');
-      el.className = 'th-card'; el.dataset.k = key;
-      el.innerHTML = `<span class="th-halo"></span><div class="th-face">${S.ui.board('pixel', { types, theme: key })}<span class="th-shade"></span></div>`
-        + `<span class="th-tag" data-k="${key}" aria-hidden="true"><i></i>${NAMES[i]}</span>`
-        + `<button type="button" class="th-pick" tabindex="-1" aria-hidden="true" hidden></button>`;
-      deck.append(el);
-      const card = {
-        el, face: el.querySelector('.th-face'), board: el.querySelector('.sboard'), shade: el.querySelector('.th-shade'),
-        tag: el.querySelector('.th-tag'), pick: el.querySelector('.th-pick'), halo: el.querySelector('.th-halo'),
-        L: 0, R: 0, x: null, z: 0, ry: 0, dim: 0, tx: null, tagW: 80, mode: '', hover: 0, over: 0, css: {},
-      };
-      dress(card.board);
-      card.pick.addEventListener('click', e => { e.stopPropagation(); choose(i); });
-      card.pick.addEventListener('pointerenter', () => { card.over = 1; });
-      card.pick.addEventListener('pointerleave', () => { card.over = 0; });
-      return card;
-    });
+    cards = [];
+    KEYS.forEach(addCard);
     deck.append(...seams);
   }
 
   /* ---------- sizes (only on resize or a dial change, never per frame) ---------- */
+  // sets the section's height, so it runs at once: nothing below moves when the boards arrive
+  const pin = () => { pinned = wide && !S.reduce && innerHeight >= 600; root.classList.toggle('th-pinned', pinned); };
   function measure() {
-    pinned = wide && !S.reduce && innerHeight >= 600;
-    root.classList.toggle('th-pinned', pinned);
+    pin();
     const sw = stage.clientWidth;
     if (!sw) return;
     stageW = sw;
@@ -159,8 +164,9 @@ function themes() {
     }
 
     // first your theme wipes over the others (open), then they are dealt out from behind it (go)
-    grow = d(grow, single ? 1 : 0, 10);
-    const open = wide ? smooth(fan, 0, .24) : grow;
+    if (held !== null && (!pinned || Math.abs(S.progress(root) - held) > .03)) held = null;
+    grow = d(grow, (wide ? held !== null : single) ? 1 : 0, 10);
+    const open = wide ? Math.max(smooth(fan, 0, .24), grow) : grow;
     const go = smooth(fan, .16, .8);
     const frontL = lerp(cut[picked], OL, open), frontR = lerp(cut[picked + 1], OR, open);
     const covered = frontL <= -off + .5 && frontR >= W + off - .5;
@@ -234,17 +240,17 @@ function themes() {
       ? `perspective(1800px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg) scale(${fit.toFixed(3)})`
       : 'none';
     if (deckCss !== lastDeck) { lastDeck = deck.style.transform = deckCss; }
-    beams.style.opacity = wide ? (smooth(split, .3, 1) * (1 - smooth(fan, 0, .2))).toFixed(3) : '0';
+    beams.style.opacity = wide ? (smooth(split, .3, 1) * (1 - smooth(fan, 0, .2)) * (1 - grow)).toFixed(3) : '0';
 
     /* ambience and picker follow what is on screen */
-    const cutOpen = split > .25 && (wide ? fan < .2 : !single);
+    const cutOpen = split > .25 && (wide ? fan < .2 && held === null : !single);
     const amb = cutOpen ? 'prism' : KEYS[picked];
     if (amb !== lastAmb) root.dataset.amb = lastAmb = amb;
     const glow = !cutOpen && (touched || (wide && fan >= .2)) ? GLOW[picked] : REST_GLOW;
     if (glow !== lastGlow) {
       lastGlow = root.dataset.glow = glow;
       const r = root.getBoundingClientRect();
-      if (r.top < S.vh / 2 && r.bottom > S.vh / 2) document.body.style.setProperty('--glow', glow);
+      if (r.top < S.vh / 2 && r.bottom > S.vh / 2) S.glow(glow);
     }
     const checked = !wide && !single && cutOpen ? -1 : wipe && wipe.goal === 1 ? wipe.over : picked;
     if (checked !== lastChecked) {
@@ -264,6 +270,7 @@ function themes() {
   const announce = i => { live.textContent = `Showing the ${NAMES[i]} theme`; };
 
   function choose(i) {
+    finish();
     touched = true;
     commit();
     if (!wide) {
@@ -271,10 +278,7 @@ function themes() {
       else if (i !== picked) wipe = { over: i, dir: i > picked ? 1 : -1, w: 0, goal: 1 };
     } else {
       picked = i;
-      if (pinned && S.progress(root) < .76) {
-        const top = root.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + (root.offsetHeight - innerHeight) * .86, behavior: 'smooth' });
-      }
+      held = pinned ? S.progress(root) : null;
     }
     announce(i);
     if (S.reduce) render(0, true);
@@ -342,6 +346,7 @@ function themes() {
     root.toggleAttribute('data-moving', !on && S.reduce);
   };
   const resize = () => {
+    finish();
     fs = range.value / 100;
     root.style.setProperty('--fs', fs);
     range.style.setProperty('--v', (range.value - range.min) / (range.max - range.min) * 100 + '%');
@@ -364,26 +369,46 @@ function themes() {
 
   /* ---------- go ---------- */
   const layout = () => { measure(); render(0, true); };
+  const kept = {};   // block type -> markup after the visitor's last click in it
+  const restore = (types = Object.keys(kept)) => types.forEach(type => cards.forEach(c => {
+    const block = c.board.querySelector(`.sb-${type}`);
+    if (block && block.innerHTML !== kept[type]) block.innerHTML = kept[type];
+  }));
   const rebuild = () => {
-    wide = wideQuery.matches; wipe = null; single = false; grow = 0; cutNow.fill(null); lastChecked = -2; lastDeck = '';
-    build(); layout();
+    finish();
+    wide = wideQuery.matches; wipe = null; single = false; grow = 0; held = null; cutNow.fill(null); lastChecked = -2; lastDeck = '';
+    build(); restore(); layout();
   };
-  build();
   S.ui.wire(deck);
   // one board: a vote or a role picked on one copy shows on all four
   deck.addEventListener('click', e => {
     const hit = e.target.closest('.sb-opt, [data-role], [data-interested]');
     if (!hit) return;
     const block = hit.closest('.sb');
-    cards.forEach(c => { if (!c.board.contains(block)) c.board.querySelector(`.sb-${block.dataset.type}`).innerHTML = block.innerHTML; });
+    kept[block.dataset.type] = block.innerHTML;
+    restore([block.dataset.type]);
   });
-  layout();
   wideQuery.addEventListener('change', rebuild);
   let seen = '';
-  new ResizeObserver(() => {
+  const sized = new ResizeObserver(() => {
     const key = stage.clientWidth + 'x' + (wide ? stage.clientHeight : innerWidth);
     if (key !== seen) { seen = key; layout(); }
-  }).observe(stage);
-  S.fontsReady.then(layout);
-  S.onFrame((t, dt) => render(dt), root);
+  });
+
+  /* The four boards are built one per idle slice after load, long before anyone scrolls here.
+     Arriving first (deep link, fast scroll, a tap on a control) finishes the job at once. */
+  let ready = false;
+  const jobs = [
+    ...KEYS.map((key, i) => () => addCard(key, i)),
+    () => { deck.append(...seams); ready = true; root.classList.add('th-ready'); layout(); sized.observe(stage); S.fontsReady.then(layout); },
+  ];
+  const idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 600 }) : fn => setTimeout(fn, 60);
+  const work = () => { jobs.shift()?.(); if (jobs.length) idle(work); };
+  function finish() { while (jobs.length) jobs.shift()(); }
+  deck.textContent = '';
+  pin();
+  idle(work);
+  const early = new IntersectionObserver(([e]) => { if (e.isIntersecting) { early.disconnect(); finish(); } }, { rootMargin: '100% 0px' });
+  early.observe(root);
+  S.onFrame((t, dt) => { if (ready) render(dt); }, root);
 }

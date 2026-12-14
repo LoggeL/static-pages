@@ -11,7 +11,8 @@ function start() {
   const body = $('.web-body'), side = $('.web-side'), page = $('.web-page');
   const faceDc = $('.web-face-dc'), faceBr = $('.web-face-br');
   const url = $('.web-url'), pre = $('.web-url-pre'), input = $('.web-slug'), indexBadge = $('.web-index');
-  const serp = $('.web-serp'), live = $('.web-live');
+  const serp = $('.web-serp'), live = $('.web-live'), chip = $('.web-chip');
+  const view = $('.web-view'), landRow = $('.web-land-row');
   const signinTop = $('.web-signin'), modTab = $('[data-tab="mod"]'), homeTab = $('[data-tab="home"]');
   const panes = { board: $('.web-pane-board'), wall: $('.web-pane-wall'), land: $('.web-pane-land'), hidden: $('.web-pane-hidden') };
 
@@ -19,6 +20,7 @@ function start() {
   if (!S.reduce) root.classList.add('is-live', 'is-motion');
 
   const state = { web: true, search: false, hide: false, signed: false, tab: 'home' };
+  let touched = false;
   let m = S.reduce ? 1 : 0, shownM = -1, p = S.reduce ? 1 : 0;
 
   /* ---------- board inside the window ---------- */
@@ -45,7 +47,7 @@ function start() {
   function say(text) { live.textContent = text; }
   // Join server replays the visitor's walk up the steps
   $('.web-join').addEventListener('click', () => {
-    panes.land.getAnimations({ subtree: true }).forEach(a => { if (a.animationName?.startsWith('web-')) a.currentTime = 1900; });
+    panes.land.getAnimations({ subtree: true }).forEach(a => { if (/^web-(walk|door|press)$/.test(a.animationName)) a.currentTime = 1900; });
     say('Demo: a visitor joins the server and walks in.');
   });
 
@@ -56,13 +58,22 @@ function start() {
       : !state.web && !state.signed ? 'wall'
       : state.hide && state.web ? 'land' : 'board';
     win.dataset.pane = pane;
+    win.classList.toggle('is-dc', !inWeb);
     win.classList.toggle('is-anon', inWeb && !state.signed);
     win.classList.toggle('is-hide', inWeb && state.hide && state.web);
     for (const [k, el] of Object.entries(panes)) el.inert = k !== pane;
     $$('.web-sw').forEach(b => b.setAttribute('aria-checked', state[b.dataset.sw]));
-    serp.classList.toggle('on', state.search && inWeb);
     serp.classList.toggle('empty', !state.web);
-    serp.inert = !(state.search && inWeb);
+    // on the landing page the result gets its own place, so the porch stays visible
+    const docked = pane === 'land' && state.search;
+    const host = docked ? landRow : view;
+    if (serp.parentElement !== host) host.append(serp);
+    serp.classList.toggle('docked', docked);
+    panes.land.classList.toggle('has-serp', docked);
+    serp.classList.toggle('on', state.search);
+    serp.inert = !state.search;
+    chip.textContent = state.web ? (state.search ? 'Web: public, searchable' : 'Web: public') : 'Web: sign-in only';
+    chip.classList.toggle('on', touched && !inWeb);
     indexBadge.classList.toggle('on', state.search && state.web);
     signinTop.classList.toggle('is-in', state.signed);
     signinTop.querySelector('.long').textContent = state.signed ? 'Kaia · moderator' : 'Sign in with Discord';
@@ -89,13 +100,6 @@ function start() {
     else say('Signed out.');
   }));
 
-  /** if the window is still the Discord one, ride the scroll to the web state so the change is visible */
-  function goToWeb() {
-    if (S.reduce || p > .6) return;
-    const y = track.getBoundingClientRect().top + scrollY + (track.offsetHeight - innerHeight) * .82;
-    scrollTo({ top: y, behavior: 'smooth' });
-  }
-
   $$('.web-sw').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.sw, on = !state[key];
     state[key] = on;
@@ -103,7 +107,7 @@ function start() {
     const wasHidden = state.hide;
     if (key === 'web' && !on) { state.signed = false; state.hide = false; }
     if (key === 'hide' && on) state.web = true;
-    goToWeb();
+    if (key !== 'hide') touched = true;
     render();
     say({
       web: on ? 'Anyone with the link can see the board.' : `The browser shows a Discord sign-in wall.${wasHidden ? ' Hide in Discord is off again.' : ''}`,
@@ -114,9 +118,10 @@ function start() {
 
   /* ---------- address bar: scroll types it, then it is yours to edit ---------- */
   const PRE = 'stoop.gg/s/';
-  let slug = 'your-server', typed = -1;
+  let slug = 'your-server', typed = -1, edited = false;
   const setSlugWidth = () => { input.style.width = `${Math.max(1, input.value.length)}ch`; };
   function type(n) {
+    if (edited) n = PRE.length + slug.length; // the visitor's own name stays whole
     if (n === typed || document.activeElement === input) return;
     typed = n;
     pre.textContent = PRE.slice(0, n);
@@ -127,6 +132,7 @@ function start() {
   const publishSlug = () => $$('[data-slug]').forEach(el => { el.textContent = slug; });
   input.addEventListener('focus', () => { pre.textContent = PRE; input.value = slug; url.classList.remove('is-typing'); typed = -1; setSlugWidth(); requestAnimationFrame(() => input.select()); });
   input.addEventListener('input', () => {
+    edited = true;
     input.value = input.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     slug = input.value || 'your-server';
     setSlugWidth(); publishSlug();
@@ -136,7 +142,10 @@ function start() {
 
   /* ---------- the morph ---------- */
   let W = 0, H = 0, SW = 0;
-  const measure = () => { W = body.clientWidth; H = body.clientHeight; SW = side.offsetWidth; shownM = -1; };
+  const measure = () => {
+    W = body.clientWidth; H = body.clientHeight; SW = side.offsetWidth; shownM = -1;
+    if (W) win.style.setProperty('--tap', `${Math.ceil(40 * W / (W - SW - 10))}px`);
+  };
   new ResizeObserver(() => { measure(); apply(); }).observe(body);
 
   function apply() {
@@ -292,7 +301,6 @@ function globe(root, pin, win, read) {
   const flat = `varying vec3 vCol; varying float vA; void main(){ gl_FragColor = vec4(vCol, vA); }`;
 
   function buildArcs(scene, list) {
-    for (const o of arcs) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
     const make = (n, at) => {
       const o = { p0: [], p1: [], p2: [], p3: [], aK: [], aOff: [], aSpeed: [] };
       for (const a of list) for (let i = 0; i < n; i++) {
@@ -305,20 +313,23 @@ function globe(root, pin, win, read) {
       return g;
     };
     const SEG = 32, pairs = i => Math.ceil(i / 2) / SEG; // 0, 1/n, 1/n, 2/n, ... for LineSegments
-    const paths = new THREE.LineSegments(make(SEG * 2, pairs), mat(`${BEZ}
+    const geos = [make(SEG * 2, pairs), make(SEG * 2, pairs), make(1, () => 0)];
+    // a new layout only swaps geometry: the materials may still be compiling
+    if (arcs.length) return arcs.forEach((o, i) => { o.geometry.dispose(); o.geometry = geos[i]; });
+    const paths = new THREE.LineSegments(geos[0], mat(`${BEZ}
       void main(){
         vCol = tint(1.);
         vA = uArcs * .13 * sin(aK * 3.14159) * mix(1., step(aK, .8), uBlock);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(bez(aK), 1.);
       }`, flat));
-    const tails = new THREE.LineSegments(make(SEG * 2, pairs), mat(`${BEZ}
+    const tails = new THREE.LineSegments(geos[1], mat(`${BEZ}
       void main(){
         float h = fract(uTime * aSpeed + aOff) * 1.45, t = h - aK * .36;
         vCol = tint(aK);
         vA = seen(t, h) * pow(1. - aK, 1.3);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(bez(clamp(door(t), 0., 1.)), 1.);
       }`, flat));
-    const heads = new THREE.Points(make(1, () => 0), mat(`${BEZ}
+    const heads = new THREE.Points(geos[2], mat(`${BEZ}
       void main(){
         float h = fract(uTime * aSpeed + aOff) * 1.45;
         vCol = tint(0.);
@@ -378,29 +389,71 @@ function globe(root, pin, win, read) {
     buildArcs(api.scene, list);
   }
 
-  let blocked = 0, warm = 0, search = 0, check = 0;
-  S.stage(canvas, {
-    fov: 24, z: 16, maxDpr: S.mobile ? 1.5 : 1.75,
-    init(api) { buildGlobe(api.scene); },
-    resize(api) { layout(api); },
-    frame(api, t, dt) {
-      // the window's box can move without the canvas resizing (late fonts)
-      if ((check += dt) > .5 || !box) {
-        check = 0;
-        let x = 0, y = 0, e = win;
-        while (e && e !== pin) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
-        if (!box || [x, y, win.offsetWidth, win.offsetHeight, api.width, api.height].join() !== key) layout(api);
-      }
-      const st = read(), still = S.reduce;
-      blocked = still ? +!st.web : S.damp(blocked, +!st.web, 5, dt);
-      warm = still ? +(st.hide && st.web) : S.damp(warm, +(st.hide && st.web), 4, dt);
-      search = still ? 0 : S.damp(search, +(st.search && st.web), 4, dt);
-      uni.uBlock.value = blocked; uni.uWarm.value = warm; uni.uSearch.value = search;
-      uni.uTime.value = still ? 5.2 : t;
-      uni.uArcs.value = still ? 1 : S.smooth(st.p, .28, .7);
-      spin.rotation.y = still ? 1.2 : t * .055 + st.p * 2.6;
-      holder.rotation.y = still ? 0 : S.pointer.nx * .22;
-      holder.rotation.x = still ? 0 : S.pointer.ny * .16;
+  let blocked = 0, warm = 0, search = 0, check = 0, api = null, dead = false;
+  const fail = err => { console.error(err); dead = true; api = null; pin.classList.add('no-webgl'); };
+  const fit = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!api || !w || !h) return;
+    api.width = w; api.height = h;
+    api.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.mobile ? 1.5 : 1.75));
+    api.renderer.setSize(w, h, false);
+    api.camera.aspect = w / h; api.camera.updateProjectionMatrix();
+    layout(api);
+  };
+  function frame(t, dt) {
+    // the window's box can move without the canvas resizing (late fonts)
+    if ((check += dt) > .5 || !box) {
+      check = 0;
+      let x = 0, y = 0, e = win;
+      while (e && e !== pin) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+      if (!box || [x, y, win.offsetWidth, win.offsetHeight, api.width, api.height].join() !== key) layout(api);
+    }
+    const st = read(), still = S.reduce;
+    blocked = still ? +!st.web : S.damp(blocked, +!st.web, 5, dt);
+    warm = still ? +(st.hide && st.web) : S.damp(warm, +(st.hide && st.web), 4, dt);
+    search = still ? 0 : S.damp(search, +(st.search && st.web), 4, dt);
+    uni.uBlock.value = blocked; uni.uWarm.value = warm; uni.uSearch.value = search;
+    uni.uTime.value = still ? 5.2 : t;
+    uni.uArcs.value = still ? 1 : S.smooth(st.p, .28, .7);
+    spin.rotation.y = still ? 1.2 : t * .055 + st.p * 2.6;
+    holder.rotation.y = still ? 0 : S.pointer.nx * .22;
+    holder.rotation.x = still ? 0 : S.pointer.ny * .16;
+    api.renderer.render(api.scene, api.camera);
+  }
+
+  /* Own setup rather than S.stage, which only starts on approach: context, geometry and shaders
+     are prepared after load, one idle slice each, so the first visit does not hitch. */
+  const steps = [
+    () => { if (!S.hasWebGL()) { dead = true; pin.classList.add('no-webgl'); } },
+    () => {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      const camera = new THREE.PerspectiveCamera(24, 1, .1, 200);
+      camera.position.z = 16;
+      api = { renderer, camera, scene: new THREE.Scene(), width: 0, height: 0 };
     },
+    () => buildGlobe(api.scene),
+    () => { new ResizeObserver(fit).observe(canvas); fit(); },
+    () => api.renderer.compileAsync(api.scene, api.camera),
+    // two draws off screen upload the buffers: the globe first, then with the visitors
+    () => { for (const o of arcs) o.visible = false; if (api.width) frame(0, .016); },
+    () => { for (const o of arcs) o.visible = true; if (api.width) frame(0, .016); },
+  ];
+  const advance = () => {
+    const step = steps.shift();
+    if (!step || dead) return;
+    try { return step(); } catch (err) { fail(err); }
+  };
+  const idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 2000 }) : fn => setTimeout(fn, 120);
+  const schedule = () => idle(async () => {
+    try { await advance(); } catch (err) { fail(err); }
+    if (steps.length && !dead) schedule();
   });
+  if (document.readyState === 'complete') schedule(); else addEventListener('load', schedule, { once: true });
+
+  S.onFrame((t, dt) => {
+    while (steps.length && !dead) advance(); // arrived before idle time did: finish now
+    if (!api || dead) return;
+    if (!api.width) fit();
+    if (api.width) frame(t, dt);
+  }, canvas);
 }

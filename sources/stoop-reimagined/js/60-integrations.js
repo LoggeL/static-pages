@@ -107,10 +107,14 @@ function run() {
   /* ---------- selection ---------- */
   const st = { sel: null, aligned: false, burst: 10, hit: true, punch: 0, wave: 10, hover: null, drag: false };
   let pending = 0;
+  // with reduced motion the 3D view is drawn only after a change (two passes: names follow the updated camera)
+  let ready = false, dirty = 2;
+  const invalidate = () => { dirty = 2; };
 
   function select(key, { animate = !S.reduce, reveal = false } = {}) {
     const item = BY[key];
     st.sel = key; st.aligned = true; st.burst = 0; st.hit = false;
+    invalidate();
     keys.forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
     info.style.setProperty('--c', item.color);
     const tile = document.createElement('i');
@@ -173,6 +177,7 @@ function run() {
 
   /* ---------- the constellation ---------- */
   let gl = null; // { api, sats }
+  const ease = (cur, to, lambda, dt) => S.reduce ? to : S.damp(cur, to, lambda, dt);
   const tmp = new THREE.Vector3();
 
   function corePoint() {
@@ -207,13 +212,44 @@ function run() {
   });
   const rand = (a, b) => a + Math.random() * (b - a);
 
-  function init(api) {
-    const { renderer, scene } = api;
+  /* S.stage builds a whole scene inside the first frame it is near, which stalls that frame.
+     So this one is put together ahead of time, in small idle slices after the page has loaded. */
+  const slice = () => new Promise(done => {
+    const soon = S.near(canvas, .8); // (nearly) on screen already: do not dawdle
+    if (window.requestIdleCallback) requestIdleCallback(() => done(), { timeout: soon ? 50 : 600 });
+    else setTimeout(done, soon ? 0 : 40);
+  });
+
+  async function build() {
+    await slice();
+    if (!S.hasWebGL()) { canvas.parentElement.classList.add('no-webgl'); return; }
+    await slice();
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.toneMapping = THREE.NeutralToneMapping;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, .1, 200);
+    const api = { canvas, renderer, scene, camera, width: 0, height: 0 };
+    await slice();
+    // environment light: compile the filter's and the room's shaders without blocking, then run the pass
+    const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+    const probe = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+    const precompile = async objects => {
+      renderer.setRenderTarget(probe); // the filter renders off screen
+      const jobs = objects.map(o => renderer.compileAsync(o, camera));
+      renderer.setRenderTarget(null);
+      await Promise.all(jobs);
+    };
+    try { // the filter's shaders are only reachable through internals; if those change, the pass compiles them itself
+      pmrem._setSize(128); pmrem._allocateTargets().dispose();
+      await precompile([pmrem._ggxMaterial, pmrem._blurMaterial].map(m => new THREE.Mesh(new THREE.PlaneGeometry(), m)));
+    } catch (err) { console.info('environment prewarm skipped:', err.message); }
+    await slice();
+    await precompile([room]);
+    probe.dispose();
+    await slice();
+    scene.environment = pmrem.fromScene(room, .04, .1, 100, { size: 128 }).texture;
     scene.environmentIntensity = .55;
     pmrem.dispose();
+    await slice();
     scene.add(new THREE.AmbientLight(0xffffff, .2));
     const warm = new THREE.DirectionalLight(0xffe6da, 1.35); warm.position.set(-4, 5, 6); scene.add(warm);
     const rim = new THREE.DirectionalLight(0x6f7bff, 2.4); rim.position.set(6, 1.5, -3); scene.add(rim);
@@ -231,11 +267,13 @@ function run() {
     const mat = (color, extra) => new THREE.MeshPhysicalMaterial({ color, roughness: .28, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, ...extra });
     const mark = new THREE.Group(); core.add(mark);
     const MARK = 1.6;
-    new SVGLoader().load('assets/stoop-mark.svg', data => {
+    const data = await new SVGLoader().loadAsync('assets/stoop-mark.svg').catch(() => null);
+    if (data) {
       // the mark keeps its brand colours: mostly self-lit, with only a thin glossy coat
       const flat = (color, lit) => mat('#000000', { emissive: color, emissiveIntensity: lit, color: new THREE.Color(color).multiplyScalar(.22), roughness: .5, clearcoat: .5, envMapIntensity: .3, specularIntensity: .25 });
       const mats = [flat('#ff5b2e', .74), flat('#ffbba6', .8), flat('#ffffff', .82)];
-      data.paths.forEach((path, i) => {
+      for (const [i, path] of data.paths.entries()) {
+        await slice();
         const slab = i === 0;
         const geo = new THREE.ExtrudeGeometry(path.toShapes(), {
           depth: slab ? 40 : 14, bevelEnabled: true, bevelThickness: slab ? 10 : 6,
@@ -243,10 +281,11 @@ function run() {
         });
         geo.translate(-128, -128, slab ? -20 : 30);
         mark.add(new THREE.Mesh(geo, mats[Math.min(i, 2)]));
-      });
+      }
       const k = MARK / 256;
       mark.scale.set(k, -k, k);
-    }, undefined, () => mark.add(new THREE.Mesh(new RoundedBoxGeometry(MARK, MARK, .6, 5, .3), mat('#ff5b2e'))));
+    } else mark.add(new THREE.Mesh(new RoundedBoxGeometry(MARK, MARK, .6, 5, .3), mat('#ff5b2e')));
+    await slice();
 
     const steps3d = new THREE.Group(); scene.add(steps3d);
     [[1.66, .65], [2.04, .9], [2.42, 1.15]].forEach(([w, d], i) => {
@@ -259,6 +298,8 @@ function run() {
 
     const wave = new THREE.Mesh(new THREE.TorusGeometry(.98, .022, 8, 90), new THREE.MeshBasicMaterial({ color: 0xffbba6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(wave);
+
+    await slice();
 
     /* orbits and the dust that rides them */
     const orbits = [0, 1].map(o => {
@@ -284,7 +325,10 @@ function run() {
     /* satellites */
     const mainGeo = new RoundedBoxGeometry(.98, .98, .44, 5, .21), botGeo = new RoundedBoxGeometry(.64, .64, .64, 4, .17);
     const mainFace = new THREE.PlaneGeometry(.83, .83), botFace = new THREE.PlaneGeometry(.54, .54);
-    const sats = ITEMS.map((item, i) => {
+    await S.fontsReady;
+    const sats = [];
+    for (const [i, item] of ITEMS.entries()) {
+      if (i % 2 === 0) await slice();
       const bot = item.orbit === 1;
       const group = new THREE.Group(); scene.add(group);
       const box = new THREE.Group(); group.add(box);
@@ -297,26 +341,23 @@ function run() {
       const label = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
       label.renderOrder = 3; scene.add(label);
       const aura = sprite(item.color, 0, bot ? 2.2 : 3.2); group.add(aura); aura.renderOrder = -1;
-      S.fontsReady.then(() => {
-        faceMat.map = canvasTex(256, 256, g => {
-          g.font = '800 178px Figtree, Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-          const box2 = g.measureText(item.letter);
-          const y = 128 + (box2.actualBoundingBoxAscent - box2.actualBoundingBoxDescent) / 2;
-          g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 7; g.fillStyle = '#fff'; g.fillText(item.letter, 128, y);
-        });
-        faceMat.needsUpdate = true;
-        label.material.map = canvasTex(512, 96, g => {
-          g.font = '650 50px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          const w = g.measureText(item.name).width + 52;
-          label.userData.pill = w / 96; // visible width per unit of label height
-          g.beginPath(); g.roundRect(256 - w / 2, 8, w, 80, 40); g.fillStyle = 'rgba(14,14,24,.82)'; g.fill();
-          g.lineWidth = 2; g.strokeStyle = 'rgba(246,241,234,.2)'; g.stroke();
-          g.fillStyle = '#f6f1ea'; g.fillText(item.name, 256, 51);
-        });
-        label.material.needsUpdate = true;
+      faceMat.map = canvasTex(256, 256, g => {
+        g.font = '800 178px Figtree, Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        const box2 = g.measureText(item.letter);
+        const y = 128 + (box2.actualBoundingBoxAscent - box2.actualBoundingBoxDescent) / 2;
+        g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 7; g.fillStyle = '#fff'; g.fillText(item.letter, 128, y);
       });
-      return { item, i, group, box, mat: m, label, aura, base: THREE.MathUtils.degToRad(item.ang), size: bot ? .64 : .98, k: 1 };
-    });
+      label.material.map = canvasTex(512, 96, g => {
+        g.font = '650 50px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const w = g.measureText(item.name).width + 52;
+        label.userData.pill = w / 96; // visible width per unit of label height
+        g.beginPath(); g.roundRect(256 - w / 2, 8, w, 80, 40); g.fillStyle = 'rgba(14,14,24,.82)'; g.fill();
+        g.lineWidth = 2; g.strokeStyle = 'rgba(246,241,234,.2)'; g.stroke();
+        g.fillStyle = '#f6f1ea'; g.fillText(item.name, 256, 51);
+      });
+      sats.push({ item, i, group, box, mat: m, label, aura, base: THREE.MathUtils.degToRad(item.ang), size: bot ? .64 : .98, k: 1 });
+    }
+    await slice();
 
     /* energy: a burst and a steady trickle from the chosen satellite into the core */
     const stream = (n, size) => {
@@ -338,9 +379,45 @@ function run() {
     };
     const out = [0, 0, 0];
 
+    let since = performance.now();
+    const breathe = async () => { if (performance.now() - since > 5) { await slice(); since = performance.now(); } };
+    const textures = new Set();
+    scene.traverse(o => { if (o.material?.map) textures.add(o.material.map); });
+    for (const tex of textures) { renderer.initTexture(tex); await breathe(); }
+    for (const child of [...scene.children]) { renderer.compile(child, camera, scene); await breathe(); }
+    await renderer.compileAsync(scene, camera);
+    await slice();
+
     gl = { api, sats, core, halo, wave, orbits, stars, burst, trickle, white, A, C, bez, out };
+    fit();
     if (st.aligned && st.sel) spin[BY[st.sel].orbit] = focusAngle(BY[st.sel].orbit) - THREE.MathUtils.degToRad(BY[st.sel].ang);
+    // first draw off screen, a few objects more each time, so the buffers go up in portions too
+    const things = scene.children.filter(o => !o.isLight);
+    things.forEach(o => { o.userData.shown = o.visible; o.visible = false; });
+    frame(api, 0, 0);
+    for (let i = 0; i < things.length; i += 6) {
+      things.slice(i, i + 6).forEach(o => { o.visible = o.userData.shown; });
+      await slice();
+      renderer.render(scene, camera);
+    }
+    ready = true;
+    new ResizeObserver(fit).observe(canvas);
+    canvas.addEventListener('webglcontextrestored', invalidate);
     wireCanvas();
+    invalidate();
+  }
+
+  function fit() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!gl || !w || !h) return;
+    const { api } = gl;
+    api.width = w; api.height = h;
+    api.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.mobile ? 1.5 : 2));
+    api.renderer.setSize(w, h, false);
+    api.camera.aspect = w / h; api.camera.updateProjectionMatrix();
+    resize(api);
+    // resizing wipes the canvas: repaint in the same frame
+    if (ready) { if (S.reduce) frame(api, 0, 0); frame(api, performance.now() / 1000, 0); api.renderer.render(api.scene, api.camera); }
   }
 
   function resize(api) {
@@ -365,7 +442,7 @@ function run() {
         to += Math.round((spin[o] - to) / (Math.PI * 2)) * Math.PI * 2;
         spin[o] = still ? to : S.damp(spin[o], to, 3.6, dt); vel[o] = 0;
       } else if (!st.drag) {
-        vel[o] = S.damp(vel[o], still ? 0 : IDLE[o], 1.6, dt);
+        vel[o] = ease(vel[o], IDLE[o], 1.6, dt); if (still) vel[o] = 0;
         spin[o] += vel[o] * dt;
       }
       orbits[o].ring.scale.setScalar(radii[o]);
@@ -387,8 +464,8 @@ function run() {
       s.box.quaternion.copy(api.camera.quaternion);
       s.box.rotateY(Math.sin(T * .7 + s.i * 2.1) * (on ? .2 : .4) + .24);
       s.box.rotateX(Math.sin(T * .5 + s.i) * .16);
-      s.mat.emissiveIntensity = S.damp(s.mat.emissiveIntensity, on ? .5 : .16, 5, dt);
-      s.aura.material.opacity = S.damp(s.aura.material.opacity, on ? .55 : hov ? .3 : 0, 5, dt);
+      s.mat.emissiveIntensity = ease(s.mat.emissiveIntensity, on ? .5 : .16, 5, dt);
+      s.aura.material.opacity = ease(s.aura.material.opacity, on ? .55 : hov ? .3 : 0, 5, dt);
       // names keep the same size on screen at any depth
       const lh = (compact ? 22 : 26) * 2 * TAN * api.camera.position.distanceTo(s.group.position) / api.height;
       s.label.scale.set(lh * 512 / 96, lh, 1);
@@ -409,7 +486,7 @@ function run() {
     camD = still ? wantD : S.damp(camD, wantD, 2.6, dt);
     const par = S.fine && !still;
     const swing = focused && !still ? Math.sin(Math.min(1, st.burst / 1.5) * Math.PI) * -.17 : 0;
-    az = S.damp(az, (focused ? -.1 : 0) + (par ? S.pointer.nx * .2 : 0), 3, dt);
+    az = ease(az, (focused ? -.1 : 0) + (par ? S.pointer.nx * .2 : 0), 3, dt);
     const el = (compact ? .56 : .48) + (par ? S.pointer.ny * .1 : 0), h = az + swing;
     api.camera.position.set(look.x + Math.sin(h) * Math.cos(el) * camD, look.y + Math.sin(el) * camD, look.z + Math.cos(h) * Math.cos(el) * camD);
     api.camera.lookAt(look);
@@ -486,7 +563,8 @@ function run() {
     canvas.addEventListener('pointermove', e => {
       if (!down) {
         if (e.pointerType !== 'mouse') return;
-        st.hover = pick(e.clientX, e.clientY);
+        const over = pick(e.clientX, e.clientY);
+        if (over !== st.hover) { st.hover = over; invalidate(); }
         canvas.classList.toggle('is-over', !!st.hover);
         return;
       }
@@ -499,6 +577,7 @@ function run() {
       if (!st.drag) return;
       const d = (e.clientX - down.lx) * -.0065;
       spin[0] += d; spin[1] += d * .7;
+      invalidate();
       down.v = d / Math.max(.008, (e.timeStamp - down.lt) / 1000);
       down.lx = e.clientX; down.lt = e.timeStamp;
     });
@@ -513,11 +592,28 @@ function run() {
         else st.punch = S.reduce ? 0 : .6;
       }
       down = null; st.drag = false; canvas.classList.remove('is-drag');
+      invalidate();
     };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('pointerleave', () => { st.hover = null; canvas.classList.remove('is-over'); });
+    canvas.addEventListener('pointerleave', () => { st.hover = null; canvas.classList.remove('is-over'); invalidate(); });
   }
 
-  S.stage(canvas, { fov: FOV, z: 12, init, resize, frame });
+  S.onFrame((t, dt) => {
+    if (!ready || !S.near(canvas, .05)) return;
+    if (S.reduce) { if (!dirty) return; dirty--; } // still picture: idle until something changes
+    const { api } = gl;
+    frame(api, t, dt);
+    if (!S.reduce || !dirty) api.renderer.render(api.scene, api.camera);
+  }, canvas);
+
+  let building = false;
+  const start = () => {
+    if (building) return;
+    building = true;
+    build().catch(err => { console.error(err); gl = null; canvas.parentElement.classList.add('no-webgl'); });
+  };
+  const afterLoad = () => setTimeout(start, 400);
+  if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
+  S.onFrame(start, orbitEl); // jumped straight here: begin at once
 }

@@ -67,9 +67,11 @@ export function initDnd(app) {
     const id = drag.block.id;
     const ph = rowsEl.querySelector('.ed-slot.ph');
     if (ph) {
-      const r = ph.parentElement.getBoundingClientRect();
-      const l = base.left + ph.offsetLeft, t = r.top;
-      if (x >= l && x <= l + ph.offsetWidth && y >= t && y <= t + r.height) return null;
+      /* over the placeholder itself nothing changes; in a stacked layout that is
+         the block's own box, not the whole row (layout offsets ignore FLIP) */
+      const row = ph.parentElement, r = row.getBoundingClientRect(), stack = app.isStack();
+      const l = base.left + ph.offsetLeft, t = stack ? r.top + ph.offsetTop - row.offsetTop : r.top;
+      if (x >= l && x <= l + ph.offsetWidth && y >= t && y <= t + (stack ? ph.offsetHeight : r.height)) return null;
     }
     let k = 0;
     for (const row of rowsEl.querySelectorAll(':scope > .ed-row')) {
@@ -80,7 +82,9 @@ export function initDnd(app) {
       const edge = S.clamp(r.height * .22, 14, 38);
       if (y < r.top + edge) return { row: k };
       if (y <= r.bottom - edge) {
-        if (M.canJoin(drag.base[k], drag.block) && (!stack || slots.length > 1)) {
+        /* stacked: join a shared row, or go back into the row the block came from */
+        const home = drag.original.some(o => o.some(b => b.id === id) && o.some(b => b.id === slots[0].dataset.id));
+        if (M.canJoin(drag.base[k], drag.block) && (!stack || slots.length > 1 || home)) {
           const col = slots.filter(s => {
             const b = s.getBoundingClientRect();
             return stack ? b.top + b.height / 2 < y : base.left + s.offsetLeft + s.offsetWidth / 2 < x;
@@ -168,7 +172,8 @@ export function initDnd(app) {
   addEventListener('pointerup', () => {
     clearPend();
     if (drag) { swallow = true; drag.changed = 0; update(); finish(true); setTimeout(() => swallow = false, 60); }
-    if (size) resizeEnd(true);
+    /* the handle stays in the page while held, so its release would count as a click beside it */
+    if (size) { swallow = true; resizeEnd(true); setTimeout(() => swallow = false, 60); }
   });
   addEventListener('pointercancel', () => { clearPend(); if (drag) finish(false); if (size) resizeEnd(false); });
   addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; } }, true);
@@ -181,14 +186,24 @@ export function initDnd(app) {
     place(dt);
     const sc = app.scroller(), area = app.dropArea(), m = 64;
     const up = area.top + m - drag.y, down = drag.y - (area.bottom - m);
-    const v = up > 0 ? -Math.min(1, up / m) : down > 0 ? Math.min(1, down / m) : 0;
-    if (v && drag.x > area.left && drag.x < area.right) { const before = sc.scrollTop; sc.scrollTop += v * 900 * dt; if (sc.scrollTop !== before) update(); }
+    /* holding over the trash or a tab must not scroll the board underneath it */
+    const aiming = document.elementFromPoint(drag.x, drag.y)?.closest('[data-trash], [data-tabdrop]');
+    const v = aiming ? 0 : up > 0 ? -Math.min(1, up / m) : down > 0 ? Math.min(1, down / m) : 0;
+    if (v && drag.x > area.left && drag.x < area.right) { const before = sc.scrollTop; sc.scrollBy({ top: v * 900 * dt, behavior: 'instant' }); if (sc.scrollTop !== before) update(); }
     else if (drag.target === null || performance.now() - (drag.changed || 0) > 90) update();
   });
 
   return {
     down, resizeDown,
     get active() { return !!drag || !!size; },
-    cancel() { clearPend(); if (drag) finish(false); if (size) resizeEnd(false); },
+    cancel() {
+      clearPend();
+      if (!drag && !size) return;
+      /* the button is still down: its release must not count as a click */
+      swallow = true;
+      addEventListener('pointerup', () => setTimeout(() => { swallow = false; }, 60), { once: true });
+      if (drag) finish(false);
+      if (size) resizeEnd(false);
+    },
   };
 }

@@ -30,7 +30,7 @@ Folder: `sources/stoop-reimagined/` in this repository
 ```html
 <section class="chapter" id="blocks" data-title="Blocks" data-glow="#5865f2"> … </section>
 ```
-`data-glow` tints the page's ambient light while your chapter is centred. No `<h1>` except in the hero; use `<h2 class="h-chap">`.
+`data-glow` tints the page's ambient light while your chapter is centred (from JS use `S.glow(color)`, never set `--glow` on body). No `<h1>` except in the hero; use `<h2 class="h-chap">`.
 `.chapter` has padding and min-height 100svh; override inside `#yourid` if you pin. Note: `overflow:hidden` on an ancestor breaks `position:sticky` (use `overflow:clip`).
 
 ## CSS
