@@ -996,7 +996,7 @@ export default function (root, bx) {
       if (!grab || (!grab.moved && Math.abs(s.tx) < 5)) return;
       grab.moved = true;
       userTouched();
-      hintEl.classList.add('is-done');
+      hintEl?.classList.add('is-done');
       const { key } = grab;
       const input = ctls[key].input;
       const span = input.max - input.min;

@@ -552,7 +552,7 @@ export default function fluxsheet(root, bx) {
   });
 
   /* ---------- Apparate ziehen ---------- */
-  const markUsed = () => { touched = true; hint.classList.add('is-done'); };
+  const markUsed = () => { touched = true; hint?.classList.add('is-done'); };
   const bounds = (n) => {
     const s = S * (SCALE[n.id] || 1);
     n.x = clamp(n.x, (s * .46) / W, 1 - (s * .46) / W);

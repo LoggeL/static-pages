@@ -72,7 +72,7 @@ export default function (root, bx) {
   const calm = env.reducedMotion;
   const $ = (s) => root.querySelector(s);
   const strikeBtn = $('.b-cta__strike'), glCanvas = $('.b-cta__gl'), waveCanvas = $('.b-cta__waves'), fallback = $('.b-cta__fallback');
-  const main = $('.b-cta__main'), cta = $('.b-cta__btn'), title = $('.b-cta__title'), marquee = $('.b-cta__marquee'), list = $('.b-cta__track'), hint = $('.b-cta__hint');
+  const main = $('.b-cta__main'), cta = $('.b-cta__btn'), title = $('.b-cta__title'), marquee = $('.b-cta__marquee'), list = $('.b-cta__track');
 
   /* ---------- Überschrift und Laufschrift in Einzelteile ---------- */
   const span = (cls, text) => { const s = document.createElement('span'); if (cls) s.className = cls; if (text) s.textContent = text; return s; };
@@ -165,7 +165,7 @@ export default function (root, bx) {
   strikeBtn.addEventListener('pointermove', (e) => {
     if (!press || e.pointerId !== press.id) return;
     const dx = e.clientX - press.x;
-    if (!press.drag && Math.abs(dx) > 10) { press.drag = true; hint.textContent = 'Loslassen'; }
+    if (!press.drag && Math.abs(dx) > 10) { press.drag = true; }
     if (!press.drag) return;
     const next = clamp(press.th0 + dx / 440, -0.36, 0.36), now = performance.now();
     om = clamp((next - th) / Math.max(0.008, (now - press.last) / 1000), -4, 4);
@@ -173,7 +173,6 @@ export default function (root, bx) {
   });
   const release = (e, cancelled) => {
     if (!press || e.pointerId !== press.id) return;
-    hint.textContent = 'Antippen · Halten · Ziehen';
     if (press.drag) ringAtZero = clamp(Math.abs(th) * 4.2, 0.35, 1.5);
     else if (!cancelled) strike(0.75 + clamp((performance.now() - press.t - 120) / 700) * 0.75);
     press = null; idle = 0;

@@ -6,14 +6,12 @@ const num = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const UNIT_WORDS = { 'm²': 'Quadratmeter', 'Std.': 'Stunden', 'Stk.': 'Stück', 'psch.': 'pauschal', m: 'Meter', Eimer: 'Eimer' };
 
 const HINTS = {
-  idle: 'Gedrückt halten · kurz antippen läuft von selbst',
-  hold: 'Loslassen: das Diktat läuft weiter',
-  auto: 'Läuft von selbst · antippen hält an',
-  pause: 'Angehalten · halten oder antippen',
-  review: 'Prüfen: Häkchen setzen · Menge ziehen · stempeln',
+  idle: '', hold: '', auto: '',
+  pause: 'Angehalten',
+  review: 'Entwurf prüfen, dann übernehmen',
   stamped: 'Demo: Es wurde nichts übertragen.',
 };
-const MICWORD = { idle: 'Halten', hold: 'Ich höre', auto: 'Läuft', pause: 'Weiter', review: 'Nochmal', stamped: 'Nochmal' };
+const MICWORD = { idle: 'Diktat', hold: 'Ich höre', auto: 'Läuft', pause: 'Weiter', review: 'Nochmal', stamped: 'Nochmal' };
 const MICLABEL = {
   idle: 'Diktat starten: gedrückt halten', hold: 'Diktat läuft, loslassen lässt es weiterlaufen', auto: 'Diktat anhalten',
   pause: 'Diktat fortsetzen', review: 'Beispiel noch einmal diktieren', stamped: 'Beispiel noch einmal diktieren',
@@ -203,13 +201,6 @@ export default function (root, bx) {
       stampBtn.textContent = 'In Lexware Office übernehmen';
       stampBtn.disabled = !ready || stampBusy;
     }
-    if (ready && !dragged && !$('.faktura-drag', root)) {
-      const tip = document.createElement('span');
-      tip.className = 'faktura-drag';
-      tip.setAttribute('aria-hidden', 'true');
-      tip.textContent = '↔ Ziehen';
-      rows.find((r) => editable(r))?.pill.append(tip);
-    } else if (!ready) $('.faktura-drag', root)?.remove();
   }
 
   function setState(next) { state = next; sync(); }

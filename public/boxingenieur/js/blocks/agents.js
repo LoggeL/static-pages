@@ -609,7 +609,7 @@ export default function (root, bx) {
   /* ---------- Start & Schleife ---------- */
   let autoIn = 0;
   reset('sdb');
-  wait.innerHTML = 'Noch kein Entwurf.<br>Werfen Sie ein Ereignis in den Kern.';
+  wait.innerHTML = 'Noch kein Entwurf.';
   graph.classList.add('is-idle');
 
   if (!calm) {

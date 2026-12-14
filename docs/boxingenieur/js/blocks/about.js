@@ -13,14 +13,13 @@ const TAU = Math.PI * 2;
 function hero(root, bx) {
   const { $, $$, env, clamp, damp, rand } = bx;
   const el = $('.about-hero', root), photo = $('.about-photo', el), img = $('img', photo), cv = $('.about-dust', el);
-  const h1 = $('.about-h1', el), hint = $('.about-hint', el), roles = $$('.about-role', el);
+  const h1 = $('.about-h1', el), roles = $$('.about-role', el);
   const HUES = { warm: [255, 214, 160], lime: [194, 249, 112], cyan: [99, 227, 255], red: [255, 96, 80] };
 
   const hue = [...HUES.warm];
   let want = HUES.warm, locked = null;
   const L = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, idle: 99, core: 0, R: 420, placed: false };
   const geo = { w: 0, h: 0, top: 0, fx: 0, fy: 0, hx: 0, hy: 0, small: false };
-  hint.textContent = env.coarse ? 'Licht antippen oder ziehen' : 'Die Maus ist Ihre Lampe';
   if (!env.coarse) el.classList.add('is-lamp');
 
   const layout = () => {
@@ -118,8 +117,11 @@ function hero(root, bx) {
     photo.style.setProperty('--lx', `${(L.x - L.px).toFixed(1)}px`);
     photo.style.setProperty('--ly', `${(L.y - L.py - geo.top).toFixed(1)}px`);
     photo.style.setProperty('--lr', `${(L.R * flick).toFixed(0)}px`);
-    h1.style.setProperty('--sx', `${clamp((geo.hx - L.x) * 0.04, -26, 26).toFixed(1)}px`);
-    h1.style.setProperty('--sy', `${clamp((geo.hy - L.y) * 0.04, -22, 26).toFixed(1)}px`);
+    const sx = Math.round(clamp((geo.hx - L.x) * 0.04, -26, 26) / 2) * 2, sy = Math.round(clamp((geo.hy - L.y) * 0.04, -22, 26) / 2) * 2;
+    if (sx !== L.sx || sy !== L.sy) {
+      L.sx = sx; L.sy = sy;
+      h1.style.setProperty('--sx', `${sx}px`); h1.style.setProperty('--sy', `${sy}px`);
+    }
 
     /* Licht und Staub */
     const { ctx } = canvas, cw = canvas.w, ch = canvas.h;
@@ -217,7 +219,7 @@ function gearbox(root, bx) {
   const paint = () => {
     status.textContent = running ? 'Getriebe läuft' : `Getriebe steht · ${count()} von 3`;
     button.textContent = running || count() === 3 ? 'Neu zerlegen' : 'Teil einsetzen';
-    tip.textContent = running ? 'Alles greift ineinander.' : 'Räder auf ihre Ringe ziehen';
+    tip.textContent = running ? 'Alles greift ineinander.' : 'Drei Räder, ein Getriebe.';
     stage.classList.toggle('is-running', running);
   };
 
@@ -251,7 +253,7 @@ function gearbox(root, bx) {
     const cam = new Camera({ fov: FOV });
     let dist = 10, yaw = YAW, W = 0, H = 0;
     const aim = [0, 0, 0];
-    const place = () => {
+    const aimCam = () => {
       const c = Math.cos(TILT);
       cam.target = aim;
       cam.position = [aim[0] + Math.sin(yaw) * c * dist, aim[1] + Math.sin(TILT) * dist, Math.cos(yaw) * c * dist];
@@ -260,7 +262,7 @@ function gearbox(root, bx) {
       W = cv.clientWidth; H = cv.clientHeight;
       if (!W || !H) return;
       dist = Math.max(6.75, 6.2 / (W / H)) / (2 * Math.tan((FOV * Math.PI) / 360));
-      place(); cam.width = W; cam.height = H; cam.update(W / H);
+      aimCam(); cam.width = W; cam.height = H; cam.update(W / H);
     };
     new ResizeObserver(size).observe(cv);
     size();
@@ -311,7 +313,7 @@ function gearbox(root, bx) {
         if (!W) { size(); if (!W) return; }
         yaw = damp(yaw, YAW + (env.reducedMotion ? 0 : Math.sin(t * 0.31) * (running ? 0.2 : 0.07)), 3, dt);
         aim[0] = damp(aim[0], running ? 0.08 : 0, 2.6, dt); aim[1] = damp(aim[1], running ? 1.27 : 0, 2.6, dt);
-        place();
+        aimCam();
         const next = loose.find((g) => !g.placed);
         for (const g of gears) {
           const s = 1 + g.pop * 0.12 * Math.sin(g.pop * Math.PI);
@@ -432,7 +434,6 @@ function gearbox(root, bx) {
       grab = null; cv.style.cursor = 'grab';
       if (moved < 6) {
         focus = g.i; focusT = 2.2;
-        if (!was) tip.textContent = 'Auf den leuchtenden Ring ziehen';
         return;
       }
       const d = Math.hypot(g.pos[0] - g.slot[0], g.pos[1] - g.slot[1]);
@@ -655,17 +656,17 @@ function grit(root, bx) {
 
   const start = () => {
     if (done) return;
-    holding = true; slack = 0; button.classList.add('is-held'); label.textContent = 'Nicht loslassen';
+    holding = true; slack = 0; button.classList.add('is-held'); label.textContent = 'Dranbleiben …';
     bx.sfx('pop');
   };
   const release = () => {
     if (!holding) return;
     holding = false; auto = false; button.classList.remove('is-held'); v = Math.min(v, 0.02);
-    if (!done) { label.textContent = level > 0.55 ? 'Fast! Noch einmal halten' : 'Gedrückt halten'; if (level > 0.06) bx.sfx('buzz', 0.6); slack = 1; }
+    if (!done) { label.textContent = level > 0.55 ? 'Fast! Noch einmal' : 'Dranbleiben'; if (level > 0.06) bx.sfx('buzz', 0.6); slack = 1; }
   };
   const reset = () => {
     done = false; level = 0; v = 0; step = 0; bits = []; auto = false;
-    stage.classList.remove('is-done'); label.textContent = 'Gedrückt halten'; live.textContent = '';
+    stage.classList.remove('is-done'); label.textContent = 'Dranbleiben'; live.textContent = '';
     button.focus({ preventScroll: true });
   };
   const win = () => {

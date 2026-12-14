@@ -110,7 +110,7 @@
 /* ---------- App-Ansicht ---------- */
 .b-approach .b-approach-app { position: absolute; z-index: 1; inset: 36px 0 0; margin: auto; width: min(560px, 100% - 56px); height: 530px; display: flex; flex-direction: column; gap: 10px; padding: 0 22px 18px; border: 1px solid var(--line-2); border-radius: 20px; background: linear-gradient(170deg, #17251f, #0f1a16 70%); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .8), 0 0 0 6px rgb(255 255 255 / .025); visibility: hidden; opacity: 0; scale: .92; transition: opacity .25s, scale .4s var(--ease), visibility 0s .25s; }
 .b-approach[data-active="3"] .b-approach-app { visibility: visible; opacity: 1; scale: 1; transition: opacity .5s .25s, scale .7s .25s var(--ease); }
-.b-approach .b-approach-app-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none; height: 50px; margin: 0 -22px; padding: 0 22px; border-bottom: 1px solid var(--line-2); font-weight: 800; }
+.b-approach .b-approach-app-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none; height: 50px; margin: 0 -22px; padding: 0 22px; border-bottom: 1px solid var(--line-2); font-weight: 800; white-space: nowrap; }
 .b-approach .b-approach-app-bar em { font: 500 .66rem var(--mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .b-approach .b-approach-app-bar em.is-warn { color: var(--red); }
 .b-approach .b-approach-app-chart { flex: 1; min-height: 0; margin: 4px 0 6px; }
@@ -125,7 +125,7 @@
 .b-approach .b-approach-app-state[data-state="unknown"] { background: var(--red); color: #160302; }
 .b-approach .b-approach-app-feedback { display: flex; align-items: center; gap: 8px; }
 .b-approach .b-approach-app-feedback span { margin-right: auto; font-size: .84rem; color: var(--muted); }
-.b-approach .b-approach-app-feedback .chip { padding: 7px 13px; font-size: .82rem; }
+.b-approach .b-approach-app-feedback .chip { padding: 7px 13px; font-size: .82rem; white-space: nowrap; }
 
 /* ---------- Schmal ---------- */
 @media (max-width: 1100px) {

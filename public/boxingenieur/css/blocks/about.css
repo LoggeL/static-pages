@@ -5,7 +5,7 @@
 .b-about .about-hero { --hue: 255 214 160; position: relative; display: flex; align-items: flex-end; min-height: max(640px, 100svh); overflow: hidden; touch-action: pan-y; isolation: isolate; }
 .b-about .about-hero.is-lamp { cursor: none; }
 .b-about .about-hero.is-lamp a, .b-about .about-hero.is-lamp button { cursor: pointer; }
-.b-about .about-photo { position: absolute; inset: 0; scale: 1.04; z-index: 0; }
+.b-about .about-photo { position: absolute; inset: 0; scale: 1.04; z-index: 0; will-change: translate; }
 .b-about .about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 20%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .b-about .about-photo-dim { filter: brightness(.54) saturate(.8) contrast(1.08); }
 .b-about .about-photo-lit {
@@ -40,6 +40,9 @@
 .b-about .about-hint::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--hue)); box-shadow: 0 0 14px 4px rgb(var(--hue) / .55); animation: about-pulse 2.4s ease-in-out infinite; }
 @keyframes about-pulse { 50% { opacity: .35; transform: scale(.75); } }
 
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .b-about .about-h1 { font-size: 13vw; }
+}
 @media (max-width: 760px) {
   .b-about .about-hero { min-height: max(720px, 100svh); }
   .b-about .about-photo { inset: 34px 0 auto; height: 64%; scale: 1.04; }
@@ -103,10 +106,7 @@
 .b-about .about-frame-lit { clip-path: inset(calc((1 - var(--lvl)) * 100%) 0 0 0); filter: saturate(1.1) contrast(1.05); }
 .b-about .about-grit-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .b-about .about-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.b-about .about-marks li { position: absolute; left: 0; right: 0; bottom: calc(var(--at) * 1%); height: 0; border-top: 1px dashed rgb(255 255 255 / .2); font: 700 .62rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.b-about .about-marks li::after { content: ""; }
-.b-about .about-marks li { color: rgb(238 243 234 / .5); text-indent: 8px; }
-.b-about .about-marks li::first-line { line-height: 2.2; }
+.b-about .about-marks li { position: absolute; left: 0; right: 0; bottom: calc(var(--at) * 1%); height: 0; border-top: 1px dashed rgb(255 255 255 / .2); font: 700 .62rem/2.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-indent: 8px; color: rgb(238 243 234 / .5); }
 .b-about .about-marks li.is-on { color: var(--lime); border-top: 1px solid var(--lime); text-shadow: 0 0 10px rgb(0 0 0 / .9), 0 1px 2px #000; }
 .b-about .about-pct { position: absolute; right: 12px; top: 10px; z-index: 2; display: flex; align-items: baseline; gap: 2px; margin: 0; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 16px #000; pointer-events: none; }
 .b-about .about-pct b { font-size: 3rem; line-height: 1; }

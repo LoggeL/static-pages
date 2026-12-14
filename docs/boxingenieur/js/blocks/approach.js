@@ -87,7 +87,7 @@ export default function approach(root, bx) {
   let step = 0, clock = 0, stepAt = -9;
   let found = false, foundAt = 0, lock = 0, signal = 0;
   let deg = 1, degTouched = false, input = 0.3, feedbackCount = 0;
-  let autoOn = !calm, idleUntil = now() + 0.6, demoT = 0, lastResolveAt = 0, inView = false;
+  let autoOn = !calm, idleUntil = now() + 0.6, demoT = 0, lastResolveAt = 0, inView = false, demoing = false;
   const target = { u: 0.66, v: 0.42 };
   const lens = { x: 0, y: 0, tx: 0, ty: 0, set: false };
   const sceneAlpha = [1, 0, 0, 0];
@@ -250,10 +250,11 @@ export default function approach(root, bx) {
       }
     } else if (step === 2) {
       const u = (p.a + (calm ? 0 : clock * (0.025 + p.c * 0.035))) % 1;
-      const x = lerp(LO, HI, u), y = at(curve, x), n = (p.b - 0.5) * (p.g < 7 ? 7 : 26);
+      const x = lerp(LO, HI, u), y = at(curve, x), thin = F.w < 560, n = (p.b - 0.5) * (thin ? 5 : 7);
       out.x = mx(x); out.y = my(y) + n + wob(p, 2, 1.5);
       const inside = y > -0.04 && y < 1.08;
-      out.col = LIME; out.al = p.g < 7 && inside ? 0.46 - Math.abs(p.b - 0.5) * 0.7 : 0; out.sz = 1.3 + p.c * 1.8;
+      out.col = LIME; out.al = p.g < (thin ? 5 : 7) && inside ? (0.46 - Math.abs(p.b - 0.5) * 0.7) * (thin ? 0.6 : 1) : 0;
+      out.sz = (1.3 + p.c * 1.8) * (thin ? 0.75 : 1);
     } else {
       const u = (p.a + (calm ? 0 : clock * (0.05 + p.c * 0.04))) % 1;
       const x = lerp(LO, HI, u), y = at(curve, x);
@@ -300,7 +301,10 @@ export default function approach(root, bx) {
   }
 
   /* ---------- Bedienlogik ---------- */
-  function acted(pause = 24) { idleUntil = Math.max(idleUntil, now() + pause); demoT = 0; }
+  function acted(pause = 24) {
+    if (demoing) { demoing = false; lens.tx = lens.x; lens.ty = lens.y; } // Lupe dort übernehmen, wo sie gerade ist
+    idleUntil = Math.max(idleUntil, now() + pause); demoT = 0;
+  }
 
   function paintSteps() {
     const done = [found, suspects.every((s) => s.done), degTouched, feedbackCount > 0];
@@ -332,10 +336,10 @@ export default function approach(root, bx) {
     suspects.forEach((s) => { s.done = false; s.doneAt = 0; s.silent = false; s.from = null; s.btn.classList.remove('is-done'); });
     degTouched = false; setDegree(1);
     input = 0.3; paintApp();
-    appAsk.textContent = 'Passt das zum Alltag?';
+    appAsk.textContent = 'Passt das?';
     root.classList.remove('is-found');
-    hint0.textContent = 'Ziehen Sie die Lupe durch das Chaos.';
-    hint1.textContent = 'Tippen Sie auffällige Punkte an.';
+    hint0.textContent = 'Im Chaos steckt die eigentliche Frage.';
+    hint1.textContent = 'Nicht jeder Ausreißer ist ein Messfehler.';
     paintSteps(); paintCount();
   }
 
@@ -391,7 +395,7 @@ export default function approach(root, bx) {
     judge.dataset.state = state;
     judge.textContent = state === 'good' ? 'Passt: auch auf neuen Daten' : state === 'low' ? 'Zu einfach' : 'Überangepasst';
     testMeter.classList.toggle('is-bad', state === 'over');
-    appBadge.textContent = state === 'over' ? 'Modell überangepasst' : 'Beispiel-App';
+    appBadge.textContent = state === 'over' ? 'Überangepasst!' : 'Beispiel-App';
     appBadge.classList.toggle('is-warn', state === 'over');
     if (calm) curve.set(m.lut);
     paintApp();
@@ -454,7 +458,7 @@ export default function approach(root, bx) {
   };
   field.addEventListener('pointermove', (e) => {
     if (step !== 0 || found || e.pointerType !== 'mouse') return;
-    toLens(e); acted(6);
+    toLens(e); acted(8);
   });
   field.addEventListener('click', (e) => {
     if (step !== 0 || found || e.target.closest('button, input, .b-approach-app')) return;
@@ -480,17 +484,17 @@ export default function approach(root, bx) {
     lens.tx = clamp(lens.tx + d[0] * k, 0, F.w); lens.ty = clamp(lens.ty + d[1] * k, 0, F.h);
     acted();
   });
-  stage.addEventListener('pointerdown', () => acted());
+  stage.addEventListener('click', () => acted()); // Wischen zum Scrollen zählt nicht als Bedienung
   new IntersectionObserver(([e]) => { inView = e.intersectionRatio > 0.35; }, { threshold: [0, 0.36, 0.6] }).observe(stage);
 
   /* ---------- Auto-Demo ---------- */
-  const DEMO_LEN = [8.2, 8.4, 12.5, 9.5];
+  const DEMO_LEN = [9.4, 8.4, 12.5, 9.5];
   const DEGREE_SHOW = [[0.6, 1], [2, 2], [3.2, best], [5.2, 7], [6.6, 9], [8, 11], [10, best]];
   function demo(dt) {
     demoT += dt;
     if (step === 0) {
       if (!found) {
-        if (demoT < 3.4) { lens.tx = F.w * (0.5 + 0.3 * Math.sin(demoT * 1.5 + (target.u > 0.5 ? 3.6 : 0.4))); lens.ty = F.h * (0.52 + 0.25 * Math.sin(demoT * 2.3 + 1)); }
+        if (demoT < 4.6) { lens.tx = F.w * (0.5 + 0.3 * Math.sin(demoT * 1.5 + (target.u > 0.5 ? 3.6 : 0.4))); lens.ty = F.h * (0.52 + 0.25 * Math.sin(demoT * 2.3 + 1)); }
         else { lens.tx = F.w * target.u; lens.ty = F.h * target.v; }
       } else if (now() - foundAt > 3.2 && demoT > 3) go(1);
     } else if (step === 1) {
@@ -651,7 +655,6 @@ export default function approach(root, bx) {
     ctx.globalAlpha = a * (1 - beat); ctx.beginPath(); ctx.arc(x, y, R + 9 + beat * 26, 0, TAU); ctx.stroke();
     if (lock > 0.01) { ctx.globalAlpha = a; ctx.lineWidth = 6; ctx.strokeStyle = '#c2f970'; ctx.beginPath(); ctx.arc(x, y, R + 13, -Math.PI / 2, -Math.PI / 2 + TAU * lock); ctx.stroke(); }
     if (demoT < 0.2 && step === 0 && now() < idleUntil) return;
-    if (!found && lock < 0.05) pill(env.coarse ? 'Ziehen' : 'Bewegen', x, y - R - 22 < F.y + 56 ? y + R + 24 : y - R - 22, tint, a * 0.9, 11);
   }
 
   function drawCheck(a, t) {
@@ -777,7 +780,7 @@ export default function approach(root, bx) {
     ctx.strokeStyle = 'rgba(220,240,225,.3)'; line(C.x, C.y + C.h, C.x + C.w, C.y + C.h);
     hatch(C.x, C.y, cx(LO) - C.x, C.h, '', a);
     hatch(cx(HI), C.y, C.x + C.w - cx(HI), C.h, '', a);
-    strokeCurve(a, cx, cy, judge.dataset.state === 'over' ? '#ff8d82' : '#c2f970');
+    strokeCurve(a, cx, (y) => C.y + C.h - y * C.h, judge.dataset.state === 'over' ? '#ff8d82' : '#c2f970');
     const known = input >= LO && input <= HI, col = appState.dataset.state === 'ok' ? LIME : appState.dataset.state === 'adjust' ? AMBER : RED;
     const x = cx(input), y = cy(at(curve, input));
     ctx.globalAlpha = a; ctx.strokeStyle = HEX[col]; ctx.lineWidth = 1.5; line(x, C.y, x, C.y + C.h);
@@ -869,7 +872,7 @@ export default function approach(root, bx) {
     if (!F.w && !measure()) return;
     clock += dt;
     const t = now();
-    const demoing = autoOn && inView && t > idleUntil && !stage.querySelector(':focus-visible') && !stepBtns.some((b) => b.matches(':focus-visible'));
+    demoing = autoOn && inView && t > idleUntil && !stage.querySelector(':focus-visible') && !stepBtns.some((b) => b.matches(':focus-visible'));
     if (demoing) demo(dt);
 
     if (step === 0 && !found) {

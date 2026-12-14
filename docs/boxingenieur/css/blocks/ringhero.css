@@ -18,8 +18,8 @@
 .b-ringhero .ringhero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .b-ringhero .ringhero-canvas:focus-visible { outline-offset: -4px; outline-color: rgb(255 81 65 / .7); }
 .b-ringhero .ringhero-fallback { position: absolute; left: 4%; bottom: 8%; width: 62%; height: auto; }
-.js .b-ringhero:not(.is-fallback) .ringhero-fallback { display: none; }
-.b-ringhero.is-fallback .ringhero-canvas { display: none; }
+.b-ringhero:not(.is-fallback) .ringhero-fallback:where(.js *) { display: none; }
+.b-ringhero.is-fallback .ringhero-canvas, .b-ringhero.is-fallback .ringhero-hint { display: none; }
 
 /* Lesbarkeit der Typo über der Szene + weicher Übergang nach unten */
 .b-ringhero .ringhero-stage::before {
@@ -130,6 +130,7 @@
   .b-ringhero .ringhero-hint { text-align: right; font-size: .64rem; }
   .b-ringhero .ringhero-announce { right: 0; }
   .b-ringhero .ringhero-fallback { left: 2%; width: 96%; bottom: 90px; }
+  .b-ringhero.is-fallback .ringhero-stage { height: 320px; }
   .b-ringhero .ringhero-phases { grid-template-columns: 1fr; gap: 8px; }
   .b-ringhero .ringhero-phases button { padding: 14px 14px 13px; }
   .b-ringhero .ringhero-phases button:hover { transform: none; }

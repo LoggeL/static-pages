@@ -121,7 +121,7 @@
       <h2 class="h3" id="agents-title">Agenten arbeiten. <span class="accent">Sie entscheiden.</span></h2>
     </div>
     <div class="agents-intro">
-      <p class="agents-lead">Werfen Sie ein Ereignis in den Kern und prüfen Sie das Ergebnis.</p>
+      <p class="agents-lead">Ein Ereignis kommt rein, ein Entwurf kommt raus&nbsp;– entschieden wird von Menschen.</p>
       <div class="agents-meta">
         <p class="demo-tag">Schematische Demo · erfundene Beispieldaten</p>
         <details class="agents-about">
@@ -142,7 +142,7 @@
 
     <!-- 1 · Ereignisse -->
     <div class="agents-events" role="group" aria-label="Ereignisse zum Auslösen">
-      <p class="agents-events-head hud">Ereignisse <span>antippen oder ziehen</span></p>
+      <p class="agents-events-head hud">Ereignisse</p>
 
       <button type="button" class="agents-card agents-card--sdb" data-case="sdb">
         <span class="agents-card-type">Dokument</span>
@@ -312,7 +312,7 @@
         <div class="agents-gate" aria-hidden="true"><i></i><i></i></div>
 
         <div class="agents-draft">
-          <p class="agents-wait" hidden>Noch kein Entwurf.<br>Werfen Sie ein Ereignis in den Kern.</p>
+          <p class="agents-wait" hidden>Noch kein Entwurf.</p>
 
           <article class="agents-outcome" data-case="sdb">
             <h3>Betriebsanweisung anpassen</h3>
@@ -449,7 +449,6 @@
         <canvas class="softsensor-scene" role="img" aria-label="Schematische Schnittansicht eines Extruders: Eine drehende Schnecke schmilzt Granulat auf, die Schmelze tritt als Strang aus, wird zu Pellets geschnitten und sammelt sich auf einem Band. Farbe und Fließverhalten folgen den Reglern."></canvas>
         <div class="softsensor-bar">
           <p class="demo-tag">Schematische Demo · Beispielwerte</p>
-          <p class="softsensor-hint hud" aria-hidden="true">Schnecke ziehen ↔</p>
           <p class="softsensor-mode hud" data-mode>Auto-Demo</p>
           <button type="button" class="softsensor-pause" aria-label="Animation anhalten">Pause</button>
         </div>
@@ -534,7 +533,7 @@
       <div class="dx-title">
         <p class="kicker">Produktions-Dashboards &amp; Batchanalyse</p>
         <h2 class="h3" id="dashboards-title">Verbiegen Sie den <span class="accent">Batch.</span></h2>
-        <p class="dx-lead">Ziehen Sie an der Kurve oder werfen Sie eine Störung – die Qualitätsprognose reagiert sofort.</p>
+        <p class="dx-lead">Jede Störung verändert die Qualitätsprognose – sofort sichtbar.</p>
       </div>
       <p class="demo-tag">Schematische Demo · Beispieldaten</p>
     </header>
@@ -563,7 +562,7 @@
         </div>
         <div class="dx-plot" id="dashboards-plot">
           <canvas id="dashboards-chart" role="img" aria-label="Temperatur über die Batchzeit mit Golden-Batch-Korridor, darunter Dosierung und Kühlung. Waagerecht ziehen wählt den Zeitpunkt, senkrecht an der Kurve ziehen verbiegt sie."></canvas>
-          <button type="button" class="dx-knob" id="dashboards-knob" aria-label="Kurve am gewählten Zeitpunkt verbiegen: Pfeil hoch und runter ändert die Temperatur, links und rechts die Zeit" aria-describedby="dashboards-alert"><i aria-hidden="true"></i><span aria-hidden="true">Anfassen &amp; ziehen</span></button>
+          <button type="button" class="dx-knob" id="dashboards-knob" aria-label="Kurve am gewählten Zeitpunkt verbiegen: Pfeil hoch und runter ändert die Temperatur, links und rechts die Zeit" aria-describedby="dashboards-alert"><i aria-hidden="true"></i></button>
           <p class="dx-tooltip" id="dashboards-tooltip" hidden></p>
         </div>
         <div class="dx-transport">
@@ -594,14 +593,14 @@
       </div>
 
       <div class="dx-throw" role="group" aria-label="Störung werfen">
-        <p class="hud">Störung werfen</p>
+        <p class="hud">Störungen</p>
         <button type="button" class="dx-fault" data-fault="cool" aria-pressed="false"><i aria-hidden="true"></i>Kühlung fällt aus</button>
         <button type="button" class="dx-fault" data-fault="dose" aria-pressed="false"><i aria-hidden="true"></i>Dosierung zu schnell</button>
         <button type="button" class="dx-fault" data-fault="stir" aria-pressed="false"><i aria-hidden="true"></i>Rührer steht</button>
         <button type="button" class="dx-reset" id="dashboards-reset">Zurücksetzen</button>
       </div>
 
-      <p class="dx-alert is-ok" id="dashboards-alert" role="status"><i aria-hidden="true"></i><span><b>Batch im Korridor.</b> Kurve anfassen, Zeit scrubben oder eine Störung werfen.</span></p>
+      <p class="dx-alert is-ok" id="dashboards-alert" role="status"><i aria-hidden="true"></i><span><b>Batch im Korridor.</b></span></p>
     </div>
 
     <details class="dx-about">
@@ -739,7 +738,6 @@
           </div>
 
           <p class="fs-legend"><span class="fs-a">Edukt A</span><span class="fs-i">Inert</span><span class="fs-p">Produkt</span><em>kmol/h</em></p>
-          <p class="fs-hint">Apparate ziehen · antippen</p>
           <p class="fs-alarm" role="status" hidden><b>Kein stationärer Zustand.</b> Ohne Purge staut sich das Inert auf.</p>
 
           <div class="fs-balance" id="fluxsheet-balance" hidden>
@@ -803,7 +801,6 @@
             <button type="button" class="fs-tool" data-zoom="1" aria-label="Vergrößern">+</button>
           </div>
         </div>
-        <p class="fs-real-hint hud">Ziehen zum Kippen · Bereich antippen</p>
       </div>
     </div>
   </div>
@@ -854,11 +851,11 @@
               <rect x="17" y="5" width="14" height="25" rx="7"/>
               <path d="M10.5 23.5a13.5 13.5 0 0 0 27 0M24 37v6M17 43h14"/>
             </svg>
-            <span class="faktura-micword" aria-hidden="true">Halten</span>
+            <span class="faktura-micword" aria-hidden="true">Diktat</span>
           </button>
         </div>
 
-        <p class="faktura-hint" id="faktura-hint">Gedrückt halten · kurz antippen läuft von selbst</p>
+        <p class="faktura-hint" id="faktura-hint"></p>
         <p class="demo-tag">Demo · kein Mikrofonzugriff</p>
       </div>
 
@@ -1041,7 +1038,6 @@
     </div>
 
     <div class="skills-floor" aria-hidden="true">
-      <span class="skills-hint">Ziehen · Werfen · Antippen</span>
       <span class="skills-g">g = 9,81 m/s²</span>
     </div>
   </div>
@@ -1074,7 +1070,6 @@
           <button type="button" class="tl-play" aria-pressed="true" aria-label="Automatische Fahrt"><i aria-hidden="true"></i><span>Fahrt</span></button>
           <p class="hud tl-count" aria-hidden="true">Station 1 / 5</p>
         </div>
-        <p class="hud tl-hint" aria-hidden="true"><i></i>Ziehen zum Reisen</p>
       </div>
 
       <div class="tl-card" aria-live="off" aria-atomic="true">
@@ -1170,7 +1165,6 @@
         <circle cx="120" cy="190" r="18" fill="#ffe08a"/>
       </svg>
     </button>
-    <p class="b-cta__hint hud" aria-hidden="true">Antippen · Halten · Ziehen</p>
   </div>
 </div>
 <div class="b-cta__marquee">

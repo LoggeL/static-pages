@@ -140,7 +140,7 @@ export default function (root, bx) {
       html = '<b>Kleine Abweichung, noch im Korridor.</b> Weiter beobachten.';
     } else {
       cls = 'is-ok';
-      html = '<b>Batch im Korridor.</b> Kurve anfassen, Zeit scrubben oder eine Störung werfen.';
+      html = '<b>Batch im Korridor.</b>';
     }
     if (html !== alertKey) { alertKey = html; alertText.innerHTML = html; }
     alertEl.className = `dx-alert ${cls}`;

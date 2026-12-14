@@ -58,7 +58,7 @@ export default function (root, bx) {
     auto = false;
     buttons.forEach((b) => b.style.setProperty('--p', b.dataset.phase === phase ? 1 : 0));
   };
-  root.addEventListener('pointerdown', stopAuto);
+  root.addEventListener('pointerup', stopAuto);     // Scroll-Wischen endet in pointercancel und zählt nicht
   root.addEventListener('keydown', stopAuto);
   buttons.forEach((b) => b.addEventListener('click', () => { stopAuto(); userReset(); setPhase(b.dataset.phase); bx.sfx('tick'); }));
 
@@ -544,7 +544,7 @@ export default function (root, bx) {
       grab.rope = r; grab.u = u; grab.anchor = [lerp(r.a[0], r.b[0], u), r.h, lerp(r.a[2], r.b[2], u)];
       r.held = true;
       displace(r, u, 0.09, 0);
-      twang(r, u, e.clientX, e.clientY, 0.6);
+      if (e.pointerType === 'mouse') twang(r, u, e.clientX, e.clientY, 0.6);
       bx.sfx('tick', 1.4);
     }
     canvas.style.cursor = 'grabbing';
@@ -585,7 +585,7 @@ export default function (root, bx) {
               const t = ((a.x - last.x) * ey - (a.y - last.y) * ex) / den, q = ((a.x - last.x) * my - (a.y - last.y) * mx) / den;
               if (t < 0 || t > 1 || q < 0 || q > 1) continue;
               const u = (i - 1 + q) / (s.length - 1), k = clamp(speed / 24, 0.6, 1.2);
-              strike(r, u, 10 * k, (my > 0 ? -9 : 9) * k);
+              strike(r, u, 8 * k, (my > 0 ? -13 : 13) * k);
               r.cool = 0.16;
               twang(r, u, undefined, undefined, 0.5 * k);
               bx.sfx('pop', 0.22 * k);
@@ -661,9 +661,6 @@ export default function (root, bx) {
         [{ scale: '1', filter: 'brightness(1)' }, { scale: '1.045', filter: 'brightness(1.5)', offset: 0.18 }, { scale: '1', filter: 'brightness(1)' }],
         { duration: 900, easing: 'ease-out' },
       );
-      // Im Handy-Layout soll der Ring während der Show ganz sichtbar sein
-      const b = stage.getBoundingClientRect();
-      if (narrow && b.top < 0) stage.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   });
 

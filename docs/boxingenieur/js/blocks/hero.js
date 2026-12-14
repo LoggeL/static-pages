@@ -1,10 +1,11 @@
-/* Hero: ein Partikelfeld, drei Formen (Anlage, neuronales Netz, Boxhandschuh), jeder Klick ist ein Schlag. */
+/* Hero: ein Partikelfeld, drei Formen (Anlage, neuronales Netz, Boxhandschuh).
+   Ingenieur/Entwickler: Infopunkte an der Figur. Kämpfer: jeder Klick ins Feld ist ein Schlag. */
 import { createRenderer, Scene, Camera, Points, M } from '../lib/gl.js';
 
 const MODES = ['eng', 'dev', 'fight'];
 const HEX = { eng: '#c2f970', dev: '#63e3ff', fight: '#ff5141' };
 const RGB = { eng: [0.7, 0.96, 0.36], dev: [0.27, 0.82, 1], fight: [1, 0.22, 0.17] };
-const CYCLE = 7;
+const CYCLE = 8;
 const FOV = 32;
 const TAN = Math.tan((FOV * Math.PI) / 360);
 const TAU = Math.PI * 2;
@@ -27,7 +28,7 @@ const at = (p) => [p[0], p[1], p[2] || 0];
 /* Sammelt gewichtete Bausteine. Jeder liefert [x, y, z, Helligkeit, Weißanteil]. */
 function sketch(R) {
   const parts = [];
-  const add = (w, fn) => parts.push({ w, fn });
+  const add = (w, fn, fill = false) => parts.push({ w, fn, fill });
   const jit = (t) => (R() + R() - 1) * t;
   const line = (a, b, { i = 1, k = 1, t = 0.0035, white = 0 } = {}) => {
     const A = at(a), B = at(b);
@@ -47,34 +48,34 @@ function sketch(R) {
         : [x + cs * rx + jit(t), y + sn * ry + jit(t), z + jit(t), i, white];
     });
   };
-  const surf = (w, fn) => add(w, () => fn(R));
+  const surf = (w, fn) => add(w, () => fn(R), true);
 
-  function build(n, base) {
-    const total = parts.reduce((s, p) => s + p.w, 0);
+  /* share = Anteil der Partikel auf Konturen; sie liegen immer in den vorderen Plätzen */
+  function build(n, base, share) {
     const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    const order = new Uint32Array(n);
-    for (let i = 0; i < n; i++) order[i] = i;
-    for (let i = n - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; const t = order[i]; order[i] = order[j]; order[j] = t; }
-    let p = 0, acc = parts[0].w;
-    for (let i = 0; i < n; i++) {
-      const goal = ((i + 0.5) / n) * total;
-      while (acc < goal && p < parts.length - 1) acc += parts[++p].w;
-      const v = parts[p].fn(), o = order[i] * 3;
-      pos[o] = v[0]; pos[o + 1] = v[1]; pos[o + 2] = v[2];
-      const light = 0.26 + 0.74 * v[3]; // sehr dunkle Punkte würden den Hintergrund abdunkeln
-      for (let c = 0; c < 3; c++) col[o + c] = Math.min(1, (base[c] + (1 - base[c]) * v[4]) * light);
-    }
+    const fillRange = (list, from, to, contour) => {
+      const count = to - from, total = list.reduce((sum, p) => sum + p.w, 0);
+      const order = new Uint32Array(count);
+      for (let i = 0; i < count; i++) order[i] = from + i;
+      for (let i = count - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; const t = order[i]; order[i] = order[j]; order[j] = t; }
+      let p = 0, acc = list[0].w;
+      for (let i = 0; i < count; i++) {
+        const goal = ((i + 0.5) / count) * total;
+        while (acc < goal && p < list.length - 1) acc += list[++p].w;
+        const v = list[p].fn(), o = order[i] * 3;
+        pos[o] = v[0]; pos[o + 1] = v[1]; pos[o + 2] = v[2];
+        /* sehr dunkle Punkte würden den Hintergrund abdunkeln */
+        const light = contour ? 0.46 + 0.54 * v[3] : 0.24 + 0.6 * v[3];
+        const white = contour ? Math.max(v[4], 0.1) : v[4];
+        for (let c = 0; c < 3; c++) col[o + c] = Math.min(1, (base[c] + (1 - base[c]) * white) * light);
+      }
+    };
+    const fills = parts.filter((p) => p.fill), cut = fills.length ? Math.round(n * share) : n;
+    fillRange(parts.filter((p) => !p.fill), 0, cut, true);
+    if (fills.length) fillRange(fills, cut, n, false);
     return { pos, col };
   }
   return { add, line, path, ring, surf, build };
-}
-
-/* Streupunkte um die Form */
-function halo(S, weight) {
-  S.surf(weight, (R) => {
-    const a = R() * TAU, r = 0.55 + Math.pow(R(), 0.7) * 0.85;
-    return [Math.cos(a) * r * 1.05, Math.sin(a) * r, (R() - 0.5) * 1.2, 0.16 + R() * 0.3, 0];
-  });
 }
 
 /* 1 · Verfahrenstechnische Anlage: Kolonne, Kondensator, Rücklaufbehälter, Pumpe, Rührkessel, Kugeltanks */
@@ -96,8 +97,8 @@ function plant(S) {
       ring([x, y], r, head, { from: dir > 0 ? 0 : Math.PI, to: dir > 0 ? Math.PI : TAU, k: 1.5 });
       ring([x, y], r, r, { plane: 'xz', i: 0.8, k: 0.8 });
     }
-    line([x - r, y0], [x - r, y1], { k: 1.7 });
-    line([x + r, y0], [x + r, y1], { k: 1.7 });
+    line([x - r, y0], [x - r, y1], { k: 3.2, t: 0.003 });
+    line([x + r, y0], [x + r, y1], { k: 3.2, t: 0.003 });
   };
   const lying = (x0, x1, y, r, head) => {
     surf((x1 - x0) * r * 8, (R) => {
@@ -106,10 +107,10 @@ function plant(S) {
       const n = [0, Math.sin(a), Math.cos(a)];
       return [x0 + R() * (x1 - x0), y + n[1] * r, n[2] * r, shade(n) * 0.6, 0];
     });
-    line([x0, y + r], [x1, y + r], { k: 1.7 });
-    line([x0, y - r], [x1, y - r], { k: 1.7 });
-    ring([x0, y], head, r, { from: Math.PI / 2, to: Math.PI * 1.5, k: 1.7 });
-    ring([x1, y], head, r, { from: -Math.PI / 2, to: Math.PI / 2, k: 1.7 });
+    line([x0, y + r], [x1, y + r], { k: 2.8 });
+    line([x0, y - r], [x1, y - r], { k: 2.8 });
+    ring([x0, y], head, r, { from: Math.PI / 2, to: Math.PI * 1.5, k: 2.8 });
+    ring([x1, y], head, r, { from: -Math.PI / 2, to: Math.PI / 2, k: 2.8 });
     for (const x of [x0, x1]) line([x, y - r * 1.16], [x, y + r * 1.16], { i: 0.95, k: 1.2 });
   };
   const ball = (x, y, r) => {
@@ -118,22 +119,18 @@ function plant(S) {
       const n = [q * Math.cos(a), u, q * Math.sin(a)];
       return [x + n[0] * r, y + n[1] * r, n[2] * r, shade(n) * 0.62, 0];
     });
-    ring([x, y], r, r, { k: 1.3 });
-    ring([x, y], r, r, { plane: 'xz', i: 0.9, k: 0.8 });
+    ring([x, y], r, r, { k: 2.8 });
+    ring([x, y], r, r, { plane: 'xz', i: 0.9, k: 1.1 });
     ring([x, y], r * 0.45, r, { i: 0.45, k: 0.45 });
     for (const d of [-0.7, 0.7]) line([x + d * r, y - r * 0.7], [x + d * r * 1.08, y - r * 1.55], { k: 1.3 });
     line([x - r * 0.72, y - r * 1.05], [x + r * 0.74, y - r * 1.4], { i: 0.5, k: 0.7 });
   };
   const pipes = [];
-  const pipe = (pts, r = 0.011) => {
+  const pipe = (pts) => {
     pipes.push(pts);
     for (let n = 1; n < pts.length; n++) {
-      const a = pts[n - 1], b = pts[n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-      surf(l * 1.35, (R) => {
-        const u = R(), s = R() < 0.5 ? -1 : 1;
-        return [a[0] + dx * u - (dy / l) * r * s, a[1] + dy * u + (dx / l) * r * s, (R() - 0.5) * r, 0.92, 0.12];
-      });
-      if (n < pts.length - 1) ring(b, r * 1.5, r * 1.5, { k: 1.2, white: 0.3 });
+      line(pts[n - 1], pts[n], { k: 2.6, t: 0.0042, white: 0.14 });
+      if (n < pts.length - 1) ring(pts[n], 0.014, 0.014, { k: 2, white: 0.3 });
     }
   };
   const valve = (x, y, vertical) => {
@@ -149,23 +146,21 @@ function plant(S) {
     line([tx, ty], [x + Math.sign(tx - x) * 0.042, y], { k: 0.7, i: 0.55 });
   };
 
-  /* Kolonne mit Böden, Bühnen, Leiter und Standzarge */
+  /* Kolonne mit Böden, Bühnen und Standzarge */
   const cx = -0.42, r = 0.13;
   upright(cx, -0.66, 0.66, r, 0.09);
-  for (let y = -0.55; y < 0.62; y += 0.11) ring([cx, y], r, r, { plane: 'xz', i: 1, k: 1.05, back: 0.22, white: 0.15 });
+  for (let y = -0.55; y < 0.62; y += 0.11) ring([cx, y], r, r, { plane: 'xz', i: 0.85, k: 1.4, back: 0.16, white: 0.15 });
   for (const y of [0.44, -0.11]) {
-    ring([cx, y], r * 1.75, r * 1.75, { plane: 'xz', k: 1.1, back: 0.35 });
-    ring([cx, y + 0.08], r * 1.75, r * 1.75, { plane: 'xz', i: 0.85, k: 0.8, back: 0.35 });
-    for (let a = 0; a < TAU; a += Math.PI / 4) {
-      const p = [cx + Math.cos(a) * r * 1.75, y, Math.sin(a) * r * 1.75];
-      line(p, [p[0], y + 0.08, p[2]], { i: 0.8, k: 0.9 });
+    ring([cx, y], r * 1.75, r * 1.75, { plane: 'xz', k: 1.7, back: 0.3 });
+    ring([cx, y + 0.085], r * 1.75, r * 1.75, { plane: 'xz', i: 0.8, k: 1, back: 0.25 });
+    for (const a of [0, 0.3, 0.7, 1]) {
+      const p = [cx + Math.cos(a * Math.PI) * r * 1.75, y, Math.sin(a * Math.PI) * r * 1.75];
+      line(p, [p[0], y + 0.085, p[2]], { k: 1.6 });
     }
   }
-  for (const d of [0.04, 0.085]) line([cx - r - d, -0.96], [cx - r - d, 0.44], { i: 0.6, k: 0.6 });
-  for (let y = -0.93; y < 0.43; y += 0.055) line([cx - r - 0.085, y], [cx - r - 0.04, y], { i: 0.55, k: 0.7 });
-  line([cx - r * 0.85, -0.7], [cx - r * 1.15, -0.97], { k: 1.7 });
-  line([cx + r * 0.85, -0.7], [cx + r * 1.15, -0.97], { k: 1.7 });
-  ring([cx, -0.97], r * 1.15, r * 1.15, { plane: 'xz', k: 1.2 });
+  line([cx - r * 0.85, -0.7], [cx - r * 1.15, -0.97], { k: 3 });
+  line([cx + r * 0.85, -0.7], [cx + r * 1.15, -0.97], { k: 3 });
+  ring([cx, -0.97], r * 1.15, r * 1.15, { plane: 'xz', k: 1.8 });
 
   /* Kopf der Kolonne: Brüden, Kondensator, Rücklaufbehälter, Pumpe */
   pipe([[cx, 0.75], [cx, 0.95], [0.1, 0.95], [0.1, 0.845]]);
@@ -182,9 +177,9 @@ function plant(S) {
   valve(-0.02, 0.1);
 
   /* Destillat in den Kugeltank */
-  pipe([[0.4, 0.425], [0.62, 0.425], [0.62, 0.73]]);
-  valve(0.51, 0.425);
-  ball(0.62, 0.87, 0.14);
+  pipe([[0.4, 0.425], [0.57, 0.425], [0.57, 0.73]]);
+  valve(0.48, 0.425);
+  ball(0.57, 0.87, 0.14);
 
   /* Sumpf: Verdampfer und Produktleitung */
   lying(-0.12, 0.2, -0.62, 0.09, 0.05);
@@ -213,11 +208,8 @@ function plant(S) {
   valve(-1.02, -0.1, true);
 
   gauge(-0.17, 0.56, cx + r, 0.5);
-  gauge(-0.18, -0.19, cx + r, -0.22);
 
-  line([-1.16, -0.98], [0.56, -0.98], { i: 0.8, k: 0.8 });
-  for (let x = -1.14; x < 0.55; x += 0.085) line([x, -0.98], [x - 0.035, -1.025], { i: 0.45, k: 0.7 });
-  halo(S, 1.6);
+  line([-1.12, -0.98], [0.52, -0.98], { i: 0.7, k: 1.2 });
   return pipes;
 }
 
@@ -237,18 +229,17 @@ function network(S, R) {
     line(
       [a.p[0] + d[0] * 0.085, a.p[1] + d[1] * 0.085, a.p[2] + d[2] * 0.085],
       [b.p[0] - d[0] * 0.085, b.p[1] - d[1] * 0.085, b.p[2] - d[2] * 0.085],
-      { i: 0.22 + 0.68 * w, k: 0.3 + 0.55 * w, t: 0.002 + w * 0.002, white: w > 0.6 ? 0.25 : 0 },
+      { i: 0.16 + 0.7 * w, k: 0.3 + 0.42 * w, t: 0.0016 + w * 0.002, white: w > 0.6 ? 0.25 : 0 },
     );
   }
   for (const { p } of nodes) {
-    ring(p, 0.082, 0.082, { k: 2.6, white: 0.35, t: 0.004 });
-    ring(p, 0.082, 0.082, { plane: 'xz', i: 0.55, k: 0.5 });
-    surf(0.16, (r) => {
-      const a = r() * TAU, q = Math.sqrt(r()) * 0.036;
-      return [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q, p[2] + 0.02, 1, 0.6];
+    ring(p, 0.084, 0.084, { k: 4.6, white: 0.42, t: 0.0032 });
+    line([p[0] - 0.002, p[1], p[2]], [p[0] + 0.002, p[1], p[2]], { k: 40, t: 0.026, white: 0.6 });
+    surf(0.1, (r) => {
+      const a = r() * TAU, q = Math.sqrt(r()) * 0.075;
+      return [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q, p[2], 0.3, 0];
     });
   }
-  halo(S, 2.2);
   return { nodes, edges };
 }
 
@@ -323,8 +314,8 @@ function glove(S) {
       });
     }
   };
-  outline(mitt, 0, { k: 3, white: 0.28, covered: (x, y) => inside(thumb, x, y) });
-  outline(thumb, 0.24, { k: 3, white: 0.32 });
+  outline(mitt, 0, { k: 4.6, white: 0.32, covered: (x, y) => inside(thumb, x, y) });
+  outline(thumb, 0.24, { k: 4.6, white: 0.38 });
   /* Ziernähte */
   const stitch = (pts, zf) => {
     const p = spline(pts, 9);
@@ -345,7 +336,7 @@ function glove(S) {
     const lace = x > -0.11 && x < 0.19 && y < -0.57 && y > -0.92;
     return dot(x, y, cuffZ(x), stripe(y) ? 0.95 : lace ? 0 : 0.12 + shade(n) * 0.75, stripe(y) ? 0.75 : 0);
   });
-  outline(cuff, cuffZ, { k: 3, white: 0.3 });
+  outline(cuff, cuffZ, { k: 4.6, white: 0.34 });
   outline([[-0.3, -0.4], [0.39, -0.4]], 0.1, { k: 2, white: 0.15 });
   const lz = (x) => cuffZ(x) + 0.03;
   for (const x of [-0.08, 0.16]) outline([[x, -0.59], [x, -0.9]], lz, { k: 1.8, white: 0.4 });
@@ -354,7 +345,6 @@ function glove(S) {
     outline([[-0.08, y0], [0.16, y1]], lz, { k: 3.2, white: 0.85 });
     outline([[0.16, y0], [-0.08, y1]], lz, { k: 3.2, white: 0.85 });
   }
-  halo(S, 1.7);
   return mitt.map(([x, y]) => tilt(x, y, 0.02));
 }
 
@@ -364,12 +354,12 @@ export default function (root, bx) {
   const q = (s) => root.querySelector(s);
   const still = env.reducedMotion;
   const small = env.coarse || root.clientWidth < 760;
-  const N = small ? 6800 : 15500, NDUST = small ? 700 : 2000;
+  const N = small ? 7400 : 16500, NDUST = small ? 320 : 850;
 
+  const switcher = q('.b-hero-switch');
   const glCanvas = q('.b-hero-gl'), anchor = q('.b-hero-anchor'), portrait = q('.b-hero-portrait'), aura = q('.b-hero-aura');
-  const calloutList = q('.b-hero-callouts'), visual = q('.b-hero-visual');
+  const visual = q('.b-hero-visual');
   const buttons = [...root.querySelectorAll('.b-hero-modes button')];
-  const callouts = [...calloutList.children].map((el) => ({ el, mode: el.dataset.mode, p: el.dataset.at.split(',').map(Number) }));
   const fx = bx.fit(q('.b-hero-fx'));
   const ptr = bx.pointer(root);
 
@@ -377,9 +367,9 @@ export default function (root, bx) {
   const shapes = {};
   let pipes, net, rimPath;
   {
-    const R = seeded(7); const S = sketch(R); pipes = plant(S); shapes.eng = S.build(N, RGB.eng);
-    const R2 = seeded(19); const S2 = sketch(R2); net = network(S2, R2); shapes.dev = S2.build(N, RGB.dev);
-    const R3 = seeded(31); const S3 = sketch(R3); rimPath = glove(S3); shapes.fight = S3.build(N, RGB.fight);
+    const R = seeded(7); const S = sketch(R); pipes = plant(S); shapes.eng = S.build(N, RGB.eng, 0.86);
+    const R2 = seeded(19); const S2 = sketch(R2); net = network(S2, R2); shapes.dev = S2.build(N, RGB.dev, 0.86);
+    const R3 = seeded(31); const S3 = sketch(R3); rimPath = glove(S3); shapes.fight = S3.build(N, RGB.fight, 0.62);
   }
 
   let R = null;
@@ -390,7 +380,8 @@ export default function (root, bx) {
   let W = 0, H = 0, lay = null, origin = [0, 0], points = null, dust = null, dustPos = null;
   const target = {};
   let mode = 'eng', auto = !still, clock = 0, anim = null, dustMix = 1, entered = false;
-  let px = 0, py = 0, shakeAmp = 0, hit = null, flow = 0, jab = 0;
+  let px = 0, py = 0, shakeAmp = 0, hit = null, flow = 0, jab = 0, swayT = 0, scrollShift = 0;
+  let headerH = 72, stageBox = null, switchTop = 0, obstacles = [];
   const rings = [], pulses = [], flashes = new Map();
   const rnd = seeded(5);
 
@@ -403,7 +394,7 @@ export default function (root, bx) {
   function dustColors(m) {
     const col = new Float32Array(NDUST * 3), c = RGB[m], r = seeded(11);
     for (let i = 0; i < NDUST; i++) {
-      const white = r() * 0.5, k = 0.18 + r() * r() * 0.6;
+      const white = r() * 0.4, k = 0.2 + r() * r() * 0.5;
       for (let j = 0; j < 3; j++) col[i * 3 + j] = (c[j] + (1 - c[j]) * white) * k;
     }
     return col;
@@ -417,12 +408,20 @@ export default function (root, bx) {
     if (!a.w || !a.h) return false;
     if (lay && Math.abs(w - W) < 2 && Math.abs(h - H) < 2 && Math.abs(a.w - lay.aw) < 2 && Math.abs(a.h - lay.ah) < 2) return false;
     W = w; H = h;
+    headerH = parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || 72;
+    stageBox = offsetIn(visual);
+    switchTop = offsetIn(switcher).y;
+    /* was Karten am Desktop nicht verdecken sollen: Text stark, Gesicht weniger */
+    const face = offsetIn(portrait);
+    obstacles = ['.b-hero-title', '.b-hero-lead', '.b-hero-btns'].map((sel) => [offsetIn(q(sel)), 10]);
+    obstacles.push([{ x: face.x + face.w * 0.32, y: face.y, w: face.w * 0.36, h: face.h * 0.27 }, 1]);
+    closeSpot();
     const narrow = W <= 980;
     const s = Math.min(a.h / 2.06, a.w / (narrow ? 1.62 : 1.55));
     const cx = a.x + a.w / 2, cy = a.y + a.h / 2;
     const tune = narrow
       ? { eng: [0.25, 0, 0.9], dev: [0.01, 0, 1], fight: [0.04, 0, 1] }
-      : { eng: [0.2, 0, 1], dev: [0.03, -0.02, 1.03], fight: [0.05, 0, 0.98] };
+      : { eng: [0.15, 0, 1], dev: [-0.055, -0.02, 1.02], fight: [-0.12, -0.02, 0.95] };
     lay = { aw: a.w, ah: a.h };
     for (const m of MODES) {
       const [dx, dy, k] = tune[m];
@@ -446,7 +445,7 @@ export default function (root, bx) {
   }
 
   /* Punktgröße folgt der Formgröße, sonst verklumpen kleine Bühnen */
-  const dotSize = () => (small ? 2.3 : 2.55) * clamp(lay.fight.s / (small ? 165 : 275), 0.68, 1.3);
+  const dotSize = () => (small ? 2.55 : 2.95) * clamp(lay.fight.s / (small ? 165 : 275), 0.68, 1.3);
 
   function init() {
     if (!R) { entered = true; return; }
@@ -457,9 +456,13 @@ export default function (root, bx) {
       cloud[i + 2] = (r() - 0.7) * 1100;
     }
     const sizes = new Float32Array(N);
-    for (let i = 0; i < N; i++) sizes[i] = r() < 0.018 ? 2.1 + r() * 1.3 : 0.62 + r() * 0.72;
+    /* vordere Plätze = Konturen: größer; hintere = Füllung: fein */
+    for (let i = 0; i < N; i++) {
+      const base = i < N * 0.62 ? 0.98 : i < N * 0.86 ? 0.84 : 0.6;
+      sizes[i] = r() < 0.006 ? 1.8 + r() * 0.8 : base + r() * 0.34;
+    }
     points = new Points({ positions: still ? target[mode] : cloud, colors: shapes[mode].col, sizes, size: dotSize(), opacity: 0.95 });
-    points.burst = 0; points.jitter = still ? 0 : 0.9;
+    points.burst = 0; points.jitter = still ? 0 : 0.55;
     points.position = [origin[0], origin[1], 0];
     if (!still) {
       points.morphTo(target[mode], shapes[mode].col);
@@ -473,7 +476,7 @@ export default function (root, bx) {
       dustPos[i + 1] = (r() - 0.5) * H * 1.15;
       dustPos[i + 2] = (r() - 0.65) * 900;
     }
-    dust = new Points({ positions: dustPos, colors: dustColors(mode), size: small ? 2.2 : 2.6, opacity: 0.8 });
+    dust = new Points({ positions: dustPos, colors: dustColors(mode), size: small ? 2.1 : 2.4, opacity: 0.55 });
     dust.burst = 0; dust.jitter = still ? 0 : 13;
     scene.add(dust, points);
   }
@@ -497,8 +500,10 @@ export default function (root, bx) {
     if (byUser && auto) { auto = false; for (const b of buttons) b.style.removeProperty('--p'); }
     clock = 0;
     if (next === mode) return false;
+    closeSpot();
     mode = next;
     root.dataset.mode = mode;
+    if (mode !== 'fight') { rings.length = 0; hit = null; shakeAmp = 0; root.classList.remove('is-hit'); }
     for (const b of buttons) {
       const on = b.dataset.mode === mode;
       b.setAttribute('aria-pressed', String(on));
@@ -520,8 +525,9 @@ export default function (root, bx) {
     return true;
   }
 
-  /* Schlag: Stoßwelle, Funken, Form zerspringt und setzt sich wieder zusammen */
+  /* Schlag (nur Kämpfer): Stoßwelle, Funken, Form zerspringt und setzt sich wieder zusammen */
   function punch(x, y, clientX, clientY, power = 1) {
+    if (mode !== 'fight') return;
     bx.sfx('punch', power);
     bx.burst(clientX, clientY, { color: HEX[mode], count: Math.round(34 * power), power: 1.05 * power });
     bx.shake(visual, 8 * power);
@@ -561,24 +567,139 @@ export default function (root, bx) {
     entered = true;
   }
 
+  /* Schlag auf die Mitte der Figur (erneuter Druck auf „Kämpfer“, auch per Tastatur) */
+  function punchFigure() {
+    if (!lay) return;
+    const L = lay.fight, r = root.getBoundingClientRect();
+    const x = W / 2 + L.x + (rnd() - 0.5) * L.s * 0.6, y = H / 2 - L.y + (rnd() - 0.5) * L.s * 0.6;
+    punch(x, y, r.left + x, r.top + y);
+  }
+
   for (const b of buttons) {
     b.addEventListener('click', () => {
       bx.sfx('tick');
+      const again = mode === 'fight' && b.dataset.mode === 'fight';
       if (setMode(b.dataset.mode, true)) bx.sfx('whoosh', 0.7);
+      else if (again) punchFigure();
     });
   }
+
+  /* ---------- Infopunkte ---------- */
+  const spotLayer = q('.b-hero-spots');
+  const spots = [...spotLayer.children].map((li) => ({
+    li, btn: li.querySelector('button'), card: li.querySelector('.b-hero-card'), mode: li.dataset.mode,
+    p: li.dataset.node ? net.nodes[Number(li.dataset.node)].p : li.dataset.at.split(',').map(Number),
+    x: 0, y: 0, on: false,
+  }));
+  let open = null, pinned = false, closing = 0;
+
+  /* Karte neben den Punkt legen, ohne Kopfzeile, Umschalter, Überschrift oder Buttons zu verdecken */
+  function placeCard(s) {
+    const cw = s.card.offsetWidth, ch = s.card.offsetHeight, top = headerH + 6;
+    let x, y;
+    if (W <= 980) {
+      const bottom = stageBox.y + stageBox.h - 14;
+      /* im Querformat liegt der Text links neben der Bühne */
+      x = clamp(s.x - cw / 2, Math.max(14, Math.min(stageBox.x, W - cw - 14)), W - cw - 14);
+      y = s.y + 28;
+      if (y + ch > bottom) y = s.y - 28 - ch;
+      y = clamp(y, top, Math.max(top, bottom - ch));
+    } else {
+      /* rechts, links, darunter, darüber: die erste Lage, die nichts Wichtiges verdeckt;
+         die Beschriftung des Punktes bleibt frei */
+      const lw = s.btn.querySelector('span').offsetWidth, side = s.li.dataset.side;
+      const gap = (own) => (side === own ? lw + 22 : side === 't' || side === 'b' ? Math.max(22, lw / 2 + 10) : 22);
+      const low = Math.max(top, switchTop - 8 - ch), level = clamp(s.y - 30, top, low);
+      const mid = clamp(s.x - cw / 2, 14, W - cw - 40);
+      let best = Infinity;
+      for (const [cx, cy] of [
+        [s.x + gap('r'), level], [s.x - gap('l') - cw, level],
+        [mid, clamp(s.y + (side === 'b' ? 66 : 30), top, low)], [mid, clamp(s.y - (side === 't' ? 66 : 30) - ch, top, low)],
+      ]) {
+        let cost = Math.max(0, cx + cw - (W - 40)) * 1000 + Math.max(0, 14 - cx) * 1000;
+        for (const [o, weight] of obstacles) {
+          const dx = Math.min(cx + cw, o.x + o.w) - Math.max(cx, o.x), dy = Math.min(cy + ch, o.y + o.h) - Math.max(cy, o.y);
+          if (dx > 0 && dy > 0) cost += dx * dy * weight;
+        }
+        if (cost < best) { best = cost; x = cx; y = cy; }
+        if (!cost) break;
+      }
+    }
+    s.card.style.left = `${Math.round(x - s.x)}px`;
+    s.card.style.top = `${Math.round(y - s.y)}px`;
+  }
+
+  function closeSpot() {
+    clearTimeout(closing);
+    if (!open) return;
+    open.li.classList.remove('is-open');
+    open.btn.setAttribute('aria-expanded', 'false');
+    open = null; pinned = false; clock = 0;
+  }
+  function openSpot(s) {
+    clearTimeout(closing);
+    if (open === s || !s.on) return;
+    closeSpot();
+    open = s;
+    s.li.classList.add('is-open');
+    s.btn.setAttribute('aria-expanded', 'true');
+    placeCard(s);
+    bx.sfx('pop', 0.6);
+  }
+
+  for (const s of spots) {
+    s.li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openSpot(s); });
+    s.li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || pinned || open !== s) return;
+      clearTimeout(closing);
+      closing = setTimeout(closeSpot, 450);
+    });
+    s.btn.addEventListener('click', () => {
+      if (open === s && pinned) { closeSpot(); return; }
+      openSpot(s);
+      pinned = open === s;
+    });
+    s.li.addEventListener('focusin', () => openSpot(s));
+    s.li.addEventListener('focusout', (e) => { if (e.relatedTarget && !s.li.contains(e.relatedTarget) && open === s) closeSpot(); });
+    s.card.addEventListener('click', () => {
+      /* gleicher Anker wie zuvor: ohne Hash-Wechsel würde der Kern den Tab nicht umschalten */
+      if (location.hash === s.card.hash) history.replaceState(null, '', location.pathname + location.search);
+      closeSpot();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    const b = open.btn, inside = open.li.contains(document.activeElement);
+    if (inside) b.focus();
+    closeSpot();
+  });
+  document.addEventListener('click', (e) => { if (open && !open.li.contains(e.target) && !root.contains(e.target)) closeSpot(); });
+
   root.addEventListener('click', (e) => {
-    if (e.target.closest('a, button, .b-hero-band, .b-hero-switch')) return;
+    if (e.target.closest('.b-hero-spot')) return;
+    if (e.target.closest('a, button, .b-hero-copy, .b-hero-band, .b-hero-switch')) { closeSpot(); return; }
     if (String(getSelection())) return;
-    const r = root.getBoundingClientRect();
-    punch(e.clientX - r.left, e.clientY - r.top, e.clientX, e.clientY);
+    const r = root.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (mode === 'fight') { punch(x, y, e.clientX, e.clientY); return; }
+    /* Klick auf die Figur öffnet den nächstgelegenen Infopunkt */
+    let best = null, dist = 80;
+    for (const s of spots) {
+      const d = s.on ? Math.hypot(s.x - x, s.y - (y - scrollShift)) : Infinity;
+      if (d < dist) { best = s; dist = d; }
+    }
+    if (best && best !== open) { openSpot(best); pinned = open === best; } else closeSpot();
   });
-  q('.b-hero-punch').addEventListener('click', () => {
-    if (!lay) return;
-    const L = lay[mode], r = root.getBoundingClientRect();
-    const x = W / 2 + L.x + (rnd() - 0.5) * L.s * 0.6, y = H / 2 - L.y + (rnd() - 0.5) * L.s * 0.6;
-    punch(x, y, r.left + x, r.top + y);
-  });
+
+  function placeSpots(settled) {
+    for (const s of spots) {
+      const on = s.mode === mode && settled > 0.8;
+      if (on !== s.on) { s.on = on; s.li.classList.toggle('is-on', on); if (!on && open === s) closeSpot(); }
+      if (!on || open) continue;
+      const p = screen(s.p);
+      s.x = p.x; s.y = p.y;
+      s.li.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+    }
+  }
 
   /* ---------- 2D-Ebene: Fluss in Rohren, Signale im Netz, Glanzlicht am Handschuh, Stoßwellen ---------- */
   const sprites = {};
@@ -607,18 +728,19 @@ export default function (root, bx) {
     if (!fx.w || !lay || (R && !points)) return;
     ctx.clearRect(0, 0, fx.w, fx.h);
     if (!R) {
-      const src = shapes[mode], L = lay[mode], step = 3;
-      for (let i = 0; i < N * 3; i += 3 * step) {
+      /* Ersatz ohne WebGL2: nur Konturpunkte (liegen vorn im Puffer) */
+      const src = shapes[mode], L = lay[mode];
+      for (let i = 0; i < Math.floor(N * 0.62) * 3; i += 6) {
         ctx.fillStyle = `rgb(${src.col[i] * 255} ${src.col[i + 1] * 255} ${src.col[i + 2] * 255})`;
         ctx.fillRect(W / 2 + L.x + src.pos[i] * L.s, H / 2 - L.y - src.pos[i + 1] * L.s, 2, 2);
       }
     }
     ctx.globalCompositeOperation = 'lighter';
-    const k = settled, size = small ? 13 : 17;
+    const k = settled, size = small ? 11 : 13;
     if (k > 0.01 && !still) {
       flow += dt;
       if (mode === 'eng') {
-        const gap = small ? 40 : 62;
+        const gap = small ? 56 : 96;
         for (const path of pipes) {
           const pts = path.map(screen);
           let done = 0;
@@ -689,17 +811,6 @@ export default function (root, bx) {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function placeCallouts(settled) {
-    if (W <= 980) return;
-    for (const c of callouts) {
-      const on = c.mode === mode && settled > 0.8;
-      c.el.classList.toggle('is-on', on);
-      if (!on) continue;
-      const p = screen(c.p);
-      c.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-    }
-  }
-
   let settled = 0, lastScroll = -1, ready = false;
   function frame(dt, t) {
     if (!ready) {
@@ -715,7 +826,7 @@ export default function (root, bx) {
     }
     settled = !anim || (anim.dur < 1.3 && anim.t > 0.6) ? Math.min(1, settled + dt * 2.2) : 0;
 
-    if (auto && entered) {
+    if (auto && entered && !open) {
       clock += dt;
       const b = buttons[MODES.indexOf(mode)];
       b.style.setProperty('--p', (clock / CYCLE).toFixed(3));
@@ -723,8 +834,12 @@ export default function (root, bx) {
     }
 
     const live = ptr.inside && !still;
-    px = damp(px, live ? clamp(ptr.nx, -1, 1) : 0, 3.5, dt);
-    py = damp(py, live ? clamp(ptr.ny, -1, 1) : 0, 3.5, dt);
+    /* offene Karte: Figur hält still */
+    if (!open) {
+      px = damp(px, live ? clamp(ptr.nx, -1, 1) : 0, 3.5, dt);
+      py = damp(py, live ? clamp(ptr.ny, -1, 1) : 0, 3.5, dt);
+      swayT += dt;
+    }
 
     /* Parallaxe: Ebenen wandern gegeneinander */
     const sy = still ? 0 : Math.min(scrollY, H);
@@ -734,7 +849,8 @@ export default function (root, bx) {
       if (sy !== lastScroll) {
         lastScroll = sy;
         const shift = `0 ${(sy * 0.2).toFixed(1)}px`;
-        glCanvas.style.translate = shift; fx.canvas.style.translate = shift; calloutList.style.translate = shift;
+        glCanvas.style.translate = shift; fx.canvas.style.translate = shift; spotLayer.style.translate = shift;
+        scrollShift = sy * 0.2;
       }
     }
 
@@ -753,10 +869,10 @@ export default function (root, bx) {
         if (c > 0 && c < 0.5) thrust = c < 0.13 ? ease.out(c / 0.13) : 1 - ease.inOut((c - 0.13) / 0.37);
       }
       const s = lay[mode].s;
-      points.position = [origin[0] - thrust * s * 0.1, origin[1] + thrust * s * 0.05, thrust * s * 0.42];
+      points.position = [origin[0] - thrust * s * 0.07, origin[1] + thrust * s * 0.02, thrust * s * 0.3];
       /* Der Ursprung liegt abseits der Kameraachse: Tiefe beim Jab ausgleichen */
       if (thrust) { const f = 1 - points.position[2] / D; points.position[0] *= f; points.position[1] *= f; }
-      points.rotation[1] = still ? 0 : Math.sin(t * 0.5) * (mode === 'eng' ? 0.13 : 0.22) + px * 0.2;
+      points.rotation[1] = still ? 0 : Math.sin(swayT * 0.5) * (mode === 'fight' ? 0.22 : 0.1) + px * (mode === 'fight' ? 0.2 : 0.12);
       points.rotation[0] = 0.12 - py * 0.07;
       points.time = t;
 
@@ -764,8 +880,8 @@ export default function (root, bx) {
       dust.time = still ? 0 : t * 0.32;
       dust.rotation[1] = still ? 0 : Math.sin(t * 0.07) * 0.09 + px * 0.04;
 
-      const over = live && !hit;
-      let force = over ? 92 / H : 0, radius = 250 / H, at0 = [ptr.nx, ptr.ny];
+      const over = live && !hit && !open;
+      let force = over ? (mode === 'fight' ? 92 : 24) / H : 0, radius = (mode === 'fight' ? 250 : 150) / H, at0 = [ptr.nx, ptr.ny];
       if (hit) {
         hit.t += dt;
         const k = hit.t / 0.5;
@@ -779,11 +895,11 @@ export default function (root, bx) {
       R.render(scene, cam);
     }
     drawFx(dt, settled);
-    placeCallouts(settled);
+    placeSpots(settled);
   }
 
   let pending = 0;
-  const later = () => { clearTimeout(pending); pending = setTimeout(() => { relayout(); if (still) requestAnimationFrame(() => frame(0.016, 0)); }, 60); };
+  const later = () => { clearTimeout(pending); pending = setTimeout(relayout, 60); };
   new ResizeObserver(later).observe(root);
   new ResizeObserver(later).observe(anchor);
   document.fonts?.ready.then(later);

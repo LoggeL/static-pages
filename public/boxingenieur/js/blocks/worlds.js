@@ -5,10 +5,11 @@ const TAU = Math.PI * 2;
 const HALF = Math.PI / 2;
 const FOV = 30;
 const ACCENT = ['#c2f970', '#63e3ff', '#a98bff', '#ffc04d'];
-const YAW = [-0.46, 0.08, -0.1, 0.46];          // Blickrichtung je Insel (= Kamerawinkel im Nahflug)
+const YAW = [-0.46, 0.14, -0.14, 0.46];          // Blickrichtung je Insel (= Kamerawinkel im Nahflug)
 const TOP = [3.0, 2.72, 3.0, 3.75];              // Höhe der Schilder über der Insel
+const FLOOR = -1.2;                             // Hallenboden unter den Inseln
 const WIDE = [[-5.6, 0, 1.5], [-2.3, 0, -3.1], [2.3, 0, -3.1], [5.6, 0, 1.5]];
-const SQUARE = [[-2.9, 0, -2.9], [2.9, 0, -2.9], [2.9, 0, 2.9], [-2.9, 0, 2.9]];
+const SQUARE = [[-2.9, 0, -3.2], [2.9, 0, -3.2], [2.9, 0, 3.2], [-2.9, 0, 3.2]];
 const TALL = [[-1.65, 0, -5.5], [1.65, 0, -2.0], [-1.65, 0, 1.75], [1.65, 0, 5.3]];
 
 export default function (root, bx) {
@@ -16,7 +17,7 @@ export default function (root, bx) {
   const view = $('.b-worlds-view', root), canvas = $('canvas', view);
   const cardBox = $('.b-worlds-cards', root), cards = $$('.b-worlds-card', root);
   const switches = $$('.b-worlds-switch', root), labels = $$('.b-worlds-label', root);
-  const homeBtn = $('.b-worlds-home', root), hint = $('.b-worlds-hint', root), demo = $('.b-worlds-demo', root);
+  const homeBtn = $('.b-worlds-home', root);
 
   let focus = -1;
   let world = null;                               // wird nur mit WebGL gefüllt
@@ -29,11 +30,10 @@ export default function (root, bx) {
     cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
     cardBox.classList.toggle('is-open', i >= 0);
     homeBtn.hidden = i < 0;
-    hint.classList.toggle('is-off', i >= 0 || world?.touched === true);
     bx.sfx(i < 0 ? 'tick' : 'whoosh', 0.6);
     world?.fly(i);
   }
-  switches.forEach((s, i) => s.addEventListener('click', () => { bx.sfx('tick'); select(focus === i ? -1 : i); }));
+  switches.forEach((s, i) => s.addEventListener('click', () => select(focus === i ? -1 : i)));
   labels.forEach((l, i) => l.addEventListener('click', () => select(i)));
   homeBtn.addEventListener('click', () => { select(-1); canvas.focus({ preventScroll: true }); });
   $('.b-worlds-close', root).addEventListener('click', () => { const was = focus; select(-1); switches[was]?.focus({ preventScroll: true }); });
@@ -150,11 +150,11 @@ export default function (root, bx) {
       add(g, slab(octagon(1.86), 0.05), mat('#172722', { spec: 0.12, shine: 20, rim: 0.03 }), [0, 0.022, 0]);
       add(g, slab(octagon(1.72), 0.14), mat('#0e1a17', { spec: 0.2, rim: 0.2, rimColor: accent }), [0, -0.31, 0]);
       add(g, tube(rimPath(2.025, -0.005), 0.024, 6, { closed: true }), rimM);
-      add(g, tube(rimPath(1.74, -0.385), 0.013, 5, { closed: true }), glowMat(mix(accent, '#000000', 0.45)));
-      add(g, lathe([[0, -1.3], [0.22, -1.24], [0.34, -0.98], [0.3, -0.92], [0.82, -0.78], [1.16, -0.56], [1.6, -0.38]], 8), mat('#0f1d1a', { metal: 0.45, shine: 40, rim: 0.5, rimColor: accent }), null, [0, TAU / 16, 0]);
-      add(g, torus(0.36, 0.03, 24, 6), rimM, [0, -0.99, 0], [HALF, 0, 0]);
-      const under = sprite(g, accent, 2.1, 0.55, 0, [0, -1.38, 0]);
-      sprite(g, accent, 5.4, 0.085, 0, [0, -0.35, 0]);
+      // Sockel bis zum Boden
+      const plinth = mat('#1a2a26', { metal: 0.2, shine: 30, spec: 0.3, rim: 0.14, rimColor: accent });
+      add(g, slab(octagon(1.42), 0.74), plinth, [0, -0.75, 0]);
+      add(g, slab(octagon(1.66), 0.1), plinth, [0, FLOOR + 0.05, 0]);
+      shadow(g, 0, 0, 5.6, 0.62, FLOOR + 0.006);
       // Raster auf der Deckplatte
       const lp = [];
       for (let v = -1.5; v <= 1.51; v += 0.375) {
@@ -186,7 +186,7 @@ export default function (root, bx) {
 
       // Trefferfläche für Antippen
       const proxy = new Mesh(cylinder(2.05, 1.7, 3.3, 10));
-      return { g, content, accent, rimM, lampA, lampB, under, proxy, pulse: 0, hot: 0, time: i * 1.3 };
+      return { g, content, accent, rimM, lampA, lampB, proxy, pulse: 0, hot: 0, sink: 0, time: i * 1.3 };
     });
 
     const stations = [buildAgent(islands[0]), buildData(islands[1]), buildConnect(islands[2]), buildDeliver(islands[3])];
@@ -739,6 +739,7 @@ export default function (root, bx) {
     function makePipes(layout, links) {
       const root3 = group(scene);
       const pipes = links.map(([from, to, sag, bow]) => {
+        const g3 = group(root3);
         const A = layout[from], B = layout[to];
         const dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz), dir = [dx / l, dz / l];
         const P0 = [A[0] + dir[0] * 1.84, -0.19, A[2] + dir[1] * 1.84];
@@ -747,59 +748,38 @@ export default function (root, bx) {
         const P = [P0, [P0[0] + dir[0] * span, -0.19 - sag, P0[2] + dir[1] * span + bow], [P3[0] - dir[0] * span, -0.19 - sag, P3[2] - dir[1] * span + bow], P3];
         const pts = Array.from({ length: 49 }, (_, k) => bez(P, k / 48));
         const col = ACCENT[from];
-        add(root3, tube(pts, 0.032, 6), glowMat(mix(col, '#0b1714', 0.5)));
-        add(root3, tube(pts, 0.105, 12), mat('#9fd8c8', { opacity: 0.17, shine: 90, spec: 1.2, rim: 0.9, rimColor: col, depthWrite: false }));
+        add(g3, tube(pts, 0.032, 6), glowMat(mix(col, '#0b1714', 0.5)));
+        add(g3, tube(pts, 0.105, 12), mat('#9fd8c8', { opacity: 0.17, shine: 90, spec: 1.2, rim: 0.9, rimColor: col, depthWrite: false }));
         const flange = torus(0.128, 0.03, 22, 8);
         const orient = (u) => {
           const p = bez(P, u), q = bez(P, u + 0.01), d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], n = Math.hypot(...d);
           return { p, rot: [-Math.asin(d[1] / n), Math.atan2(d[0], d[2]), 0] };
         };
-        add(root3, merge([0.015, 0.27, 0.73, 0.975].map((u) => { const o = orient(u); return at(flange, o.p, o.rot); })), steel);
+        add(g3, merge([0.015, 0.27, 0.73, 0.975].map((u) => { const o = orient(u); return at(flange, o.p, o.rot); })), steel);
         // Handventil in der Mitte
         const mid = bez(P, 0.5);
         const along = bez(P, 0.51), yawMid = Math.atan2(along[0] - mid[0], along[2] - mid[2]);
-        add(root3, merge([at(cylinder(0.15, 0.15, 0.26, 18), mid, [HALF, yawMid, 0]), at(cylinder(0.022, 0.022, 0.24, 8), [mid[0], mid[1] + 0.22, mid[2]])]), darkSteel);
-        const wheel = group(root3, [mid[0], mid[1] + 0.33, mid[2]]);
+        add(g3, merge([at(cylinder(0.15, 0.15, 0.26, 18), mid, [HALF, yawMid, 0]), at(cylinder(0.022, 0.022, 0.24, 8), [mid[0], mid[1] + 0.22, mid[2]])]), darkSteel);
+        const post = mid[1] - 0.12 - FLOOR;
+        add(g3, merge([at(box(0.09, post, 0.09), [mid[0], FLOOR + post / 2, mid[2]]), at(box(0.34, 0.05, 0.34), [mid[0], FLOOR + 0.03, mid[2]])]), steel);
+        const wheel = group(g3, [mid[0], mid[1] + 0.33, mid[2]]);
         add(wheel, merge([at(torus(0.14, 0.022, 24, 6), [0, 0, 0], [HALF, 0, 0]), box(0.28, 0.02, 0.03), box(0.03, 0.02, 0.28)]), mat(col, { emissive: rgb(col, 0.25), shine: 50 }));
         wheels.push(wheel);
         const packets = Array.from({ length: PIPE_N }, (_, k) => ({
-          core: add(root3, sphere(0.062, 10, 8), glowMat(mix(col, '#ffffff', 0.45))),
-          halo: sprite(root3, col, 0.62, 0.95),
+          core: add(g3, sphere(0.062, 10, 8), glowMat(mix(col, '#ffffff', 0.45))),
+          halo: sprite(g3, col, 0.62, 0.95),
           off: k / PIPE_N,
         }));
-        return { from, to, P, packets, run: rand(0, 1) };
+        return { g: g3, from, to, P, packets, run: rand(0, 1) };
       });
       return { root: root3, pipes };
     }
 
-    /* =============================== Umgebung =============================== */
-    const gp = [], gc = [];
-    const fade = (x, z) => { const k = Math.max(0, 1 - Math.hypot(x, z) / 14); return [0.2 * k * k, 0.46 * k * k, 0.37 * k * k]; };
-    const seg = (a, b) => { gp.push(a[0], -2.5, a[1], b[0], -2.5, b[1]); gc.push(...fade(...a), ...fade(...b)); };
-    for (let v = -14; v <= 14; v += 1.2) for (let u = -14; u < 13.9; u += 1.4) { seg([u, v], [u + 1.4, v]); seg([v, u], [v, u + 1.4]); }
-    scene.add(new Lines({ positions: gp, colors: gc, opacity: 1, additive: true }));
-    const emblem = group(scene, [0, -2.45, 0]);
-    for (const [r, o, dash] of [[1.5, 0.55, 3], [2.3, 0.3, 1], [3.4, 0.2, 5]]) {
-      const p = [];
-      for (let k = 0; k < 120; k++) {
-        if (k % (dash + 1) === dash) continue;
-        const a = (k / 120) * TAU, b = ((k + 1) / 120) * TAU;
-        p.push(Math.cos(a) * r, 0, Math.sin(a) * r, Math.cos(b) * r, 0, Math.sin(b) * r);
-      }
-      const ring = new Lines({ positions: p, color: '#7fe0bc', opacity: o, additive: true });
-      emblem.add(ring);
-    }
-
-    const DN = env.coarse ? 220 : 480;
-    const dp = new Float32Array(DN * 3), dc = new Float32Array(DN * 3);
-    for (let k = 0; k < DN; k++) {
-      dp.set([rand(-13, 13), rand(-2.4, 6.5), rand(-12, 8)], k * 3);
-      dc.set(rgb(Math.random() < 0.7 ? '#bfe9da' : ACCENT[k % 4], rand(0.35, 0.9)), k * 3);
-    }
-    const dust = new Points({ positions: dp, colors: dc, size: 0.05, opacity: 0.8 });
-    dust.jitter = 0.22;
-    dust.burst = 0;
-    scene.add(dust);
+    /* =============================== Hallenboden =============================== */
+    add(scene, quad, mat('#152320', { spec: 0.04, shine: 12, rim: 0 }), [0, FLOOR, 0], [-HALF, 0, 0], 90);
+    const gp = [];
+    for (let v = -18; v <= 18; v += 1.5) gp.push(-18, FLOOR + 0.004, v, 18, FLOOR + 0.004, v, v, FLOOR + 0.004, -18, v, FLOOR + 0.004, 18);
+    scene.add(new Lines({ positions: gp, color: '#344b44', opacity: 0.55 }));
 
     /* =============================== Kamera =============================== */
     const overview = { theta: 0, phi: 0.4, radius: 20, target: [0, 0.5, 0] };
@@ -839,7 +819,8 @@ export default function (root, bx) {
       layout.forEach((p, i) => {
         for (const dx of [-2.02, 2.02]) pts.push([p[0] + dx, -0.2, p[2]]);
         for (const dz of [-2.02, 2.02]) pts.push([p[0], -0.2, p[2] + dz]);
-        pts.push([p[0], -1.1, p[2] + 1.2], [p[0], topOf(i) + (tall ? 0.45 : 0.6), p[2]]);
+        for (const d of [-1.66, 1.66]) pts.push([p[0] + d, FLOOR, p[2]], [p[0], FLOOR, p[2] + d]);
+        pts.push([p[0], topOf(i) + (tall ? 0.45 : 0.6), p[2]]);
       });
       if (layout === WIDE) pts.push([0, -0.9, 3.7]);            // vorderes Rücklaufrohr
       const top = 1 - (tall ? 70 : 44) / H, bottom = -1 + (tall ? 50 : 26) / H;
@@ -881,7 +862,7 @@ export default function (root, bx) {
       };
     }
 
-    const topOf = (i) => TOP[i] * (tall ? 0.9 : 1);
+    const topOf = (i) => (layout === WIDE ? TOP[i] : [2.75, 2.5, 2.75, 3.1][i]);
 
     function goal() {
       if (focus < 0) return overview;
@@ -902,6 +883,14 @@ export default function (root, bx) {
         target[1] -= shift / Math.cos(0.42);
       }
       return { theta: yaw, phi: side ? 0.38 : 0.42, radius, target };
+    }
+
+    /* steht Insel i im Nahflug zwischen Kamera und Ziel? */
+    function blocks(i) {
+      if (focus < 0 || i === focus) return 0;
+      const yaw = YAW[focus] + off.theta;
+      const dx = layout[i][0] - layout[focus][0], dz = layout[i][2] - layout[focus][2];
+      return dx * Math.sin(yaw) + dz * Math.cos(yaw) > 2.2 ? 1 : 0;
     }
 
     const wrapPi = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -941,7 +930,6 @@ export default function (root, bx) {
       swayT = 0;
       lastTouch = clock;
     };
-    const markUsed = () => { api.touched = true; hint.classList.add('is-off'); };
 
     bx.drag(canvas, {
       start: (s) => {
@@ -953,7 +941,6 @@ export default function (root, bx) {
       move: (s) => {
         travelled += Math.abs(s.dx) + Math.abs(s.dy);
         if (travelled < 4) return;
-        markUsed();
         setHover(-1);
         const d = -s.dx * (env.coarse ? 0.0085 : 0.0062);
         off.theta += d;
@@ -973,7 +960,6 @@ export default function (root, bx) {
           off.v = 0;
           const i = pick(s.event);
           if (i >= 0) {
-            markUsed();
             bx.burst(s.event.clientX, s.event.clientY, { color: ACCENT[i], count: 18, power: 0.7 });
             bx.sfx('pop');
             select(i);
@@ -989,7 +975,6 @@ export default function (root, bx) {
       e.preventDefault();
       touch();
       off.v = d * 0.035;
-      markUsed();
     });
     labels.forEach((l, i) => {
       l.addEventListener('pointerenter', () => setHover(i));
@@ -1023,14 +1008,18 @@ export default function (root, bx) {
       labels.forEach((el, i) => {
         const p = layout[i];
         const q = cam.project([p[0], p[1] + topOf(i), p[2]]);
+        const gone = islands[i].sink > 0.05;
         const [lw, lh] = labelSize[i] || [100, 40];
         const tail = tall ? 9 : 16;
         let x = q.x, y = q.y - tail;
-        let o = q.visible ? 1 : 0;
+        let o = q.visible && !gone ? 1 : 0;
         if (focus >= 0) {
           o = i === focus ? 0 : 0.7;
           if (cardRect && x + lw / 2 > cardRect.x0 - 6 && x - lw / 2 < cardRect.x1 && y > cardRect.y0 - 6 && y - lh < cardRect.y1) o = 0;
           if (x < -10 || x > W + 10 || y < 20 || y > H) o = 0;
+          const base = cam.project([p[0], p[1], p[2]]);
+          if (!base.visible || base.x < 20 || base.x > W - 20 || base.y > H - 20) o = 0;
+          if (cardRect && base.x > cardRect.x0 && base.x < cardRect.x1 && base.y > cardRect.y0 - 90 && base.y < cardRect.y1 + 90) o = 0;
           if (W < 760) o = 0;
         }
         x = clamp(x, lw / 2 + 6, W - lw / 2 - 6);
@@ -1052,7 +1041,7 @@ export default function (root, bx) {
         applyLayout();
         if (first) {
           Object.assign(cur, goal(), { target: [...goal().target] });
-          if (!env.reducedMotion) { cur.radius *= 1.3; cur.theta -= 0.7; cur.phi += 0.16; tween = { from: { ...cur, target: [...cur.target] }, k: 0, dur: 2.4, bump: 0, intro: true }; }
+          if (!env.reducedMotion && focus < 0) { cur.radius *= 1.3; cur.theta -= 0.7; cur.phi += 0.16; tween = { from: { ...cur, target: [...cur.target] }, k: 0, dur: 2.4, bump: 0, intro: true }; }
         }
       }
       clock += dt;
@@ -1070,11 +1059,11 @@ export default function (root, bx) {
       const want = { theta: g.theta + off.theta + sway(), phi: clamp(g.phi + off.phi, 0.12, 1.15), radius: g.radius, target: g.target };
       if (focus < 0 && ring.length) {
         Object.assign(want, overviewAt(want.theta));
-        want.radius *= 1 + Math.max(0, want.phi - overview.phi) * 0.55;   // steiler von oben: etwas Abstand
+        want.radius *= 1 + Math.max(0, want.phi - overview.phi) * 0.8;   // steiler von oben: etwas Abstand
       }
       if (tween) {
-        // erst starten, wenn die Welt wirklich zu sehen ist
-        tween.k = Math.min(1, tween.k + dt / tween.dur);
+        // der Anflug zu Beginn wartet, bis die Welt wirklich zu sehen ist
+        if (!tween.intro || seen) tween.k = Math.min(1, tween.k + dt / tween.dur);
         const e = tween.intro ? ease.out(tween.k) : ease.inOut(tween.k);
         cur.theta = lerp(tween.from.theta, want.theta, e);
         cur.phi = lerp(tween.from.phi, want.phi, e);
@@ -1100,6 +1089,16 @@ export default function (root, bx) {
         isl.hot = damp(isl.hot, lit ? 1 : 0, 9, dt);
         isl.pulse = Math.max(0, isl.pulse - dt * 1.4);
         const speed = active ? 1.15 : 1;
+        const sunk = blocks(i);
+        isl.sink = env.reducedMotion ? sunk : damp(isl.sink, sunk, 3.2, dt);
+        const y = layout[i][1] - isl.sink * isl.sink * 9;
+        if (Math.abs(isl.g.position[1] - y) > 0.001) {
+          isl.g.position[1] = y;
+          isl.proxy.position[1] = y + 1.15;
+          isl.proxy.updateWorld();
+          scene.lights[i].position[1] = y + 2.7;
+        }
+        isl.g.visible = isl.sink < 0.97;
         isl.time += adt * speed;
         stations[i](isl.time, adt * speed);
         const rest = focus >= 0 && !active ? 0.5 : 0.82;
@@ -1108,12 +1107,14 @@ export default function (root, bx) {
         const blink = Math.floor(animT * 1.8 + i) % 2;
         isl.lampA.color = rgb(isl.accent, blink ? 0.95 : 0.22);
         isl.lampB.color = rgb(isl.accent, blink ? 0.22 : 0.95);
-        isl.under.material.opacity = 0.42 + 0.14 * Math.sin(animT * 2 + i * 1.7) + isl.hot * 0.3;
         scene.lights[i].intensity = (focus >= 0 && !active ? 0.4 : 0.68) + isl.hot * 0.22 + isl.pulse * 0.6;
       });
 
       // Lichtpakete
       pipeSet.pipes.forEach((pipe) => {
+        const sink = Math.max(islands[pipe.from].sink, islands[pipe.to].sink);
+        pipe.g.position[1] = -sink * sink * 9;
+        pipe.g.visible = sink < 0.97;
         const boost = focus === pipe.from || focus === pipe.to || hover === pipe.from ? 2.4 : 1;
         pipe.run += adt * 0.13 * boost;
         pipe.packets.forEach((pk) => {
@@ -1127,8 +1128,6 @@ export default function (root, bx) {
         });
       });
       wheels.forEach((w, i) => { w.rotation[1] = animT * (i % 2 ? -0.7 : 0.7); });
-      emblem.rotation[1] = animT * 0.05;
-      dust.time = animT * 0.5;
 
       // Sprites zur Kamera drehen
       for (const b of bills) { b.m.rotation[0] = -cur.phi; b.m.rotation[1] = cur.theta - b.yaw; }
@@ -1137,11 +1136,12 @@ export default function (root, bx) {
       placeLabels();
     }
 
+    let seen = false;
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { seen = true; io.disconnect(); } }, { threshold: 0.3 }).observe(view);
     bx.loop(view, (dt) => frame(dt));
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('is-nogl'); });
 
     const api = {
-      touched: false,
       fly,
       activate(i) {
         islands[i].pulse = 1;

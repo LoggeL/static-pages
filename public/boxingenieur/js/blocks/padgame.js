@@ -230,7 +230,7 @@ function create3D(canvas, bx) {
   /* ---------- Trainer (Silhouette) ---------- */
   const skin = material({ color: '#2b3c37', spec: 0.2, rim: 0.5, rimColor: '#7fbfae' });
   const shirt = material({ color: '#1c2a26', spec: 0.15, rim: 0.55, rimColor: '#6fb7c9' });
-  const trim = material({ color: '#b33529', spec: 0.3, rim: 0.3, rimColor: '#ffb0a0' });
+  const trim = material({ color: '#8f3129', spec: 0.3, rim: 0.3, rimColor: '#ffb0a0' });
   const trainer = new Group();
   const torso = new Mesh(transform(lathe([[0, 0.78], [0.27, 0.8], [0.27, 1.0], [0.33, 1.3], [0.43, 1.56], [0.44, 1.7], [0.34, 1.82], [0.13, 1.89], [0.115, 2.02], [0, 2.03]], 40), { scale: [1, 1, 0.6] }), shirt);
   const hips = new Mesh(transform(lathe([[0, 0.45], [0.27, 0.46], [0.29, 0.7], [0.285, 0.94], [0, 0.95]], 32), { scale: [1, 1, 0.66] }), material({ color: '#131b19', rim: 0.3, rimColor: '#ff8a7c' }));
@@ -840,7 +840,6 @@ export default function (root, bx) {
     $('.padgame-go', root).focus({ preventScroll: true });
   }
 
-  stage.__dbg = () => ({ calls, state, gameT, S, slots: view.slots() });
   /* ---------- Eingaben ---------- */
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('button, .padgame-panel') || state === 'result' || !view.ready()) return;
