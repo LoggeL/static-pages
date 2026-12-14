@@ -46,7 +46,8 @@ function init(root) {
   };
   const isDirty = () => JSON.stringify(state) !== JSON.stringify(saved);
   const say = text => { msg.textContent = text; };
-  const blockHTML = t => S.ui.block(t, 'pixel').replace(/ style="--s-accent:[^"]*"/, '').replace('data-countdown></span>', 'data-countdown>Starts in 2d 4h 0m 0s</span>');
+  // preview blocks are pictures of blocks: no real buttons inside, so a tap anywhere hits the block
+  const blockHTML = t => S.ui.block(t, 'pixel').replace(/ style="--s-accent:[^"]*"| aria-pressed="false"/g, '').replace(/<button type="button"/g, '<span').replace(/<\/button>/g, '</span>');
 
   /* ---------- static controls ---------- */
   palList.innerHTML = Object.entries(TYPES).map(([t, [n, , d]]) => `<li><button type="button" class="ed-pal-item" data-type="${t}">${icon(d)}<span>${n}</span><i aria-hidden="true"></i></button></li>`).join('');
@@ -135,7 +136,7 @@ function init(root) {
     chip.textContent = dirty ? 'Still the old board' : 'Up to date';
     const found = selected && find(selected);
     insp.classList.toggle('has-sel', !!found);
-    insp.querySelector('.ed-insp-name').textContent = found ? `${name(selected)} selected` : 'Tap a block to edit it';
+    insp.querySelector('.ed-insp-name').textContent = found ? `${name(selected)} selected` : 'Tap to edit · hold to drag';
     insp.querySelectorAll('button').forEach(b => { b.disabled = !found; });
     insp.querySelector('[data-act="w"]').textContent = found && found.item.w === 2 ? 'Half width' : 'Full width';
     insp.querySelector('[data-act="h"]').textContent = found && found.item.h === 2 ? 'Shorter' : 'Taller';
@@ -154,7 +155,7 @@ function init(root) {
     } else {
       const h = board.offsetHeight;
       if (h > avail && avail > 0) {
-        k = Math.max(.64, avail / h);
+        k = Math.max(.55, avail / h);
         board.style.transform = `scale(${k})`; fitEl.style.height = `${h * k}px`;
       }
     }
@@ -392,7 +393,8 @@ function init(root) {
     updateFlat();
   }
   win.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.pointerType === 'touch' || drag) return;
+    // fingers (and pens that also send touch events) use press-and-hold below
+    if (e.button !== 0 || e.pointerType === 'touch' || (e.pointerType === 'pen' && 'ontouchstart' in window) || drag) return;
     if (e.target.closest('.ed-tools')) return;
     const pal = e.target.closest('.ed-pal-item'), cell = e.target.closest('.ed-board > .ed-cell');
     const src = pal || cell;
@@ -402,6 +404,63 @@ function init(root) {
     pending = { type: src.dataset.type, from: pal ? 'palette' : 'board', x: e.clientX, y: e.clientY };
     addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
   });
+
+  /* ---------- touch: a swipe scrolls the page as usual, press and hold picks a block up ---------- */
+  const tapped = src => {
+    const t = src.dataset.type;
+    if (src.classList.contains('ed-pal-item')) add(t);
+    else { selected = selected === t ? null : t; renderBoard(); renderControls(); }
+  };
+  let hold = null;
+  win.addEventListener('touchmove', () => {}, { passive: false }); // must exist before a touch starts, or a held drag cannot stop scrolling
+  win.addEventListener('touchstart', e => {
+    if (hold || drag || e.touches.length !== 1 || e.target.closest('.ed-tools')) return;
+    const pal = e.target.closest('.ed-pal-item'), src = pal || e.target.closest('.ed-board > .ed-cell');
+    if (!src || (pal && find(pal.dataset.type))) return;
+    const first = e.touches[0], node = e.target; // events keep reaching this node even if a re-render detaches it
+    const h = hold = { x0: first.clientX, y0: first.clientY, x: first.clientX, y: first.clientY, live: false, moved: false };
+    const mine = ev => [...ev.changedTouches].find(t => t.identifier === first.identifier);
+    const done = () => { clearTimeout(h.timer); hold = null; node.removeEventListener('touchmove', move); node.removeEventListener('touchend', end); node.removeEventListener('touchcancel', end); };
+    const move = ev => {
+      const t = mine(ev);
+      if (!t) return;
+      h.x = t.clientX; h.y = t.clientY;
+      const far = Math.hypot(h.x - h.x0, h.y - h.y0) > 8;
+      if (!h.live) { if (far) done(); return; } // a swipe: leave it to the page
+      if (ev.cancelable) ev.preventDefault();
+      if (far) h.moved = true;
+      if (drag && h.moved) moveDrag(h.x, h.y);
+    };
+    const end = ev => {
+      if (!mine(ev)) return;
+      done();
+      if (!h.live) return; // an ordinary tap: the click follows
+      if (ev.cancelable) ev.preventDefault(); // no click after a hold
+      noClick = true; setTimeout(() => { noClick = false; }, 50);
+      endDrag(ev.type === 'touchcancel' || !h.moved);
+      if (!h.moved && ev.type === 'touchend') tapped(src);
+      updateFlat();
+    };
+    node.addEventListener('touchmove', move, { passive: false });
+    node.addEventListener('touchend', end);
+    node.addEventListener('touchcancel', end);
+    h.timer = setTimeout(() => {
+      h.live = true;
+      killDemo();
+      startDrag(src.dataset.type, pal ? 'palette' : 'board', h.x, h.y);
+      if (!S.reduce) drag.g.animate([{ scale: '1' }, { scale: '1.09' }, { scale: '1' }], { duration: 280 });
+      updateFlat();
+    }, 380);
+  }, { passive: true });
+  win.addEventListener('contextmenu', e => { if (hold) e.preventDefault(); });
+  // near the top or bottom of the screen, a held block scrolls the page along
+  S.onFrame((t, dt) => {
+    if (!hold?.moved || !drag) return;
+    const top = 120, bottom = innerHeight - 90, over = hold.y < top ? hold.y - top : hold.y > bottom ? hold.y - bottom : 0;
+    if (!over) return;
+    scrollBy({ top: over * dt * 9, behavior: 'instant' });
+    moveDrag(hold.x, hold.y);
+  }, stage);
 
   /* ---------- clicks and keys ---------- */
   win.addEventListener('click', e => {
@@ -596,9 +655,10 @@ function init(root) {
       if (demo.dead || find('boost')) return;
       demo.running = true; updateFlat();
       const boost = palList.querySelector('[data-type="boost"]');
-      setCursor(...spot(board, .62, .7)());
+      const narrow = stackedMq.matches; // aim so the "demo" tag lands beside labels, not on them
+      setCursor(...spot(board, .96, .85)());
       cursor.classList.add('is-on');
-      await glide(spot(boost, .45, .55), 800);
+      await glide(narrow ? spot(boost, .8, .86) : spot(boost, .84, .5), 800);
       if (stackedMq.matches || !S.fine) await press(() => add('boost'));
       else {
         cursor.classList.add('is-down'); await tween(220);
@@ -616,7 +676,7 @@ function init(root) {
       await glide(spot(orange), 800);
       await press(() => setColor(COLORS[1][0]));
       await tween(700);
-      await glide(spot(saveBtn, .55, .6), 850);
+      await glide(spot(saveBtn, .86, .66), 850);
       await tween(200);
       await press(() => save());
       await glide(spot(saveBtn, .2, 2.2), 700);

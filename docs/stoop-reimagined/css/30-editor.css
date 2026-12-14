@@ -27,7 +27,7 @@
   -webkit-mask-image: radial-gradient(60% 75% at 50% 65%, #000, transparent 72%); mask-image: radial-gradient(60% 75% at 50% 65%, #000, transparent 72%); }
 
 /* ---------- window ---------- */
-#editor .ed-window { position: relative; z-index: 2; min-width: 0; height: var(--ed-h); display: flex; flex-direction: column; border-radius: 18px;
+#editor .ed-window { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; z-index: 2; min-width: 0; height: var(--ed-h); display: flex; flex-direction: column; border-radius: 18px;
   background: #13131c; border: 1px solid rgba(255,255,255,.1); overflow: clip;
   box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 50px 90px -40px rgba(0,0,0,.9), 0 30px 120px -50px color-mix(in srgb, var(--ed-accent) 80%, transparent), 0 0 0 6px rgba(255,255,255,.018); }
 #editor svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -112,6 +112,7 @@
 
 #editor .ed-cell { position: relative; min-width: 0; border-radius: 10px; transform-origin: 0 0; cursor: grab; user-select: none; -webkit-user-select: none; }
 #editor .ed-cell > .sb { pointer-events: none; transition: box-shadow .2s; }
+#editor .sb-chips .sb-chip { display: inline-flex; align-items: center; }
 #editor .ed-cell[data-w="2"], #editor .ed-mcell[data-w="2"], #editor .ed-slot[data-w="2"] { grid-column: 1 / -1; }
 #editor .ed-cell[data-h="2"], #editor .ed-mcell[data-h="2"], #editor .ed-slot[data-h="2"] { grid-row: span 2; }
 #editor .ed-cell[data-h="2"] > .sb, #editor .ed-mcell[data-h="2"] > .sb { min-height: 240px; }
@@ -204,7 +205,8 @@
 #editor .ed-cursor.is-on { opacity: 1; }
 #editor .ed-cursor svg { width: 30px; height: 30px; margin: -3px 0 0 -6px; fill: #fff; stroke: #14141f; stroke-width: 1.4; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); transition: scale .15s; transform-origin: 6px 3px; }
 #editor .ed-cursor.is-down svg { scale: .8; }
-#editor .ed-cursor span { position: absolute; left: 20px; top: 24px; padding: 4px 8px; border-radius: 99px; background: var(--porch-deep); color: #fff; font: 700 10px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+#editor .ed-cursor.is-down span { opacity: 0; }
+#editor .ed-cursor span { position: absolute; left: 22px; top: -2px; transition: opacity .15s; padding: 4px 8px; border-radius: 99px; background: var(--porch-deep); color: #fff; font: 700 10px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 #editor .ed-cursor::before { content: ""; position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 99px; border: 2px solid var(--peach); opacity: 0; scale: .3; }
 #editor .ed-cursor.is-down::before { animation: editor-tap .45s var(--ease); }
 @keyframes editor-tap { 0% { opacity: 1; scale: .3; } 100% { opacity: 0; scale: 1.5; } }
@@ -213,7 +215,6 @@
 @media (min-width: 900px) and (max-height: 820px) {
   #editor { padding-top: calc(var(--top-h) + 10px); padding-bottom: 20px; }
   #editor .ed-head { margin-bottom: 16px; }
-  #editor .ed-head .h-chap { font-size: clamp(36px, 4.2vw, 60px); }
   #editor .ed-pal { gap: 3px; margin-bottom: 12px; }
   #editor .ed-pal-item { height: 31px; }
 }
@@ -223,6 +224,13 @@
   #editor .ed-label { margin-bottom: 7px; }
   #editor .ed-pal { gap: 3px; margin-bottom: 9px; }
   #editor .ed-pal-item { height: 29px; }
+  #editor .ed-tabs { padding-top: 6px; }
+  #editor .ed-viewport { padding-block: 6px 8px; }
+  #editor .ed-board { gap: 7px; padding: 7px; }
+  #editor .ed-board .sb-banner p { display: none; }
+  #editor .ed-cell > .sb { padding: 9px 12px; }
+  #editor .ed-cell > .sb-banner { padding: 11px 15px; }
+  #editor .ed-cell h4 { margin-bottom: 6px; }
 }
 @media (min-width: 900px) and (max-width: 1180px) {
   #editor .ed-stage { grid-template-columns: minmax(0, 1fr) 220px; column-gap: 60px; }
@@ -281,18 +289,17 @@
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-stats { gap: 16px; margin-top: 5px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-stats b { display: inline; margin-right: 4px; font-size: 13px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-stats span { font-size: 10px; }
-  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) h4 { margin-bottom: 5px; font-size: 9px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) h4 { margin-bottom: 5px; font-size: 9px; letter-spacing: .04em; line-height: 1.25; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-announce h4 { font-size: 8.5px; letter-spacing: 0; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-title { font-size: 12px; margin-bottom: 0 !important; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-opt { margin: 4px 0 0; }
-  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-opt .l { font-size: 10.5px; white-space: nowrap; }
-  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-opt .l span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-opt .l { gap: 4px; font-size: 10.5px; line-height: 1.2; align-items: flex-end; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-opt .bar { height: 4px; margin-top: 2px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-big { font-size: 18px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) :is(.sb-poll > p.sb-muted, .sb-boost p.sb-muted, .sb-roles p.sb-muted, .sb-join p.sb-muted, .sb-event p.sb-muted) { display: none; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-list { gap: 4px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-list li:nth-child(n+3), #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-row .sb-btn + .sb-btn { display: none; }
-  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-list li > span:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
+  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-list li > span:first-child { display: block; line-height: 1.25; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-list li > span.sb-muted { flex: none; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-row { margin-top: 7px; }
   #editor :is(.ed-cell, .ed-mcell, .ed-ghost) .sb-btn { min-height: 24px; padding: 0 9px; font-size: 11px; }
@@ -324,6 +331,18 @@
   #editor .ed-member { transform: none; }
   #editor .ed-member-screen { height: auto; }
   #editor .ed-gate { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  #editor .ed-cursor span { left: 6px; top: 26px; }
+}
+@media (max-width: 380px) {
+  #editor .ed-bar { gap: 6px; padding: 0 6px 0 10px; }
+  #editor .ed-tile { display: none; }
+  #editor .ed-title b { font-size: 13px; }
+  #editor .ed-palette { padding-inline: 6px; }
+  #editor .ed-pal { gap: 4px; }
+  #editor .ed-pal-item { padding: 0; font-size: 9px; letter-spacing: -.02em; }
+  #editor :is(.ed-cell, .ed-mcell, .ed-ghost) > .sb:not(.sb-banner) { padding: 8px; }
+  #editor .ed-live-label { gap: 7px; font-size: 13px; }
+  #editor .ed-chip { letter-spacing: .05em; padding-inline: 8px; }
 }
 @media (pointer: coarse) and (min-width: 900px) {
   #editor .ed-tools button { width: 40px; height: 40px; }

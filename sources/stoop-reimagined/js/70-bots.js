@@ -129,7 +129,7 @@ function init() {
     const prevEnd = () => { let j = i; while (j > 0 && /\s/.test(src[j - 1])) j--; return Math.max(0, j - 1); };
     const str = () => {
       const re = /"(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|[^"\\\u0000-\u001f])*"/y; re.lastIndex = i;
-      if (!re.test(src)) fail('a text is not closed with "');
+      if (!re.test(src)) fail('a string is missing its closing quote');
       i = re.lastIndex;
     };
     const value = depth => {
@@ -302,7 +302,7 @@ function init() {
     probe.textContent = '0'.repeat(20); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
     area.append(probe);
     const cw = probe.offsetWidth / 20; probe.remove();
-    return S.clamp(Math.floor((area.clientWidth - 30) / (cw || 8)), 36, 66);
+    return S.clamp(Math.floor((area.clientWidth - 44) / (cw || 8)), 36, 66);
   };
 
   function syncEditor() {
@@ -310,8 +310,35 @@ function init() {
     code.innerHTML = highlight(src);
     const n = src.split('\n').length;
     if (n !== lineCount) { lineCount = n; gutter.innerHTML = Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join(''); }
+    codeBox.style.setProperty('--full', `${n * LH + 28}px`);
+    updateMore();
     syncScroll();
   }
+
+  /* touch and narrow screens: the textarea is as tall as its content, so a swipe always
+     scrolls the page; the box around it is clipped until "Show all" */
+  const compact = matchMedia('(max-width: 860px), (pointer: coarse)');
+  const editor = $('.b-editor'), codeBox = $('.b-code'), more = $('.b-more');
+  function updateMore() {
+    const open = editor.classList.contains('open');
+    const clipped = compact.matches && $('.b-scale').getBoundingClientRect().height > codeBox.getBoundingClientRect().height + 2;
+    editor.classList.toggle('clipped', clipped);
+    more.hidden = !compact.matches || !(open || clipped);
+  }
+  function setExpanded(open) {
+    editor.classList.toggle('open', open);
+    more.setAttribute('aria-expanded', open);
+    more.textContent = open ? 'Show less' : 'Show all';
+    updateMore();
+  }
+  more.addEventListener('click', () => {
+    const open = !editor.classList.contains('open');
+    setExpanded(open);
+    if (!open) editor.scrollIntoView({ block: 'nearest' });
+  });
+  // typing needs the caret in view
+  ta.addEventListener('focus', () => { if (compact.matches) setExpanded(true); });
+  compact.addEventListener('change', updateMore);
   function syncScroll() {
     pre.style.transform = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`;
     gutter.style.transform = errline.style.translate = '';
@@ -334,9 +361,11 @@ function init() {
     lastSweep = performance.now();
     const beam = $('.b-beam span'), shine = $('.b-shine'), vertical = getComputedStyle($('.b-lab')).gridTemplateColumns.split(' ').length === 1;
     const axis = vertical ? 'Y' : 'X';
-    beam.animate([{ transform: `translate${axis}(-100%)`, opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 }, { transform: `translate${axis}(100%)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)' });
+    // stacked layout: the preview sits above the code, so the light travels upwards
+    const from = vertical ? 100 : -100;
+    beam.animate([{ transform: `translate${axis}(${from}%)`, opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 }, { transform: `translate${axis}(${-from}%)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)' });
     shine.animate(vertical
-      ? [{ transform: 'translateY(-100%)', opacity: 1 }, { transform: 'translateY(100%)', opacity: 1 }]
+      ? [{ transform: 'translateY(100%)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 1 }]
       : [{ transform: 'translateX(-100%)', opacity: 1 }, { transform: 'translateX(100%)', opacity: 1 }], { duration: 750, delay: 300, easing: 'ease-out' });
     $('.b-slot').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.22)', offset: .4 }, { filter: 'brightness(1)' }], { duration: 700, delay: 330 });
   }
@@ -413,7 +442,7 @@ function init() {
   // the column width is only final once fonts are in; reformat while untouched
   S.fontsReady.then(() => { if (!edited) load(presetKey, false); flow.measure(); });
   let lastW = ta.clientWidth;
-  new ResizeObserver(() => { const w = ta.clientWidth; if (Math.abs(w - lastW) > 30 && !edited) { lastW = w; load(presetKey, false); } }).observe($('.b-code'));
+  new ResizeObserver(() => { const w = ta.clientWidth; if (Math.abs(w - lastW) > 30 && !edited) { lastW = w; load(presetKey, false); } updateMore(); }).observe(codeBox);
 
   /* subtle tilt of the preview board */
   if (S.fine && !S.reduce) {

@@ -4,7 +4,6 @@
 
 #views .vw-head { text-align: center; position: relative; z-index: 3; }
 #views .vw-head .eyebrow { margin-bottom: 12px; }
-#views .vw-head .h-chap { font-size: clamp(36px, 4.4vw, 68px); }
 #views .vw-head .lede { max-width: none; margin: 8px 0 0; }
 
 #views .vw-scene { position: relative; display: flex; flex-direction: column; margin-top: 4px; }
@@ -16,7 +15,7 @@
 #views .vw-pane { position: relative; width: var(--pw); min-height: var(--ph); border-radius: 22px; --pc: #7c86ff; }
 #views .vw-pane[data-view="staff"] { --pc: #3ba7c9; }
 #views .vw-pane[data-view="mod"] { --pc: #2ecc71; }
-#views.vw-live .vw-stage { height: calc(var(--ph) + 76px); }
+#views.vw-live .vw-stage { height: calc(var(--ph) + 72px); }
 #views.vw-live .vw-rig { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; padding: 0; transform-style: preserve-3d; }
 #views.vw-live .vw-pane { position: absolute; width: var(--pw); height: var(--ph); min-height: 0; left: calc(var(--pw) / -2); top: calc(var(--ph) / -2); transform-style: preserve-3d; }
 
@@ -159,12 +158,11 @@
 
 /* ---------- short laptop screens: fewer blocks, so it all stays on one screen ---------- */
 @media (min-width: 760px) and (max-height: 820px) {
-  #views { padding-top: 76px; padding-bottom: 10px; }
+  #views { padding-top: 72px; padding-bottom: 8px; }
   #views .vw-head .eyebrow { margin-bottom: 8px; }
-  #views .vw-head .h-chap { font-size: clamp(34px, 6.4vh, 52px); }
   #views .vw-head .lede { font-size: 15px; margin-top: 4px; }
-  #views .vw-stage { --ph: 312px; }
-  #views.vw-live .vw-stage { height: calc(var(--ph) + 64px); }
+  #views .vw-stage { --ph: 306px; }
+  #views.vw-live .vw-stage { height: calc(var(--ph) + 52px); }
   #views .vw-blocks .sb-banner, #views .vw-blocks .vw-desk { display: none; }
   #views .vw-step { --tk: 64px; padding-bottom: 12px; }
   #views .vw-token { width: 51px; height: 64px; }
@@ -175,7 +173,6 @@
 /* ---------- phone: people on top, boards stacked below ---------- */
 @media (max-width: 759px) {
   #views { padding-top: 88px; padding-bottom: 40px; }
-  #views .vw-head .h-chap { font-size: 38px; }
   #views .vw-head .lede { font-size: 15px; max-width: 34ch; margin-inline: auto; }
   #views .vw-scene { margin-top: 18px; }
   #views .vw-step { --tk: 58px; order: -1; padding: 0 0 14px; }

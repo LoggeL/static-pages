@@ -25,8 +25,9 @@ function start() {
   const RANGES = [[.09, .31], [.31, .53], [.53, .74]];
   const FINALE = .74;
   const stageOf = p => p < RANGES[0][0] ? 0 : p < RANGES[1][0] ? 1 : p < RANGES[2][0] ? 2 : p < FINALE ? 3 : 4;
-  const openAt = p => S.smooth(p, .735, .87);     // door
-  const appearAt = p => S.smooth(p, .8, .93);     // board
+  const helloAt = p => S.smooth(p, .73, .752);   // "Come on in."
+  const openAt = p => S.smooth(p, .735, .835);    // door
+  const appearAt = p => S.smooth(p, .79, .9);     // board
 
   root.classList.add('is-live');
   root.dataset.stage = '0';
@@ -81,8 +82,11 @@ function start() {
     });
     L.cardTop = L.narrow ? Math.min(...L.cards.map(c => c.y)) : L.h;
     // finale: shrink the board if the column does not fit the screen
-    const bh = board.offsetHeight;
     const chrome = welcome.offsetHeight + cta.offsetHeight + 2 * 16 + 24;
+    const sheet = board.firstElementChild;
+    sheet.classList.remove('t1', 't2', 't3');
+    if (L.narrow) for (const level of ['t1', 't2', 't3']) { if (board.offsetHeight <= L.h - 64 - chrome) break; sheet.classList.add(level); }
+    const bh = board.offsetHeight;
     L.fit = Math.min(1, (L.h - 64 - chrome) / Math.max(1, bh));
     L.boardH = bh;
     boardWrap.style.height = L.fit < 1 ? `${bh * L.fit}px` : '';
@@ -90,7 +94,7 @@ function start() {
     L.boardTop = r.y; L.boardCx = r.x + r.w / 2;
   };
   new ResizeObserver(() => measure()).observe(pin);
-  new ResizeObserver(() => measure()).observe(board);
+  new ResizeObserver(() => requestAnimationFrame(measure)).observe(board);   // measure() may resize the board
   S.fontsReady.then(measure);
 
   build();
@@ -434,7 +438,11 @@ function start() {
     for (const [x, z, w, h] of [[-9.4, -7, 4.4, 4.2], [8.2, -6, 4, 4.8], [13.2, -9, 4.6, 3.8], [-15, -10, 5, 5], [-5.6, -12, 3.6, 4.4], [5.8, -13, 3.4, 5.2]]) {
       put(box(w, h, .4), nb, x, h / 2, z, { cast: false });
       put(roofGeo(w + .4, 1.5), nbRoof, x, h, z - .2, { cast: false });
-      for (let cx = 0; cx < 3; cx++) for (let cy = 0; cy < 3; cy++) if (rnd() < .34) put(new THREE.PlaneGeometry(.3, .44), rnd() < .72 ? nbWarm : nbCool, x - w * .28 + cx * w * .28, 1 + cy * 1.05, z + .22, { cast: false });
+      // the two houses on the right stay dark: their windows would sit behind the chapter rail
+      for (let cx = 0; cx < 3; cx++) for (let cy = 0; cy < 3; cy++) if (rnd() < .34) {
+        const glow = rnd() < .72 ? nbWarm : nbCool;
+        if (x !== 8.2 && x !== 13.2) put(new THREE.PlaneGeometry(.3, .44), glow, x - w * .28 + cx * w * .28, 1 + cy * 1.05, z + .22, { cast: false });
+      }
     }
 
     /* ----- porch lamp ----- */
@@ -640,6 +648,7 @@ function start() {
         leds[i].m.color.setRGB(S.lerp(.09, 1, power), S.lerp(.07, .55, power), S.lerp(.11, .28, power), THREE.SRGBColorSpace);
         leds[i].gm.opacity = on * .2 + now * .5;
         nums[i].color.setRGB(S.lerp(.45, 1, on), S.lerp(.42, .82, on), S.lerp(.55, .66, on), THREE.SRGBColorSpace);
+        nums[i].opacity = 1 - S.smooth(sp, .75, .8);   // gone before the finale button arrives
       }
       if (active >= 0) {
         if (emitter.userData.i !== active) { emitter.userData.i = active; emitter.userData.born = t; }
@@ -670,7 +679,7 @@ function start() {
       for (const [m, s] of spills) m.opacity = open * s;
       for (const [m, s] of rays) m.opacity = open * s * (1 + Math.sin(t * 1.4) * .08);
       transomMat.color.setScalar(.42 + lit[0] * .1 + lit[1] * .1 + lit[2] * .12 + open * .26);
-      const tileA = S.smooth(sp, .76, .82) * (1 - S.smooth(sp, .82, .87));
+      const tileA = S.smooth(sp, .755, .785) * (1 - S.smooth(sp, .8, .835));
       tileMats.forEach(m => m.opacity = tileA);
       inner.visible = tileA > .001;
       if (warm < 4 || Math.abs(angle - lastAngle) > .004) { renderer.shadowMap.needsUpdate = true; lastAngle = angle; warm++; }
@@ -680,8 +689,10 @@ function start() {
       flood.style.opacity = (flood01 * .85).toFixed(3);
       if (flood01 > 0) { flood.style.setProperty('--dx', `${dx.toFixed(0)}px`); flood.style.setProperty('--dy', `${dy.toFixed(0)}px`); }
 
-      finale.style.opacity = S.smooth(appear, 0, .25).toFixed(3);
-      dusk.style.opacity = appear.toFixed(3);
+      const hello = helloAt(sp), inV = S.smooth(appear, .5, 1).toFixed(3);
+      welcome.style.setProperty('--in', hello.toFixed(3)); cta.style.setProperty('--in', inV); boardWrap.style.setProperty('--in', inV);
+      board.style.opacity = S.smooth(appear, 0, .25).toFixed(3);
+      dusk.style.opacity = Math.max(appear, hello * .85).toFixed(3);
       if (sp > .7) {
         const doorH = toScreen(doorB)[1] - toScreen(doorT)[1];
         const fit = L.fit;
@@ -690,8 +701,6 @@ function start() {
         const finalCy = L.boardTop + L.boardH * fit / 2;
         const cy = S.lerp(dy, finalCy, appear), cx = S.lerp(dx, L.boardCx, appear);
         board.style.transform = `translate(${(cx - L.boardCx).toFixed(1)}px, ${(cy - L.boardH * s / 2 - L.boardTop).toFixed(1)}px) scale(${s.toFixed(4)})`;
-        const inV = S.smooth(appear, .5, 1).toFixed(3);
-        welcome.style.setProperty('--in', inV); cta.style.setProperty('--in', inV); boardWrap.style.setProperty('--in', inV);
       }
 
       /* holo beam from the step to its vignette */

@@ -13,8 +13,10 @@
     <div class="fq-intro">
       <p class="eyebrow">Questions</p>
       <h2 class="h-chap" data-words>Ask the <span class="grad">front step.</span></h2>
-      <p class="lede">Tap a question. Stoop types back.</p>
-      <svg class="fq-house" viewBox="0 0 320 366" aria-hidden="true">
+      <p class="lede rv">Tap a question.</p>
+      <div class="fq-homebox" aria-hidden="true">
+      <canvas class="stage fq-house3d"></canvas>
+      <svg class="fq-house webgl-fallback" viewBox="0 0 320 366">
         <path class="fq-chim" d="M232 30h26v52h-26z"/>
         <path class="fq-roof" d="M14 98 160 12l146 86z"/>
         <path class="fq-body" d="M34 98h252v240H34z"/>
@@ -34,12 +36,13 @@
         <rect class="fq-housebulb" x="163" y="268" width="10" height="14" rx="4"/>
         <path class="fq-step" d="M62 338h88v9H62zM50 347h112v9H50zM38 356h136v9H38z"/>
       </svg>
+      </div>
     </div>
 
     <div class="fq-chat">
       <div class="fq-bar">
         <span class="fq-hash" aria-hidden="true">#</span><b>front-step</b>
-        <span class="fq-topic">FAQ</span>
+        <span class="fq-topic">Questions</span>
         <span class="fq-count" aria-hidden="true"></span>
       </div>
       <div class="fq-log"><div class="fq-flow"></div></div>
@@ -64,8 +67,8 @@
             <div class="fq-vis fq-v-outside">
               <span class="fq-vhead">Show on the web</span>
               <button type="button" class="fq-view" aria-pressed="true" disabled><b>Home</b><span data-on="Anyone with the link" data-off="Behind sign-in">Anyone with the link</span><i class="fq-sw"></i></button>
-              <button type="button" class="fq-view" aria-pressed="false" disabled><b>Staff</b><span data-on="Anyone with the link" data-off="Behind sign-in">Behind sign-in</span><i class="fq-sw"></i></button>
-              <button type="button" class="fq-view" aria-pressed="false" disabled><b>Moderator</b><span data-on="Anyone with the link" data-off="Behind sign-in">Behind sign-in</span><i class="fq-sw"></i></button>
+              <div class="fq-view is-fixed"><b>Staff</b><span>Behind sign-in</span><svg aria-hidden="true"><use href="#faq-i-staff"/></svg></div>
+              <div class="fq-view is-fixed"><b>Moderator</b><span>Behind sign-in</span><svg aria-hidden="true"><use href="#faq-i-staff"/></svg></div>
             </div>
           </dd>
         </div>
@@ -125,7 +128,7 @@
         <div class="fq-qa" data-k="theme" data-chip="My theme?">
           <dt>Does it match each member's Discord theme?</dt>
           <dd>
-            <p>Yes: Light, Ash, Dark and Onyx, plus font size, reduced motion and link underline.</p>
+            <p>Yes: Light, Ash, Dark and Onyx. It also follows font size, reduced motion and link underline settings.</p>
             <div class="fq-vis fq-v-theme">
               <div class="fq-swatches">
                 <button type="button" data-set="light" aria-pressed="false" disabled><i></i>Light</button>

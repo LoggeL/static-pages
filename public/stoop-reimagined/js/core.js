@@ -208,7 +208,7 @@ S.ui = {
         opts.forEach(o => { if (o.getAttribute('aria-pressed') === 'true') { o.dataset.votes--; o.setAttribute('aria-pressed', 'false'); } });
         if (!was) { opt.dataset.votes++; opt.setAttribute('aria-pressed', 'true'); }
         const total = opts.reduce((a, o) => a + +o.dataset.votes, 0);
-        opts.forEach(o => { const v = Math.round(o.dataset.votes / total * 100); o.querySelector('[data-pct]').textContent = v + '%'; o.querySelector('.bar i').style.setProperty('--v', v + '%'); });
+        opts.forEach(o => { const v = total ? Math.round(o.dataset.votes / total * 100) : 0; o.querySelector('[data-pct]').textContent = v + '%'; o.querySelector('.bar i').style.setProperty('--v', v + '%'); });
         poll.parentElement.querySelector('[data-total]').textContent = total;
       }
       if (chip) chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') !== 'true');

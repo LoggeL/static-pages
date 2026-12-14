@@ -15,10 +15,10 @@ function run() {
 
   /* ang: resting angle on the orbit in degrees (135 = front left) */
   const ITEMS = [
-    { key: 'github', name: 'GitHub', letter: 'G', color: '#565a7c', orbit: 0, ang: 135, what: 'Stars, issues, latest releases', tag: 'Works in any server', blocks: [['release', 'driftwood'], ['contributors', 'driftwood']] },
+    { key: 'github', name: 'GitHub', letter: 'G', color: '#565a7c', orbit: 0, ang: 135, what: 'Stars, issues, latest releases', tag: 'Works in any server', blocks: [['release', 'driftwood'], ['contributors', 'driftwood', 'demo']] },
     { key: 'steam', name: 'Steam', letter: 'S', color: '#2b8fb3', orbit: 0, ang: 225, what: 'Price, players, announcements', tag: 'Works in any server', blocks: [['steam']] },
-    { key: 'twitch', name: 'Twitch', letter: 'T', color: '#8a6fe8', orbit: 0, ang: 315, what: 'Live or not, what, how many', tag: 'Live now + sub goal', blocks: [['live', 'mira'], ['subgoal', 'mira']] },
-    { key: 'weather', name: 'Weather', letter: 'W', color: '#d9981a', orbit: 0, ang: 45, what: 'Today and the next days', tag: 'Data from Open-Meteo', blocks: [['weather']] },
+    { key: 'twitch', name: 'Twitch', letter: 'T', color: '#8a6fe8', orbit: 0, ang: 315, what: 'Live status, stream, viewers', tag: 'Works in any server', blocks: [['live', 'mira'], ['subgoal', 'mira', 'demo']] },
+    { key: 'weather', name: 'Weather', letter: 'W', color: '#d9981a', orbit: 0, ang: 45, what: 'Now and next days, Open-Meteo', tag: 'Works in any server', blocks: [['weather']] },
     { key: 'levels', name: 'Levels', letter: 'L', color: '#5865f2', orbit: 1, ang: 90, what: 'Leaderboard', tag: 'Example bot block', blocks: [['leaderboard', 'pixel']] },
     { key: 'mc', name: 'MC status', letter: 'M', color: '#22a85c', orbit: 1, ang: 180, what: 'Minecraft server', tag: 'Example bot block', blocks: [['minecraft', 'pixel']] },
     { key: 'youtube', name: 'YouTube', letter: 'Y', color: '#e5534b', orbit: 1, ang: 270, what: 'Latest video', tag: 'Editor demo example', blocks: [['video', 'mira']] },
@@ -37,12 +37,13 @@ function run() {
     weather: () => `<article class="sb" data-type="weather" style="--s-accent:#d9981a"><h4>Weather · your city</h4><div class="in-wx">${wx(sun + cloud + rain)}<b>7°</b><p class="sb-muted">Light rain</p></div><div class="in-days"><div>Tue${wx(sun.replace('cx="23" cy="22" r="11"', 'cx="30" cy="30" r="15"'))}<b>9°</b></div><div>Wed${wx(cloud + rain)}<b>6°</b></div><div>Thu${wx(sun + cloud)}<b>8°</b></div></div></article>`,
   };
   function makeBlocks(item) {
-    return item.blocks.map(([type, server]) => {
+    return item.blocks.map(([type, server, demo]) => {
       const t = document.createElement('template');
       t.innerHTML = OWN[type] ? OWN[type]() : S.ui.block(type, server);
       const el = t.content.firstElementChild;
       el.dataset.from = item.key;
       el.style.setProperty('--c', item.color);
+      if (demo) el.insertAdjacentHTML('beforeend', '<p class="in-demo">Editor demo example</p>');
       el.insertAdjacentHTML('beforeend', `<span class="in-src" style="--c:${item.color}" title="${item.name}" aria-hidden="true">${item.letter}</span>`);
       return el;
     });
@@ -58,7 +59,7 @@ function run() {
     [...board.children].forEach(el => { el.style.visibility = ''; });
   };
 
-  function dock(item, animate) {
+  function dock(item, animate, reveal) {
     clearGhosts();
     const before = new Map([...board.children].map(el => [el, el.getBoundingClientRect().top]));
     [...board.children].forEach(el => { if (el.dataset.from === item.key) el.remove(); });
@@ -67,6 +68,7 @@ function run() {
     board.prepend(...fresh);
     while (board.children.length > 4) board.lastElementChild.remove();
     view.scrollTop = 0;
+    if (reveal) bringIntoView(fresh, animate);
     if (!animate) return;
     for (const el of olds) {
       if (!el.isConnected) continue;
@@ -93,11 +95,20 @@ function run() {
     });
   }
 
+  /* on small screens the board sits under the dock: scroll just far enough to show what landed */
+  function bringIntoView(fresh, smooth) {
+    const vh = window.innerHeight, dockTop = $('.in-dock').getBoundingClientRect().top;
+    if (dockTop > vh) return; // the visitor has moved elsewhere
+    const bottom = fresh[0].getBoundingClientRect().bottom;
+    const by = Math.min(bottom + 16 - vh, dockTop - 72); // never push the dock under the header
+    if (by > 1) window.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
   /* ---------- selection ---------- */
   const st = { sel: null, aligned: false, burst: 10, hit: true, punch: 0, wave: 10, hover: null, drag: false };
   let pending = 0;
 
-  function select(key, { animate = !S.reduce } = {}) {
+  function select(key, { animate = !S.reduce, reveal = false } = {}) {
     const item = BY[key];
     st.sel = key; st.aligned = true; st.burst = 0; st.hit = false;
     keys.forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
@@ -110,8 +121,8 @@ function run() {
     info.querySelector('.in-tag').textContent = item.tag;
     clearTimeout(pending);
     clearGhosts();
-    if (animate) pending = setTimeout(() => dock(item, true), 620);
-    else dock(item, false);
+    if (animate) pending = setTimeout(() => dock(item, true, reveal), 620);
+    else dock(item, false, reveal);
   }
 
   /* a slow tour until the visitor takes over */
@@ -121,7 +132,7 @@ function run() {
   main.addEventListener('focusin', takeOver);
   panel.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') resting = true; });
   panel.addEventListener('pointerleave', () => { resting = false; });
-  keys.forEach(b => b.addEventListener('click', () => { takeOver(); select(b.dataset.key); }));
+  keys.forEach(b => b.addEventListener('click', () => { takeOver(); select(b.dataset.key, { reveal: true }); }));
   if (S.reduce) select('github', { animate: false });
   else {
     S.whenVisible(orbitEl, () => { started = true; }, .35);
@@ -206,7 +217,7 @@ function run() {
     scene.add(new THREE.AmbientLight(0xffffff, .2));
     const warm = new THREE.DirectionalLight(0xffe6da, 1.35); warm.position.set(-4, 5, 6); scene.add(warm);
     const rim = new THREE.DirectionalLight(0x6f7bff, 2.4); rim.position.set(6, 1.5, -3); scene.add(rim);
-    const porch = new THREE.PointLight(0xff6a30, 5, 7, 1.6); porch.position.set(0, -1.9, 1.3); scene.add(porch);
+    const porch = new THREE.PointLight(0xff6a30, 5, 7, 1.6); porch.position.set(0, -1.4, 1); scene.add(porch);
 
     const glow = glowTex();
     const sprite = (color, opacity, size) => {
@@ -216,10 +227,10 @@ function run() {
 
     /* core: the Stoop mark, extruded, sitting on three steps */
     const core = new THREE.Group(); scene.add(core);
-    const halo = sprite(0xff5b2e, .55, 6.4); halo.position.z = -.6; scene.add(halo);
+    const halo = sprite(0xff5b2e, .55, 5.2); halo.position.z = -.6; scene.add(halo);
     const mat = (color, extra) => new THREE.MeshPhysicalMaterial({ color, roughness: .28, metalness: 0, clearcoat: 1, clearcoatRoughness: .12, ...extra });
     const mark = new THREE.Group(); core.add(mark);
-    const MARK = 2.25;
+    const MARK = 1.6;
     new SVGLoader().load('assets/stoop-mark.svg', data => {
       // the mark keeps its brand colours: mostly self-lit, with only a thin glossy coat
       const flat = (color, lit) => mat('#000000', { emissive: color, emissiveIntensity: lit, color: new THREE.Color(color).multiplyScalar(.22), roughness: .5, clearcoat: .5, envMapIntensity: .3, specularIntensity: .25 });
@@ -238,15 +249,15 @@ function run() {
     }, undefined, () => mark.add(new THREE.Mesh(new RoundedBoxGeometry(MARK, MARK, .6, 5, .3), mat('#ff5b2e'))));
 
     const steps3d = new THREE.Group(); scene.add(steps3d);
-    [[2.3, .9], [2.85, 1.25], [3.4, 1.6]].forEach(([w, d], i) => {
-      const m = new THREE.Mesh(new RoundedBoxGeometry(w, .14, d, 3, .06), mat(['#3a3550', '#2c2940', '#211f32'][i], { roughness: .4 }));
-      m.position.set(0, -1.42 - i * .17, -.1 + i * .1);
+    [[1.66, .65], [2.04, .9], [2.42, 1.15]].forEach(([w, d], i) => {
+      const m = new THREE.Mesh(new RoundedBoxGeometry(w, .1, d, 3, .045), mat(['#3a3550', '#2c2940', '#211f32'][i], { roughness: .4 }));
+      m.position.set(0, -1.02 - i * .12, -.08 + i * .07);
       steps3d.add(m);
     });
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glow, color: 0xff5b2e, opacity: .2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    pool.rotation.x = -Math.PI / 2; pool.position.y = -1.95; scene.add(pool);
+    pool.rotation.x = -Math.PI / 2; pool.position.y = -1.42; scene.add(pool);
 
-    const wave = new THREE.Mesh(new THREE.TorusGeometry(1.35, .025, 8, 90), new THREE.MeshBasicMaterial({ color: 0xffbba6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const wave = new THREE.Mesh(new THREE.TorusGeometry(.98, .022, 8, 90), new THREE.MeshBasicMaterial({ color: 0xffbba6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(wave);
 
     /* orbits and the dust that rides them */
@@ -271,8 +282,8 @@ function run() {
     scene.add(stars);
 
     /* satellites */
-    const mainGeo = new RoundedBoxGeometry(1.04, 1.04, .46, 5, .22), botGeo = new RoundedBoxGeometry(.64, .64, .64, 4, .17);
-    const mainFace = new THREE.PlaneGeometry(.88, .88), botFace = new THREE.PlaneGeometry(.54, .54);
+    const mainGeo = new RoundedBoxGeometry(.98, .98, .44, 5, .21), botGeo = new RoundedBoxGeometry(.64, .64, .64, 4, .17);
+    const mainFace = new THREE.PlaneGeometry(.83, .83), botFace = new THREE.PlaneGeometry(.54, .54);
     const sats = ITEMS.map((item, i) => {
       const bot = item.orbit === 1;
       const group = new THREE.Group(); scene.add(group);
@@ -281,7 +292,7 @@ function run() {
       box.add(new THREE.Mesh(bot ? botGeo : mainGeo, m));
       const faceMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
       const face = new THREE.Mesh(bot ? botFace : mainFace, faceMat);
-      face.position.z = (bot ? .32 : .23) + .006; box.add(face);
+      face.position.z = (bot ? .32 : .22) + .006; box.add(face);
       if (!bot) { const back = face.clone(); back.position.z *= -1; back.rotation.y = Math.PI; box.add(back); }
       const label = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
       label.renderOrder = 3; scene.add(label);
@@ -297,13 +308,14 @@ function run() {
         label.material.map = canvasTex(512, 96, g => {
           g.font = '650 50px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
           const w = g.measureText(item.name).width + 52;
+          label.userData.pill = w / 96; // visible width per unit of label height
           g.beginPath(); g.roundRect(256 - w / 2, 8, w, 80, 40); g.fillStyle = 'rgba(14,14,24,.82)'; g.fill();
           g.lineWidth = 2; g.strokeStyle = 'rgba(246,241,234,.2)'; g.stroke();
           g.fillStyle = '#f6f1ea'; g.fillText(item.name, 256, 51);
         });
         label.material.needsUpdate = true;
       });
-      return { item, i, group, box, mat: m, label, aura, base: THREE.MathUtils.degToRad(item.ang), size: bot ? .64 : 1.04, k: 1 };
+      return { item, i, group, box, mat: m, label, aura, base: THREE.MathUtils.degToRad(item.ang), size: bot ? .64 : .98, k: 1 };
     });
 
     /* energy: a burst and a steady trickle from the chosen satellite into the core */
@@ -333,9 +345,9 @@ function run() {
 
   function resize(api) {
     const aspect = api.width / api.height;
-    compact = aspect < 1.45;
+    compact = api.width < 560;
     radii = compact ? [2.4, 3.15] : [3.1, 4.5];
-    const halfW = radii[1] + (compact ? .55 : .9), halfH = compact ? 3 : 3.05;
+    const halfW = radii[1] + (compact ? .55 : .9), halfH = compact ? 2.65 : 3.05;
     baseD = Math.max(halfW / (TAN * aspect), halfH / TAN);
     nearD = Math.max(baseD * (compact ? .95 : .86), halfW * .99 / (TAN * aspect)); // zoom in only as far as the width allows
     camD = baseD * 1.12;
@@ -370,7 +382,7 @@ function run() {
       const x = Math.cos(a) * R, z = Math.sin(a) * R;
       s.group.position.set(x * Math.cos(TILT[o]), x * Math.sin(TILT[o]) + Math.sin(T * 1.1 + s.i * 1.7) * .09, z);
       const on = s === chosen, hov = st.hover === s;
-      s.k = still ? (on ? 1.18 : 1) : S.damp(s.k, (on ? 1.18 : chosen && st.aligned ? .92 : 1) * (hov ? 1.12 : 1) * (compact ? 1.08 : 1), 6, dt);
+      s.k = still ? (on ? 1.12 : 1) : S.damp(s.k, (on ? 1.12 : chosen && st.aligned ? .92 : 1) * (hov ? 1.12 : 1) * (compact ? 1.08 : 1), 6, dt);
       s.group.scale.setScalar(s.k);
       s.box.quaternion.copy(api.camera.quaternion);
       s.box.rotateY(Math.sin(T * .7 + s.i * 2.1) * (on ? .2 : .4) + .24);
@@ -382,7 +394,7 @@ function run() {
       s.label.scale.set(lh * 512 / 96, lh, 1);
       s.label.position.copy(s.group.position);
       s.label.position.y -= s.size * s.k * .64 + lh * .6;
-      s.label.material.depthTest = !on; // the chosen name is never hidden
+      if (!on) clearOfCore(api, s.label.position, (compact ? 22 : 26) * (s.label.userData.pill || 2) / 2, compact ? 11 : 13);
       s.label.visible = !!s.label.material.map && (!compact || on);
       s.label.material.opacity = on ? 1 : .42 + .5 * S.smooth(z, -R, R * .6);
     }
@@ -391,14 +403,14 @@ function run() {
     // lean towards the chosen one (little sideways, so the far side stays in frame)
     if (focused) { const p = focused.group.position; target.set(p.x * (compact ? .08 : .16), p.y * .34, p.z * .34); }
     else target.set(0, 0, 0);
-    target.y -= compact ? .08 : .55;
+    target.y -= compact ? .08 : .66;
     if (still) look.copy(target); else look.lerp(target, 1 - Math.exp(-3 * dt));
     const wantD = focused ? nearD : baseD;
     camD = still ? wantD : S.damp(camD, wantD, 2.6, dt);
     const par = S.fine && !still;
     const swing = focused && !still ? Math.sin(Math.min(1, st.burst / 1.5) * Math.PI) * -.17 : 0;
     az = S.damp(az, (focused ? -.1 : 0) + (par ? S.pointer.nx * .2 : 0), 3, dt);
-    const el = (compact ? .56 : .43) + (par ? S.pointer.ny * .1 : 0), h = az + swing;
+    const el = (compact ? .56 : .48) + (par ? S.pointer.ny * .1 : 0), h = az + swing;
     api.camera.position.set(look.x + Math.sin(h) * Math.cos(el) * camD, look.y + Math.sin(el) * camD, look.z + Math.cos(h) * Math.cos(el) * camD);
     api.camera.lookAt(look);
 
@@ -434,6 +446,20 @@ function run() {
     const live = chosen && !still;
     fill(burst, p => live ? (st.burst - .08 - p.d * .55) / .62 : -1);
     fill(trickle, p => live && st.burst > .9 ? (t * .42 + p.d) % 1 : -1);
+  }
+
+  /* a name that would sit behind the mark slides out beside it (sizes in screen px) */
+  const at = new THREE.Vector3(), mid = new THREE.Vector3();
+  function clearOfCore(api, pos, halfW, halfH) {
+    const cam = api.camera, depth = cam.position.distanceTo(pos), coreDepth = cam.position.length();
+    if (depth <= coreDepth) return;
+    const half = .84 / (coreDepth * TAN) * api.height / 2;
+    at.copy(pos).project(cam); mid.set(0, 0, 0).project(cam);
+    const dx = (at.x - mid.x) * api.width / 2, dy = Math.abs(at.y - mid.y) * api.height / 2;
+    const need = half + halfW;
+    if (Math.abs(dx) >= need || dy >= half + halfH) return;
+    const push = (Math.sign(dx) || -1) * need - dx;
+    pos.addScaledVector(mid.set(1, 0, 0).applyQuaternion(cam.quaternion), push * 2 * depth * TAN / api.height);
   }
 
   /* ---------- pointer: drag to spin, tap a satellite ---------- */
@@ -483,7 +509,7 @@ function run() {
         vel[0] = v; vel[1] = v * .7;
       } else if (e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 9) {
         const s = pick(e.clientX, e.clientY);
-        if (s) select(s.item.key);
+        if (s) select(s.item.key, { reveal: true });
         else st.punch = S.reduce ? 0 : .6;
       }
       down = null; st.drag = false; canvas.classList.remove('is-drag');

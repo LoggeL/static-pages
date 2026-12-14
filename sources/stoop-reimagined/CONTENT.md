@@ -52,8 +52,8 @@ Still being built / shown in the editor: Forum posts, Gallery, Links, Progress (
 - Stoop: the built-in blocks. Works in any server.
 - GitHub: stars, issues and latest releases of a public repository. Works in any server.
 - Steam: a game's price, how many people play it, latest announcements. Works in any server.
-- Twitch: whether a channel is live, what it streams, how many watch.
-- Weather: current weather and next days for a city, from Open-Meteo.
+- Twitch: whether a channel is live, what it streams, how many watch. Works in any server.
+- Weather: current weather and next days for a city, from Open-Meteo. Works in any server.
 - Example blocks in the editor demo: Leaderboard (levels bot), Minecraft server (MC status), Live now + Sub goal (Twitch), Latest video (YouTube), Pull request chart / Contributors / Issues / Latest release (GitHub), Status (Uptime). Minecraft and leaderboard are examples of blocks a bot could add.
 - List your bot: open a pull request on Stoop's GitHub repository adding one JSON file (name + public key, icon optional). After merge your bot registers blocks and keeps them updated through the API.
 

@@ -10,6 +10,12 @@
     <symbol id="bk-i-status" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M7.500 10.500v4M5.500 12.500h4M15.500 13.500h.010M17.500 11.500h.010"/></symbol>
     <symbol id="bk-i-voice" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
     <symbol id="bk-i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="bk-g-forum" viewBox="0 0 24 24"><path pathLength="1" d="M4 5h12v9H9l-5 4zM19 9h1v11l-4-3h-6"/></symbol>
+    <symbol id="bk-g-gallery" viewBox="0 0 24 24"><path pathLength="1" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.010"/></symbol>
+    <symbol id="bk-g-links" viewBox="0 0 24 24"><path pathLength="1" d="M10 14a4 4 0 0 1 0-5.500l3-3a4 4 0 0 1 5.500 5.500L17 12.500M14 10a4 4 0 0 1 0 5.500l-3 3a4 4 0 0 1-5.500-5.500L7 11.500"/></symbol>
+    <symbol id="bk-g-progress" viewBox="0 0 24 24"><path pathLength="1" d="M4 7l2 2 3-4M13 7h7M4 14l2 2 3-4M13 14h7M4 20h16"/></symbol>
+    <symbol id="bk-g-schedule" viewBox="0 0 24 24"><path pathLength="1" d="M12 3a9 9 0 1 1-.100 0zM12 7v5.500l4 2"/></symbol>
+    <symbol id="bk-g-suggest" viewBox="0 0 24 24"><path pathLength="1" d="M12 20V5M6 11l6-6 6 6"/></symbol>
   </svg>
 
   <div class="bk-scroll">
@@ -17,7 +23,7 @@
       <header class="bk-head">
         <p class="eyebrow">Blocks</p>
         <h2 class="h-chap" data-words>Blocks that <span class="grad">do things.</span></h2>
-        <p class="lede">Go on, press things.</p>
+        <p class="lede">Go on, try them.</p>
       </header>
 
       <nav class="bk-index" aria-label="Jump to a block">
@@ -40,7 +46,19 @@
             <div class="bk-bar"><img src="assets/stoop-mark.svg" alt="" width="28" height="28"><b>Pixel Raiders</b><span></span><span></span><span></span></div>
           </div>
           <div class="bk-layer bk-plate" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="bk-layer bk-mine"><p>Your own board</p><i aria-hidden="true"></i></div>
+          <div class="bk-layer bk-next">
+            <p>In the works</p>
+            <ul>
+              <li style="--i:0"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-forum"/></svg>Forum posts</li>
+              <li style="--i:1"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-gallery"/></svg>Gallery</li>
+              <li style="--i:2"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-links"/></svg>Links</li>
+              <li style="--i:3"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-progress"/></svg>Progress</li>
+              <li style="--i:4"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-schedule"/></svg>Schedule</li>
+              <li style="--i:5"><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-suggest"/></svg>Suggestions</li>
+            </ul>
           </div>
 
           <!-- Banner -->
@@ -102,7 +120,7 @@
           </div>
 
           <!-- Role picker -->
-          <div class="bk-slot" data-k="roles" data-name="Role picker" data-label="Pick a role, see channels.">
+          <div class="bk-slot" data-k="roles" data-name="Role picker" data-label="Pick your own roles.">
             <article class="bk-card sb bk-roles" aria-label="Role picker block">
               <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-roles"/></svg><h4>Your games</h4></header>
               <p class="bk-sub">Pick your games to see their channels.</p>
@@ -119,7 +137,7 @@
                 <li data-ch="3"><span class="bk-locked" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-lock"/></svg><i></i></span><span class="bk-open"><span><b>#</b>repo</span><span><svg class="bk-ic"><use href="#bk-i-voice"/></svg>The truck</span></span></li>
               </ul>
             </article>
-            <p class="bk-cap">Pick a role, see channels.</p>
+            <p class="bk-cap">Pick your own roles.</p>
           </div>
 
           <!-- Announcements -->
@@ -131,7 +149,7 @@
                 <li><span class="bk-av" style="--c:#e67e22">B</span><div><b>bramble</b><p>New #clips channel, post your best plays</p></div><time>1d</time></li>
                 <li><span class="bk-av" style="--c:#3ba7c9">O</span><div><b>Otto</b><p>Minecraft server moved to 1.21</p></div><time>3d</time></li>
               </ul>
-              <button type="button" class="bk-pick" data-cycle>Editor's channel: <b>#announcements</b><span aria-hidden="true">switch</span></button>
+              <button type="button" class="bk-demo bk-wide" data-cycle>Demo: change channel</button>
             </article>
             <p class="bk-cap">Latest posts, one channel.</p>
           </div>
@@ -143,7 +161,7 @@
               <p class="bk-big"><b data-boosts>11</b><span>/ 14 boosts</span></p>
               <div class="bk-gems" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <p class="bk-sub" data-boost-msg aria-live="polite">3 more boosts unlock level 3.</p>
-              <button type="button" class="sb-btn primary bk-cta bk-wide" data-boost>Try a boost</button>
+              <button type="button" class="bk-demo bk-wide" data-boost>Demo: add a boost</button>
             </article>
             <p class="bk-cap">Watch the level fill.</p>
           </div>
@@ -168,7 +186,7 @@
           </div>
 
           <!-- Discord status -->
-          <div class="bk-slot" data-k="status" data-name="Discord status" data-label="What you play or hear.">
+          <div class="bk-slot" data-k="status" data-name="Discord status" data-label="For your own board." data-sub="You must share a server with Stoop's bot.">
             <article class="bk-card sb bk-status" aria-label="Discord status block">
               <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-status"/></svg><h4>Discord status</h4></header>
               <div class="bk-me">
@@ -179,13 +197,13 @@
                 <span class="bk-art" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-status"/></svg><span class="bk-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
                 <div><small data-verb>Playing</small><b data-what>Deep Rock Galactic</b><span data-since aria-hidden="true">0:42:07</span></div>
               </div>
-              <div class="bk-seg" role="group" aria-label="Show an activity">
+              <p class="bk-demo-cap">Demo: switch activity</p>
+              <div class="bk-seg" role="group" aria-label="Demo: switch activity">
                 <button type="button" data-act="play" aria-pressed="true">Playing</button>
                 <button type="button" data-act="listen" aria-pressed="false">Listening</button>
               </div>
-              <p class="bk-fine">Share a server with Stoop's bot.</p>
             </article>
-            <p class="bk-cap">What you play or hear.</p>
+            <p class="bk-cap">For your own board.<small>You must share a server with Stoop's bot.</small></p>
           </div>
         </div>
       </div>
@@ -194,7 +212,8 @@
         <button type="button" class="bk-arrow" data-step="-1" aria-label="Previous block">&#8249;</button>
         <div class="bk-say" aria-live="polite">
           <span class="bk-say-name">Blocks</span>
-          <p class="bk-say-text">Every block, one board.</p>
+          <p class="bk-say-text">One server, one board.</p>
+          <p class="bk-say-sub"></p>
         </div>
         <button type="button" class="bk-arrow" data-step="1" aria-label="Next block">&#8250;</button>
       </div>
@@ -202,26 +221,14 @@
   </div>
 
   <div class="bk-works">
-    <p class="bk-works-t"><span>In the works</span></p>
-    <ul data-in>
-      <li style="--i:0"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><circle pathLength="1" cx="14" cy="14" r="7"/><path pathLength="1" d="M28 11h62M28 18h40"/><circle pathLength="1" cx="14" cy="38" r="7"/><path pathLength="1" d="M28 35h76M28 42h50"/><circle pathLength="1" cx="14" cy="62" r="7"/><path pathLength="1" d="M28 59h54M28 66h34"/></svg>
-        <span>Forum posts</span></button></li>
-      <li style="--i:1"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="7" width="50" height="62" rx="6"/><path pathLength="1" d="M10 58l15-18 10 11 8-7 11 14"/><circle pathLength="1" cx="42" cy="23" r="5"/><rect pathLength="1" x="63" y="7" width="50" height="28" rx="6"/><rect pathLength="1" x="63" y="41" width="22" height="28" rx="6"/><rect pathLength="1" x="91" y="41" width="22" height="28" rx="6"/></svg>
-        <span>Gallery</span></button></li>
-      <li style="--i:2"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="6" width="106" height="18" rx="9"/><rect pathLength="1" x="7" y="29" width="106" height="18" rx="9"/><rect pathLength="1" x="7" y="52" width="106" height="18" rx="9"/><path pathLength="1" d="M18 15h44M18 38h58M18 61h36"/><path pathLength="1" d="M97 19l7-8M98 11h6v6M97 42l7-8M98 34h6v6M97 65l7-8M98 57h6v6"/></svg>
-        <span>Links</span></button></li>
-      <li style="--i:3"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="8" y="6" width="14" height="14" rx="4"/><path pathLength="1" d="M11 13l3 3 5-6M30 13h60"/><rect pathLength="1" x="8" y="27" width="14" height="14" rx="4"/><path pathLength="1" d="M11 34l3 3 5-6M30 34h46"/><rect pathLength="1" x="8" y="48" width="14" height="14" rx="4"/><path pathLength="1" d="M30 55h70"/><rect pathLength="1" x="8" y="67" width="104" height="6" rx="3"/><path pathLength="1" d="M11 70h58"/></svg>
-        <span>Progress</span></button></li>
-      <li style="--i:4"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="7" width="106" height="62" rx="7"/><path pathLength="1" d="M7 21h106M28 7v62M49 7v62M71 7v62M92 7v62"/><rect pathLength="1" x="31" y="27" width="15" height="16" rx="3"/><rect pathLength="1" x="74" y="40" width="15" height="22" rx="3"/><rect pathLength="1" x="95" y="27" width="15" height="12" rx="3"/></svg>
-        <span>Schedule</span></button></li>
-      <li style="--i:5"><button type="button" class="bk-ghost">
-        <svg viewBox="0 0 120 76" aria-hidden="true"><path pathLength="1" d="M8 18l8-9 8 9M16 10v13M34 16h72"/><path pathLength="1" d="M8 42l8-9 8 9M16 34v13M34 40h52"/><path pathLength="1" d="M8 66l8-9 8 9M16 58v13M34 64h34"/></svg>
-        <span>Suggestions</span></button></li>
+    <p class="bk-works-t">In the works</p>
+    <ul>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-forum"/></svg>Forum posts</li>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-gallery"/></svg>Gallery</li>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-links"/></svg>Links</li>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-progress"/></svg>Progress</li>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-schedule"/></svg>Schedule</li>
+      <li><svg class="bk-ic" aria-hidden="true"><use href="#bk-g-suggest"/></svg>Suggestions</li>
     </ul>
   </div>
 </section>

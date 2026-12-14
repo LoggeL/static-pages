@@ -10,7 +10,8 @@ function build(root) {
   const { clamp, lerp, smooth, damp } = S;
   const $ = s => root.querySelector(s);
   const pin = $('.pin'), cloud = $('.cloud'), headA = $('.head-a'), headB = $('.head-b'), device = $('.device'),
-    frameEl = $('.frame'), slot = $('.slot'), flashEl = $('.flash'), canvas = $('canvas.stage'), unreadEl = $('[data-unread]'), sayEl = $('[data-say]');
+    frameEl = $('.frame'), slot = $('.slot'), flashEl = $('.flash'), canvas = $('canvas.stage'), unreadEl = $('[data-unread]'), sayEl = $('[data-say]'),
+    shade = $('.shade'), halo = $('.halo'), ghost = $('.ghost');
 
   /* ---------- the board ---------- */
   const ORIGIN = { event: 'was pinned', poll: 'was /poll', roles: 'was #roles', announce: 'was pinned', minecraft: 'was a pin', leaderboard: 'was /rank' };
@@ -52,7 +53,7 @@ function build(root) {
     d: el.dataset.d?.split(',').map(Number), m: el.dataset.m?.split(',').map(Number),
     ph: rnd() * 6.28, f1: .25 + rnd() * .35, f2: .22 + rnd() * .35,
     delay: rnd() * .03, swirl: 1.7 + rnd() * 1.1,
-    at: i < 11 ? -.62 + i * .052 : .015 + (i - 11) * .045,
+    at: i < 11 ? -1 + i * .025 : .015 + (i - 11) * .045, h: 0,
     color: PALETTE[i % 4], vis: false,
   }));
   let W = 0, H = 0, k = 1, sx = 0, sy = 0, u = 1;
@@ -70,6 +71,8 @@ function build(root) {
     const top = top0 + Math.max(2, (H - top0 - headH - gap - natH * k) * .46);
     headB.style.top = top + 'px';
     device.style.top = (top + headH + gap) + 'px';
+    // glow and silhouette sit exactly where the board lands
+    for (const el of [halo.firstElementChild, ghost]) Object.assign(el.style, { left: (W - bw * k) / 2 + 'px', top: (top + headH + gap) + 'px', width: bw * k + 'px', height: natH * k + 'px' });
     sx = W / 2; sy = top + headH + gap + natH * k / 2;
     pin.style.setProperty('--sx', sx + 'px'); pin.style.setProperty('--sy', sy + 'px');
     const board = slot.firstElementChild;
@@ -78,10 +81,13 @@ function build(root) {
       b.dy = natH / 2 - (board.offsetTop + b.el.offsetTop + b.el.offsetHeight / 2);
       b.done = false;
     }
+    const pc = (v, of) => (v / of * 100).toFixed(2) + '%';
+    ghost.innerHTML = blocks.map(({ el }) => `<i style="left:${pc(board.offsetLeft + el.offsetLeft, bw)};top:${pc(board.offsetTop + el.offsetTop, natH)};width:${pc(el.offsetWidth, bw)};height:${pc(el.offsetHeight, natH)}"></i>`).join('');
     for (const c of cards) {
       const pos = narrow ? c.m : c.d;
       c.el.style.zIndex = !pos ? 0 : pos[2] > -.02 ? 30 + Math.round(pos[2] * 30) : 10 + Math.round((pos[2] + 1) * 12);
       if (!pos) c.el.style.visibility = 'hidden';
+      c.h = c.el.offsetHeight;
     }
   };
   const ro = new ResizeObserver(() => layout());
@@ -221,6 +227,8 @@ function build(root) {
       const crowd = 1.035 - .085 * smooth(p, 0, .33) + .1 * antic;
       x = sx + (x - sx) * crowd; y = sy + (y - sy) * crowd;
       const s = u * depth * (1 + .5 * (1 - appear));
+      // on the way in from the hero the cloud rides higher, so the seam is never bare
+      if (enter < 1) y = Math.max(c.h * s / 2 + 28, y - (1 - enter) * H * .24);
       const rz = tilt + Math.sin(t * .45 + c.ph) * 1.8 + g * g * c.swirl * 70;
       const rx = Math.sin(t * .33 + c.ph) * 7 - py * 12, ry = -nx * 17 + Math.sin(t * .27 + c.ph * 2) * 8 + px * 16;
       let stretch = '', shrink = 1;
@@ -251,7 +259,7 @@ function build(root) {
     const ga = clamp((p - .41) / .16), ea = Math.pow(ga, 2.4);
     headA.style.visibility = ga >= 1 ? 'hidden' : '';
     headA.style.transform = `translate3d(0,${((sy - cy) * ea).toFixed(1)}px,0) rotate(${(-14 * ea).toFixed(2)}deg) scale(${((1 + .05 * antic) * (1 - .95 * ea)).toFixed(4)},${((1 + .05 * antic) * (1 - .95 * ea) * (1 + .7 * Math.sin(Math.PI * ga) * ga)).toFixed(4)})`;
-    headA.style.opacity = (1 - smooth(ga, .6, 1)).toFixed(3);
+    headA.style.opacity = shade.style.opacity = (1 - smooth(ga, .6, 1)).toFixed(3);
 
     /* light */
     fx.core = smooth(p, .39, .575) * (1 - smooth(p, .595, .67));
@@ -260,6 +268,9 @@ function build(root) {
     fx.ring = (1 - Math.pow(1 - ring, 2.4)) * Math.max(W, H) * .72;
     fx.ringA = ring > 0 ? Math.pow(1 - ring, 1.3) : 0;
     flashEl.style.opacity = fx.flash.toFixed(3);
+    const silhouette = smooth(p, .548, .582) * (1 - smooth(p, .6, .655));
+    ghost.style.opacity = silhouette.toFixed(3);
+    if (silhouette) ghost.style.transform = `scale(${(.86 + .14 * smooth(p, .548, .62)).toFixed(4)})`;
     drawDust(t, p);
 
     /* the board */
@@ -278,7 +289,7 @@ function build(root) {
       b.el.style.transform = `translate3d(${ox.toFixed(1)}px,${oy.toFixed(1)}px,0) rotate(${(b.rot * rest).toFixed(2)}deg) scale(${Math.max(.04, lerp(.04, 1, e)).toFixed(4)})`;
     }
     const fo = smooth(p, .625, .71);
-    frameEl.style.opacity = fo.toFixed(3);
+    frameEl.style.opacity = halo.style.opacity = fo.toFixed(3);
     frameEl.style.transform = fo < 1 ? `scale(${(.72 + .28 * fo).toFixed(4)})` : '';
     const tiltX = all && S.fine ? -py * 5 : 0, tiltY = all && S.fine ? px * 6 : 0;
     device.style.transform = `translateX(-50%) perspective(1600px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${k.toFixed(4)})`;

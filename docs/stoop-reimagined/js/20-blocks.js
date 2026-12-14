@@ -20,43 +20,46 @@ function init(root) {
     cards[i].classList.toggle('is-idle', on);
     controls[i].forEach(b => { if (on) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
   };
-  const floor = $('.bk-floor'), frame = $('.bk-frame'), plate = $('.bk-plate'), ghosts = $$('.bk-plate i');
-  const say = $('.bk-say'), sayName = $('.bk-say-name'), sayText = $('.bk-say-text');
+  const floor = $('.bk-floor'), frame = $('.bk-frame'), plate = $('.bk-plate'), ghosts = [...$$('.bk-plate i'), $('.bk-mine i')];
+  const mine = $('.bk-mine'), coming = $('.bk-next');
+  const say = $('.bk-say'), sayName = $('.bk-say-name'), sayText = $('.bk-say-text'), saySub = $('.bk-say-sub');
   const N = slots.length;
-  const P0 = .09, SEG = (.91 - P0) / N;          // intro, one segment per block, finale
+  const P0 = .08, SEG = (.89 - P0) / N;          // intro, one segment per block, finale
 
-  /* place of each block on the board (board units, centre origin) and how high it floats when exploded */
-  const POS = { banner: [-138, -256, 92], status: [276, -256, 40], event: [-276, 0, 42], poll: [0, 0, 62], roles: [276, 0, 84], announce: [-276, 256, 50], boost: [0, 256, 108], join: [276, 256, 66] };
+  /* place of each block on the server's board (board units, centre origin) and how high it floats when exploded */
+  const POS = { banner: [0, -256, 92], event: [-276, 32, 42], poll: [0, 32, 62], roles: [276, 32, 84], announce: [-276, 288, 50], boost: [0, 288, 108], join: [276, 288, 66], status: [0, 0, 8] };
   const at = slots.map(s => POS[s.dataset.k]);
   let base = [];                                  // scale of each card while it lies on the board
   ghosts.forEach((g, i) => {
-    const w = slots[i].dataset.k === 'banner' ? 536 : 260;
-    g.style.cssText = `width:${w}px;left:${424 + at[i][0] - w / 2}px;top:${394 + at[i][1] - 120}px`;
+    const k = slots[i].dataset.k;
+    if (k === 'status') return;                   // it lies on the own-board plate
+    const w = k === 'banner' ? 812 : 260, h = k === 'banner' ? 304 : 240;
+    g.style.cssText = `width:${w}px;height:${h}px;left:${424 + at[i][0] - w / 2}px;top:${426 + at[i][1] - h / 2}px`;
   });
 
   let mode = null;
 
-  const setSay = (name, text) => {
+  const setSay = (name, text, sub = '') => {
     if (sayText.textContent === text && sayName.textContent === name) return;
-    sayName.textContent = name; sayText.textContent = text;
+    sayName.textContent = name; sayText.textContent = text; saySub.textContent = sub;
     say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
   };
-  const sayBlock = i => setSay(slots[i].dataset.name, slots[i].dataset.label);
+  const sayBlock = i => setSay(slots[i].dataset.name, slots[i].dataset.label, slots[i].dataset.sub);
   const markTab = i => tabs.forEach((b, n) => b.setAttribute('aria-current', n === i));
 
   /* ---------------- 3D board ---------------- */
   let sw = 1000, sh = 800, fIso = .8, fFlat = .8, fit = [];
-  const st = { rx: 52, rz: -34, by: 0, bz: -80, ex: 1, F: .8 };
+  const st = { rx: 52, rz: -34, bx: 0, by: 0, bz: -80, ex: 1, F: .8, side: 0 };
   const k = new Array(N).fill(0);
   const veil = new Array(N).fill(-1);
   let active = null, jump = null, jumpUntil = 0, snap = true;
 
   const measure = () => {
     sw = stage.clientWidth; sh = stage.clientHeight;
-    fIso = Math.min(sw / 1180, sh / 1000);
-    fFlat = Math.min(sw / 940, (sh - 132) / 872);
+    fIso = Math.min(sw / 1270, sh / 1120);
+    fFlat = Math.min(sw / 1290, (sh - 116) / 954);    // server board, own board and the slots in the works
     fit = slots.map(s => Math.min(1, sw * .93 / s.offsetWidth, (sh - 168) / s.offsetHeight));
-    base = slots.map(s => (s.dataset.k === 'banner' ? 536 : 260) / s.offsetWidth);
+    base = slots.map(s => (s.dataset.k === 'banner' ? 812 : 260) / s.offsetWidth);
     active = null;
   };
 
@@ -71,9 +74,9 @@ function init(root) {
     if (jump !== null) { if (idx === jump || performance.now() > jumpUntil) jump = null; else idx = jump; }
 
     const held = idx >= 0 && idx < N;
-    const goal = idx < 0 ? { rx: 52, rz: -34 + p * 40, by: -46, bz: -60, ex: enter, F: fIso }
-      : held ? { rx: 57, rz: -40 + c * 2.6, by: -10, bz: -620, ex: .6, F: fIso * 1.1 }
-      : { rx: 8, rz: 0, by: -42, bz: 0, ex: .12, F: fFlat };
+    const goal = idx < 0 ? { rx: 52, rz: -34 + p * 40, bx: -24, by: -74, bz: -60, ex: enter, F: fIso, side: 0 }
+      : held ? { rx: 57, rz: -40 + c * 2.6, bx: 0, by: -10, bz: -620, ex: .6, F: fIso * 1.1, side: 0 }
+      : { rx: 8, rz: 0, bx: 16 - 168 * fFlat, by: -50 + 49 * fFlat, bz: 0, ex: .12, F: fFlat, side: 1 };
     for (const key in goal) st[key] = snap ? goal[key] : damp(st[key], goal[key], 5.5, dt);
     for (let i = 0; i < N; i++) {
       const to = idx === i ? 1 : 0;
@@ -83,23 +86,31 @@ function init(root) {
     snap = false;
 
     const px = S.fine ? S.pointer.nx : 0, py = S.fine ? S.pointer.ny : 0;
-    const { by, bz, ex, F } = st, rx = st.rx + py * 6, rz = st.rz + px * 8;
-    const board = `translate3d(0px,${f1(by)}px,${f1(bz)}px) rotateX(${f1(rx)}deg) rotateZ(${f1(rz)}deg) scale3d(${F.toFixed(4)},${F.toFixed(4)},${F.toFixed(4)})`;
+    const { bx, by, bz, ex, F, side } = st, calm = 1 - side * .65;
+    const rx = st.rx + py * 6 * calm, rz = st.rz + px * 8 * calm;
+    const board = `translate3d(${f1(bx)}px,${f1(by)}px,${f1(bz)}px) rotateX(${f1(rx)}deg) rotateZ(${f1(rz)}deg) scale3d(${F.toFixed(4)},${F.toFixed(4)},${F.toFixed(4)})`;
     floor.style.transform = `${board} translate3d(0px,0px,${f1(-190 * ex - 18)}px)`;
-    frame.style.transform = `${board} translate3d(0px,${f1(-30 - 150 * ex)}px,${f1(-78 * ex - 8)}px)`;
+    frame.style.transform = `${board} translate3d(0px,${f1(-35 - 150 * ex)}px,${f1(-78 * ex - 8)}px)`;
     plate.style.transform = `${board} translate3d(0px,0px,-1px)`;
+    /* the own board lies below the server's board, then hops over to its side at the end */
+    const mx = lerp(10, 632, side), my = lerp(664, -330, side), mz = Math.sin(clamp(side) * Math.PI) * 170;
+    mine.style.transform = `${board} translate3d(${f1(mx)}px,${f1(my)}px,${f1(mz)}px)`;
+    coming.style.transform = `${board} translate3d(632px,-116px,4px)`;
 
     const fa = Math.max(...k);
     light.style.opacity = fa.toFixed(3);
+    mine.style.opacity = (1 - fa * .7).toFixed(3);
     for (let i = 0; i < N; i++) {
       const s = slots[i], e = k[i] * k[i] * (3 - 2 * k[i]);
-      const [x, y, lift] = at[i];
+      const own = s.dataset.k === 'status';
+      const [x, y, lift] = own ? [mx, my + 26, at[i][2] + mz] : at[i];
       const bob = Math.sin(t * 1.1 + i * 1.7) * 7 * ex;
-      const X = 0, Y = lerp(by, -52, e), Z = lerp(bz, 0, e) + Math.sin(e * Math.PI) * 130;
+      const X = f1(lerp(bx, 0, e)), Y = lerp(by, -52, e), Z = lerp(bz, 0, e) + Math.sin(e * Math.PI) * 130;
       const tx = lerp(rx, -py * 6, e), tz = lerp(rz, 0, e), f = lerp(F, 1, e);
       const sc = lerp(base[i], fit[i], e);
       s.style.transform = `translate3d(${X}px,${f1(Y)}px,${f1(Z)}px) rotateX(${f1(tx)}deg) rotateZ(${f1(tz)}deg) scale3d(${f.toFixed(4)},${f.toFixed(4)},${f.toFixed(4)}) `
         + `translate3d(${f1(lerp(x, 0, e))}px,${f1(lerp(y, 0, e))}px,${f1(lerp(lift * ex + 6 + bob, 0, e))}px) scale(${sc.toFixed(4)}) rotateY(${f1(px * 7 * e)}deg)`;
+      if (own) s.style.opacity = (1 - fa * .7 * (1 - e)).toFixed(3);
       const dim = Math.round(fa * .62 * (1 - e) * 100) / 100;
       if (dim !== veil[i]) { veil[i] = dim; s.style.setProperty('--dim', dim); }
       const live = idx === i && k[i] > .55;
@@ -114,8 +125,9 @@ function init(root) {
       active = idx;
       markTab(idx);
       ghosts.forEach((g, i) => g.classList.toggle('on', i === idx));
-      if (idx < 0) setSay('Blocks', 'Every block, one board.');
-      else if (idx === N) setSay('Your board', 'All on one board.');
+      coming.classList.toggle('on', idx === N);
+      if (idx < 0) setSay('Blocks', 'One server, one board.');
+      else if (idx === N) setSay('Pixel Raiders', 'Built from blocks.');
       else sayBlock(idx);
       if (slots[idx]?.dataset.k === 'poll') recount();
       const low = 64 + sh - 94;
@@ -286,7 +298,7 @@ function init(root) {
     $('[data-boosts]').textContent = boosts;
     $('[data-boost-msg]').textContent = left ? `${left} more boost${left > 1 ? 's' : ''} unlock${left > 1 ? '' : 's'} level 3.` : 'Level 3 unlocked.';
     $('[data-level]').textContent = left ? 'Level 2' : 'Level 3';
-    boostBtn.textContent = left ? 'Try a boost' : 'Reset the demo';
+    boostBtn.textContent = left ? 'Demo: add a boost' : 'Demo: start over';
     boostCard.classList.toggle('is-max', !left);
   };
   paintBoost(false);
@@ -304,7 +316,6 @@ function init(root) {
   const showFeed = () => {
     const [name, posts] = FEEDS[feed];
     $('[data-chname]').textContent = name;
-    $('[data-cycle] b').textContent = name;
     $('.bk-posts').innerHTML = posts.map(([who, col, text, age]) => `<li><span class="bk-av" style="--c:${col}">${who[0].toUpperCase()}</span><div><b>${who}</b><p>${text}</p></div><time>${age}</time></li>`).join('');
     if (!S.reduce) $$('.bk-posts li').forEach((li, i) => li.animate([{ transform: 'rotateX(-85deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 90, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   };
@@ -392,13 +403,6 @@ function init(root) {
   tick();
   S.onFrame(tick, scroll);
 
-  /* ghost blocks: tap to redraw */
-  $$('.bk-ghost').forEach(b => b.addEventListener('click', () => {
-    const on = !b.classList.contains('on');
-    $$('.bk-ghost').forEach(o => o.classList.remove('on'));
-    if (on) replay(b, 'on');
-  }));
-
   /* ---------------- which layout ---------------- */
   const pick = () => S.reduce ? 'flat' : (innerWidth < 900 || innerHeight < 560) ? 'deck' : '3d';
   function setMode(next) {
@@ -407,7 +411,8 @@ function init(root) {
     root.classList.toggle('is-3d', mode === '3d');
     root.classList.toggle('is-deck', mode === 'deck');
     slots.forEach((s, i) => { s.removeAttribute('style'); s.classList.remove('is-on', 'is-live', 'drag'); delete s.dataset.live; s.inert = false; rest(i, false); veil[i] = -1; });
-    [floor, frame, plate, label, light].forEach(el => el.removeAttribute('style'));
+    [floor, frame, plate, mine, coming, label, light].forEach(el => el.removeAttribute('style'));
+    coming.classList.remove('on');
     if (mode === '3d') { measure(); snap = true; k.fill(0); update(0, 0); }
     if (mode === 'deck') setDeck(cur);
   }

@@ -65,9 +65,9 @@ function start() {
     serp.inert = !(state.search && inWeb);
     indexBadge.classList.toggle('on', state.search && state.web);
     signinTop.classList.toggle('is-in', state.signed);
-    signinTop.querySelector('.long').textContent = state.signed ? 'Kaia · signed in' : 'Sign in with Discord';
+    signinTop.querySelector('.long').textContent = state.signed ? 'Kaia · moderator' : 'Sign in with Discord';
     signinTop.querySelector('.short').textContent = state.signed ? 'Kaia' : 'Sign in';
-    signinTop.setAttribute('aria-label', state.signed ? 'Signed in as Kaia. Sign out' : 'Sign in with Discord (demo)');
+    signinTop.setAttribute('aria-label', state.signed ? 'Signed in as Kaia, moderator. Sign out' : 'Sign in with Discord (demo)');
     signinTop.style.visibility = pane === 'wall' ? 'hidden' : '';
     modTab.hidden = !(state.signed && inWeb);
     if (modTab.hidden && state.tab === 'mod') setTab('home');
@@ -85,7 +85,7 @@ function start() {
   $$('[data-signin]').forEach(b => b.addEventListener('click', () => {
     state.signed = b === signinTop ? !state.signed : true;
     render();
-    if (state.signed) { say('Signed in as a member. You can vote and see the views your roles allow.'); if (b !== signinTop) signinTop.focus({ preventScroll: true }); }
+    if (state.signed) { say('Signed in as Kaia, a moderator. You can vote and see the views your roles allow.'); if (b !== signinTop) signinTop.focus({ preventScroll: true }); }
     else say('Signed out.');
   }));
 
@@ -99,14 +99,16 @@ function start() {
   $$('.web-sw').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.sw, on = !state[key];
     state[key] = on;
-    if (key === 'web' && !on) { state.signed = false; }
+    // only web views can be hidden in Discord
+    const wasHidden = state.hide;
+    if (key === 'web' && !on) { state.signed = false; state.hide = false; }
     if (key === 'hide' && on) state.web = true;
     goToWeb();
     render();
     say({
-      web: on ? 'Anyone with the link can see the board.' : 'The browser shows a Discord sign-in wall.',
+      web: on ? 'Anyone with the link can see the board.' : `The browser shows a Discord sign-in wall.${wasHidden ? ' Hide in Discord is off again.' : ''}`,
       search: on ? (state.web ? 'A search result for the board appears, channel posts included.' : 'Nothing to list: the board is behind sign-in.') : 'Search engines are asked to leave the board out.',
-      hide: on ? 'The view is now a public landing page with a Join server button.' : 'The view shows in Discord again.',
+      hide: on ? 'Hidden in Discord. With a Join server block added, the web page welcomes newcomers.' : 'The view shows in Discord again.',
     }[key]);
   }));
 
@@ -194,7 +196,7 @@ function globe(root, pin, win, read) {
   const uni = {
     uTime: { value: 0 }, uPx: { value: 1 }, uArcs: { value: 0 }, uBlock: { value: 0 }, uWarm: { value: 0 }, uSearch: { value: 0 },
   };
-  let holder, spin, rings, arcHeads, arcLines, box = null, key = '';
+  let holder, spin, rings, arcs = [], box = null, key = '';
 
   // small value noise for made-up continents
   const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -274,61 +276,58 @@ function globe(root, pin, win, read) {
     rings.rotation.set(.36, 0, .34); holder.add(rings);
   }
 
-  /* arcs: GPU comets along cubic beziers that end on the window's edge */
+  /* arcs: a soft dot with a hair-thin fading tail, along cubic beziers that end on the window's edge */
   const BEZ = `
     attribute vec3 p0, p1, p2, p3; attribute float aK, aOff, aSpeed;
     uniform float uPx, uTime, uArcs, uBlock, uWarm;
     varying vec3 vCol; varying float vA;
-    vec3 bez(float t){ float u = 1. - t; return u*u*u*p0 + 3.*u*u*t*p1 + 3.*u*t*t*p2 + t*t*t*p3; }`;
+    vec3 bez(float t){ float u = 1. - t; return u*u*u*p0 + 3.*u*u*t*p1 + 3.*u*t*t*p2 + t*t*t*p3; }
+    // head position h runs 0..1.45; with no web view visitors turn back at the door
+    float door(float t){ return t > .8 ? mix(t, .8 - (t - .8) * .8, uBlock) : t; }
+    float seen(float t, float h){ return smoothstep(0., .05, t) * mix(1. - smoothstep(.97, 1.01, t), smoothstep(1.3, .9, h), uBlock) * uArcs; }
+    vec3 tint(float k){
+      vec3 c = mix(vec3(1.,.84,.74), mix(vec3(.3,.7,.92), vec3(1.,.4,.22), uWarm), smoothstep(0., .75, k));
+      return mix(c, vec3(.62,.64,.72), uBlock);
+    }`;
+  const flat = `varying vec3 vCol; varying float vA; void main(){ gl_FragColor = vec4(vCol, vA); }`;
 
   function buildArcs(scene, list) {
-    for (const o of [arcHeads, arcLines]) if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
-    const TRAIL = 34;
-    const head = { p0: [], p1: [], p2: [], p3: [], aK: [], aOff: [], aSpeed: [] };
-    const line = { p0: [], p1: [], p2: [], p3: [], aK: [], aOff: [], aSpeed: [] };
-    const push = (t, a, k) => { for (const n of ['p0', 'p1', 'p2', 'p3']) t[n].push(...a[n]); t.aK.push(k); t.aOff.push(a.off); t.aSpeed.push(a.speed); };
-    for (const a of list) {
-      for (let i = 0; i < TRAIL; i++) push(head, a, i / (TRAIL - 1));
-      push(head, a, -1); // arrival flash
-      push(head, a, -2); // departure dot
-      for (let i = 0; i < 40; i++) { push(line, a, i / 40); push(line, a, (i + 1) / 40); }
-    }
-    const geo = o => {
+    for (const o of arcs) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
+    const make = (n, at) => {
+      const o = { p0: [], p1: [], p2: [], p3: [], aK: [], aOff: [], aSpeed: [] };
+      for (const a of list) for (let i = 0; i < n; i++) {
+        for (const key of ['p0', 'p1', 'p2', 'p3']) o[key].push(...a[key]);
+        o.aK.push(at(i)); o.aOff.push(a.off); o.aSpeed.push(a.speed);
+      }
       const g = new THREE.BufferGeometry();
-      for (const n in o) g.setAttribute(n, new THREE.Float32BufferAttribute(o[n], n[0] === 'p' ? 3 : 1));
+      for (const key in o) g.setAttribute(key, new THREE.Float32BufferAttribute(o[key], key[0] === 'p' ? 3 : 1));
       g.setAttribute('position', new THREE.Float32BufferAttribute(o.p0, 3));
       return g;
     };
-    arcHeads = new THREE.Points(geo(head), mat(`${BEZ}
+    const SEG = 32, pairs = i => Math.ceil(i / 2) / SEG; // 0, 1/n, 1/n, 2/n, ... for LineSegments
+    const paths = new THREE.LineSegments(make(SEG * 2, pairs), mat(`${BEZ}
+      void main(){
+        vCol = tint(1.);
+        vA = uArcs * .13 * sin(aK * 3.14159) * mix(1., step(aK, .8), uBlock);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(bez(aK), 1.);
+      }`, flat));
+    const tails = new THREE.LineSegments(make(SEG * 2, pairs), mat(`${BEZ}
+      void main(){
+        float h = fract(uTime * aSpeed + aOff) * 1.45, t = h - aK * .36;
+        vCol = tint(aK);
+        vA = seen(t, h) * pow(1. - aK, 1.3);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(bez(clamp(door(t), 0., 1.)), 1.);
+      }`, flat));
+    const heads = new THREE.Points(make(1, () => 0), mat(`${BEZ}
       void main(){
         float h = fract(uTime * aSpeed + aOff) * 1.45;
-        vec3 warm = mix(vec3(1.,.82,.72), vec3(1.,.36,.18), max(aK, 0.));
-        vec3 pos; float size; vCol = warm;
-        if (aK < -1.5) { pos = p0; size = 13.; vA = smoothstep(.45, .05, h) * uArcs; }
-        else if (aK < -.5) {
-          float f = clamp(1. - abs(h - 1.1) / .16, 0., 1.);
-          pos = p3; size = 12. + 34. * f; vA = f * .8 * uArcs * (1. - uBlock);
-        } else {
-          float t = h - aK * .34;
-          // no web view: visitors bounce off at the door
-          float b = .8; float bt = t > b ? mix(t, b - (t - b) * .8, uBlock) : t;
-          pos = bez(clamp(bt, 0., 1.));
-          size = mix(aK < .02 ? 13. : 7.6, 1.6, pow(aK, .6));
-          vA = step(0., t) * step(t, 1.) * pow(1. - aK, 1.3) * uArcs * mix(1., smoothstep(1.3, .9, h), uBlock);
-          vCol = mix(warm, vec3(.62,.64,.72), uBlock);
-        }
-        gl_PointSize = size * uPx * (1. + uWarm * .25);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.);
+        vCol = tint(0.);
+        vA = seen(h, h);
+        gl_PointSize = 10. * uPx * (1. + uWarm * .25);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(bez(clamp(door(h), 0., 1.)), 1.);
       }`, soft));
-    arcLines = new THREE.LineSegments(geo(line), mat(`${BEZ}
-      void main(){
-        vec3 p = bez(aK);
-        vCol = mix(mix(vec3(.3,.7,.9), vec3(1.,.5,.32), uWarm * .7), vec3(.5,.5,.6), uBlock);
-        vA = uArcs * .4 * sin(aK * 3.14159) * mix(1., step(aK, .8) * .7, uBlock) + uArcs * .07;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
-      }`, `varying vec3 vCol; varying float vA; void main(){ gl_FragColor = vec4(vCol, vA); }`));
-    arcHeads.frustumCulled = arcLines.frustumCulled = false;
-    scene.add(arcLines, arcHeads);
+    arcs = [paths, tails, heads];
+    for (const o of arcs) { o.frustumCulled = false; scene.add(o); }
   }
 
   /** place the globe and the arcs from the window's layout box (ignores the morph transforms) */
@@ -353,13 +352,12 @@ function globe(root, pin, win, read) {
     // [start on the globe (as fraction of R from centre), end on a window edge]
     const rand = i => hash(i, 11, 5);
     const spec = stacked ? [
-      [-.95, -.15, 'top', .18], [.05, -.78, 'top', .62], [.34, -.5, 'top', .9], [-.55, -.62, 'top', .34], [-1.6, .1, 'top', .06],
-      [-.3, -.86, 'top', .76], [.3, .6, 'right', .3], [-1.9, .5, 'left', .12], [.32, .9, 'right', .62], [-.8, -.4, 'top', .5],
+      [-.95, -.15, 'top', .18], [.05, -.78, 'top', .62], [.34, -.5, 'top', .9], [-.55, -.62, 'top', .34],
+      [.3, .6, 'right', .3], [-1.9, .5, 'left', .12],
     ] : [
-      [.78, -.5, 'right', .12], [.86, .02, 'right', .3], [.66, .62, 'right', .55], [.3, .9, 'right', .86], [.52, -.8, 'top', .93],
-      [-.1, -.93, 'top', .7], [-.62, -.78, 'top', .5], [.92, -.24, 'right', .2], [.76, .34, 'right', .42], [.2, -.98, 'top', .82],
-      [.95, .2, 'right', .68], [.58, .78, 'right', .76], [-.42, -.9, 'top', .28], [.4, -.9, 'right', .06], [-1.45, -.55, 'top', .12], [.1, 1.02, 'bottom', .9],
-      [-2.35, 1.0, 'bottom', .12], [-1.9, .86, 'left', .9], [-.9, 1.06, 'bottom', .48],
+      [.78, -.5, 'right', .12], [.86, .02, 'right', .34], [.66, .62, 'right', .6], [.3, .9, 'right', .86], [.52, -.8, 'top', .9],
+      [-.62, -.78, 'top', .5], [.95, .2, 'right', .5], [.2, -.98, 'top', .72], [-2.35, 1.0, 'bottom', .12], [.1, 1.02, 'bottom', .85],
+      [.92, -.24, 'right', .22], [.58, .78, 'right', .74],
     ];
     const list = spec.map(([sx, sy, edge, at], i) => {
       const ex = edge === 'right' ? x + w - 3 : edge === 'left' ? x + 3 : x + w * at;

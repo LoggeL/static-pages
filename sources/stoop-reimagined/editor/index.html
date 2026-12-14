@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a12">
+<meta name="robots" content="noindex">
+<title>Stoop editor · design concept demo</title>
+<meta name="description" content="Drag blocks onto a made-up server's board. Unofficial design concept, not the official Stoop editor.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stoop editor demo (unofficial design concept)">
+<meta property="og:description" content="Drag blocks onto a made-up server's board. Unofficial design concept, not the official Stoop editor.">
+<meta property="og:url" content="https://loggel.github.io/static-pages/stoop-reimagined/editor/">
+<meta property="og:image" content="https://loggel.github.io/static-pages/stoop-reimagined/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/stoop-mark.svg">
+<link rel="preload" href="../assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/board.css">
+<link rel="stylesheet" href="editor.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+</head>
+<body class="ed">
+<a class="skip" href="#ed-canvas">Skip to the board</a>
+<div class="ed-sky" aria-hidden="true"><canvas class="stage" id="ed-sky"></canvas></div>
+<h1 class="sr">Stoop board editor, design concept demo</h1>
+
+<div class="ed-note" id="ed-note">
+  <p><b>Design concept demo</b> with a made-up server. Save keeps your board in this browser only. Not the official Stoop editor.</p>
+  <nav aria-label="Elsewhere"><a href="https://stoop.gg/editor/" target="_blank" rel="noopener">Real editor <span aria-hidden="true">↗</span></a><a href="../"><span aria-hidden="true">←</span> Back to the story</a></nav>
+</div>
+
+<div class="ed-win" id="ed-win">
+  <header class="ed-bar" id="ed-bar"></header>
+  <aside class="ed-palette" id="ed-palette" aria-label="Blocks"></aside>
+  <main class="ed-canvas" id="ed-canvas" tabindex="-1" aria-label="Board">
+    <div class="ed-stage">
+      <div class="ed-toolrow">
+        <div id="ed-toolrow-l"></div>
+        <div class="ed-themes" role="group" aria-label="Member theme">
+          <span aria-hidden="true">Member theme</span>
+          <button type="button" data-act="theme" data-v="dark" aria-label="Dark theme" title="Dark"></button>
+          <button type="button" data-act="theme" data-v="ash" aria-label="Ash theme" title="Ash"></button>
+          <button type="button" data-act="theme" data-v="onyx" aria-label="Onyx theme" title="Onyx"></button>
+          <button type="button" data-act="theme" data-v="light" aria-label="Light theme" title="Light"></button>
+        </div>
+      </div>
+      <div class="ed-device">
+        <div class="ed-board sboard" id="ed-board" data-theme="dark">
+          <div class="ed-bezel" aria-hidden="true"><i></i></div>
+          <div class="ed-tabs"></div>
+          <div class="ed-rows"></div>
+          <div class="ed-empty" hidden><span aria-hidden="true">+</span><p></p></div>
+        </div>
+      </div>
+      <p class="ed-hint">Members keep seeing the old board until you save.</p>
+      <noscript><p class="ed-hint">The editor needs JavaScript. <a href="../">Back to the story</a></p></noscript>
+    </div>
+  </main>
+  <aside class="ed-insp" id="ed-insp" aria-label="Settings"></aside>
+</div>
+
+<div class="ed-dock" id="ed-dock">
+  <div class="ed-toast" id="ed-toast"></div>
+  <div class="ed-savebar" id="ed-savebar" role="region" aria-label="Unsaved changes" inert>
+    <span class="ed-save-msg"></span>
+    <button type="button" class="ed-revert" data-act="revert" data-fk="revert">Reset</button>
+    <button type="button" class="ed-save" data-act="save" data-fk="save">Save changes</button>
+  </div>
+  <div class="ed-seldock" id="ed-seldock" role="toolbar" aria-label="Selected block" hidden></div>
+  <div class="ed-nav" id="ed-nav" hidden>
+    <button type="button" class="ed-nav-add" data-act="sheet" data-v="blocks" data-fk="nav-add"><span aria-hidden="true">+</span> Add block</button>
+    <button type="button" data-act="sheet" data-v="settings" data-fk="nav-set">Settings</button>
+  </div>
+</div>
+
+<div id="ed-trash" class="ed-trash" data-trash aria-hidden="true">Drop here to remove</div>
+<div class="ed-scrim" id="ed-scrim" data-act="sheet-close" hidden></div>
+<div class="ed-sheet" id="ed-sheet" role="dialog" aria-modal="true" aria-label="Blocks and settings" hidden>
+  <div class="ed-sheet-head">
+    <div class="ed-seg ed-seg-fill" role="tablist">
+      <button type="button" role="tab" data-act="sheet-tab" data-v="blocks">Blocks</button>
+      <button type="button" role="tab" data-act="sheet-tab" data-v="settings">Settings</button>
+    </div>
+    <button type="button" class="ed-ib" data-act="sheet-close" aria-label="Close">✕</button>
+  </div>
+  <div class="ed-sheet-body" id="ed-sheet-body"></div>
+</div>
+<div class="ed-menu" id="ed-menu" role="menu" hidden></div>
+<dialog class="ed-dialog" id="ed-dialog" aria-labelledby="ed-dialog-title">
+  <div class="ed-dialog-head"><h2 class="ed-dialog-title" id="ed-dialog-title"></h2><button type="button" class="ed-ib" data-act="dialog-close" aria-label="Close">✕</button></div>
+  <div class="ed-dialog-body"></div>
+</dialog>
+<p class="sr" id="ed-slot-help">Press Enter to select. Arrow keys move the block, square brackets change its width, Delete removes it.</p>
+<div class="sr" id="ed-live" role="status" aria-live="polite"></div>
+
+<script type="module" src="../js/core.js"></script>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

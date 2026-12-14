@@ -26,11 +26,12 @@
           <button type="button" role="radio" aria-checked="false" data-i="3" data-k="onyx"><i aria-hidden="true"></i><span>Onyx</span></button>
         </div>
         <p class="th-hint note">Swipe or tap the board</p>
-        <div class="th-dials">
+        <div class="th-dials" role="group" aria-labelledby="themes-settings">
+          <p class="th-dials-h" id="themes-settings">Your Discord settings</p>
           <label class="th-size">
-            <span>Text size</span>
+            <span>Font size</span>
             <b class="th-a-s" aria-hidden="true">A</b>
-            <input type="range" min="85" max="130" step="5" value="100" aria-label="Text size">
+            <input type="range" min="85" max="130" step="5" value="100" aria-label="Font size">
             <b class="th-a-l" aria-hidden="true">A</b>
           </label>
           <button type="button" class="th-switch" role="switch" aria-checked="false" data-set="still"><span>Reduce motion</span><i aria-hidden="true"></i></button>

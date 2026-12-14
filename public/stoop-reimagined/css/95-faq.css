@@ -7,7 +7,10 @@
 #faq .fq-ask { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 660px); gap: clamp(32px, 5vw, 88px); align-items: center; }
 #faq:not(.fq-on) .fq-ask { align-items: start; }
 #faq .fq-intro { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-#faq .fq-house { width: min(100%, 360px); height: auto; margin-top: clamp(24px, 4vh, 44px); overflow: visible; }
+#faq .fq-homebox { align-self: stretch; margin-top: 8px; }
+#faq:not(.fq-on) .fq-homebox { display: none; }
+#faq .fq-house3d { width: 100%; height: clamp(300px, 50svh, 470px); touch-action: pan-y; }
+#faq .fq-house { width: min(100%, 360px); height: auto; margin-top: 24px; overflow: visible; }
 #faq .fq-roof, #faq .fq-chim { fill: #1c1c30; stroke: var(--line); }
 #faq .fq-body { fill: #131322; stroke: var(--line); }
 #faq .fq-trim { stroke: rgba(246, 241, 234, .07); stroke-width: 2; fill: none; }
@@ -52,7 +55,7 @@
 #faq .fq-qa dd { margin: 6px 0 0; color: #d6d4df; }
 #faq .fq-qa dd > p { margin: 0 0 10px; }
 #faq.fq-on .fq-all { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-#faq.fq-on .fq-log { display: flex; flex-direction: column; justify-content: flex-end; height: 430px; overflow: clip; padding: 0 18px 8px; -webkit-mask-image: linear-gradient(transparent, #000 56px); mask-image: linear-gradient(transparent, #000 56px); }
+#faq.fq-on .fq-log { display: flex; flex-direction: column; justify-content: flex-end; height: 336px; overflow: clip; padding: 0 18px 8px; -webkit-mask-image: linear-gradient(transparent, #000 34px); mask-image: linear-gradient(transparent, #000 34px); }
 #faq.fq-on .fq-composer { display: block; }
 #faq .fq-flow { flex: none; display: flex; flex-direction: column; gap: 16px; }
 
@@ -60,10 +63,9 @@
 #faq .fq-msg.new { animation: faq-msg .45s var(--ease) both; }
 @keyframes faq-msg { from { opacity: 0; transform: translateY(14px); } }
 #faq .fq-av { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font: 800 16px/1 var(--f-display); background: linear-gradient(140deg, #7983f5, #454fbf); }
-#faq .fq-av img { width: 40px; height: 40px; }
+#faq .fq-msg.bot .fq-av { background: linear-gradient(140deg, #ff7a45, #c23f0c); font-size: 19px; }
 #faq .fq-name { display: flex; align-items: center; gap: 7px; font: 700 14px/1.3 var(--f-sans); }
 #faq .fq-msg.bot .fq-name { color: #ff9d7c; }
-#faq .fq-tag { padding: 2px 5px; border-radius: 4px; background: var(--blurple); color: #fff; font: 700 9px/1.2 var(--f-sans); letter-spacing: .04em; }
 #faq .fq-text { margin: 2px 0 0; min-height: 1.55em; font-size: 15.500px; color: #e8e6ee; text-wrap: pretty; }
 #faq .fq-text .off { color: transparent; }
 #faq .fq-text.typing .on::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-right: -2px; vertical-align: -.12em; background: var(--peach); }
@@ -123,6 +125,8 @@
 #faq .fq-vhead { font: 700 10px/1 var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
 #faq .fq-view { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: #2a2a38; text-align: left; transition: background .3s; }
 #faq .fq-view b { font-weight: 700; }
+#faq .fq-view.is-fixed { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+#faq .fq-view.is-fixed svg { width: 16px; height: 16px; margin-right: 8px; color: var(--dim); }
 #faq .fq-view span { font-weight: 500; color: var(--dim); }
 #faq .fq-view[aria-pressed="true"] { background: #33304e; }
 #faq .fq-view[aria-pressed="true"] span { color: #cfc4ff; }
@@ -276,7 +280,7 @@
   transition: opacity .18s;
 }
 
-#faq .fq-ready { font-size: clamp(44px, min(8vw, 11vh), 128px); line-height: 1; position: relative; z-index: 2; text-shadow: 0 4px 40px rgba(10, 10, 18, .6); }
+#faq .fq-ready { position: relative; z-index: 2; text-shadow: 0 4px 40px rgba(10, 10, 18, .6); }
 
 #faq .fq-stoop { position: relative; width: 100%; margin-top: auto; padding-top: calc(var(--mascot) - var(--word) * .26); display: flex; justify-content: center; -webkit-user-select: none; user-select: none; }
 #faq .fq-word { display: flex; font: 900 var(--word)/1.1 var(--f-display); cursor: pointer; }
@@ -328,7 +332,7 @@
 
 /* desktop: finale and footer make exactly one closing screen */
 @media (min-width: 961px) {
-  #faq .fq-end { --word: clamp(180px, min(30vw, 31svh), 440px); min-height: calc(100vh - 105px); min-height: calc(100svh - 105px); padding-top: 202px; padding-bottom: 20px; }
+  #faq .fq-end { --word: clamp(180px, min(30vw, 33svh), 440px); min-height: calc(100vh - 105px); min-height: calc(100svh - 105px); padding-top: 202px; padding-bottom: 20px; }
   #faq .fq-cta { margin-top: clamp(14px, 2.6vh, 34px); }
   #faq .fq-cta .btn { min-height: 56px; }
   #faq .fq-cord { height: 62px; }
@@ -353,7 +357,7 @@
 /* ================= responsive ================= */
 @media (max-width: 960px) {
   #faq .fq-ask { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 660px; }
-  #faq .fq-house { display: none; }
+  #faq .fq-homebox { display: none; }
   #faq .fq-foot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   #faq .fq-foot p { text-align: center; }
   #faq .fq-foot nav { justify-content: center; }
@@ -361,10 +365,9 @@
 @media (max-width: 560px) {
   #faq .fq-chat { margin-inline: -4px; border-radius: 18px; }
   #faq .fq-bar { padding: 0 14px; }
-  #faq.fq-on .fq-log { height: 396px; padding: 0 10px 8px; }
+  #faq.fq-on .fq-log { height: 376px; padding: 0 10px 8px; }
   #faq .fq-msg { grid-template-columns: 30px minmax(0, 1fr); gap: 0 9px; }
-  #faq .fq-av, #faq .fq-av img { width: 30px; height: 30px; }
-  #faq .fq-av { font-size: 13px; }
+  #faq .fq-av, #faq .fq-msg.bot .fq-av { width: 30px; height: 30px; font-size: 14px; }
   #faq .fq-text { font-size: 15px; line-height: 1.45; }
   #faq .fq-embed { margin-left: -39px; }
   #faq .fq-vis { padding: 10px; }
@@ -381,8 +384,8 @@
   #faq .fq-v-google { grid-template-columns: 1fr 1fr; }
   #faq .fq-end { --word: 35vw; --mascot: 100px; padding-top: 232px; }
   #faq .fq-town { display: none; }
-  #faq .fq-ready { font-size: clamp(44px, 14vw, 64px); max-width: 7em; }
-  #faq .fq-stoop { margin-block: auto 0; }
+  #faq .fq-end { justify-content: center; }
+  #faq .fq-stoop { margin-top: 48px; }
   #faq .fq-cta { flex-direction: column; align-self: stretch; margin-top: 28px; }
 }
 

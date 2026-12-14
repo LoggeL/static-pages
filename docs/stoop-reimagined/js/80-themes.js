@@ -1,5 +1,6 @@
 /* 80 themes: ONE board, rendered four times on the same spot.
-   wide:   scroll cuts it diagonally into four (like a prism), then the copies fan out as cards to pick.
+   wide:   scroll cuts it diagonally into four (like a prism); your theme wipes back over the whole board and
+           the other copies are dealt out from behind it, side by side, as cards to pick.
    narrow: the four-way cut follows the scroll until you swipe or tap; then themes wipe over each other. */
 import { S } from './core.js';
 
@@ -25,8 +26,9 @@ function themes() {
   let single = false;        // narrow: one theme fills the board
   let wipe = null;           // narrow: { over, dir, w, goal }
   let W = 480, H = 500, stageW = 800, fit = 1, fs = 1;
-  let split = 0, fan = 0;
+  let split = 0, fan = 0, grow = 0;   // grow: narrow only, the chosen band taking over the board
   let cards = [];
+  const cutNow = [null, null, null, null];
 
   const seams = [1, 2, 3].map(() => Object.assign(document.createElement('span'), { className: 'th-seam' }));
   seams.forEach(s => s.setAttribute('aria-hidden', 'true'));
@@ -58,7 +60,7 @@ function themes() {
       const card = {
         el, face: el.querySelector('.th-face'), board: el.querySelector('.sboard'), shade: el.querySelector('.th-shade'),
         tag: el.querySelector('.th-tag'), pick: el.querySelector('.th-pick'), halo: el.querySelector('.th-halo'),
-        L: null, R: null, x: null, y: 0, z: 0, ry: 0, dim: 0, tx: null, ty: 0, hover: 0, over: 0, css: {},
+        L: 0, R: 0, x: null, z: 0, ry: 0, dim: 0, tx: null, tagW: 80, mode: '', hover: 0, over: 0, css: {},
       };
       dress(card.board);
       card.pick.addEventListener('click', e => { e.stopPropagation(); choose(i); });
@@ -76,14 +78,14 @@ function themes() {
     const sw = stage.clientWidth;
     if (!sw) return;
     stageW = sw;
-    W = wide ? Math.round(clamp(sw * .58, Math.min(430, sw - 16), 500)) : Math.min(460, sw);
+    W = wide ? Math.round(clamp(sw * .58, Math.min(400, sw - 16), 500)) : Math.min(460, sw);
     deck.style.width = W + 'px';
     const board = cards[0].board;
     const natural = () => { board.classList.add('th-auto'); const h = board.offsetHeight; board.classList.remove('th-auto'); return h; };
     if (wide) {
       stage.style.height = '';
       H = natural();
-      fit = Math.min(1, (stage.clientHeight - 8) / (H + 170));
+      fit = Math.min(1, (stage.clientHeight - 8) / (H + 100));
       cards.forEach(c => c.board.classList.remove('th-over'));
     } else {
       // a fixed window, like a phone screen: bigger text means less of the board fits
@@ -96,18 +98,24 @@ function themes() {
       stage.style.height = H + 52 + 'px';
     }
     deck.style.height = H + 'px';
+    cards.forEach(c => { c.tagW = c.tag.offsetWidth; });
     stage.style.setProperty('--deck-w', W * fit + 'px');
-    stage.style.setProperty('--deck-h', H * fit + (wide ? 56 : 0) + 'px');
+    stage.style.setProperty('--deck-h', H * fit + 'px');
   }
 
-  /* ---------- where each card sits in the fan ---------- */
-  function slot(i) {
-    if (i === picked) return { x: 0, y: 0, z: 0, ry: 0, dim: 0, at: 'front' };
-    const at = ['left', 'back', 'right'][[0, 1, 2, 3].filter(j => j !== picked).indexOf(i)];
-    if (at === 'back') return { x: 0, y: -(H * .11 + 86), z: -360, ry: 0, dim: .28, at };
-    const half = stageW / 2 / fit;
-    const xo = clamp((half + 8) / .952 - W * .415, W * .36, W * .68);
-    return { x: at === 'left' ? -xo : xo, y: 10, z: -220, ry: at === 'left' ? 34 : -34, dim: .06, at };
+  /* ---------- the fan: side by side, left to right like the cuts; the picked one steps forward ---------- */
+  const TURN = 24, DEPTH = 120;
+  function fanShape() {
+    const half = W / 2, cos = Math.cos(TURN * Math.PI / 180), sin = Math.sin(TURN * Math.PI / 180);
+    const step = clamp((stageW / fit - W + 90) / 3, 44, W * .34);
+    let min = -half, max = half;
+    for (let j = 0; j < 4; j++) {
+      const n = j - picked;
+      if (!n) continue;
+      const edge = (n * step + Math.sign(n) * half * cos) * 1600 / (1600 + DEPTH * Math.abs(n) - half * sin);
+      min = Math.min(min, edge); max = Math.max(max, edge);
+    }
+    return { step, shift: -(min + max) / 2 };   // keeps the whole hand centred
   }
 
   const put = (card, el, prop, value) => {
@@ -141,33 +149,34 @@ function themes() {
       const fromLeft = j <= picked;
       const dist = fromLeft ? picked - j : j - picked - 1;
       const s = smooth(split, dist * .13, .74 + dist * .13);
-      cut[j] = lerp(fromLeft ? -off : W + off, W * j / 4 + nx * 44, s);
+      cut[j] = cutNow[j] = d(cutNow[j], lerp(fromLeft ? -off : W + off, W * j / 4 + nx * 44, s), 14);
     }
     cut[4] = OR;
-    // fan: the slices drift apart (f1), travel to their places (go), then grow back into whole boards (f2)
-    const f1 = smooth(fan, 0, .3), go = smooth(fan, .14, .84), f2 = smooth(fan, .42, 1);
 
     if (wipe && wipe.goal !== null) {
       wipe.w = d(wipe.w, wipe.goal, 9);
       if (Math.abs(wipe.w - wipe.goal) < .006) commit();
     }
 
+    // first your theme wipes over the others (open), then they are dealt out from behind it (go)
+    grow = d(grow, single ? 1 : 0, 10);
+    const open = wide ? smooth(fan, 0, .24) : grow;
+    const go = smooth(fan, .16, .8);
+    const frontL = lerp(cut[picked], OL, open), frontR = lerp(cut[picked + 1], OR, open);
+    const covered = frontL <= -off + .5 && frontR >= W + off - .5;
+    const hand = fanShape();
+
     cards.forEach((c, i) => {
+      const front = i === picked, n = i - picked;
+
       /* band edges */
-      let tL, tR, direct = false;
-      if (!wide && single) {
-        if (i === picked) { tL = OL; tR = OR; }
-        else if (wipe && i === wipe.over) {
-          tL = wipe.dir > 0 ? lerp(W + off, OL, wipe.w) : OL;
-          tR = wipe.dir > 0 ? OR : lerp(-off, OR, wipe.w);
-        } else tL = tR = i < picked ? OL : OR;
-        direct = !!wipe;
-      } else {
-        tL = lerp(cut[i], OL, f2);
-        tR = lerp(cut[i + 1], OR, f2);
-      }
-      c.L = direct ? tL : d(c.L, tL, 14);
-      c.R = direct ? tR : d(c.R, tR, 14);
+      if (front) { c.L = frontL; c.R = frontR; }
+      else if (wipe && !wide && i === wipe.over) {
+        c.L = wipe.dir > 0 ? lerp(W + off, OL, wipe.w) : OL;
+        c.R = wipe.dir > 0 ? OR : lerp(-off, OR, wipe.w);
+      } else if (!covered) { c.L = cut[i]; c.R = cut[i + 1]; }
+      else if (wide) { c.L = OL; c.R = OR; }
+      else c.L = c.R = OL;
 
       const full = c.L <= -off + .5 && c.R >= W + off - .5;
       const gone = c.R - c.L < 1 || c.R + Math.abs(kx) <= 0 || c.L - Math.abs(kx) >= W;
@@ -175,40 +184,44 @@ function themes() {
       put(c, c.face, 'clipPath', full ? 'none'
         : `polygon(${(c.L + kx).toFixed(1)}px -2px, ${(c.R + kx).toFixed(1)}px -2px, ${(c.R - kx).toFixed(1)}px ${H + 2}px, ${(c.L - kx).toFixed(1)}px ${H + 2}px)`);
 
-      /* position: stacked, then shards, then the fan */
-      const t = wide ? slot(i) : { x: 0, y: 0, z: 0, ry: 0, dim: 0, at: 'front' };
-      c.x = d(c.x, t.x, 9); c.y = d(c.y, t.y, 9); c.z = d(c.z || 0, t.z, 11); c.ry = d(c.ry || 0, t.ry, 9); c.dim = d(c.dim || 0, t.dim, 9);
-      c.hover = d(c.hover, c.over && t.at !== 'front' ? 1 : 0, 10);
-      const x = lerp((i - 1.5) * 30 * f1, c.x, go), y = lerp(0, c.y, go) - c.hover * 8, z = lerp(0, c.z, go) + c.hover * 46;
-      put(c, c.el, 'transform', `perspective(1600px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(c.ry * go).toFixed(2)}deg)`);
-      put(c, c.el, 'zIndex', String(wipe && i === wipe.over ? 1200 : !wide && i === picked ? 1100 : Math.round(1000 + z) + (i === picked ? 1 : 0)));
+      /* position: one stack, then the hand */
+      const far = Math.abs(n);
+      c.x = d(c.x, wide ? hand.shift + n * hand.step : 0, 9);
+      c.z = d(c.z, wide ? -DEPTH * far : 0, 11);
+      c.ry = d(c.ry, wide ? -Math.sign(n) * TURN : 0, 9);
+      c.dim = d(c.dim, wide ? .05 * far : 0, 9);
+      c.hover = d(c.hover, c.over && !front ? 1 : 0, 10);
+      const x = c.x * go, z = c.z * go + c.hover * 46;
+      put(c, c.el, 'transform', `perspective(1600px) translate3d(${x.toFixed(1)}px, ${(-c.hover * 8).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(c.ry * go).toFixed(2)}deg)`);
+      put(c, c.el, 'zIndex', String(wipe && i === wipe.over ? 9500 : !wide && front ? 9400 : Math.round((1000 + z) * 8) - far));
       put(c, c.shade, 'opacity', (c.dim * go * (1 - c.hover)).toFixed(3));
-      put(c, c.halo, 'opacity', (i === picked ? 1 - f1 * (1 - f2) : f2).toFixed(3));
+      put(c, c.halo, 'opacity', (front ? 1 : clamp(go * 3)).toFixed(3));
 
-      /* theme label: rides the top of its band, then settles on its card */
-      const topL = clamp(c.L + kx, 0, W), topR = clamp(c.R + kx, 0, W);
-      let tx = (topL + topR) / 2, ty = -22, op = clamp((topR - topL - 16) / 28);
-      if (wipe && !wide) { tx = W / 2; op = clamp(i === wipe.over ? wipe.w * 2 - 1 : i === picked ? 1 - wipe.w * 2 : 0); }
-      else if (go >= .5) {
-        if (t.at === 'front') { tx = W / 2; ty = H + 24; }
-        else { tx = t.at === 'left' ? 54 : t.at === 'right' ? W - 54 : W / 2; ty = -22; }
-        op = 2 * go - 1;
-      } else op *= 1 - 2 * go;
-      const jump = go > .4 && go < .6;
-      c.tx = jump ? tx : d(c.tx, tx, 16); c.ty = jump ? ty : d(c.ty, ty, 16);
-      put(c, c.tag, 'transform', `translate(${c.tx.toFixed(1)}px, ${c.ty.toFixed(1)}px) translate(-50%, -50%)`);
+      /* theme label: rides the top of its band, then sits on the part of its card that stays visible */
+      const bandL = front ? c.L : cut[i], bandR = front ? c.R : cut[i + 1];
+      const topL = clamp(bandL + kx, 0, W), topR = clamp(bandR + kx, 0, W);
+      let tx = wide ? (topL + topR) / 2 : (clamp(bandL, 0, W) + clamp(bandR, 0, W)) / 2 + kx * .5 * (front ? 1 - open : 1);
+      let op = clamp((topR - topL - 16) / 28) * (front ? 1 : clamp(1 - open * 2.5));
+      const mode = !front && go > .3 ? 'fan' : 'band';
+      if (wipe && !wide) { tx = W / 2; op = clamp(i === wipe.over ? wipe.w * 2 - 1 : front ? 1 - wipe.w * 2 : 0); }
+      else if (mode === 'fan') { tx = n < 0 ? 0 : W; op = clamp((go - .3) / .5); }
+      tx = clamp(tx, c.tagW / 2 + 4, W - c.tagW / 2 - 4);
+      if (mode !== c.mode) { c.mode = mode; c.tx = null; }
+      c.tx = d(c.tx, tx, 16);
+      put(c, c.tag, 'transform', `translate(${c.tx.toFixed(1)}px, -22px) translate(-50%, -50%)`);
       put(c, c.tag, 'opacity', op.toFixed(3));
 
-      const inert = i !== picked;
+      const inert = !front;
       if (c.board.inert !== inert) c.board.inert = inert;
-      const pickable = wide && f2 > .9 && i !== picked;
+      const pickable = wide && go > .9 && !front;
       if (c.pick.hidden === pickable) { c.pick.hidden = !pickable; c.over = 0; }
     });
 
     /* light along the cuts */
     seams.forEach((s, n) => {
-      const j = n + 1;
-      let x = cards[j].L + (j - 2) * 30 * f1, op = clamp(Math.min(x, W - x) / 34) * (1 - smooth(fan, .14, .5));
+      const j = n + 1, beside = j === picked || j === picked + 1;
+      let x = j === picked ? frontL : j === picked + 1 ? frontR : cut[j];
+      let op = covered || (!beside && x >= frontL && x <= frontR) ? 0 : clamp(Math.min(x, W - x) / 34) * (1 - smooth(fan, .1, .26));
       if (wipe && !wide) {
         x = wipe.dir > 0 ? cards[wipe.over].L : cards[wipe.over].R;
         op = n ? 0 : clamp(wipe.w * 7) * clamp((1 - wipe.w) * 7);
@@ -218,16 +231,16 @@ function themes() {
     });
 
     const deckCss = wide
-      ? `perspective(1800px) translateY(${(fan * 30 * fit).toFixed(1)}px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg) scale(${fit.toFixed(3)})`
+      ? `perspective(1800px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg) scale(${fit.toFixed(3)})`
       : 'none';
     if (deckCss !== lastDeck) { lastDeck = deck.style.transform = deckCss; }
-    beams.style.opacity = wide ? (smooth(split, .3, 1) * (1 - smooth(fan, 0, .3))).toFixed(3) : '0';
+    beams.style.opacity = wide ? (smooth(split, .3, 1) * (1 - smooth(fan, 0, .2))).toFixed(3) : '0';
 
     /* ambience and picker follow what is on screen */
-    const cutOpen = split > .25 && (wide ? fan < .55 : !single);
+    const cutOpen = split > .25 && (wide ? fan < .2 : !single);
     const amb = cutOpen ? 'prism' : KEYS[picked];
     if (amb !== lastAmb) root.dataset.amb = lastAmb = amb;
-    const glow = !cutOpen && (touched || (wide && fan >= .55)) ? GLOW[picked] : REST_GLOW;
+    const glow = !cutOpen && (touched || (wide && fan >= .2)) ? GLOW[picked] : REST_GLOW;
     if (glow !== lastGlow) {
       lastGlow = root.dataset.glow = glow;
       const r = root.getBoundingClientRect();
@@ -245,8 +258,8 @@ function themes() {
     if (!wipe) return;
     if (wipe.goal === 1 || (wipe.goal === null && wipe.w > .5)) picked = wipe.over;
     wipe = null;
-    // snap every copy to its resting edges so nothing slides back across the board
-    cards.forEach(c => { c.L = c.R = c.tx = null; });
+    grow = 1;   // the board is one theme now; nothing should slide back across it
+    cards.forEach(c => { c.tx = null; });
   }
   const announce = i => { live.textContent = `Showing the ${NAMES[i]} theme`; };
 
@@ -328,13 +341,18 @@ function themes() {
     root.toggleAttribute('data-still', on);
     root.toggleAttribute('data-moving', !on && S.reduce);
   };
-  range.addEventListener('input', () => {
+  const resize = () => {
     fs = range.value / 100;
     root.style.setProperty('--fs', fs);
     range.style.setProperty('--v', (range.value - range.min) / (range.max - range.min) * 100 + '%');
     range.setAttribute('aria-valuetext', range.value + '%');
     measure(); render(0, S.reduce);
-  });
+  };
+  range.addEventListener('input', resize);
+  // a scroll that happens to start on the slider must not change it
+  let sizeBefore = range.value;
+  range.addEventListener('pointerdown', () => { sizeBefore = range.value; });
+  range.addEventListener('pointercancel', () => { range.value = sizeBefore; resize(); });
   root.querySelectorAll('.th-switch').forEach(button => button.addEventListener('click', () => {
     const on = button.getAttribute('aria-checked') !== 'true';
     button.setAttribute('aria-checked', String(on));
@@ -347,7 +365,7 @@ function themes() {
   /* ---------- go ---------- */
   const layout = () => { measure(); render(0, true); };
   const rebuild = () => {
-    wide = wideQuery.matches; wipe = null; single = false; lastChecked = -2; lastDeck = '';
+    wide = wideQuery.matches; wipe = null; single = false; grow = 0; cutNow.fill(null); lastChecked = -2; lastDeck = '';
     build(); layout();
   };
   build();

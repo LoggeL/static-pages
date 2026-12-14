@@ -944,19 +944,38 @@ function hero() {
     });
 
     /* ---------- camera framing ---------- */
-    let dist = 14;
+    let dist = 14, canvasTop = 0, fade = 1, exit = 0;
+    /* where each block lands on the way out: x as a share of the width, y in screen heights from the hero's lower edge.
+       They settle on the step and along the seam, above the next chapter's pile of posts. */
+    const FALL = {
+      wide: { b: [.62, -.2], '1L': [.21, -.08], '1R': [.89, -.18], '2L': [.36, -.05], '2R': [.76, -.22], '3L': [.49, .005], '3R': [.95, .0] },
+      phone: { b: [.5, -.27], '1L': [.22, -.21], '1R': [.79, -.23], '2L': [.2, .03], '2R': [.74, .05], '3L': [.5, -.19], '3R': [.5, .11] },
+    };
+    const fallRay = new THREE.Raycaster(), fallNdc = new THREE.Vector2(), fallHit = new THREE.Vector3();
+    const fallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    function landing(cell, hero) {
+      const [fx, fy] = FALL[isNarrow ? 'phone' : 'wide'][cell];
+      const y = hero.height + fy * S.vh - canvasTop;
+      fallNdc.set(fx * 2 - 1, 1 - y / api.height * 2);
+      fallRay.setFromCamera(fallNdc, camera);
+      fallPlane.constant = -(2.6 + ORDER.indexOf(cell) * .12);
+      return fallRay.ray.intersectPlane(fallPlane, fallHit);
+    }
     function frameCamera() {
       const Wp = api.width, Hp = api.height;
       if (!Wp || !Hp) return;
       const cr = canvas.getBoundingClientRect(), fr = frameEl.getBoundingClientRect();
+      const H0 = canvas.parentElement.clientHeight || Hp;
+      canvasTop = cr.top - root.getBoundingClientRect().top;
       const bw = isNarrow ? 4.42 : 4.5, bh = TOTAL + (isNarrow ? .34 : .4);
       const ppu = Math.min(fr.width / bw, fr.height / bh);
-      dist = Hp / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * ppu);
+      dist = H0 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * ppu);
+      camera.aspect = Wp / H0;
       /* on narrower desktops the pot would peek out from behind the buttons */
       plant.visible = isNarrow || Wp >= 1180;
       const cx = fr.left - cr.left + fr.width / 2, cy = fr.top - cr.top + fr.height / 2;
-      camera.setViewOffset(Wp, Hp, Wp / 2 - cx, Hp / 2 - cy, Wp, Hp);
-      const scale = renderer.getPixelRatio() * Hp / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      camera.setViewOffset(Wp, H0, Wp / 2 - cx, H0 / 2 - cy, Wp, Hp);
+      const scale = renderer.getPixelRatio() * H0 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
       dotUniforms.forEach(u => u.uScale.value = scale);
     }
 
@@ -977,6 +996,12 @@ function hero() {
       const age = t - born, time = still ? 3.2 : t;
       const fr = frameEl.getBoundingClientRect();
       const p = still ? 0 : S.clamp((72 - fr.top) / (fr.height * .92));
+      /* the fall follows the seam: it starts as the hero's lower edge comes into view */
+      const hero = root.getBoundingClientRect();
+      const fall = still ? 0 : S.clamp((S.vh * (isNarrow ? .86 : 1) - hero.bottom) / (S.vh * .28));
+      const seen = still ? 1 : S.smooth(hero.bottom, S.vh * .06, S.vh * .56);
+      if (Math.abs(seen - fade) > .004) { fade = seen; canvas.style.opacity = seen.toFixed(3); }
+      if (Math.abs(fall - exit) > .004) { exit = fall; root.style.setProperty('--exit', fall.toFixed(3)); }
       const k = still ? 1 : 1 - Math.exp(-3.2 * dt);
 
       /* colours follow the server */
@@ -1014,10 +1039,10 @@ function hero() {
         hovered = pick();
         root.style.cursor = hovered ? 'pointer' : '';
       } else { hovered = null; root.style.cursor = ''; }
-      if (p > .25) picked = null;
+      if (fall > .2) picked = null;
       const focus = picked || hovered;
 
-      panelU.uOpacity.value = (still ? 1 : easeOut(S.clamp((age - .35) / .7))) * (1 - S.smooth(p, .02, .5));
+      panelU.uOpacity.value = (still ? 1 : easeOut(S.clamp((age - .35) / .7))) * (1 - S.smooth(fall, 0, .6));
       shadowPlate.visible = panelU.uOpacity.value > .5;
       const slotA = panelU.uSlotA.value;
       ORDER.forEach((cell, i) => slotA[i] = 0);
@@ -1065,11 +1090,15 @@ function hero() {
           rx += Math.sin(t * .7 + c.phase) * .012;
           ry += Math.cos(t * .8 + c.phase * 1.3) * .016;
         }
-        /* drifting apart on the way out */
-        const q = S.smooth(p, .03, .85);
-        if (q > 0) {
-          const dr = c.drift;
-          x += dr.x * q; y += dr.y * q; z += dr.z * q; rx += dr.rx * q; ry += dr.ry * q; rz += dr.rz * q;
+        /* tumbling down across the seam on the way out */
+        const q = S.smooth(fall, 0, 1);
+        const to = q > 0 && key === shown ? landing(c.cell, hero) : null;
+        if (to) {
+          const dr = c.drift, small = c.wide ? .52 : isNarrow ? .7 : .74;
+          /* drop first, then spread: the headline stays clear of passing blocks */
+          x = S.lerp(x, to.x, q * q); y = S.lerp(y, to.y, q * (2 - q)); z = S.lerp(z, to.z, q);
+          rx += dr.rx * q * .7; ry += dr.ry * q * .7; rz += dr.rz * q * 1.3;
+          sx *= S.lerp(1, small, q); sy *= S.lerp(1, small, q);
         }
         /* lifting under the pointer */
         const isFocus = c === focus && !c.anim;
@@ -1103,7 +1132,7 @@ function hero() {
         if (key === shown) {
           const i = ORDER.indexOf(c.cell);
           panelU.uSlots.value[i].set(c.r.x, c.r.y, c.r.w / 2 - .02, c.r.h / 2 - .02);
-          slotA[i] = Math.max((1 - docked) * .75 * S.smooth(age, .35, .8), S.smooth(p, .04, .3) * .5);
+          slotA[i] = Math.max((1 - docked) * .75 * S.smooth(age, .35, .8), S.smooth(fall, .04, .3) * .5);
         }
       }
     }
