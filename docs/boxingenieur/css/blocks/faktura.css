@@ -1,0 +1,203 @@
+/* FakturaVoice: aus Sprache wird eine Rechnung */
+.b-faktura { --accent: var(--amber); padding-block: clamp(36px, 3.6vw, 52px); }
+
+.b-faktura .faktura-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; margin-bottom: 20px; }
+.b-faktura .faktura-headline { display: grid; gap: 9px; min-width: 0; }
+.b-faktura .faktura-lead { color: var(--muted); font-size: .98rem; max-width: 100ch; }
+.b-faktura .faktura-link { flex: none; margin-bottom: 3px; }
+
+/* ---------- Bühne ---------- */
+.b-faktura .faktura-stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  background:
+    radial-gradient(60% 75% at 24% 72%, rgb(255 160 50 / .15), transparent 70%),
+    radial-gradient(50% 60% at 78% 0%, rgb(255 192 77 / .09), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 48px 100%,
+    #0d1210;
+}
+
+/* ---------- Konsole ---------- */
+.b-faktura .faktura-console { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; padding: 20px 26px 18px; text-align: center; }
+
+.b-faktura .faktura-steps { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; padding: 0; list-style: none; width: 100%; }
+.b-faktura .faktura-steps li { display: flex; align-items: center; gap: 7px; font: 600 .68rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+.b-faktura .faktura-steps li + li::before { content: ""; width: clamp(14px, 3.5vw, 40px); height: 1px; margin: 0 6px; background: var(--line-2); }
+.b-faktura .faktura-steps i { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line-2); border-radius: 50%; font-style: normal; letter-spacing: 0; transition: background .3s, color .3s, box-shadow .3s; }
+.b-faktura .faktura-steps li.is-done { color: var(--ink); }
+.b-faktura .faktura-steps li.is-done i { border-color: var(--amber); color: var(--amber); }
+.b-faktura .faktura-steps li.is-on { color: var(--amber); }
+.b-faktura .faktura-steps li.is-on i { background: var(--amber); border-color: var(--amber); color: #221403; box-shadow: 0 0 18px rgb(255 192 77 / .6); }
+
+.b-faktura .faktura-jobs > button { padding: 9px 20px; min-height: 38px; }
+.b-faktura .faktura-jobs > button[aria-pressed="true"] { background: var(--amber); color: #221403; }
+
+.b-faktura .faktura-script { display: grid; flex: 1; align-content: center; width: 100%; max-width: 540px; min-height: 148px; }
+.b-faktura .faktura-script > p { grid-area: 1 / 1; align-self: center; margin: 0; }
+.b-faktura .faktura-report { font-weight: 700; font-size: clamp(1.02rem, 1.55vw, 1.32rem); line-height: 1.66; letter-spacing: -.012em; text-align: left; visibility: hidden; }
+.b-faktura .faktura-report.is-active { visibility: visible; }
+.b-faktura .faktura-idle { font-weight: 800; font-size: clamp(1.45rem, 2.4vw, 2.1rem); line-height: 1.15; letter-spacing: -.03em; color: rgb(238 243 234 / .5); visibility: hidden; }
+.b-faktura .faktura-w { opacity: 0; filter: blur(7px); transition: opacity .25s ease-out, filter .3s ease-out, color .5s; color: #fff6df; }
+.b-faktura .faktura-w.is-said { opacity: 1; filter: none; color: var(--ink); }
+.b-faktura .faktura-w.is-now { color: var(--amber); transition: opacity .1s, filter .1s, color 0s; }
+.b-faktura .faktura-report mark { background: linear-gradient(rgb(255 192 77 / .24), rgb(255 192 77 / .24)) 0 0 / 0 100% no-repeat; border-radius: 6px; color: inherit; padding: 1px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .35s var(--ease), box-shadow .5s; }
+.b-faktura .faktura-report mark.is-lit { background-size: 100% 100%; box-shadow: 0 0 0 1px rgb(255 192 77 / .55), 0 0 22px rgb(255 170 50 / .28); }
+.b-faktura .faktura-report mark.is-lit .faktura-w.is-said { color: #ffd98f; }
+
+/* ---------- Mikrofon ---------- */
+.b-faktura .faktura-micarea { position: relative; display: grid; place-items: center; width: calc(100% + 52px); height: 214px; flex: none; }
+.b-faktura .faktura-wave { position: absolute; left: 0; top: -36px; width: 100%; height: calc(100% + 72px); pointer-events: none; }
+.b-faktura .faktura-mic {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 5px; width: 136px; height: 136px; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff0c4 0, #ffcd66 26%, #ffb12e 58%, #d67708 100%);
+  color: #2a1700; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 18px 40px rgb(0 0 0 / .5), 0 0 46px rgb(255 172 46 / .38), inset 0 -8px 16px rgb(120 55 0 / .45), inset 0 3px 3px rgb(255 255 255 / .6);
+  transition: scale .12s var(--ease), box-shadow .3s;
+}
+.b-faktura .faktura-mic:hover { scale: 1.04; }
+.b-faktura .faktura-mic:focus-visible { outline: 3px solid #fff; outline-offset: 20px; }
+.b-faktura .faktura-mic svg { pointer-events: none; }
+.b-faktura .faktura-micicon { width: 50px; height: 50px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
+.b-faktura .faktura-micicon rect { fill: currentColor; stroke: none; }
+.b-faktura .faktura-micword { font: 700 .66rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.b-faktura .faktura-ring { position: absolute; left: -14px; top: -14px; width: 164px; height: 164px; rotate: -90deg; fill: none; }
+.b-faktura .faktura-ringbase { stroke: rgb(255 214 140 / .2); stroke-width: 2; }
+.b-faktura .faktura-ringfill { stroke: #ffd27a; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .25s linear; filter: drop-shadow(0 0 5px rgb(255 192 77 / .9)); }
+.b-faktura[data-state="hold"] .faktura-ringfill, .b-faktura[data-state="auto"] .faktura-ringfill, .b-faktura[data-state="pause"] .faktura-ringfill, .b-faktura[data-state="review"] .faktura-ringfill, .b-faktura[data-state="stamped"] .faktura-ringfill { opacity: 1; }
+.b-faktura[data-state="hold"] .faktura-mic { scale: .93; box-shadow: 0 6px 18px rgb(0 0 0 / .5), 0 0 90px rgb(255 172 46 / .8), inset 0 8px 20px rgb(120 55 0 / .5), inset 0 -3px 3px rgb(255 255 255 / .35); }
+.b-faktura[data-state="review"] .faktura-mic, .b-faktura[data-state="stamped"] .faktura-mic { background: radial-gradient(circle at 34% 28%, #3a3322, #1d1a12 70%); color: #ffcd66; box-shadow: 0 14px 30px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 192 77 / .45); }
+.b-faktura[data-state="idle"] .faktura-mic::after { content: ""; position: absolute; inset: 0; border: 2px solid rgb(255 192 77 / .8); border-radius: 50%; pointer-events: none; animation: faktura-ping 2s var(--ease) infinite; }
+
+.b-faktura .faktura-hint { min-height: 1.5em; margin-top: -8px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+
+/* ---------- Schreibtisch & Papier ---------- */
+.b-faktura .faktura-desk { position: relative; display: grid; place-items: center; min-width: 0; padding: 16px 30px 18px 8px; perspective: 1500px; container-type: inline-size; }
+.b-faktura .faktura-sheet { position: relative; width: 100%; max-width: 540px; transform-style: preserve-3d; will-change: transform; }
+.b-faktura .faktura-sheet::before { content: ""; position: absolute; inset: 8px -6px -7px 8px; border-radius: 6px; background: #cfc8b5; rotate: 1.8deg; box-shadow: 0 30px 60px rgb(0 0 0 / .5); }
+.b-faktura .faktura-paper {
+  --ink: #221c12; --muted: #6d6352; --rule: rgb(60 45 20 / .15);
+  position: relative; padding: 22px 24px 18px; border-radius: 6px; color: var(--ink); color-scheme: light;
+  background:
+    linear-gradient(225deg, #0000 0 26px, rgb(0 0 0 / .08) 26px, #0000 40px),
+    radial-gradient(120% 90% at 0% 0%, #fffdf6, #f6f0e0 100%);
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%);
+}
+.b-faktura .faktura-paper::after { content: ""; position: absolute; top: 0; right: 0; width: 30px; height: 30px; background: linear-gradient(225deg, #0000 50%, #e2dac5 50%, #f4eedd); filter: drop-shadow(-2px 2px 3px rgb(0 0 0 / .2)); }
+
+.b-faktura .faktura-paperhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 54px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.b-faktura .faktura-doc { font-size: 1.6rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+.b-faktura .faktura-meta { margin-top: 5px; font: 500 .68rem/1.3 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.b-faktura .faktura-to::before { content: " · "; white-space: pre; }
+.b-faktura .faktura-badge { margin-right: 18px; padding: 4px 10px; border: 1px solid rgb(155 92 0 / .45); border-radius: 999px; font: 700 .64rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #8a5200; white-space: nowrap; }
+.b-faktura[data-state="stamped"] .faktura-badge { background: #1f6b43; border-color: #1f6b43; color: #fff; }
+
+.b-faktura .faktura-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.b-faktura .faktura-table th { height: 30px; padding: 0; text-align: left; font: 600 .62rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule); }
+.b-faktura .faktura-table th:nth-child(1) { width: 34px; }
+.b-faktura .faktura-table th:nth-child(3) { width: 122px; text-align: center; }
+.b-faktura .faktura-table th:nth-child(4) { width: 92px; text-align: right; }
+.b-faktura .faktura-table td { height: 52px; padding: 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.b-faktura .faktura-table input { -webkit-appearance: none; appearance: none; display: grid; place-items: center; width: 21px; height: 21px; margin: 0; border: 2px solid rgb(60 45 20 / .4); border-radius: 6px; background: transparent; cursor: pointer; transition: background .2s, border-color .2s; }
+.b-faktura .faktura-table input::after { content: ""; width: 5px; height: 10px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; rotate: 45deg; scale: 0; transition: scale .2s var(--ease); }
+.b-faktura .faktura-table input:checked { background: #1f6b43; border-color: #1f6b43; }
+.b-faktura .faktura-table input:checked::after { scale: 1; }
+.b-faktura .faktura-table input:focus-visible, .b-faktura .faktura-qty:focus-visible, .b-faktura .faktura-stampbtn:focus-visible { outline: 3px solid #9b5c00; outline-offset: 2px; }
+.b-faktura .faktura-table input:disabled { cursor: default; }
+.b-faktura .faktura-name { display: block; padding-right: 8px; font-weight: 800; font-size: .88rem; line-height: 1.22; letter-spacing: -.01em; }
+.b-faktura .faktura-unitprice { display: block; margin-top: 2px; font: 500 .66rem/1.3 var(--mono); color: var(--muted); }
+.b-faktura .faktura-qty { position: relative; display: flex; align-items: center; justify-content: center; gap: .3em; width: 110px; height: 36px; margin-inline: auto; border: 1px solid transparent; border-radius: 999px; font-size: .84rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.b-faktura .faktura-qty b { font-weight: 800; }
+.b-faktura .faktura-unit { font-size: .76rem; color: var(--muted); }
+.b-faktura .faktura-qty[role="spinbutton"][tabindex="0"] { border-color: rgb(155 92 0 / .35); background: rgb(255 192 77 / .14); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: background .2s, border-color .2s, scale .15s; }
+.b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::before, .b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::after { position: absolute; top: 50%; translate: 0 -54%; font-size: 1.05rem; font-weight: 800; color: #9b5c00; }
+.b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::before { content: "‹"; left: 9px; }
+.b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::after { content: "›"; right: 9px; }
+.b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]:hover, .b-faktura .faktura-qty.is-drag { background: rgb(255 192 77 / .4); border-color: #b97400; }
+.b-faktura .faktura-qty.is-drag { scale: 1.1; }
+.b-faktura .faktura-amount { text-align: right; font-weight: 800; font-size: .92rem; white-space: nowrap; font-variant-numeric: tabular-nums; transition: opacity .2s; }
+
+.b-faktura .faktura-row.is-off .faktura-name, .b-faktura .faktura-row.is-off .faktura-amount { text-decoration: line-through; opacity: .4; }
+.b-faktura .faktura-row.is-off .faktura-qty, .b-faktura .faktura-row.is-off .faktura-unitprice { opacity: .4; }
+.b-faktura .faktura-row.is-empty td > * { visibility: hidden; }
+.b-faktura .faktura-row.is-empty td { position: relative; }
+.b-faktura .faktura-row.is-empty td:nth-child(2)::before, .b-faktura .faktura-row.is-empty td:nth-child(3)::before, .b-faktura .faktura-row.is-empty td:nth-child(4)::before { content: ""; position: absolute; top: 50%; left: 0; width: 78%; height: 8px; margin-top: -4px; border-radius: 9px; background: rgb(60 45 20 / .09); }
+.b-faktura .faktura-row.is-empty td:nth-child(3)::before { left: 25%; width: 50%; }
+.b-faktura .faktura-row.is-empty td:nth-child(4)::before { left: auto; right: 0; width: 58%; }
+.b-faktura .faktura-row.is-empty:nth-child(even) td:nth-child(2)::before { width: 60%; }
+.b-faktura .faktura-row.is-empty .faktura-amount { color: transparent; }
+.b-faktura .faktura-row.is-new td { animation: faktura-flash 1.1s ease-out; }
+.b-faktura .faktura-row.is-new td > * { animation: faktura-write .5s var(--ease); }
+
+.b-faktura .faktura-totals { display: grid; gap: 3px; margin: 12px 0 0 auto; width: min(100%, 270px); font-variant-numeric: tabular-nums; }
+.b-faktura .faktura-totals div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .82rem; color: var(--muted); }
+.b-faktura .faktura-totals dd { margin: 0; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.b-faktura .faktura-totals .faktura-gross { margin-top: 5px; padding-top: 7px; border-top: 2px solid var(--ink); color: var(--ink); font-weight: 800; font-size: 1rem; }
+.b-faktura .faktura-gross dd { font-weight: 800; font-size: 1.7rem; line-height: 1.1; letter-spacing: -.04em; }
+
+.b-faktura .faktura-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.b-faktura .faktura-action .demo-tag { --line-2: rgb(60 45 20 / .35); flex: none; color: var(--muted); }
+.b-faktura .faktura-stampbtn { min-height: 48px; padding: 11px 20px; border: 0; border-radius: 12px; background: linear-gradient(#ffcf6b, #f7a81f); color: #261600; font-weight: 800; font-size: .92rem; line-height: 1.2; box-shadow: 0 4px 0 #a96800, 0 8px 18px rgb(120 70 0 / .28); transition: translate .1s, box-shadow .1s, opacity .25s, filter .25s; }
+.b-faktura .faktura-stampbtn:hover { filter: brightness(1.06); }
+.b-faktura .faktura-stampbtn:active { translate: 0 3px; box-shadow: 0 1px 0 #a96800, 0 3px 8px rgb(120 70 0 / .25); }
+.b-faktura .faktura-stampbtn:disabled { opacity: .38; filter: grayscale(.7); box-shadow: 0 2px 0 #8d7c5c; cursor: default; }
+.b-faktura[data-state="review"] .faktura-stampbtn:not(:disabled) { animation: faktura-ready 1.8s ease-in-out infinite; }
+
+.b-faktura .faktura-imprint { position: absolute; left: 50%; top: 45%; z-index: 2; width: min(340px, 82%); translate: -50% -50%; rotate: -9deg; color: #c5321c; mix-blend-mode: multiply; opacity: 0; pointer-events: none; font-family: var(--font); }
+.b-faktura .faktura-imprint.is-on { opacity: .9; animation: faktura-imprint .35s var(--ease); }
+.b-faktura .faktura-stamp { position: absolute; left: 50%; top: 45%; z-index: 3; width: min(220px, 52%); translate: -50% -82%; opacity: 0; pointer-events: none; filter: drop-shadow(0 26px 18px rgb(0 0 0 / .45)); }
+
+/* Hinweis am ersten Mengenfeld */
+.b-faktura .faktura-drag { position: absolute; left: 50%; bottom: calc(100% - 3px); z-index: 2; translate: -50% 0; padding: 4px 9px; border-radius: 999px; background: #221c12; color: #ffe2a6; font: 700 .6rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; animation: faktura-nudge 1.4s ease-in-out infinite; }
+
+/* ---------- Fliegende Chips ---------- */
+.b-faktura .faktura-chip { position: absolute; left: 0; top: 0; z-index: 6; display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: linear-gradient(#ffdc8f, #ffb638); color: #241500; font-weight: 800; font-size: .86rem; white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 1px #fff2cd inset, 0 0 28px rgb(255 175 50 / .75), 0 14px 26px rgb(0 0 0 / .4); will-change: transform; }
+.b-faktura .faktura-chip b { font-family: var(--mono); font-size: .78rem; }
+
+/* ---------- Schmale Darstellung ---------- */
+@container (max-width: 450px) {
+  .b-faktura .faktura-paper { padding: 18px 14px 16px; }
+  .b-faktura .faktura-paperhead { height: 66px; }
+  .b-faktura .faktura-to { display: block; }
+  .b-faktura .faktura-to::before { content: none; }
+  .b-faktura .faktura-table th:nth-child(1) { width: 29px; }
+  .b-faktura .faktura-table th:nth-child(3) { width: 88px; }
+  .b-faktura .faktura-table th:nth-child(4) { width: 70px; }
+  .b-faktura .faktura-table td { height: 58px; }
+  .b-faktura .faktura-name { font-size: .8rem; padding-right: 4px; overflow-wrap: anywhere; hyphens: auto; }
+  .b-faktura .faktura-unitprice { font-size: .6rem; }
+  .b-faktura .faktura-qty { width: 82px; font-size: .8rem; gap: .2em; }
+  .b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::before { left: 5px; }
+  .b-faktura .faktura-qty[role="spinbutton"][tabindex="0"]::after { right: 5px; }
+  .b-faktura .faktura-unit { font-size: .66rem; }
+  .b-faktura .faktura-amount { font-size: .8rem; }
+  .b-faktura .faktura-action { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+  .b-faktura .faktura-action .demo-tag { align-self: center; }
+}
+
+@media (max-width: 860px) {
+  .b-faktura .faktura-stage { grid-template-columns: minmax(0, 1fr); }
+  .b-faktura .faktura-console { padding: 14px 16px 6px; gap: 10px; }
+  .b-faktura .faktura-script { min-height: 0; flex: none; }
+  .b-faktura .faktura-report { font-size: 1.02rem; line-height: 1.6; }
+  .b-faktura .faktura-micarea { width: calc(100% + 32px); height: 164px; }
+  .b-faktura .faktura-mic { width: 112px; height: 112px; }
+  .b-faktura .faktura-ring { width: 140px; height: 140px; }
+  .b-faktura .faktura-micicon { width: 42px; height: 42px; }
+  .b-faktura .faktura-desk { padding: 14px 12px 20px; }
+}
+@media (max-width: 420px) {
+  .b-faktura .faktura-steps li + li::before { width: 10px; margin: 0 5px; }
+  .b-faktura .faktura-steps li { font-size: .62rem; letter-spacing: .07em; gap: 5px; }
+}
+
+@keyframes faktura-ping { 0% { scale: 1; opacity: .9; } 80%, 100% { scale: 1.45; opacity: 0; } }
+@keyframes faktura-flash { 0% { background: rgb(255 184 56 / .6); } 100% { background: transparent; } }
+@keyframes faktura-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-8px -8px -8px 0); } }
+@keyframes faktura-ready { 50% { box-shadow: 0 4px 0 #a96800, 0 0 0 7px rgb(247 168 31 / .28), 0 8px 26px rgb(200 120 0 / .45); } }
+@keyframes faktura-imprint { from { scale: 1.18; opacity: .3; } }
+@keyframes faktura-nudge { 50% { margin-left: 8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .b-faktura .faktura-w { filter: none; }
+  .b-faktura[data-state="idle"] .faktura-mic::after { display: none; }
+}

@@ -1,0 +1,42 @@
+.b-cta { --ink: #0a100e; --muted: #24301a; --accent: #0a100e; --line: rgb(10 16 14 / .2); --line-2: rgb(10 16 14 / .4); --band: clamp(96px, 11.4vw, 168px); padding: 0; overflow: clip; color: var(--ink); background: radial-gradient(60% 90% at 78% 30%, #dcffa4 0%, transparent 70%), var(--lime); }
+.b-cta ::selection { background: var(--night); color: var(--lime); }
+.b-cta :focus-visible { outline-color: var(--night); outline-width: 3px; }
+.b-cta__waves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.b-cta .b-cta__main { position: relative; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; min-height: 446px; }
+.b-cta__copy { position: relative; z-index: 1; display: grid; align-self: center; justify-items: start; gap: 18px; padding-block: 52px 46px; }
+.b-cta__title { font-size: clamp(2.7rem, 6.3vw, 5.7rem); line-height: .94; letter-spacing: -.052em; }
+.b-cta__word { display: inline-block; will-change: transform; }
+.b-cta__lead { max-width: 40ch; font-size: clamp(1.04rem, 1.5vw, 1.25rem); font-weight: 600; color: var(--muted); }
+.b-cta .b-cta__btn { min-height: 64px; margin-top: 8px; padding: 16px 34px; font-size: 1.15rem; background: var(--night); border-color: var(--night); color: var(--lime); box-shadow: 0 14px 30px -14px rgb(10 16 14 / .7); }
+.b-cta .b-cta__btn:hover { box-shadow: 0 20px 38px -14px rgb(10 16 14 / .85); translate: 0 -2px; }
+.b-cta .b-cta__btn span { display: inline-block; transition: translate .2s var(--ease); }
+.b-cta .b-cta__btn:hover span { translate: 6px 0; }
+
+.b-cta__bell { position: relative; min-height: 446px; }
+.b-cta__strike { position: absolute; inset: 0 calc(-1 * var(--gutter)); display: block; width: calc(100% + 2 * var(--gutter)); height: 100%; padding: 0; border: 0; background: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.b-cta .b-cta__strike:focus-visible { outline: 3px dashed var(--night); outline-offset: -10px; border-radius: 24px; }
+.b-cta__gl { width: 100%; height: 100%; }
+.b-cta__fallback { position: absolute; left: 50%; top: 0; height: 88%; translate: -50% 0; transform-origin: 50% 0; }
+.b-cta.has-gl .b-cta__fallback { display: none; }
+.b-cta:not(.has-gl) .b-cta__gl { visibility: hidden; }
+.b-cta__hint { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; margin: 0; white-space: nowrap; color: var(--night); font-weight: 700; pointer-events: none; }
+
+.b-cta__marquee { position: relative; height: var(--band); overflow: hidden; border-top: 3px solid var(--night); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.b-cta__marquee:active { cursor: grabbing; }
+.b-cta__track { display: flex; align-items: center; height: 100%; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.b-cta__run { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 100%; white-space: nowrap; will-change: transform; }
+.b-cta__track li, .b-cta__item { display: flex; align-items: center; font-weight: 800; font-size: clamp(3.6rem, 8.6vw, 8rem); line-height: 1; letter-spacing: -.045em; text-transform: uppercase; }
+.b-cta__item > span { display: inline-block; transform-origin: 50% 80%; }
+.b-cta__track li::after, .b-cta__item::after { content: ""; flex: none; width: .34em; height: .34em; margin-inline: .42em; border: .09em solid currentColor; border-radius: 50%; }
+.b-cta__item:nth-child(even) > span { color: var(--lime); -webkit-text-stroke: max(3px, .34vw) var(--night); paint-order: stroke fill; }
+.b-cta__item:nth-child(even)::after { background: var(--night); border-color: var(--night); }
+
+@media (max-width: 860px) {
+  .b-cta .b-cta__main { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .b-cta__bell { order: -1; min-height: 0; height: 320px; }
+  .b-cta__copy { padding-block: 14px 40px; gap: 14px; }
+  .b-cta__title { font-size: clamp(2.1rem, 11.2vw, 4rem); }
+  .b-cta .b-cta__btn { justify-self: stretch; padding-inline: 18px; font-size: 1.08rem; white-space: nowrap; }
+  .b-cta__hint { bottom: 2px; }
+}

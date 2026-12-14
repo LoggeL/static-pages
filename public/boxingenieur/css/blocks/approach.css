@@ -1,0 +1,179 @@
+/* Arbeitsweise: vier Stationen, eine Maschine */
+.b-approach .head { margin-bottom: clamp(24px, 3vw, 36px); }
+.b-approach .b-approach-title { display: grid; gap: 16px; justify-items: start; }
+.b-approach .h2 { max-width: 17em; }
+.b-approach .head .lead { max-width: 24ch; padding-bottom: 6px; }
+
+/* ---------- Schritt-Schalter (Fließbild) ---------- */
+.b-approach .b-approach-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px; margin-bottom: 16px; }
+.b-approach .b-approach-step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; align-content: center; align-items: center; min-height: 80px; padding: 12px 20px; text-align: left; border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel); transition: background .25s, color .25s, border-color .25s, transform .2s var(--ease), box-shadow .3s; }
+.b-approach .b-approach-step:hover { transform: translateY(-3px); border-color: var(--lime); }
+.b-approach .b-approach-step:active { transform: scale(.97); }
+.b-approach .b-approach-step svg { grid-row: 1 / 3; width: 36px; height: 36px; fill: none; stroke: var(--lime); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.b-approach .b-approach-step small { font: 600 .68rem/1.4 var(--mono); letter-spacing: .14em; color: var(--muted); }
+.b-approach .b-approach-step strong { font-size: clamp(1rem, 1.7vw, 1.4rem); line-height: 1.15; letter-spacing: -.025em; }
+.b-approach .b-approach-step i { position: absolute; left: 18px; right: 18px; bottom: 7px; height: 3px; border-radius: 3px; background: currentColor; opacity: .55; transform-origin: left; transform: scaleX(var(--p, 0)); }
+/* Rohrleitung zwischen den Stationen */
+.b-approach .b-approach-step:not(:last-child)::after { content: ""; position: absolute; left: calc(100% + 1px); top: calc(50% - 3px); width: 34px; height: 6px; background: repeating-linear-gradient(90deg, var(--line-2) 0 6px, transparent 6px 12px); background-size: 12px 6px; }
+.b-approach .b-approach-step.is-done:not(:last-child)::after { background-image: repeating-linear-gradient(90deg, var(--lime) 0 6px, transparent 6px 12px); animation: approach-flow .6s linear infinite; }
+.b-approach .b-approach-step.is-done { border-color: rgb(194 249 112 / .5); }
+.b-approach .b-approach-step.is-done small::after { content: ""; display: inline-block; width: 4px; height: 8px; margin-left: 9px; border: solid var(--lime); border-width: 0 2px 2px 0; rotate: 45deg; }
+.b-approach .b-approach-step[aria-current="step"] { background: var(--lime); border-color: var(--lime); color: var(--night); box-shadow: 0 10px 40px -8px rgb(194 249 112 / .45); }
+.b-approach .b-approach-step[aria-current="step"] svg { stroke: var(--night); }
+.b-approach .b-approach-step[aria-current="step"] small { color: rgb(10 16 14 / .65); }
+.b-approach .b-approach-step[aria-current="step"] small::after { border-color: var(--night); }
+.b-approach .b-approach-step.is-ping { animation: approach-ping .8s var(--ease); }
+@keyframes approach-flow { to { background-position: 12px 0; } }
+@keyframes approach-ping { 0% { box-shadow: 0 0 0 0 rgb(99 227 255 / .9); } 100% { box-shadow: 0 0 0 22px rgb(99 227 255 / 0); } }
+
+/* ---------- Bühne ---------- */
+.b-approach .b-approach-stage { display: grid; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "copy field" "dock field"; height: 620px; isolation: isolate; }
+.b-approach .b-approach-stage::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 360px; background: linear-gradient(180deg, rgb(19 30 26 / .96), rgb(12 20 17 / .96)); border-right: 1px solid var(--line-2); }
+.b-approach .b-approach-canvas { z-index: 2; pointer-events: none; }
+
+.b-approach .b-approach-copy { grid-area: copy; position: relative; z-index: 3; display: grid; padding: 30px 30px 0; }
+.b-approach .b-approach-copy article { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; visibility: hidden; opacity: 0; translate: 0 14px; transition: opacity .25s, translate .5s var(--ease), visibility 0s .25s; }
+.b-approach .b-approach-copy .hud { color: var(--lime); }
+.b-approach .b-approach-copy h3 { font-size: clamp(1.7rem, 2.6vw, 2.15rem); line-height: 1.04; }
+.b-approach .b-approach-copy article > p:last-child { color: var(--muted); font-size: 1rem; }
+
+.b-approach[data-active="0"] [data-copy="0"],
+.b-approach[data-active="1"] [data-copy="1"],
+.b-approach[data-active="2"] [data-copy="2"],
+.b-approach[data-active="3"] [data-copy="3"] { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .45s .12s, translate .55s .12s var(--ease); }
+
+.b-approach .b-approach-dock { grid-area: dock; position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding: 16px 30px 28px; min-height: 0; }
+.b-approach .b-approach-panels { display: grid; align-items: end; }
+.b-approach .b-approach-panels > div { grid-area: 1 / 1; display: grid; gap: 11px; visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .2s; }
+.b-approach[data-active="0"] [data-panel="0"],
+.b-approach[data-active="1"] [data-panel="1"],
+.b-approach[data-active="2"] [data-panel="2"],
+.b-approach[data-active="3"] [data-panel="3"] { visibility: visible; opacity: 1; transition: opacity .4s .15s; }
+.b-approach .b-approach-hint { font-weight: 700; font-size: 1rem; }
+
+.b-approach .b-approach-signal { display: grid; gap: 7px; }
+.b-approach .b-approach-signal i { display: block; height: 10px; border-radius: 9px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.b-approach .b-approach-signal b { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--lime)); transform-origin: left; transform: scaleX(0); }
+
+.b-approach .b-approach-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.b-approach .b-approach-count p { display: flex; align-items: baseline; gap: 10px; }
+.b-approach .b-approach-count .readout { color: var(--lime); font-size: 2.6rem; }
+
+.b-approach .b-approach-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 700; font-size: .92rem; }
+.b-approach .b-approach-label output { font: 600 .74rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
+.b-approach .b-approach-meter { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; font: 500 .68rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.b-approach .b-approach-meter i { position: relative; display: block; height: 12px; border-radius: 3px; background: rgb(255 255 255 / .07); }
+.b-approach .b-approach-meter b { position: absolute; inset: 0; border-radius: 3px; background: var(--cyan); transform-origin: left; transform: scaleX(.5); transition: transform .35s var(--ease), background .25s; }
+.b-approach .b-approach-meter--test b { background: var(--amber); }
+.b-approach .b-approach-meter--test.is-bad b { background: var(--red); }
+.b-approach .b-approach-meter u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .7; }
+.b-approach .b-approach-judge { justify-self: start; padding: 6px 13px; border-radius: 999px; border: 1px solid currentColor; font-weight: 800; font-size: .9rem; color: var(--amber); }
+.b-approach .b-approach-judge[data-state="good"] { color: var(--night); background: var(--lime); border-color: var(--lime); }
+.b-approach .b-approach-judge[data-state="over"] { color: var(--red); }
+
+.b-approach .b-approach-payoff { font-weight: 800; font-size: 1.35rem; line-height: 1.22; letter-spacing: -.025em; text-wrap: balance; }
+
+.b-approach .b-approach-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.b-approach .b-approach-next { min-width: 158px; white-space: nowrap; }
+.b-approach .b-approach-next i { font-style: normal; transition: translate .2s var(--ease); }
+.b-approach .b-approach-next:hover i { translate: 4px 0; }
+.b-approach .b-approach-next.is-ready { animation: approach-ready 1.4s ease-out infinite; }
+@keyframes approach-ready { 0% { box-shadow: 0 0 0 0 rgb(194 249 112 / .7); } 100% { box-shadow: 0 0 0 16px rgb(194 249 112 / 0); } }
+.b-approach .b-approach-auto { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 4px; border: 0; background: transparent; font: 600 .68rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+.b-approach .b-approach-auto i { width: 9px; height: 11px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px); }
+.b-approach .b-approach-auto[aria-pressed="false"] i { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.b-approach .b-approach-auto:hover { color: var(--ink); }
+
+/* ---------- Arbeitsfläche ---------- */
+.b-approach .b-approach-field { grid-area: field; position: relative; min-width: 0; min-height: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.b-approach .demo-tag { position: absolute; top: 16px; right: 16px; z-index: 3; background: rgb(10 16 14 / .7); white-space: nowrap; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .b-approach[data-active="0"]:not(.is-found) .b-approach-field, .b-approach[data-active="0"]:not(.is-found) .b-approach-lens { cursor: none; }
+}
+
+.b-approach .b-approach-lens { position: absolute; left: 0; top: 0; z-index: 3; width: 180px; height: 180px; padding: 0; border: 0; border-radius: 50%; background: transparent; touch-action: none; cursor: grab; visibility: hidden; }
+.b-approach .b-approach-lens:focus-visible { outline: 3px solid var(--lime); outline-offset: 8px; }
+.b-approach[data-active="0"]:not(.is-found) .b-approach-lens { visibility: visible; }
+
+.b-approach .b-approach-decision { position: absolute; z-index: 3; inset: 0; margin: auto; width: min(440px, 100% - 48px); height: max-content; display: grid; gap: 12px; justify-items: center; text-align: center; visibility: hidden; opacity: 0; scale: .7; pointer-events: none; transition: opacity .3s, scale .5s var(--ease), visibility 0s .3s; }
+.b-approach[data-active="0"].is-found .b-approach-decision { visibility: visible; opacity: 1; scale: 1; transition: opacity .5s .35s, scale .8s .35s cubic-bezier(.2, 1.5, .4, 1); }
+.b-approach .b-approach-decision .hud { color: var(--lime); }
+.b-approach .b-approach-question { font-weight: 800; font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; text-shadow: 0 0 30px #0c1411, 0 0 12px #0c1411; }
+.b-approach .b-approach-success { max-width: 30ch; font-size: .9rem; color: var(--muted); text-shadow: 0 0 10px #0c1411; }
+.b-approach .b-approach-success b { display: block; color: var(--ink); }
+
+.b-approach .b-approach-suspects { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.b-approach .b-approach-suspects button { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; visibility: hidden; }
+.b-approach[data-active="1"] .b-approach-suspects button:not(.is-done) { visibility: visible; }
+.b-approach .b-approach-suspects button:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
+
+/* ---------- App-Ansicht ---------- */
+.b-approach .b-approach-app { position: absolute; z-index: 1; inset: 36px 0 0; margin: auto; width: min(560px, 100% - 56px); height: 530px; display: flex; flex-direction: column; gap: 10px; padding: 0 22px 18px; border: 1px solid var(--line-2); border-radius: 20px; background: linear-gradient(170deg, #17251f, #0f1a16 70%); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .8), 0 0 0 6px rgb(255 255 255 / .025); visibility: hidden; opacity: 0; scale: .92; transition: opacity .25s, scale .4s var(--ease), visibility 0s .25s; }
+.b-approach[data-active="3"] .b-approach-app { visibility: visible; opacity: 1; scale: 1; transition: opacity .5s .25s, scale .7s .25s var(--ease); }
+.b-approach .b-approach-app-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none; height: 50px; margin: 0 -22px; padding: 0 22px; border-bottom: 1px solid var(--line-2); font-weight: 800; }
+.b-approach .b-approach-app-bar em { font: 500 .66rem var(--mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.b-approach .b-approach-app-bar em.is-warn { color: var(--red); }
+.b-approach .b-approach-app-chart { flex: 1; min-height: 0; margin: 4px 0 6px; }
+.b-approach .b-approach-app-label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; }
+.b-approach .b-approach-app-label output { font-variant-numeric: tabular-nums; color: var(--cyan); }
+.b-approach .b-approach-app .range { --accent: var(--cyan); flex: none; }
+.b-approach .b-approach-app-result { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px; }
+.b-approach .b-approach-app-value { display: grid; }
+.b-approach .b-approach-app-value small { font: 500 .66rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.b-approach .b-approach-app-state { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 14px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1.2; background: var(--lime); color: var(--night); transition: background .2s, color .2s; }
+.b-approach .b-approach-app-state[data-state="adjust"] { background: var(--amber); }
+.b-approach .b-approach-app-state[data-state="unknown"] { background: var(--red); color: #160302; }
+.b-approach .b-approach-app-feedback { display: flex; align-items: center; gap: 8px; }
+.b-approach .b-approach-app-feedback span { margin-right: auto; font-size: .84rem; color: var(--muted); }
+.b-approach .b-approach-app-feedback .chip { padding: 7px 13px; font-size: .82rem; }
+
+/* ---------- Schmal ---------- */
+@media (max-width: 1100px) {
+  .b-approach .b-approach-stage { grid-template-columns: 300px minmax(0, 1fr); }
+  .b-approach .b-approach-stage::before { width: 300px; }
+  .b-approach .b-approach-copy { padding: 24px 22px 0; }
+  .b-approach .b-approach-dock { padding: 14px 22px 22px; }
+  .b-approach .b-approach-next { min-width: 0; gap: 10px; padding-inline: 18px; }
+  .b-approach .b-approach-meter { grid-template-columns: 1fr; gap: 4px; }
+  .b-approach .b-approach-steps { gap: 18px; }
+  .b-approach .b-approach-step:not(:last-child)::after { width: 18px; }
+  .b-approach .b-approach-step { column-gap: 10px; padding-inline: 14px; }
+  .b-approach .b-approach-step svg { width: 28px; height: 28px; }
+}
+@media (max-width: 900px) {
+  .b-approach .head .lead { max-width: 46ch; padding: 0; }
+  .b-approach .b-approach-steps { gap: 6px; margin-bottom: 10px; }
+  .b-approach .b-approach-step { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; row-gap: 5px; min-height: 70px; padding: 10px 2px 13px; border-radius: 12px; text-align: center; }
+  .b-approach .b-approach-step svg { grid-row: auto; width: 24px; height: 24px; }
+  .b-approach .b-approach-step small { display: none; }
+  .b-approach .b-approach-step strong { font-size: clamp(.68rem, 3.1vw, .95rem); letter-spacing: -.02em; }
+  .b-approach .b-approach-step:not(:last-child)::after { width: 6px; height: 4px; top: calc(50% - 2px); }
+  .b-approach .b-approach-step i { left: 9px; right: 9px; bottom: 5px; }
+  .b-approach .b-approach-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 440px auto; grid-template-areas: "copy" "field" "dock"; height: auto; }
+  .b-approach .b-approach-stage::before { display: none; }
+  .b-approach .b-approach-copy { padding: 20px 18px 16px; border-bottom: 1px solid var(--line-2); background: rgb(19 30 26 / .9); }
+  .b-approach .b-approach-copy article { gap: 8px; }
+  .b-approach .b-approach-copy h3 { font-size: 1.5rem; }
+  .b-approach .b-approach-copy article > p:last-child { font-size: .92rem; }
+  .b-approach .b-approach-dock { gap: 16px; padding: 16px 18px 18px; border-top: 1px solid var(--line-2); background: rgb(19 30 26 / .9); }
+  .b-approach .b-approach-panels { align-items: center; }
+  .b-approach .b-approach-meter { grid-template-columns: 136px minmax(0, 1fr); gap: 10px; }
+  .b-approach .b-approach-payoff { font-size: 1.15rem; }
+  .b-approach .demo-tag { top: 10px; right: auto; left: 50%; translate: -50% 0; font-size: .6rem; }
+  .b-approach .b-approach-app { inset: 40px 0 6px; width: calc(100% - 20px); height: 392px; gap: 6px; padding: 0 14px 10px; border-radius: 16px; }
+  .b-approach .b-approach-app-bar { height: 36px; margin: 0 -14px; padding: 0 14px; font-size: .9rem; }
+  .b-approach .b-approach-app-chart { margin: 2px 0; }
+  .b-approach .b-approach-app-result { grid-template-columns: 74px minmax(0, 1fr); gap: 10px; }
+  .b-approach .b-approach-app-value .readout { font-size: 1.6rem; }
+  .b-approach .b-approach-app-state { min-height: 46px; font-size: .94rem; }
+  .b-approach .b-approach-app-feedback span { font-size: .76rem; line-height: 1.25; }
+  .b-approach .b-approach-app-feedback .chip { padding: 6px 11px; font-size: .78rem; }
+}
+
+/* Ohne JavaScript: alle vier Schritte als Text */
+@media (scripting: none) {
+  .b-approach .b-approach-steps, .b-approach .b-approach-field, .b-approach .b-approach-dock, .b-approach .b-approach-canvas, .b-approach .b-approach-stage::before { display: none; }
+  .b-approach .b-approach-stage { display: block; height: auto; }
+  .b-approach .b-approach-copy { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 30px; padding-bottom: 30px; }
+  .b-approach .b-approach-copy article { grid-area: auto; visibility: visible; opacity: 1; translate: 0 0; }
+}

@@ -1,0 +1,131 @@
+.b-softsensor { --accent: var(--cyan); padding-block: clamp(56px, 6vw, 88px); }
+
+/* Kopf */
+.b-softsensor .softsensor-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 18px; }
+.b-softsensor .softsensor-intro { display: grid; flex: 1; gap: 8px; min-width: 0; }
+.b-softsensor .softsensor-intro .kicker { justify-self: start; }
+.b-softsensor .softsensor-sub { color: var(--muted); max-width: 70ch; }
+.b-softsensor .softsensor-meta { display: grid; justify-items: end; gap: 10px; position: relative; }
+.b-softsensor .softsensor-meta .tags { justify-content: flex-end; }
+.b-softsensor .softsensor-more summary { cursor: pointer; font-weight: 700; font-size: .9rem; list-style: none; border-bottom: 2px solid var(--accent); padding-bottom: 1px; }
+.b-softsensor .softsensor-more summary::-webkit-details-marker { display: none; }
+.b-softsensor .softsensor-more summary::after { content: " +"; color: var(--accent); }
+.b-softsensor .softsensor-more[open] summary::after { content: " −"; }
+.b-softsensor .softsensor-more > div { position: absolute; z-index: 5; right: 0; top: calc(100% + 10px); width: min(460px, calc(100vw - 2 * var(--gutter))); display: grid; gap: 10px; padding: 18px 20px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel-2); box-shadow: 0 24px 60px rgb(0 0 0 / .55); font-size: .9rem; }
+
+/* Raster */
+.b-softsensor .softsensor-grid { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 12px; }
+
+/* Bühne */
+.b-softsensor .softsensor-stage { height: 100%; min-height: 412px; transition: border-color .3s, box-shadow .3s; }
+.b-softsensor .softsensor-stage.is-warn { border-color: rgb(255 81 65 / .65); box-shadow: inset 0 0 60px rgb(255 81 65 / .14), 0 0 28px rgb(255 81 65 / .12); }
+.b-softsensor .softsensor-scene { touch-action: pan-y; }
+.b-softsensor .softsensor-bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.b-softsensor .softsensor-bar p { margin: 0; white-space: nowrap; }
+.b-softsensor .softsensor-bar .demo-tag { background: rgb(10 16 14 / .72); }
+.b-softsensor .softsensor-hint { color: var(--ink); opacity: .75; transition: opacity .5s; }
+.b-softsensor .softsensor-hint.is-done { opacity: 0; }
+.b-softsensor .softsensor-mode { margin-left: auto !important; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.b-softsensor .softsensor-mode.is-user { color: var(--lime); }
+.b-softsensor .softsensor-pause { pointer-events: auto; flex: none; padding: 5px 11px; border: 1px solid var(--line-2); border-radius: 999px; background: rgb(10 16 14 / .8); font: 600 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.b-softsensor .softsensor-pause:hover { border-color: var(--ink); }
+
+/* Seitenleiste */
+.b-softsensor .softsensor-side { display: flex; flex-direction: column; gap: 14px; padding: 14px; min-width: 0; }
+.b-softsensor .softsensor-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.b-softsensor .softsensor-out { padding: 11px 13px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: rgb(0 0 0 / .24); transition: border-color .25s, background .25s, box-shadow .25s; min-width: 0; }
+.b-softsensor .softsensor-out .hud { letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-softsensor .softsensor-out abbr { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.b-softsensor .softsensor-value { display: flex; align-items: baseline; gap: 7px; margin: 6px 0 9px; }
+.b-softsensor .softsensor-value .readout { font-size: clamp(2.2rem, 3.6vw, 3.1rem); color: var(--ink); transition: color .25s; }
+.b-softsensor .softsensor-value small { font: 500 .66rem/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.b-softsensor .softsensor-swatch { align-self: center; width: 30px; height: 22px; margin-left: auto; border-radius: 50%; rotate: -18deg; background: var(--swatch, #f0eed8); box-shadow: inset -4px -5px 8px rgb(0 0 0 / .22), inset 3px 3px 6px rgb(255 255 255 / .55); }
+.b-softsensor .softsensor-gauge { position: relative; height: 8px; border-radius: 9px; background: rgb(255 81 65 / .32); }
+.b-softsensor .softsensor-gauge span { position: absolute; top: 0; bottom: 0; background: var(--lime); border-radius: 3px; opacity: .8; }
+.b-softsensor [data-out="mfi"] .softsensor-gauge span { left: 28.57%; width: 28.57%; }
+.b-softsensor [data-out="b"] .softsensor-gauge span { left: 0; width: 44.44%; }
+.b-softsensor .softsensor-gauge i { position: absolute; top: -4px; bottom: -4px; left: var(--pos, 40%); width: 4px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #0c1411, 0 0 12px rgb(255 255 255 / .8); }
+.b-softsensor .softsensor-status { margin-top: 9px; font-weight: 700; font-size: .84rem; color: var(--lime); white-space: nowrap; }
+.b-softsensor .softsensor-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.b-softsensor .softsensor-out.is-warn { border-color: var(--red); background: rgb(255 81 65 / .12); box-shadow: 0 0 26px rgb(255 81 65 / .24); }
+.b-softsensor .softsensor-out.is-warn .readout, .b-softsensor .softsensor-out.is-warn .softsensor-status { color: var(--red); }
+.b-softsensor .softsensor-out.is-warn .softsensor-status::before { animation: softsensor-blink .9s steps(2, jump-none) infinite; }
+@keyframes softsensor-blink { to { opacity: .2; } }
+
+.b-softsensor .softsensor-controls { display: grid; gap: 6px; flex: 1; align-content: space-evenly; }
+.b-softsensor .softsensor-ctl { display: grid; gap: 1px; }
+.b-softsensor .softsensor-ctl > span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .86rem; }
+.b-softsensor .softsensor-ctl b em { margin-left: 6px; font: 500 .68rem var(--mono); color: var(--muted); font-style: normal; }
+.b-softsensor .softsensor-ctl output { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+.b-softsensor .softsensor-ctl[data-ctl="T"] { --accent: var(--amber); }
+.b-softsensor .softsensor-ctl[data-ctl="s"] { --accent: var(--lime); }
+
+.b-softsensor .softsensor-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-softsensor .softsensor-presets .chip { flex: 1 0 auto; padding: 7px 10px; font-size: .8rem; }
+.b-softsensor .softsensor-presets .chip:hover { border-color: var(--ink); }
+
+/* Zeitverlauf & Split */
+.b-softsensor .softsensor-trend, .b-softsensor .softsensor-split { display: flex; flex-direction: column; padding: 12px 14px; min-width: 0; }
+.b-softsensor .softsensor-h { font-size: 1rem; letter-spacing: -.02em; white-space: nowrap; }
+.b-softsensor .softsensor-trend-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.b-softsensor .softsensor-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 500 .68rem/1.4 var(--mono); color: var(--muted); }
+.b-softsensor .softsensor-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.b-softsensor .softsensor-legend li::before { content: ""; width: 16px; height: 3px; border-radius: 3px; background: var(--cyan); }
+.b-softsensor .softsensor-legend .is-lab::before { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.b-softsensor .softsensor-legend .is-known::before { height: 0; background: none; border-top: 2px dashed var(--ink); border-radius: 0; opacity: .8; }
+.b-softsensor .seg > button { padding: 5px 12px; font-size: .78rem; }
+.b-softsensor .softsensor-trend-head .seg { margin-left: auto; }
+.b-softsensor .softsensor-plot { position: relative; flex: 1; min-height: 132px; margin: 6px 0 4px; }
+.b-softsensor .softsensor-plot canvas, .b-softsensor .softsensor-split-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-softsensor .softsensor-alert { font-size: .84rem; font-weight: 600; color: var(--muted); min-height: 1.55em; }
+.b-softsensor .softsensor-alert.is-warn { color: var(--red); }
+.b-softsensor .softsensor-alert.is-late { color: var(--amber); }
+
+.b-softsensor .softsensor-split-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.b-softsensor .softsensor-split-plot { position: relative; height: 74px; margin: 4px 0; }
+.b-softsensor .softsensor-score { display: flex; align-items: center; gap: 12px; font: 500 .72rem/1.45 var(--mono); color: var(--muted); }
+.b-softsensor .softsensor-score .readout { min-width: 2ch; color: var(--amber); }
+.b-softsensor .softsensor-score b { font: 700 .86rem/1.4 var(--font); color: var(--amber); }
+.b-softsensor .softsensor-split.is-time .softsensor-score .readout, .b-softsensor .softsensor-split.is-time .softsensor-score b { color: var(--lime); }
+.b-softsensor .softsensor-why { margin-top: 5px; font-size: .78rem; line-height: 1.45; color: var(--muted); min-height: 2.9em; }
+
+@media (max-width: 1080px) {
+  .b-softsensor .softsensor-grid { grid-template-columns: minmax(0, 1fr); }
+  .b-softsensor .softsensor-stage { height: 430px; }
+  .b-softsensor .softsensor-split-plot { height: 110px; }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .b-softsensor .softsensor-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "outs ctl" "outs presets"; column-gap: 20px; }
+  .b-softsensor .softsensor-outs { grid-area: outs; align-self: center; }
+  .b-softsensor .softsensor-controls { grid-area: ctl; }
+  .b-softsensor .softsensor-presets { grid-area: presets; }
+}
+@media (max-width: 760px) {
+  .b-softsensor .softsensor-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .b-softsensor .softsensor-meta { justify-items: start; }
+  .b-softsensor .softsensor-meta .tags { justify-content: flex-start; gap: 6px; }
+  .b-softsensor .softsensor-meta .tags > * { padding: 3px 8px; font-size: .66rem; }
+  .b-softsensor .softsensor-intro .kicker { letter-spacing: .1em; font-size: .68rem; }
+  .b-softsensor .softsensor-more > div { left: 0; right: auto; }
+  .b-softsensor .softsensor-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .b-softsensor .softsensor-stage { height: 372px; min-height: 0; }
+  .b-softsensor .softsensor-hint { display: none; }
+  .b-softsensor .softsensor-bar { gap: 8px; }
+  .b-softsensor .softsensor-bar .demo-tag { font-size: .58rem; padding: 4px 8px; letter-spacing: .05em; }
+  .b-softsensor .softsensor-mode { font-size: .58rem; letter-spacing: .04em; visibility: hidden; }
+  .b-softsensor .softsensor-side { padding: 10px; }
+  .b-softsensor .softsensor-outs { gap: 8px; }
+  .b-softsensor .softsensor-out { padding: 10px; }
+  .b-softsensor .softsensor-value small { font-size: .6rem; }
+  .b-softsensor .softsensor-status { font-size: .76rem; }
+  .b-softsensor .softsensor-ctl .range { height: 40px; }
+  .b-softsensor .softsensor-presets .chip { min-height: 40px; }
+  .b-softsensor .softsensor-plot { flex: none; height: 180px; }
+  .b-softsensor .softsensor-trend-head .seg { margin-left: 0; }
+  .b-softsensor .softsensor-alert { min-height: 3.1em; }
+  .b-softsensor .softsensor-split-plot { height: 116px; }
+  .b-softsensor .seg > button { padding: 8px 14px; }
+}
+@media (max-width: 400px) {
+  .b-softsensor .softsensor-long { display: none; }
+}

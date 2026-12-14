@@ -1,0 +1,251 @@
+.b-profile {
+  padding-block: calc(var(--header-h) + 16px) clamp(28px, 4vw, 52px);
+  background:
+    radial-gradient(46% 34% at 6% 40%, rgb(194 249 112 / .085), transparent 72%),
+    radial-gradient(46% 34% at 94% 40%, rgb(99 227 255 / .095), transparent 72%),
+    var(--night);
+  overflow: clip;
+}
+
+/* ---------- Kopf ---------- */
+.b-profile .pf-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-areas: "title intro" "stage stage";
+  column-gap: 48px;
+  align-items: end;
+}
+.b-profile .pf-title { grid-area: title; display: grid; gap: 14px; position: relative; z-index: 2; }
+.b-profile h1 { font-size: clamp(2.45rem, 6.2vw, 5.6rem); line-height: .93; letter-spacing: -.052em; }
+.b-profile .pf-w1, .b-profile .pf-w2 { display: block; }
+.b-profile .pf-w1 { color: var(--lime); text-shadow: 0 0 44px rgb(194 249 112 / .22); }
+.b-profile .pf-title em { font-style: normal; color: var(--cyan); text-shadow: 0 0 44px rgb(99 227 255 / .25); }
+.b-profile .pf-intro { grid-area: intro; display: grid; gap: 14px; position: relative; z-index: 2; }
+.b-profile .pf-lead { font-size: .98rem; color: var(--muted); }
+.b-profile .pf-intro .btn-row { gap: 10px; }
+.b-profile .pf-intro .btn { min-height: 44px; padding: 9px 18px; font-size: .9rem; gap: 10px; }
+
+/* ---------- Bühne ---------- */
+.b-profile .pf-stage {
+  grid-area: stage;
+  position: relative;
+  height: clamp(450px, calc(100svh - 350px), 660px);
+  margin-top: 6px;
+  margin-inline: calc(50% - 50vw);
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.b-profile .pf-stage.is-grabbing { cursor: grabbing; }
+.b-profile .pf-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-profile .pf-gl {
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent);
+}
+.b-profile .pf-fx {
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.b-profile .pf-label {
+  position: absolute;
+  bottom: 86px;
+  margin: 0;
+  width: max-content;
+  text-align: center;
+  pointer-events: none;
+}
+.b-profile .pf-label--l { left: 25%; translate: -50% 0; }
+.b-profile .pf-label--r { left: 75%; translate: -50% 0; }
+.b-profile .pf-stage.is-live .pf-label { left: 0; top: 0; bottom: auto; translate: none; will-change: transform; }
+.b-profile .pf-label strong { display: block; font-size: clamp(1.02rem, 2vw, 1.75rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; text-shadow: 0 2px 16px var(--night), 0 0 6px var(--night); }
+.b-profile .pf-label--l strong { color: var(--lime); }
+.b-profile .pf-label--r strong { color: var(--cyan); }
+.b-profile .pf-label span { display: block; font: 500 .68rem/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-shadow: 0 0 8px var(--night), 0 0 4px var(--night); }
+
+.b-profile .pf-fusion {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  translate: -50% 0;
+  margin: 0;
+  width: max-content;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.b-profile .pf-stage.is-fused .pf-fusion { animation: profile-slam .8s var(--ease) .6s both; }
+.b-profile .pf-fusion strong {
+  display: block;
+  padding-inline: .08em;
+  font-size: clamp(2.9rem, 6.6vw, 6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.055em;
+  background: linear-gradient(100deg, var(--lime) 8%, #fff 50%, var(--cyan) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgb(6 10 9 / .95)) drop-shadow(0 0 34px rgb(150 240 210 / .35));
+}
+.b-profile .pf-fusion span { display: block; font: 600 .72rem/1.5 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); text-shadow: 0 0 10px var(--night), 0 0 5px var(--night); }
+
+.b-profile .pf-hint {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 700 .72rem/1 var(--mono);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: opacity .3s;
+}
+.b-profile .pf-hint b { padding: 8px 13px; border: 1px solid var(--line-2); border-radius: 999px; background: rgb(10 16 14 / .7); }
+.b-profile .pf-hint i { font: 400 1.5rem/1 var(--mono); font-style: normal; letter-spacing: -.1em; }
+.b-profile .pf-hint--join i:first-child { color: var(--lime); animation: profile-in 1.3s var(--ease) infinite; }
+.b-profile .pf-hint--join i:last-child { color: var(--cyan); animation: profile-in 1.3s var(--ease) infinite; --dir: -1; }
+.b-profile .pf-hint--split { justify-content: space-between; width: min(800px, 92%); opacity: 0; font-size: .64rem; color: var(--muted); }
+.b-profile .pf-hint--split span { display: flex; align-items: center; gap: 10px; }
+.b-profile .pf-hint--split span:first-child i { color: var(--lime); animation: profile-in 1.5s var(--ease) infinite reverse; }
+.b-profile .pf-hint--split span:last-child i { color: var(--cyan); animation: profile-in 1.5s var(--ease) infinite reverse; --dir: -1; }
+.b-profile .pf-stage.is-near .pf-hint--join, .b-profile .pf-stage.is-fused .pf-hint--join { opacity: 0; }
+.b-profile .pf-stage.is-fused .pf-hint--split { opacity: 1; transition-delay: 1.4s; }
+
+.b-profile .pf-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(440px, 100% - 28px);
+  padding: 6px 24px 6px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgb(14 23 19 / .82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / .8);
+  cursor: auto;
+}
+.b-profile .pf-connect {
+  flex: none;
+  min-width: 134px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--lime), var(--cyan));
+  color: var(--night);
+  font-weight: 800;
+  transition: transform .12s, box-shadow .25s;
+}
+.b-profile .pf-connect:hover { box-shadow: 0 0 30px rgb(140 240 200 / .45); }
+.b-profile .pf-connect:active { transform: scale(.95); }
+.b-profile .pf-range { flex: 1; min-width: 0; }
+.b-profile .pf-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, transparent var(--fill, 0%), #2b3a34 var(--fill, 0%)), linear-gradient(90deg, var(--lime), var(--cyan)); }
+.b-profile .pf-range::-webkit-slider-thumb { border-color: #eef3ea; }
+.b-profile .pf-range::-moz-range-thumb { border-color: #eef3ea; }
+
+/* ---------- Sprungkacheln ---------- */
+.b-profile .pf-jump { margin-top: clamp(22px, 3vw, 36px); }
+.b-profile .pf-jump h2 { margin-bottom: 14px; line-height: 1.3; letter-spacing: .16em; }
+.b-profile .pf-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.b-profile .pf-tiles li { display: grid; }
+.b-profile .pf-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  padding-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(175deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 62%), var(--panel);
+  text-decoration: none;
+  transition: translate .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+.b-profile .pf-tile::after { content: "↓"; position: absolute; right: 14px; bottom: 16px; color: var(--c); font-weight: 800; transition: translate .25s var(--ease); }
+.b-profile .pf-tile:hover, .b-profile .pf-tile:focus-visible { translate: 0 -6px; border-color: var(--c); box-shadow: 0 18px 44px -22px var(--c); }
+.b-profile .pf-tile:hover::after, .b-profile .pf-tile:focus-visible::after { translate: 0 4px; }
+.b-profile .pf-tile:active { translate: 0 -2px; }
+.b-profile .pf-tile canvas { width: 100%; height: 96px; margin-bottom: 8px; }
+.b-profile .pf-tile strong { padding-inline: 15px; font-size: 1.06rem; font-weight: 800; letter-spacing: -.02em; }
+.b-profile .pf-tile span { padding-inline: 15px 30px; font: 500 .64rem/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Praxis-Anker ---------- */
+.b-profile .pf-praxis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: clamp(30px, 4vw, 48px);
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.b-profile .pf-praxis > p:last-child { flex: 1 1 320px; max-width: 80ch; font-size: .88rem; color: var(--muted); }
+
+/* ---------- Flache Desktop-Fenster: Bühne samt Regler in den ersten Bildschirm holen ---------- */
+@media (min-width: 901px) and (max-height: 820px) {
+  .b-profile { padding-top: calc(var(--header-h) + 8px); }
+  .b-profile h1 { font-size: min(5.6rem, 6.2vw, 10svh); }
+  .b-profile .pf-intro { gap: 10px; }
+  .b-profile .pf-lead { font-size: .9rem; line-height: 1.5; }
+  .b-profile .pf-intro .tags > * { padding-block: 3px; font-size: .68rem; }
+  .b-profile .pf-intro .btn { min-height: 40px; padding-block: 7px; }
+  .b-profile .pf-stage { height: clamp(390px, calc(100svh - 296px), 660px); margin-top: 0; }
+}
+
+/* ---------- Schmal ---------- */
+@media (max-width: 900px) {
+  .b-profile .pf-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "stage" "intro"; }
+  .b-profile .pf-stage { height: clamp(410px, 52svh, 500px); }
+  .b-profile .pf-intro { margin-top: 20px; gap: 16px; }
+  .b-profile .pf-intro .btn { min-height: 48px; }
+  .b-profile .pf-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .b-profile .pf-tiles li:last-child { grid-column: 1 / -1; }
+  .b-profile .pf-tile canvas { height: 84px; }
+}
+@media (max-width: 600px) {
+  .b-profile .pf-title { gap: 12px; }
+  .b-profile .pf-title .kicker { font-size: .66rem; letter-spacing: .12em; }
+  .b-profile h1 { font-size: clamp(2.2rem, 11.4vw, 3.4rem); }
+  .b-profile .pf-hint--join { top: 34px; }
+  .b-profile .pf-hint--split { top: 18px; justify-content: center; gap: 8px; width: max-content; }
+  .b-profile .pf-hint--split span:last-child b { display: none; }
+  .b-profile .pf-label span { font-size: .56rem; letter-spacing: .08em; }
+  .b-profile .pf-fusion { bottom: 82px; }
+  .b-profile .pf-fusion strong { font-size: clamp(2.7rem, 13.4vw, 3.8rem); }
+  .b-profile .pf-fusion span { font-size: .6rem; letter-spacing: .14em; }
+  .b-profile .pf-controls { gap: 12px; padding-right: 18px; }
+  .b-profile .pf-connect { min-width: 112px; }
+  .b-profile .pf-intro .btn { flex: 1 1 100%; }
+}
+
+@keyframes profile-slam {
+  0% { opacity: 0; scale: 1.9; filter: blur(18px); letter-spacing: .08em; }
+  55% { opacity: 1; scale: .96; filter: blur(0); }
+  100% { opacity: 1; scale: 1; filter: blur(0); }
+}
+@keyframes profile-in {
+  0% { translate: calc(var(--dir, 1) * -9px) 0; opacity: .15; }
+  60% { opacity: 1; }
+  100% { translate: calc(var(--dir, 1) * 7px) 0; opacity: .15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b-profile .pf-stage.is-fused .pf-fusion { animation: none; opacity: 1; }
+  .b-profile .pf-hint i { opacity: 1; }
+}
+@media print {
+  .b-profile .pf-stage, .b-profile .pf-jump { display: none; }
+  .b-profile .pf-hero { display: block; }
+  .b-profile .pf-w1, .b-profile .pf-title em { color: #000; text-shadow: none; }
+}
