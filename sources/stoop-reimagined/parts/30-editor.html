@@ -1,0 +1,107 @@
+<section class="chapter" id="editor" data-title="Editor" data-glow="#ff5b2e" aria-labelledby="editor-title">
+  <div class="wrap">
+    <header class="ed-head">
+      <div>
+        <p class="eyebrow rv">The editor</p>
+        <h2 class="h-chap" id="editor-title" data-words>Drag. Drop. <span class="grad">Save.</span></h2>
+      </div>
+      <div class="ed-intro rv" style="--d:.15s">
+        <p class="lede">Members keep seeing the old board until you choose “Save&nbsp;changes”.</p>
+        <a class="btn" href="editor/">Try the full editor <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <div class="ed-stage">
+      <div class="ed-floor" aria-hidden="true"></div>
+
+      <div class="ed-window" role="group" aria-label="Mini board editor, made-up server">
+        <div class="ed-bar">
+          <span class="ed-tile" aria-hidden="true">PR</span>
+          <span class="ed-title"><b>Pixel Raiders</b><small>Board editor</small></span>
+          <div class="ed-seg" role="group" aria-label="Preview as">
+            <button type="button" data-device="desktop" aria-pressed="true" aria-label="Desktop preview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span>Desktop</span></button>
+            <button type="button" data-device="phone" aria-pressed="false" aria-label="Phone preview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/><path d="M7 12.5h2"/></svg><span>Phone</span></button>
+          </div>
+          <div class="ed-hist">
+            <button type="button" data-act="undo" aria-label="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+            <button type="button" data-act="redo" aria-label="Redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3 3 3-3 3m3-3H6.500a3.5 3.5 0 0 0 0 7H9"/></svg></button>
+          </div>
+        </div>
+
+        <div class="ed-body">
+          <aside class="ed-palette" aria-label="Blocks and colour">
+            <p class="ed-label">Blocks</p>
+            <ul class="ed-pal"></ul>
+            <div class="ed-bin" aria-hidden="true">Drop here to remove</div>
+            <p class="ed-label">Server color</p>
+            <div class="ed-swatches" role="group" aria-label="Server color"></div>
+          </aside>
+
+          <div class="ed-canvas">
+            <div class="ed-tabs">
+              <div class="ed-tablist" role="group" aria-label="Board tabs"></div>
+              <button type="button" class="ed-addtab" aria-label="Add a tab">+ Tab</button>
+            </div>
+            <div class="ed-viewport">
+              <div class="ed-device" data-device="desktop">
+                <div class="ed-bezel" aria-hidden="true"></div>
+                <div class="ed-screen">
+                  <div class="ed-fit">
+                    <div class="sboard ed-board" data-theme="dark">
+                      <p class="ed-empty">Drag blocks into place. Members see them after you save.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="ed-sweep" aria-hidden="true"><b></b></div>
+              </div>
+            </div>
+            <div class="ed-inspector" role="group" aria-label="Selected block">
+              <p class="ed-insp-name">Tap a block to edit it</p>
+              <div class="ed-insp-acts">
+                <button type="button" data-act="w">Width</button>
+                <button type="button" data-act="h">Height</button>
+                <button type="button" data-act="up" aria-label="Move earlier">↑</button>
+                <button type="button" data-act="down" aria-label="Move later">↓</button>
+                <button type="button" data-act="x" aria-label="Remove block">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ed-savebar">
+          <p class="ed-status"><i aria-hidden="true"></i><span><b>Saved</b><small>Members see this board</small></span></p>
+          <button type="button" class="ed-save" aria-disabled="true">Save changes</button>
+        </div>
+      </div>
+
+      <div class="ed-live">
+        <p class="ed-live-label"><span>What members see</span><em class="ed-chip">Up to date</em></p>
+        <div class="ed-member">
+          <div class="ed-member-screen">
+            <div class="ed-mhead" aria-hidden="true"><i>PR</i><b>Pixel Raiders</b></div>
+            <div class="ed-mtabs" role="group" aria-label="Tabs members see"></div>
+            <div class="ed-mscroll"><div class="sboard ed-mboard" data-theme="dark"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="ed-beam" aria-hidden="true">
+        <path class="ed-beam-base"/>
+        <path class="ed-beam-glow"/>
+        <circle class="ed-comet-halo" r="16"/>
+        <circle class="ed-comet" r="5"/>
+      </svg>
+      <span class="ed-gate" aria-hidden="true">
+        <svg viewBox="0 0 16 16" class="ed-g-hold"><path d="M5.5 4v8M10.500 4v8"/></svg>
+        <svg viewBox="0 0 16 16" class="ed-g-ok"><path d="m3.500 8.500 3 3 6-7"/></svg>
+      </span>
+    </div>
+    <p class="sr ed-msg" aria-live="polite"></p>
+  </div>
+  <div class="ed-layer" aria-hidden="true">
+    <div class="ed-cursor">
+      <svg viewBox="0 0 24 24"><path d="M5 2.500 19.500 14l-6.700.8 3.900 6.500-3.100 1.800-3.800-6.600L5 21z"/></svg>
+      <span>demo</span>
+    </div>
+  </div>
+</section>

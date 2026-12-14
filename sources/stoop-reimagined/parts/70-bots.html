@@ -1,0 +1,118 @@
+<section class="chapter" id="bots" data-title="Bots" data-glow="#5865f2">
+  <div class="wrap">
+    <header class="b-head">
+      <div>
+        <p class="eyebrow rv">For bot developers</p>
+        <h2 class="h-chap" data-words>Your bot. <span class="grad">Its own block.</span></h2>
+      </div>
+      <p class="lede rv" style="--d:.15s">JSON in, block out. <strong>No frontend to ship.</strong></p>
+    </header>
+
+    <div class="b-tools rv">
+      <div class="b-chips" role="group" aria-label="Example JSON">
+        <button type="button" class="chip" aria-pressed="true" data-preset="official">Official example</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="stats">Stats</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="list">List</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="chart">Chart</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="buttons">Buttons</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="select">Select menu</button>
+      </div>
+      <p class="note">Extra presets are illustrative. The API is early and will change.</p>
+    </div>
+
+    <div class="b-lab rv" style="--d:.1s">
+      <div class="b-editor">
+        <div class="b-bar">
+          <span class="b-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="b-file">block.json</span>
+          <span class="b-status" role="status">live</span>
+        </div>
+        <div class="b-code">
+          <div class="b-scale">
+            <div class="b-gutter" aria-hidden="true"><div></div></div>
+            <div class="b-area">
+              <div class="b-errline" hidden></div>
+              <pre aria-hidden="true"><code></code></pre>
+              <textarea aria-label="Block JSON, editable. The block preview updates as you type." spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+            </div>
+          </div>
+        </div>
+        <noscript><p class="note">The live editor needs JavaScript.</p></noscript>
+      </div>
+
+      <div class="b-beam" aria-hidden="true"><span></span></div>
+
+      <div class="b-preview">
+        <div class="b-board">
+          <div class="b-board-top"><span class="b-tile">PR</span><b>Pixel Raiders</b><span>Home</span></div>
+          <div class="b-ghost b-ghost-1" aria-hidden="true"><i></i><i></i></div>
+          <div class="b-slot">
+            <article class="sb b-block" data-theme="dark">
+              <h4></h4>
+              <div class="b-body"></div>
+            </article>
+            <span class="b-shine" aria-hidden="true"></span>
+          </div>
+          <div class="b-ghost b-ghost-2" aria-hidden="true"><i></i><i></i></div>
+          <p class="b-hint" aria-live="polite"></p>
+        </div>
+        <div class="b-themes" role="group" aria-label="Member's Discord theme">
+          <button type="button" data-th="dark" aria-pressed="true"><i></i>Dark</button>
+          <button type="button" data-th="ash" aria-pressed="false"><i></i>Ash</button>
+          <button type="button" data-th="onyx" aria-pressed="false"><i></i>Onyx</button>
+          <button type="button" data-th="light" aria-pressed="false"><i></i>Light</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="b-flow">
+      <div class="b-flow-head rv">
+        <h3 class="h-sub">Then pull the plug.</h3>
+        <div class="b-controls">
+          <button type="button" class="b-switch" role="switch" aria-checked="true" data-sw="open"><i></i><span>Someone has the board open</span></button>
+          <button type="button" class="b-switch b-danger" role="switch" aria-checked="false" data-sw="unplug"><i></i><span>Unplug the bot</span></button>
+          <button type="button" class="chip b-push">Push update</button>
+        </div>
+      </div>
+
+      <p class="b-say" aria-live="polite">Board open: Stoop asks your bot on your interval.</p>
+
+      <div class="b-stage">
+        <svg class="b-wires" aria-hidden="true"></svg>
+
+        <div class="b-node b-bot">
+          <svg class="b-art b-art-bot" viewBox="-100 -130 200 200" aria-hidden="true"></svg>
+          <p class="b-name">Your bot</p>
+          <i class="b-port" data-port="bot"></i>
+        </div>
+
+        <div class="b-node b-stoop">
+          <div class="b-saved" aria-hidden="true" inert>
+            <span class="b-saved-tag">last saved</span>
+            <div class="b-mini"></div>
+          </div>
+          <div class="b-art-wrap">
+            <svg class="b-art b-art-stoop" viewBox="-106 -142 212 214" aria-hidden="true"></svg>
+            <i class="b-port" data-port="sin"></i>
+            <i class="b-port" data-port="sout"></i>
+          </div>
+          <p class="b-name">Stoop</p>
+          <p class="b-interval"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="b-ring" cx="12" cy="12" r="9"/></svg><span>your interval</span></p>
+        </div>
+
+        <div class="b-node b-mem">
+          <div class="b-phone">
+            <div class="b-phone-top"><span class="b-tile">PR</span><b>Pixel Raiders</b><span class="b-tag"></span></div>
+            <div class="b-phone-body"></div>
+            <div class="b-toast" role="status" hidden></div>
+          </div>
+          <p class="b-name">Member</p>
+          <i class="b-port" data-port="mem"></i>
+        </div>
+
+        <svg class="b-packets" aria-hidden="true"></svg>
+        <p class="b-shout" aria-hidden="true">Bot down. <span>Block up.</span></p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+<section class="chapter" id="integrations" data-title="Integrations" data-glow="#2ecc71">
+  <div class="wrap in-main">
+    <header class="in-head">
+      <p class="eyebrow">Integrations</p>
+      <h2 class="h-chap" data-words>Blocks from bots <span class="grad">you already use.</span></h2>
+      <p class="lede">Pick one. Its blocks dock on your board.</p>
+    </header>
+
+    <div class="in-orbit">
+      <canvas class="stage" aria-hidden="true"></canvas>
+      <div class="webgl-fallback" aria-hidden="true">
+        <img src="assets/stoop-mark.svg" alt="" width="120" height="120">
+        <i style="--c:#565a7c;left:24%;top:66%">G</i>
+        <i style="--c:#2b8fb3;left:27%;top:28%">S</i>
+        <i style="--c:#8a6fe8;left:73%;top:28%">T</i>
+        <i style="--c:#d9981a;left:76%;top:66%">W</i>
+        <i class="s" style="--c:#5865f2;left:50%;top:10%">L</i>
+        <i class="s" style="--c:#22a85c;left:8%;top:46%">M</i>
+        <i class="s" style="--c:#e5534b;left:50%;top:88%">Y</i>
+        <i class="s" style="--c:#c9705a;left:92%;top:46%">U</i>
+      </div>
+      <p class="in-hint note" aria-hidden="true"><span></span>Drag to spin</p>
+    </div>
+
+    <div class="in-dock" role="group" aria-label="Integrations. Pick one to add its blocks to the board">
+      <div class="in-row">
+        <button type="button" class="in-key" data-key="github" aria-pressed="false" style="--c:#565a7c"><i aria-hidden="true">G</i><span>GitHub</span></button>
+        <button type="button" class="in-key" data-key="steam" aria-pressed="false" style="--c:#2b8fb3"><i aria-hidden="true">S</i><span>Steam</span></button>
+        <button type="button" class="in-key" data-key="twitch" aria-pressed="false" style="--c:#8a6fe8"><i aria-hidden="true">T</i><span>Twitch</span></button>
+        <button type="button" class="in-key" data-key="weather" aria-pressed="false" style="--c:#d9981a"><i aria-hidden="true">W</i><span>Weather</span></button>
+      </div>
+      <div class="in-row in-bots">
+        <button type="button" class="in-key" data-key="levels" aria-pressed="false" style="--c:#5865f2"><i aria-hidden="true">L</i><span>Levels</span></button>
+        <button type="button" class="in-key" data-key="mc" aria-pressed="false" style="--c:#22a85c"><i aria-hidden="true">M</i><span>MC status</span></button>
+        <button type="button" class="in-key" data-key="youtube" aria-pressed="false" style="--c:#e5534b"><i aria-hidden="true">Y</i><span>YouTube</span></button>
+        <button type="button" class="in-key" data-key="uptime" aria-pressed="false" style="--c:#c9705a"><i aria-hidden="true">U</i><span>Uptime</span></button>
+      </div>
+    </div>
+
+    <div class="in-panel">
+      <div class="in-info" aria-live="off" aria-atomic="true" style="--c:#d0450e">
+        <img class="in-tile" src="assets/stoop-mark.svg" alt="" width="44" height="44">
+        <p><b class="in-name">Stoop</b><span class="in-what">Built-in blocks</span></p>
+        <span class="in-tag">Works in any server</span>
+      </div>
+      <div class="in-window">
+        <div class="in-bar"><span class="in-av" aria-hidden="true">PR</span><b>Pixel Raiders</b><span class="in-tab">Home</span><span class="in-live"><i></i>Live</span></div>
+        <div class="in-view"><div class="sboard in-board" data-theme="dark"></div></div>
+      </div>
+      <p class="note in-sample">Example server, sample data</p>
+    </div>
+  </div>
+
+  <div class="wrap in-list">
+    <div class="in-list-head">
+      <h3 class="h-sub">List your bot</h3>
+      <a class="btn" href="https://stoop.gg/integrations/" target="_blank" rel="noopener">All integrations <span aria-hidden="true">&#8599;</span></a>
+    </div>
+    <ol class="in-pipe">
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <div class="in-file">
+            <div class="in-file-tab">your-bot.json</div>
+            <div class="in-code"><span>{</span><span class="f">name</span><span class="f">public key</span><span class="f">icon <em>optional</em></span><span>}</span></div>
+          </div>
+        </div>
+        <b>One JSON file</b>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <svg viewBox="0 0 160 100" fill="none">
+            <path class="base" d="M16 72H144"/>
+            <path class="flow" d="M40 72C62 72 58 30 82 30H104"/>
+            <circle cx="40" cy="72" r="7"/><circle cx="104" cy="30" r="7" class="tip"/>
+          </svg>
+          <span class="in-pill open">Open</span>
+        </div>
+        <b>Pull request</b><span>on Stoop's GitHub</span>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <svg viewBox="0 0 160 100" fill="none">
+            <path class="base" d="M16 72H144"/>
+            <path class="flow merged" d="M28 72C50 72 46 30 70 30H86C110 30 106 72 128 72"/>
+            <circle cx="28" cy="72" r="7"/><circle cx="78" cy="30" r="7"/><circle cx="128" cy="72" r="10" class="tip merged"/>
+            <path class="check" d="M123.5 72l3.2 3.2 6-6.4"/>
+          </svg>
+          <span class="in-pill done">Merged</span>
+        </div>
+        <b>Merged</b>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <div class="in-mini"><u></u><u></u><u class="new"><em>Your block</em><s></s></u><u></u></div>
+        </div>
+        <b>Blocks register</b><span>updated through the API</span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="in-alt sr">
+    <p>Diagram: the Stoop logo in the middle, with integrations orbiting it.</p>
+    <ul>
+      <li>Stoop: the built-in blocks. Works in any server.</li>
+      <li>GitHub: stars, issues and latest releases of a public repository. Works in any server.</li>
+      <li>Steam: a game's price, how many people play it, latest announcements. Works in any server.</li>
+      <li>Twitch: whether a channel is live, what it streams, how many watch.</li>
+      <li>Weather: current weather and next days for a city, from Open-Meteo.</li>
+      <li>Examples from the editor demo: leaderboard (levels bot), Minecraft server (MC status), latest video (YouTube), status (Uptime).</li>
+    </ul>
+  </div>
+</section>

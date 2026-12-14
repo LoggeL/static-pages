@@ -1,0 +1,93 @@
+/* 00 hero: evening on the front step */
+#hero { padding: 0; height: 100vh; height: 100svh; min-height: 640px; isolation: isolate; }
+
+/* ---------- scene ---------- */
+#hero .h-stage { position: absolute; inset: 0; z-index: 0; }
+#hero .h-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to bottom, #000 87%, transparent); mask-image: linear-gradient(to bottom, #000 87%, transparent); }
+/* keeps the copy readable where the scene bleeds behind it */
+#hero .h-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10,10,18,.9) 0%, rgba(10,10,18,.74) 28%, rgba(10,10,18,.3) 43%, transparent 52%); }
+/* where the board sits; the camera frames itself to this box */
+#hero .h-frame { position: absolute; top: 86px; bottom: 190px; left: 50%; right: max(104px, 7vw); pointer-events: none; }
+
+/* ---------- copy ---------- */
+#hero .h-copy { position: relative; z-index: 2; height: 100%; width: min(51%, 760px); padding: var(--top-h) 0 24px var(--pad);
+  display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+#hero .h-copy > * { pointer-events: auto; }
+#hero .h-hero { font-size: clamp(44px, min(5.5vw, 10vh), 96px); line-height: 1; }
+#hero .h-hero .grad { display: inline-block; white-space: nowrap; padding-right: .03em; }
+/* glow sits on the word wrapper: inside it the reveal mask would clip the glow into a box */
+#hero .h-hero .w:has(.grad) { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--porch) 50%, transparent)); }
+#hero .lede { max-width: 40ch; margin-top: 24px; color: #bdbbcf; animation: hero-rise 1s var(--ease) .55s both; }
+#hero .h-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; animation: hero-rise 1s var(--ease) .7s both; }
+#hero .h-cta .btn { min-height: 54px; padding: 0 26px; font-size: 16px; }
+
+/* ---------- server switcher ---------- */
+#hero .h-servers { position: absolute; z-index: 3; left: 50%; right: max(104px, 7vw); bottom: 26px; display: flex; justify-content: center; pointer-events: none; animation: hero-rise 1s var(--ease) 1.5s both; }
+#hero .h-dock { pointer-events: auto; display: flex; gap: 4px; padding: 6px; border-radius: 20px; background: rgba(14, 13, 24, .72); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 18px 50px -20px #000; }
+#hero .h-srv { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 14px 6px 8px; border: 1px solid transparent; border-radius: 14px; background: none; text-align: left; transition: background .25s, border-color .25s, transform .2s var(--ease); }
+#hero .h-srv:hover { background: rgba(255,255,255,.06); }
+#hero .h-srv:active { transform: scale(.96); }
+#hero .h-srv i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--f-display); font-style: normal;
+  background: var(--ink-3); color: var(--cream); transition: border-radius .35s var(--ease), background .25s, box-shadow .25s; }
+#hero .h-srv:hover i { border-radius: 12px; }
+#hero .h-srv span { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+#hero .h-srv b { font: 700 13.5px/1.1 var(--f-sans); }
+#hero .h-srv small { font: 500 11px/1.1 var(--f-sans); color: var(--dim); }
+#hero .h-srv[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 22%, transparent); border-color: color-mix(in srgb, var(--c) 65%, transparent); }
+#hero .h-srv[aria-pressed="true"] i { border-radius: 12px; background: var(--c); color: #fff; box-shadow: 0 0 22px -2px var(--c); }
+#hero .h-srv[aria-pressed="true"] small { color: var(--cream); }
+
+/* ---------- scroll cue ---------- */
+#hero .h-cue { position: absolute; z-index: 3; left: var(--pad); bottom: 24px; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding-right: 8px; text-decoration: none; color: var(--dim);
+  font: 600 11px/1 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; animation: hero-rise 1s var(--ease) 1.9s both; }
+#hero .h-cue:hover { color: var(--cream); }
+#hero .h-cue i { position: relative; width: 22px; height: 34px; border-radius: 12px; border: 1.5px solid rgba(246,241,234,.35); }
+#hero .h-cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; border-radius: 4px; background: var(--porch); animation: hero-cue 1.8s var(--ease) infinite; }
+
+/* ---------- no WebGL ---------- */
+#hero .webgl-fallback { position: absolute; z-index: 1; top: 88px; bottom: 110px; left: 52%; right: max(64px, 5vw); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent); mask-image: linear-gradient(to bottom, #000 86%, transparent); }
+#hero .webgl-fallback .sboard { box-shadow: 0 30px 80px -30px #000, 0 0 90px -20px color-mix(in srgb, var(--porch) 45%, transparent); }
+#hero .webgl-fallback .sb-live { grid-column: 1 / -1; }
+
+@keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes hero-cue { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- stacked: copy first, scene right below ---------- */
+@media (max-width: 939px) {
+  #hero { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  #hero .h-copy { order: 0; height: auto; width: 100%; padding: calc(var(--top-h) + 22px) var(--pad) 0; }
+  #hero .h-hero { font-size: clamp(40px, 11vw, 68px); }
+  #hero .lede { margin-top: 14px; }
+  #hero .h-cta { gap: 8px; margin-top: 20px; }
+  #hero .h-cta .btn { flex: 1 1 auto; min-height: 50px; padding: 0 14px; font-size: 14.5px; }
+  #hero .h-stage { position: relative; inset: auto; order: 1; width: 100%; height: calc(min(100vw - 24px, 540px) * 1.3 + 226px); }
+  #hero .h-stage::after { content: none; }
+  #hero .h-stage canvas { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 89%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 89%, transparent); }
+  #hero .h-frame { top: 68px; bottom: 158px; left: 10px; right: 10px; }
+  #hero .h-servers { position: relative; order: 2; left: auto; right: auto; bottom: auto; margin-top: -74px; padding: 0 12px; }
+  #hero .h-dock { width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #hero .h-srv { flex-direction: column; justify-content: center; gap: 6px; padding: 9px 2px; text-align: center; min-width: 0; }
+  #hero .h-srv i { width: 32px; height: 32px; }
+  #hero .h-srv span { align-items: center; white-space: normal; }
+  #hero .h-srv b { font-size: 12.5px; }
+  #hero .h-srv small { font-size: 9.5px; letter-spacing: -.01em; }
+  #hero .h-cue { position: relative; order: 3; left: auto; bottom: auto; align-self: center; margin: 14px 0 18px; }
+  #hero .webgl-fallback { top: 8px; bottom: 96px; left: 16px; right: 16px; }
+}
+@media (max-width: 374px) {
+  #hero .h-cta .btn { padding: 0 10px; font-size: 13.5px; }
+}
+@media (max-height: 700px) and (min-width: 940px) {
+  #hero .h-frame { top: 72px; bottom: 140px; }
+  #hero .h-servers { bottom: 14px; }
+  #hero .lede { margin-top: 16px; }
+  #hero .h-cta { margin-top: 20px; }
+  #hero .h-cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero .h-cue i::after { animation: none; }
+}

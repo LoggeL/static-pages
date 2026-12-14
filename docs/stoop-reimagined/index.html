@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a12">
+<meta name="robots" content="noindex">
+<meta name="description" content="Stoop told visually: one home board for your Discord server. A design concept built from stoop.gg.">
+<title>Stoop · One board on your server's front step (design concept)</title>
+<link rel="icon" href="assets/stoop-mark.svg">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.S)document.documentElement.classList.remove('js')},5000)</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/00-hero.css">
+<link rel="stylesheet" href="css/10-chaos.css">
+<link rel="stylesheet" href="css/20-blocks.css">
+<link rel="stylesheet" href="css/30-editor.css">
+<link rel="stylesheet" href="css/40-views.css">
+<link rel="stylesheet" href="css/50-web.css">
+<link rel="stylesheet" href="css/60-integrations.css">
+<link rel="stylesheet" href="css/70-bots.css">
+<link rel="stylesheet" href="css/80-themes.css">
+<link rel="stylesheet" href="css/90-start.css">
+<link rel="stylesheet" href="css/95-faq.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#hero"><img src="assets/stoop-mark.svg" width="30" height="30" alt="">Stoop</a>
+  <nav class="top-nav" aria-label="Sections">
+    <a href="#blocks">Blocks</a>
+    <a href="#editor">Editor</a>
+    <a href="#web">On the web</a>
+    <a href="#integrations">Integrations</a>
+    <a href="#bots">For bot developers</a>
+  </nav>
+  <a class="btn btn-porch btn-sm" href="https://discord.com/oauth2/authorize?client_id=1580350287003127860" target="_blank" rel="noopener">Add to Discord</a>
+</header>
+<nav class="rail" aria-label="Chapters"></nav>
+<main id="main">
+<section class="hero chapter" id="hero" data-title="Home" data-glow="#ff5b2e">
+  <div class="h-stage">
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <div class="webgl-fallback"></div>
+    <div class="h-frame" aria-hidden="true"></div>
+  </div>
+
+  <div class="h-copy">
+    <h1 class="h-hero" data-words>Put your server's events, polls, and roles on <span class="grad">one board</span></h1>
+    <p class="lede">A home board members open inside Discord. Build it by dragging blocks into place.</p>
+    <div class="h-cta">
+      <a class="btn btn-porch" href="https://discord.com/oauth2/authorize?client_id=1580350287003127860" target="_blank" rel="noopener">Add Stoop to your server</a>
+      <a class="btn" href="https://stoop.gg/editor/" target="_blank" rel="noopener">Try the editor</a>
+    </div>
+  </div>
+
+  <div class="h-servers">
+    <div class="h-dock" role="group" aria-label="Show an example server's board">
+      <button type="button" class="h-srv" data-server="pixel" aria-pressed="true" style="--c:#5865f2"><i aria-hidden="true">PR</i><span><b>Pixel Raiders</b><small>Gaming server</small></span></button>
+      <button type="button" class="h-srv" data-server="driftwood" aria-pressed="false" style="--c:#3ba7c9"><i aria-hidden="true">D</i><span><b>Driftwood</b><small>Open source project</small></span></button>
+      <button type="button" class="h-srv" data-server="mira" aria-pressed="false" style="--c:#9b84ec"><i aria-hidden="true">ML</i><span><b>Mira Live</b><small>Streamer community</small></span></button>
+    </div>
+  </div>
+
+  <a class="h-cue" href="#chaos"><i aria-hidden="true"></i><span>Scroll</span></a>
+  <p class="sr h-alt" aria-live="polite">Night scene: a lit front step with a floating board for the example server Pixel Raiders: banner, next event, poll, role picker, leaderboard, Minecraft server and announcements.</p>
+</section>
+<section class="chapter" id="chaos" data-title="The mess" data-glow="#f0b232">
+  <div class="pin">
+    <svg class="sr" aria-hidden="true" focusable="false">
+      <symbol id="chaos-pin" viewBox="0 0 16 16"><path d="M9.6 1.2 14.8 6.4 13.3 7l-.7-.2-2.7 2.7.2 3.1-1.4 1.4-3-3L2 14.7 1.3 14 5 10.3l-3-3L3.4 5.9l3.1.2 2.7-2.7L9 2.7z" fill="currentColor"/></symbol>
+    </svg>
+
+    <div class="head-a">
+      <h2 class="h-chap" data-words>Stuff gets buried.</h2>
+      <p class="unread" aria-hidden="true"><b data-unread>99+</b>unread</p>
+    </div>
+    <p class="sr">Pinned messages, reaction-role posts, forgotten slash commands and an old #roles channel pile up. Scroll on and they collapse into one board.</p>
+
+    <!-- the mess: mock posts from the made-up Pixel Raiders server. data-d / data-m = x, y, depth, tilt (desktop / phone) -->
+    <div class="cloud" aria-hidden="true">
+      <div class="m" data-keep data-d="-.68,-.50,.05,-6" data-m="-.30,-.77,.02,-6"><div class="mi">
+        <p class="m-top"><svg><use href="#chaos-pin"/></svg>Pinned in #general</p>
+        <div class="m-row"><span class="m-av" style="--c:#9b84ec">K</span><p><b>Kaia</b>Game night FRIDAY!! react if you're in</p></div>
+        <div class="m-re"><span class="on">🎮 14</span><span>👍 6</span><span>👀 3</span></div>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-keep data-d=".71,-.53,.10,5" data-m=".36,.61,.08,5"><div class="mi">
+        <p class="m-top"># roles</p>
+        <div class="m-row"><span class="m-av" style="--c:#5865f2">R</span><p><b>roles-bot <em>BOT</em></b>React to get your game role</p></div>
+        <ul class="m-keys"><li>🔫 Deep Rock Galactic</li><li>👻 Lethal Company</li><li>⛰️ Peak</li><li>🤖 R.E.P.O.</li></ul>
+        <div class="m-re"><span>🔫 41</span><span class="on">👻 33</span><span>⛰️ 19</span><span>🤖 8</span></div>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-keep data-d="-.80,.10,-.08,4" data-m="-.30,-.43,-.05,4"><div class="mi">
+        <span class="m-av" style="--c:#e67e22">O</span><p><b>Otto</b>what's the server IP again?</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-keep data-d="-.05,-.70,-.14,-3" data-m=".34,-.60,-.08,4"><div class="mi">
+        <p class="m-top"># general</p>
+        <p class="m-input"><span class="m-type" style="--n:23"><em>/poll</em> next co-op game?</span></p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-keep data-d=".73,.40,-.06,-4" data-m="-.44,.69,-.12,-6"><div class="mi">
+        <p class="m-top">Old channels</p>
+        <ul class="m-chan"><li class="hot"># roles <s>12</s></li><li># roles-old</li><li># role-help <s>3</s></li></ul>
+        <p class="m-foot">Last post 8 months ago</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-keep data-d="-.52,.56,.14,5" data-m="-.36,.43,.06,4"><div class="mi">
+        <p class="m-top"><svg><use href="#chaos-pin"/></svg>Pinned in #minecraft</p>
+        <div class="m-row"><span class="m-av" style="--c:#2e9e7a">P</span><p><b>Pell</b>moved to 1.21!! IP is <code>play.pixelraiders.gg</code></p></div>
+        <div class="m-re"><span>✅ 9</span><span>🎉 4</span></div>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d=".17,.54,.16,3" data-m=".46,.33,.02,-4"><div class="mi">
+        <p class="m-top"># off-topic</p>
+        <p class="m-input"><span class="m-type" style="--n:6;--o:-2.1s"><em>/roles</em></span></p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-d=".42,-.66,-.30,-5" data-m=".40,-.30,-.40,-6"><div class="mi">
+        <span class="m-av" style="--c:#d25b8a">B</span><p><b>bramble</b>check the pins</p>
+        <span class="m-av" style="--c:#2e9e7a">P</span><p><b>Pell</b>which one??</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d="-.40,-.33,-.72,8" data-m="-.62,-.54,-.55,9"><div class="mi">
+        <p class="m-top"># general</p>
+        <div class="m-row"><span class="m-av" style="--c:#3ba7c9">N</span><p><b>nyx</b>POLL: next game? react 1, 2 or 3</p></div>
+        <div class="m-re"><span>1️⃣ 7</span><span>2️⃣ 5</span><span>3️⃣ 2</span></div>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d=".86,.01,-.42,7" data-m=".44,.73,-.30,7"><div class="mi">
+        <p class="m-top"># bot-spam</p>
+        <p class="m-input"><span class="m-type" style="--n:5;--o:-3.4s"><em>/rank</em></span></p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d="-.04,.72,-.28,-6" data-m=".10,.86,-.06,-3"><div class="mi">
+        <p class="m-top"><svg><use href="#chaos-pin"/></svg>Pinned in #announcements</p>
+        <div class="m-row"><span class="m-av" style="--c:#9b84ec">K</span><p><b>Kaia</b>Season 3 tournament signups are open</p></div>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-d="-.52,-.21,.14,-7"><div class="mi">
+        <span class="m-av" style="--c:#d25b8a">B</span><p><b>bramble</b>3 more boosts for level 3!!</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-d=".47,.70,-.62,6" data-m="-.55,.28,-.60,8"><div class="mi">
+        <span class="m-av" style="--c:#3ba7c9">N</span><p><b>nyx</b>how do I get the Peak role?</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-d="-.27,.33,-.55,-4" data-m="-.06,-.84,-.45,-3"><div class="mi">
+        <span class="m-av" style="--c:#9b84ec">K</span><p><b>Kaia</b>wait, there was a poll?</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d="-.86,.76,-.50,9"><div class="mi">
+        <p class="m-top"># events</p>
+        <p class="m-input"><span class="m-type" style="--n:13;--o:-1.2s"><em>/event</em> create</span></p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m m-say" data-d=".37,.07,.16,5" data-m=".50,-.29,.10,6"><div class="mi">
+        <span class="m-av" style="--c:#e67e22">O</span><p><b>Otto</b>when is game night?</p>
+        <i class="bdg"></i>
+      </div></div>
+
+      <div class="m" data-d=".33,-.37,-.85,6" data-m=".66,.20,-.80,6"><div class="mi">
+        <p class="m-top"># general</p>
+        <p class="m-input"><span class="m-type" style="--n:9;--o:-4s"><em>/serverip</em></span></p>
+        <i class="bdg"></i>
+      </div></div>
+    </div>
+
+    <div class="after">
+      <div class="head-b">
+        <h2 class="h-chap">One screen <span class="grad">instead.</span></h2>
+        <p class="lede">A board shows it all together, and updates while members have it open.</p>
+      </div>
+      <div class="device">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="slot"></div>
+        <span class="livetag" aria-hidden="true"><i></i>Live</span>
+      </div>
+      <p class="sr" data-say aria-live="polite"></p>
+    </div>
+
+    <div class="flash webgl-fallback" aria-hidden="true"></div>
+    <canvas class="stage" aria-hidden="true"></canvas>
+  </div>
+</section>
+<section class="chapter" id="blocks" data-title="Blocks" data-glow="#5865f2">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="bk-i-banner" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h7M7 14h10"/></symbol>
+    <symbol id="bk-i-event" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 15h3"/></symbol>
+    <symbol id="bk-i-poll" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9"/></symbol>
+    <symbol id="bk-i-roles" viewBox="0 0 24 24"><path d="M12 3l8 3.500V12c0 4.500-3.500 7.800-8 9-4.500-1.200-8-4.500-8-9V6.500z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+    <symbol id="bk-i-announce" viewBox="0 0 24 24"><path d="M4 9.500v5h3l9 4.500V5L7 9.500zM7 14.500l1.500 5H11l-.800-4M19 9.500a4 4 0 0 1 0 5"/></symbol>
+    <symbol id="bk-i-boost" viewBox="0 0 24 24"><path d="M12 2.500l7 7.500-7 11.500L5 10zM5 10h14"/></symbol>
+    <symbol id="bk-i-join" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.500 12v.5"/></symbol>
+    <symbol id="bk-i-status" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M7.500 10.500v4M5.500 12.500h4M15.500 13.500h.010M17.500 11.500h.010"/></symbol>
+    <symbol id="bk-i-voice" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="bk-i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  </svg>
+
+  <div class="bk-scroll">
+    <div class="bk-pin">
+      <header class="bk-head">
+        <p class="eyebrow">Blocks</p>
+        <h2 class="h-chap" data-words>Blocks that <span class="grad">do things.</span></h2>
+        <p class="lede">Go on, press things.</p>
+      </header>
+
+      <nav class="bk-index" aria-label="Jump to a block">
+        <button type="button" data-go="0"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-banner"/></svg></span><span class="bk-in">Banner</span></button>
+        <button type="button" data-go="1"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-event"/></svg></span><span class="bk-in">Next event</span></button>
+        <button type="button" data-go="2"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-poll"/></svg></span><span class="bk-in">Poll</span></button>
+        <button type="button" data-go="3"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-roles"/></svg></span><span class="bk-in">Role picker</span></button>
+        <button type="button" data-go="4"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-announce"/></svg></span><span class="bk-in">Announcements</span></button>
+        <button type="button" data-go="5"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-boost"/></svg></span><span class="bk-in">Boost goal</span></button>
+        <button type="button" data-go="6"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-join"/></svg></span><span class="bk-in">Join server</span></button>
+        <button type="button" data-go="7"><span class="bk-ix"><svg class="bk-ic"><use href="#bk-i-status"/></svg></span><span class="bk-in">Discord status</span></button>
+      </nav>
+
+      <div class="bk-spot" aria-hidden="true"></div>
+
+      <div class="bk-stage">
+        <div class="bk-world">
+          <div class="bk-layer bk-floor" aria-hidden="true"></div>
+          <div class="bk-layer bk-frame" aria-hidden="true">
+            <div class="bk-bar"><img src="assets/stoop-mark.svg" alt="" width="28" height="28"><b>Pixel Raiders</b><span></span><span></span><span></span></div>
+          </div>
+          <div class="bk-layer bk-plate" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <!-- Banner -->
+          <div class="bk-slot" data-k="banner" data-name="Banner" data-label="Your server says hello.">
+            <article class="bk-card sb sb-banner bk-banner" aria-label="Banner block">
+              <div class="bk-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="bk-ban-head">
+                <span class="bk-tile" aria-hidden="true">PR</span>
+                <div>
+                  <p class="bk-ban-name">Pixel Raiders</p>
+                  <p class="bk-ban-line">A friendly server for co-op games. New here? Pick your games below.</p>
+                </div>
+              </div>
+              <div class="bk-ban-foot">
+                <div class="sb-stats">
+                  <div><b>12,480</b><span>members</span></div>
+                  <div><b><i class="sb-dot"></i><em data-online>1,284</em></b><span>online</span></div>
+                  <div><b>38</b><span>in voice</span></div>
+                </div>
+                <div class="bk-faces" aria-hidden="true"><span style="--c:#9b84ec">K</span><span style="--c:#e67e22">B</span><span style="--c:#3ba7c9">O</span><span style="--c:#2e9e7a">N</span><span style="--c:#d25b8a">P</span></div>
+              </div>
+            </article>
+            <p class="bk-cap">Your server says hello.</p>
+          </div>
+
+          <!-- Next event -->
+          <div class="bk-slot" data-k="event" data-name="Next event" data-label="Count down to game night.">
+            <article class="bk-card sb bk-event" aria-label="Next event block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-event"/></svg><h4>Next event</h4></header>
+              <p class="bk-title">Friday game night</p>
+              <p class="bk-sub">Lethal Company in Squad 1</p>
+              <div class="bk-count" role="timer" aria-label="Time until the event">
+                <span><b data-u="d">02</b><small>days</small></span>
+                <span><b data-u="h">04</b><small>hrs</small></span>
+                <span><b data-u="m">00</b><small>min</small></span>
+                <span><b data-u="s">00</b><small>sec</small></span>
+              </div>
+              <div class="bk-going">
+                <div class="bk-faces" aria-hidden="true"><span class="bk-you" style="--c:#ff5b2e">you</span><span style="--c:#9b84ec">K</span><span style="--c:#e67e22">B</span><span style="--c:#3ba7c9">O</span><span style="--c:#2e9e7a">N</span></div>
+                <button type="button" class="sb-btn primary bk-cta" data-interested="86" aria-pressed="false">Interested · 86</button>
+              </div>
+            </article>
+            <p class="bk-cap">Count down to game night.</p>
+          </div>
+
+          <!-- Poll -->
+          <div class="bk-slot" data-k="poll" data-name="Poll" data-label="Vote on the board.">
+            <article class="bk-card sb bk-poll" aria-label="Poll block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-poll"/></svg><h4>Poll</h4><span class="bk-live"><i class="sb-dot"></i>Live</span></header>
+              <p class="bk-title">Next co-op game?</p>
+              <div data-poll="212" class="bk-opts">
+                <button type="button" class="sb-opt" data-votes="114" aria-pressed="false"><span class="l"><span>Deep Rock Galactic</span><span data-pct>54%</span></span><span class="bar"><i style="--v:54%"></i></span></button>
+                <button type="button" class="sb-opt" data-votes="66" aria-pressed="false"><span class="l"><span>Peak</span><span data-pct>31%</span></span><span class="bar"><i style="--v:31%"></i></span></button>
+                <button type="button" class="sb-opt" data-votes="32" aria-pressed="false"><span class="l"><span>R.E.P.O.</span><span data-pct>15%</span></span><span class="bar"><i style="--v:15%"></i></span></button>
+              </div>
+              <p class="sb-muted bk-foot" aria-live="polite"><span data-total>212</span> votes · closes Sunday</p>
+            </article>
+            <p class="bk-cap">Vote on the board.</p>
+          </div>
+
+          <!-- Role picker -->
+          <div class="bk-slot" data-k="roles" data-name="Role picker" data-label="Pick a role, see channels.">
+            <article class="bk-card sb bk-roles" aria-label="Role picker block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-roles"/></svg><h4>Your games</h4></header>
+              <p class="bk-sub">Pick your games to see their channels.</p>
+              <div class="sb-chips">
+                <button type="button" class="sb-chip" data-role="0" aria-pressed="false">Deep Rock Galactic</button>
+                <button type="button" class="sb-chip" data-role="1" aria-pressed="false">Lethal Company</button>
+                <button type="button" class="sb-chip" data-role="2" aria-pressed="false">Peak</button>
+                <button type="button" class="sb-chip" data-role="3" aria-pressed="false">R.E.P.O.</button>
+              </div>
+              <ul class="bk-channels" aria-live="polite" aria-label="Your channels">
+                <li data-ch="0"><span class="bk-locked" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-lock"/></svg><i></i></span><span class="bk-open"><span><b>#</b>deep-rock</span><span><svg class="bk-ic"><use href="#bk-i-voice"/></svg>Drop pod</span></span></li>
+                <li data-ch="1"><span class="bk-locked" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-lock"/></svg><i></i></span><span class="bk-open"><span><b>#</b>lethal-company</span><span><svg class="bk-ic"><use href="#bk-i-voice"/></svg>Squad 1</span></span></li>
+                <li data-ch="2"><span class="bk-locked" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-lock"/></svg><i></i></span><span class="bk-open"><span><b>#</b>peak</span><span><svg class="bk-ic"><use href="#bk-i-voice"/></svg>Base camp</span></span></li>
+                <li data-ch="3"><span class="bk-locked" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-lock"/></svg><i></i></span><span class="bk-open"><span><b>#</b>repo</span><span><svg class="bk-ic"><use href="#bk-i-voice"/></svg>The truck</span></span></li>
+              </ul>
+            </article>
+            <p class="bk-cap">Pick a role, see channels.</p>
+          </div>
+
+          <!-- Announcements -->
+          <div class="bk-slot" data-k="announce" data-name="Announcements" data-label="Latest posts, one channel.">
+            <article class="bk-card sb bk-announce" aria-label="Announcements block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-announce"/></svg><h4>Latest in <span data-chname>#announcements</span></h4></header>
+              <ul class="bk-posts" aria-live="polite">
+                <li><span class="bk-av" style="--c:#9b84ec">K</span><div><b>Kaia</b><p>Season 3 tournament signups are open</p></div><time>2h</time></li>
+                <li><span class="bk-av" style="--c:#e67e22">B</span><div><b>bramble</b><p>New #clips channel, post your best plays</p></div><time>1d</time></li>
+                <li><span class="bk-av" style="--c:#3ba7c9">O</span><div><b>Otto</b><p>Minecraft server moved to 1.21</p></div><time>3d</time></li>
+              </ul>
+              <button type="button" class="bk-pick" data-cycle>Editor's channel: <b>#announcements</b><span aria-hidden="true">switch</span></button>
+            </article>
+            <p class="bk-cap">Latest posts, one channel.</p>
+          </div>
+
+          <!-- Boost goal -->
+          <div class="bk-slot" data-k="boost" data-name="Boost goal" data-label="Watch the level fill.">
+            <article class="bk-card sb bk-boost" aria-label="Boost goal block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-boost"/></svg><h4>Boost goal</h4><span class="bk-level" data-level>Level 2</span></header>
+              <p class="bk-big"><b data-boosts>11</b><span>/ 14 boosts</span></p>
+              <div class="bk-gems" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <p class="bk-sub" data-boost-msg aria-live="polite">3 more boosts unlock level 3.</p>
+              <button type="button" class="sb-btn primary bk-cta bk-wide" data-boost>Try a boost</button>
+            </article>
+            <p class="bk-cap">Watch the level fill.</p>
+          </div>
+
+          <!-- Join server -->
+          <div class="bk-slot" data-k="join" data-name="Join server" data-label="Invite at the door.">
+            <article class="bk-card sb bk-join" aria-label="Join server block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-join"/></svg><h4>Join server</h4></header>
+              <div class="bk-porch" aria-hidden="true">
+                <i class="bk-lamp"></i>
+                <div class="bk-doorway">
+                  <div class="bk-inside"><span class="bk-tile">PR</span><b>Welcome in</b></div>
+                  <div class="bk-door"><i></i><i></i><span></span></div>
+                </div>
+                <i class="bk-spill"></i>
+                <i class="bk-step"></i>
+              </div>
+              <button type="button" class="sb-btn primary bk-cta bk-wide" data-door aria-pressed="false">Join server</button>
+              <p class="sr" aria-live="polite" data-door-msg></p>
+            </article>
+            <p class="bk-cap">Invite at the door.</p>
+          </div>
+
+          <!-- Discord status -->
+          <div class="bk-slot" data-k="status" data-name="Discord status" data-label="What you play or hear.">
+            <article class="bk-card sb bk-status" aria-label="Discord status block">
+              <header class="bk-top"><svg class="bk-ic"><use href="#bk-i-status"/></svg><h4>Discord status</h4></header>
+              <div class="bk-me">
+                <span class="bk-ava" aria-hidden="true">K<i></i></span>
+                <div><b>Kaia</b><span>Online</span></div>
+              </div>
+              <div class="bk-activity" data-mode="play" aria-live="polite">
+                <span class="bk-art" aria-hidden="true"><svg class="bk-ic"><use href="#bk-i-status"/></svg><span class="bk-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
+                <div><small data-verb>Playing</small><b data-what>Deep Rock Galactic</b><span data-since aria-hidden="true">0:42:07</span></div>
+              </div>
+              <div class="bk-seg" role="group" aria-label="Show an activity">
+                <button type="button" data-act="play" aria-pressed="true">Playing</button>
+                <button type="button" data-act="listen" aria-pressed="false">Listening</button>
+              </div>
+              <p class="bk-fine">Share a server with Stoop's bot.</p>
+            </article>
+            <p class="bk-cap">What you play or hear.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk-label">
+        <button type="button" class="bk-arrow" data-step="-1" aria-label="Previous block">&#8249;</button>
+        <div class="bk-say" aria-live="polite">
+          <span class="bk-say-name">Blocks</span>
+          <p class="bk-say-text">Every block, one board.</p>
+        </div>
+        <button type="button" class="bk-arrow" data-step="1" aria-label="Next block">&#8250;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bk-works">
+    <p class="bk-works-t"><span>In the works</span></p>
+    <ul data-in>
+      <li style="--i:0"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><circle pathLength="1" cx="14" cy="14" r="7"/><path pathLength="1" d="M28 11h62M28 18h40"/><circle pathLength="1" cx="14" cy="38" r="7"/><path pathLength="1" d="M28 35h76M28 42h50"/><circle pathLength="1" cx="14" cy="62" r="7"/><path pathLength="1" d="M28 59h54M28 66h34"/></svg>
+        <span>Forum posts</span></button></li>
+      <li style="--i:1"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="7" width="50" height="62" rx="6"/><path pathLength="1" d="M10 58l15-18 10 11 8-7 11 14"/><circle pathLength="1" cx="42" cy="23" r="5"/><rect pathLength="1" x="63" y="7" width="50" height="28" rx="6"/><rect pathLength="1" x="63" y="41" width="22" height="28" rx="6"/><rect pathLength="1" x="91" y="41" width="22" height="28" rx="6"/></svg>
+        <span>Gallery</span></button></li>
+      <li style="--i:2"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="6" width="106" height="18" rx="9"/><rect pathLength="1" x="7" y="29" width="106" height="18" rx="9"/><rect pathLength="1" x="7" y="52" width="106" height="18" rx="9"/><path pathLength="1" d="M18 15h44M18 38h58M18 61h36"/><path pathLength="1" d="M97 19l7-8M98 11h6v6M97 42l7-8M98 34h6v6M97 65l7-8M98 57h6v6"/></svg>
+        <span>Links</span></button></li>
+      <li style="--i:3"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="8" y="6" width="14" height="14" rx="4"/><path pathLength="1" d="M11 13l3 3 5-6M30 13h60"/><rect pathLength="1" x="8" y="27" width="14" height="14" rx="4"/><path pathLength="1" d="M11 34l3 3 5-6M30 34h46"/><rect pathLength="1" x="8" y="48" width="14" height="14" rx="4"/><path pathLength="1" d="M30 55h70"/><rect pathLength="1" x="8" y="67" width="104" height="6" rx="3"/><path pathLength="1" d="M11 70h58"/></svg>
+        <span>Progress</span></button></li>
+      <li style="--i:4"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><rect pathLength="1" x="7" y="7" width="106" height="62" rx="7"/><path pathLength="1" d="M7 21h106M28 7v62M49 7v62M71 7v62M92 7v62"/><rect pathLength="1" x="31" y="27" width="15" height="16" rx="3"/><rect pathLength="1" x="74" y="40" width="15" height="22" rx="3"/><rect pathLength="1" x="95" y="27" width="15" height="12" rx="3"/></svg>
+        <span>Schedule</span></button></li>
+      <li style="--i:5"><button type="button" class="bk-ghost">
+        <svg viewBox="0 0 120 76" aria-hidden="true"><path pathLength="1" d="M8 18l8-9 8 9M16 10v13M34 16h72"/><path pathLength="1" d="M8 42l8-9 8 9M16 34v13M34 40h52"/><path pathLength="1" d="M8 66l8-9 8 9M16 58v13M34 64h34"/></svg>
+        <span>Suggestions</span></button></li>
+    </ul>
+  </div>
+</section>
+<section class="chapter" id="editor" data-title="Editor" data-glow="#ff5b2e" aria-labelledby="editor-title">
+  <div class="wrap">
+    <header class="ed-head">
+      <div>
+        <p class="eyebrow rv">The editor</p>
+        <h2 class="h-chap" id="editor-title" data-words>Drag. Drop. <span class="grad">Save.</span></h2>
+      </div>
+      <div class="ed-intro rv" style="--d:.15s">
+        <p class="lede">Members keep seeing the old board until you choose “Save&nbsp;changes”.</p>
+        <a class="btn" href="https://stoop.gg/editor/" target="_blank" rel="noopener">Try the full editor <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <div class="ed-stage">
+      <div class="ed-floor" aria-hidden="true"></div>
+
+      <div class="ed-window" role="group" aria-label="Mini board editor, made-up server">
+        <div class="ed-bar">
+          <span class="ed-tile" aria-hidden="true">PR</span>
+          <span class="ed-title"><b>Pixel Raiders</b><small>Board editor</small></span>
+          <div class="ed-seg" role="group" aria-label="Preview as">
+            <button type="button" data-device="desktop" aria-pressed="true" aria-label="Desktop preview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span>Desktop</span></button>
+            <button type="button" data-device="phone" aria-pressed="false" aria-label="Phone preview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/><path d="M7 12.5h2"/></svg><span>Phone</span></button>
+          </div>
+          <div class="ed-hist">
+            <button type="button" data-act="undo" aria-label="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+            <button type="button" data-act="redo" aria-label="Redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3 3 3-3 3m3-3H6.500a3.5 3.5 0 0 0 0 7H9"/></svg></button>
+          </div>
+        </div>
+
+        <div class="ed-body">
+          <aside class="ed-palette" aria-label="Blocks and colour">
+            <p class="ed-label">Blocks</p>
+            <ul class="ed-pal"></ul>
+            <div class="ed-bin" aria-hidden="true">Drop here to remove</div>
+            <p class="ed-label">Server color</p>
+            <div class="ed-swatches" role="group" aria-label="Server color"></div>
+          </aside>
+
+          <div class="ed-canvas">
+            <div class="ed-tabs">
+              <div class="ed-tablist" role="group" aria-label="Board tabs"></div>
+              <button type="button" class="ed-addtab" aria-label="Add a tab">+ Tab</button>
+            </div>
+            <div class="ed-viewport">
+              <div class="ed-device" data-device="desktop">
+                <div class="ed-bezel" aria-hidden="true"></div>
+                <div class="ed-screen">
+                  <div class="ed-fit">
+                    <div class="sboard ed-board" data-theme="dark">
+                      <p class="ed-empty">Drag blocks into place. Members see them after you save.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="ed-sweep" aria-hidden="true"><b></b></div>
+              </div>
+            </div>
+            <div class="ed-inspector" role="group" aria-label="Selected block">
+              <p class="ed-insp-name">Tap a block to edit it</p>
+              <div class="ed-insp-acts">
+                <button type="button" data-act="w">Width</button>
+                <button type="button" data-act="h">Height</button>
+                <button type="button" data-act="up" aria-label="Move earlier">↑</button>
+                <button type="button" data-act="down" aria-label="Move later">↓</button>
+                <button type="button" data-act="x" aria-label="Remove block">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ed-savebar">
+          <p class="ed-status"><i aria-hidden="true"></i><span><b>Saved</b><small>Members see this board</small></span></p>
+          <button type="button" class="ed-save" aria-disabled="true">Save changes</button>
+        </div>
+      </div>
+
+      <div class="ed-live">
+        <p class="ed-live-label"><span>What members see</span><em class="ed-chip">Up to date</em></p>
+        <div class="ed-member">
+          <div class="ed-member-screen">
+            <div class="ed-mhead" aria-hidden="true"><i>PR</i><b>Pixel Raiders</b></div>
+            <div class="ed-mtabs" role="group" aria-label="Tabs members see"></div>
+            <div class="ed-mscroll"><div class="sboard ed-mboard" data-theme="dark"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="ed-beam" aria-hidden="true">
+        <path class="ed-beam-base"/>
+        <path class="ed-beam-glow"/>
+        <circle class="ed-comet-halo" r="16"/>
+        <circle class="ed-comet" r="5"/>
+      </svg>
+      <span class="ed-gate" aria-hidden="true">
+        <svg viewBox="0 0 16 16" class="ed-g-hold"><path d="M5.5 4v8M10.500 4v8"/></svg>
+        <svg viewBox="0 0 16 16" class="ed-g-ok"><path d="m3.500 8.500 3 3 6-7"/></svg>
+      </span>
+    </div>
+    <p class="sr ed-msg" aria-live="polite"></p>
+  </div>
+  <div class="ed-layer" aria-hidden="true">
+    <div class="ed-cursor">
+      <svg viewBox="0 0 24 24"><path d="M5 2.500 19.500 14l-6.700.8 3.900 6.500-3.100 1.800-3.800-6.600L5 21z"/></svg>
+      <span>demo</span>
+    </div>
+  </div>
+</section>
+<section class="chapter" id="views" data-title="Views" data-glow="#9b84ec">
+  <div class="wrap">
+    <header class="vw-head">
+      <p class="eyebrow rv">Views</p>
+      <h2 class="h-chap" data-words>Everyone gets the <span class="grad">right board.</span></h2>
+      <p class="lede rv" style="--d:.15s">One server, several boards, called views. Each appears only for its people.</p>
+    </header>
+
+    <div class="vw-scene">
+      <canvas class="vw-beam" aria-hidden="true"></canvas>
+
+      <div class="vw-stage">
+        <div class="vw-rig">
+
+          <article class="vw-pane" data-view="home" aria-labelledby="vw-t-home">
+            <i class="vw-edge" aria-hidden="true"></i>
+            <i class="vw-glass" aria-hidden="true"></i>
+            <div class="vw-body">
+              <header class="vw-ph">
+                <h3 id="vw-t-home">Home</h3>
+                <p class="vw-who"><span class="vw-tag" data-tag="members">All members</span><span class="vw-tag" data-tag="web">On the web</span></p>
+              </header>
+              <div class="vw-area">
+                <div class="vw-blocks">
+                  <div class="sb sb-banner vw-wide"><div class="sb-name">Pixel Raiders</div><p>1,284 online</p></div>
+                  <div class="sb vw-wide"><h4>Next event</h4><p class="sb-title">Friday game night</p><span class="sb-count" data-countdown>Starts in 2d 4h</span></div>
+                  <div class="sb vw-wide vw-poll"><h4>Next co-op game?</h4>
+                    <p><span>Deep Rock</span><span>54%</span></p><span class="sb-meter"><i style="--v:54%"></i></span>
+                    <p><span>Peak</span><span>31%</span></p><span class="sb-meter"><i style="--v:31%"></i></span>
+                    <p><span>R.E.P.O.</span><span>15%</span></p><span class="sb-meter"><i style="--v:15%"></i></span>
+                  </div>
+                </div>
+                <div class="vw-frost" aria-hidden="true"><span class="vw-lock"><svg viewBox="0 0 24 24"><path class="vw-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span><b data-why></b></div>
+              </div>
+            </div>
+            <span class="vw-badge" aria-hidden="true"><svg class="vw-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vw-edit"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.100 2.100 0 0 0-3-3L5 16z"/></svg>Edit</span></span>
+            <span class="sr" data-state></span>
+          </article>
+
+          <article class="vw-pane" data-view="staff" aria-labelledby="vw-t-staff">
+            <i class="vw-edge" aria-hidden="true"></i>
+            <i class="vw-glass" aria-hidden="true"></i>
+            <div class="vw-body">
+              <header class="vw-ph">
+                <h3 id="vw-t-staff">Staff</h3>
+                <p class="vw-who"><span class="vw-tag vw-role" data-tag="role">Role: Staff</span></p>
+              </header>
+              <div class="vw-area">
+                <div class="vw-blocks">
+                  <div class="sb vw-wide vw-desk"><h4>Latest in #staff-room</h4><ul class="sb-list"><li><span>Who hosts Friday?</span><span class="sb-muted">1h</span></li><li><span>Tournament rules draft</span><span class="sb-muted">5h</span></li><li><span>Clips channel is live</span><span class="sb-muted">1d</span></li></ul></div>
+                  <div class="sb vw-wide"><h4>Next event</h4><p class="sb-title">Staff meeting</p><span class="sb-count">Sunday, 7 pm</span></div>
+                  <div class="sb vw-wide vw-poll"><h4>Tournament day?</h4>
+                    <p><span>Saturday</span><span>62%</span></p><span class="sb-meter"><i style="--v:62%"></i></span>
+                    <p><span>Sunday</span><span>38%</span></p><span class="sb-meter"><i style="--v:38%"></i></span>
+                  </div>
+                </div>
+                <div class="vw-frost" aria-hidden="true"><span class="vw-lock"><svg viewBox="0 0 24 24"><path class="vw-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span><b data-why></b></div>
+              </div>
+            </div>
+            <span class="vw-badge" aria-hidden="true"><svg class="vw-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vw-edit"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.100 2.100 0 0 0-3-3L5 16z"/></svg>Edit</span></span>
+            <span class="sr" data-state></span>
+          </article>
+
+          <article class="vw-pane" data-view="mod" aria-labelledby="vw-t-mod">
+            <i class="vw-edge" aria-hidden="true"></i>
+            <i class="vw-glass" aria-hidden="true"></i>
+            <div class="vw-body">
+              <header class="vw-ph">
+                <h3 id="vw-t-mod">Moderator</h3>
+                <p class="vw-who"><span class="vw-tag vw-role" data-tag="role">Role: Moderator</span></p>
+              </header>
+              <div class="vw-area">
+                <div class="vw-blocks">
+                  <div class="sb vw-wide vw-desk"><h4>Latest in #mod-notes</h4><ul class="sb-list"><li><span>Slow mode on in #lfg</span><span class="sb-muted">12m</span></li><li><span>Two spam posts removed</span><span class="sb-muted">2h</span></li><li><span>New rules are up</span><span class="sb-muted">1d</span></li></ul></div>
+                  <div class="sb vw-wide"><h4>On duty tonight</h4><div class="sb-chips"><span class="sb-chip vw-on">Early</span><span class="sb-chip">Late</span></div></div>
+                  <div class="sb vw-wide vw-poll"><h4>Keep slow mode?</h4>
+                    <p><span>Keep it</span><span>70%</span></p><span class="sb-meter"><i style="--v:70%"></i></span>
+                    <p><span>Turn off</span><span>30%</span></p><span class="sb-meter"><i style="--v:30%"></i></span>
+                  </div>
+                </div>
+                <div class="vw-frost" aria-hidden="true"><span class="vw-lock"><svg viewBox="0 0 24 24"><path class="vw-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span><b data-why></b></div>
+              </div>
+            </div>
+            <span class="vw-badge" aria-hidden="true"><svg class="vw-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vw-edit"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.100 2.100 0 0 0-3-3L5 16z"/></svg>Edit</span></span>
+            <span class="sr" data-state></span>
+          </article>
+
+        </div>
+      </div>
+
+      <div class="vw-step">
+        <i class="vw-tread" aria-hidden="true"></i><i class="vw-riser" aria-hidden="true"></i><i class="vw-base" aria-hidden="true"></i>
+        <div class="vw-picker" role="radiogroup" aria-label="Who is looking?">
+          <button type="button" class="vw-p" role="radio" aria-checked="false" data-p="visitor"><span class="vw-token" aria-hidden="true"></span><span class="vw-name">Web visitor</span></button>
+          <button type="button" class="vw-p" role="radio" aria-checked="false" data-p="member"><span class="vw-token" aria-hidden="true"></span><span class="vw-name">Member</span></button>
+          <button type="button" class="vw-p" role="radio" aria-checked="true" data-p="staff"><span class="vw-token" aria-hidden="true"></span><span class="vw-name">Staff role</span></button>
+          <button type="button" class="vw-p" role="radio" aria-checked="false" data-p="mod"><span class="vw-token" aria-hidden="true"></span><span class="vw-name">Moderator role</span></button>
+          <button type="button" class="vw-p" role="radio" aria-checked="false" data-p="admin"><span class="vw-token" aria-hidden="true"></span><span class="vw-name">Manage Server</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="vw-foot">
+      <p class="vw-answer" aria-live="off"></p>
+      <button type="button" class="vw-switch" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>Staff view: pick no role</span></button>
+    </div>
+  </div>
+</section>
+<section class="chapter" id="web" data-title="On the web" data-glow="#3ba7c9">
+  <div class="web-track" data-scroll>
+    <div class="pin web-pin">
+      <canvas class="stage web-globe" aria-hidden="true"></canvas>
+      <div class="webgl-fallback web-fallback" aria-hidden="true"></div>
+      <p class="sr">Behind the window, visitors from around a dotted globe fly into the board's web page.</p>
+
+      <div class="web-grid">
+        <header class="web-head">
+          <div class="web-kicker">
+            <p class="eyebrow">On the web</p>
+            <div class="web-route" aria-hidden="true"><span class="a">Discord</span><i><b></b></i><span class="b">Web</span></div>
+          </div>
+          <h2 class="h-chap" data-words>Your server, <span class="grad">on the web.</span></h2>
+          <p class="lede">Same board, own address. Members sign in, see what their roles allow, and vote.</p>
+        </header>
+
+        <div class="web-view">
+          <div class="web-win" data-pane="board">
+            <div class="web-top">
+              <div class="web-flip">
+                <div class="web-face web-face-dc" aria-hidden="true">
+                  <b>Stoop</b><span class="web-tag">Activity</span><span class="web-sp"></span><span class="web-online"><i></i>1,284 online</span>
+                </div>
+                <div class="web-face web-face-br">
+                  <span class="web-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="web-nav" aria-hidden="true">&#8592;&nbsp;&#8594;</span>
+                  <label class="web-url">
+                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                    <span class="sr">Try a short name for the address stoop.gg/s/</span>
+                    <span class="web-url-pre" aria-hidden="true">stoop.gg/s/</span><input class="web-slug" type="text" value="your-server" maxlength="22" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done"><i class="web-caret" aria-hidden="true"></i>
+                    <svg class="web-pen" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 13l.6-3L11 2.6 13.400 5 6 12.400z" fill="currentColor"/></svg>
+                  </label>
+                  <span class="web-index" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.200 10.200 14 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="slash" d="M2 14 14 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="web-body">
+              <div class="web-side" aria-hidden="true">
+                <div class="web-servers"><span class="on" style="--c:#5865f2">PR</span><span style="--c:#3ba7c9">D</span><span style="--c:#9b84ec">ML</span><span class="plus">+</span></div>
+                <div class="web-chans"><b>Pixel Raiders</b><span># announcements</span><span># lfg</span><span># clips</span><span class="on">Stoop</span><small>Voice</small><span>Squad 1</span><span>Squad 2</span></div>
+              </div>
+
+              <div class="web-call" aria-hidden="true">
+                <div class="web-people">
+                  <span style="--c:#9b84ec"><i>K</i><b>Kaia</b></span><span style="--c:#2e9e7a"><i>B</i><b>bramble</b></span><span style="--c:#e67e22"><i>O</i><b>Otto</b></span>
+                </div>
+                <div class="web-ctrls">
+                  <i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></i>
+                  <i><svg viewBox="0 0 24 24"><path d="M5 17v-5a7 7 0 0 1 14 0v5"/><path d="M5 14h3v6H6a1 1 0 0 1-1-1zM19 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></i>
+                  <i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></i>
+                  <i class="end"><svg viewBox="0 0 24 24"><path d="M3 15c5-6 13-6 18 0l-3 3-3-2v-3c-2-1-4-1-6 0v3l-3 2z"/></svg></i>
+                </div>
+              </div>
+
+              <div class="web-page">
+                <div class="web-site">
+                  <span class="web-tile" aria-hidden="true">PR</span><b class="web-sitename">Pixel Raiders</b>
+                  <div class="web-tabs" role="group" aria-label="Views">
+                    <button type="button" data-tab="home" aria-pressed="true">Home</button>
+                    <button type="button" data-tab="mod" aria-pressed="false" hidden>Moderator</button>
+                  </div>
+                  <span class="web-sp"></span>
+                  <span class="web-hid">Hidden in Discord</span>
+                  <button type="button" class="web-signin" data-signin><span class="long">Sign in with Discord</span><span class="short">Sign in</span></button>
+                </div>
+
+                <div class="web-panes">
+                  <div class="web-pane web-pane-board"></div>
+
+                  <div class="web-pane web-pane-wall">
+                    <div class="web-ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="web-gate">
+                      <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="5" fill="#5865f2"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#a9b0fb" stroke-width="4"/><circle cx="24" cy="31" r="3.4" fill="#fff"/></svg>
+                      <b>Members only</b>
+                      <button type="button" class="web-gate-btn" data-signin>Sign in with Discord</button>
+                    </div>
+                  </div>
+
+                  <div class="web-pane web-pane-land">
+                    <div class="web-hero">
+                      <div class="web-hero-t">
+                        <b>Pixel Raiders</b>
+                        <p>A friendly server for co-op games.</p>
+                        <p class="web-stats"><span><i></i>1,284 online</span><span>12,480 members</span></p>
+                      </div>
+                      <button type="button" class="web-join">Join server</button>
+                    </div>
+                    <div class="web-land-row">
+                    <div class="web-land-blocks"></div>
+                    <div class="web-porch">
+                      <svg viewBox="60 -46 300 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A visitor walks up the front steps and in through the open door.">
+                        <defs>
+                          <radialGradient id="web-lamp"><stop offset="0" stop-color="#ffd9b0" stop-opacity=".95"/><stop offset=".25" stop-color="#ff5b2e" stop-opacity=".42"/><stop offset="1" stop-color="#ff5b2e" stop-opacity="0"/></radialGradient>
+                          <linearGradient id="web-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ff5b2e"/></linearGradient>
+                        </defs>
+                        <path d="M118-6a17 17 0 1 0 17 23a14 14 0 0 1-17-23z" fill="#ffe3c4" opacity=".85"/>
+                        <g fill="#f6f1ea"><circle cx="84" cy="28" r="1.4" opacity=".7"/><circle cx="164" cy="-22" r="1.1" opacity=".55"/><circle cx="197" cy="16" r="1.5" opacity=".8"/><circle cx="150" cy="56" r="1" opacity=".45"/><circle cx="335" cy="-18" r="1.3" opacity=".65"/><circle cx="92" cy="92" r="1" opacity=".4"/><circle cx="238" cy="-30" r="1" opacity=".5"/></g>
+                        <path d="M212 150V40l64-28 64 28v110z" fill="#20202f"/>
+                        <rect x="218" y="82" width="18" height="24" rx="2" fill="#ffbba6" opacity=".55"/><path d="M227 82v24M218 94h18" stroke="#20202f" stroke-width="2"/>
+                        <path d="M206 43l70-31 70 31" fill="none" stroke="#3a3a52" stroke-width="5" stroke-linecap="round"/>
+                        <rect x="246" y="64" width="60" height="86" rx="3" fill="#0c0c14"/>
+                        <rect x="249" y="67" width="54" height="83" fill="url(#web-inside)"/>
+                        <g class="web-walker">
+                          <g class="web-legs"><path class="l1" d="M0-15 -1 0"/><path class="l2" d="M0-15 1 0"/></g>
+                          <path class="web-arms" d="M-6-31 -12-19M6-31 12-19"/>
+                          <rect x="-8" y="-37" width="16" height="25" rx="8" fill="#ffbba6"/>
+                          <circle cx="0" cy="-46" r="8.500" fill="#ffbba6"/>
+                        </g>
+                        <g class="web-door"><rect x="249" y="67" width="54" height="83" fill="#d0450e"/><rect x="256" y="76" width="40" height="28" rx="2" fill="none" stroke="#ffbba6" stroke-opacity=".45"/><rect x="256" y="112" width="40" height="30" rx="2" fill="none" stroke="#ffbba6" stroke-opacity=".45"/><circle cx="295" cy="110" r="2.600" fill="#fff"/></g>
+                        <circle cx="323" cy="82" r="34" fill="url(#web-lamp)"/><circle cx="323" cy="82" r="4.500" fill="#fff3e2"/>
+                        <g fill="#34344a"><rect x="208" y="150" width="140" height="10" rx="2"/><rect x="188" y="160" width="166" height="10" rx="2"/><rect x="168" y="170" width="190" height="10" rx="2"/></g>
+                        <path d="M62 181H358" stroke="#3a3a52" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    </div>
+                  </div>
+
+                  <div class="web-pane web-pane-hidden">
+                    <div class="web-gate"><b>Hidden in Discord</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="web-serp" aria-label="Search result preview">
+            <p class="web-q"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.200" fill="none" stroke="currentColor" stroke-width="1.700"/><path d="M10.200 10.200 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg>pixel raiders</p>
+            <div class="web-hit">
+              <p class="u">stoop.gg &#8250; s &#8250; <span data-slug>your-server</span></p>
+              <p class="t">Pixel Raiders &middot; Stoop</p>
+              <p class="d">A friendly server for co-op games. New here? Pick your games below.</p>
+              <p class="c"><b>#announcements</b> Season 3 tournament signups are open</p>
+              <p class="f">Everything in web views can be listed, channel posts too.</p>
+            </div>
+            <p class="web-none">Nothing to list. It sits behind sign-in.</p>
+          </aside>
+        </div>
+
+        <div class="web-controls">
+          <div class="web-switches" role="group" aria-label="Web settings for this view (demo)">
+            <button type="button" class="web-sw" role="switch" aria-checked="true" data-sw="web">
+              <span class="web-toggle" aria-hidden="true"><i></i></span>
+              <span class="web-sw-t"><b>Show on the web</b><small aria-hidden="true">Anyone with the link</small></span>
+            </button>
+            <button type="button" class="web-sw" role="switch" aria-checked="false" data-sw="search">
+              <span class="web-toggle" aria-hidden="true"><i></i></span>
+              <span class="web-sw-t"><b>Show in search engines</b><small aria-hidden="true">Off by default</small></span>
+            </button>
+            <button type="button" class="web-sw" role="switch" aria-checked="false" data-sw="hide">
+              <span class="web-toggle" aria-hidden="true"><i></i></span>
+              <span class="web-sw-t"><b>Hide in Discord</b><small aria-hidden="true">A landing page for newcomers</small></span>
+            </button>
+          </div>
+          <p class="web-claim"><span class="web-pill">/s/<b data-slug>your-server</b></span><span>Claim a short name. The server-ID address keeps working.</span></p>
+        </div>
+      </div>
+      <p class="sr web-live" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+<section class="chapter" id="integrations" data-title="Integrations" data-glow="#2ecc71">
+  <div class="wrap in-main">
+    <header class="in-head">
+      <p class="eyebrow">Integrations</p>
+      <h2 class="h-chap" data-words>Blocks from bots <span class="grad">you already use.</span></h2>
+      <p class="lede">Pick one. Its blocks dock on your board.</p>
+    </header>
+
+    <div class="in-orbit">
+      <canvas class="stage" aria-hidden="true"></canvas>
+      <div class="webgl-fallback" aria-hidden="true">
+        <img src="assets/stoop-mark.svg" alt="" width="120" height="120">
+        <i style="--c:#565a7c;left:24%;top:66%">G</i>
+        <i style="--c:#2b8fb3;left:27%;top:28%">S</i>
+        <i style="--c:#8a6fe8;left:73%;top:28%">T</i>
+        <i style="--c:#d9981a;left:76%;top:66%">W</i>
+        <i class="s" style="--c:#5865f2;left:50%;top:10%">L</i>
+        <i class="s" style="--c:#22a85c;left:8%;top:46%">M</i>
+        <i class="s" style="--c:#e5534b;left:50%;top:88%">Y</i>
+        <i class="s" style="--c:#c9705a;left:92%;top:46%">U</i>
+      </div>
+      <p class="in-hint note" aria-hidden="true"><span></span>Drag to spin</p>
+    </div>
+
+    <div class="in-dock" role="group" aria-label="Integrations. Pick one to add its blocks to the board">
+      <div class="in-row">
+        <button type="button" class="in-key" data-key="github" aria-pressed="false" style="--c:#565a7c"><i aria-hidden="true">G</i><span>GitHub</span></button>
+        <button type="button" class="in-key" data-key="steam" aria-pressed="false" style="--c:#2b8fb3"><i aria-hidden="true">S</i><span>Steam</span></button>
+        <button type="button" class="in-key" data-key="twitch" aria-pressed="false" style="--c:#8a6fe8"><i aria-hidden="true">T</i><span>Twitch</span></button>
+        <button type="button" class="in-key" data-key="weather" aria-pressed="false" style="--c:#d9981a"><i aria-hidden="true">W</i><span>Weather</span></button>
+      </div>
+      <div class="in-row in-bots">
+        <button type="button" class="in-key" data-key="levels" aria-pressed="false" style="--c:#5865f2"><i aria-hidden="true">L</i><span>Levels</span></button>
+        <button type="button" class="in-key" data-key="mc" aria-pressed="false" style="--c:#22a85c"><i aria-hidden="true">M</i><span>MC status</span></button>
+        <button type="button" class="in-key" data-key="youtube" aria-pressed="false" style="--c:#e5534b"><i aria-hidden="true">Y</i><span>YouTube</span></button>
+        <button type="button" class="in-key" data-key="uptime" aria-pressed="false" style="--c:#c9705a"><i aria-hidden="true">U</i><span>Uptime</span></button>
+      </div>
+    </div>
+
+    <div class="in-panel">
+      <div class="in-info" aria-live="off" aria-atomic="true" style="--c:#d0450e">
+        <img class="in-tile" src="assets/stoop-mark.svg" alt="" width="44" height="44">
+        <p><b class="in-name">Stoop</b><span class="in-what">Built-in blocks</span></p>
+        <span class="in-tag">Works in any server</span>
+      </div>
+      <div class="in-window">
+        <div class="in-bar"><span class="in-av" aria-hidden="true">PR</span><b>Pixel Raiders</b><span class="in-tab">Home</span><span class="in-live"><i></i>Live</span></div>
+        <div class="in-view"><div class="sboard in-board" data-theme="dark"></div></div>
+      </div>
+      <p class="note in-sample">Example server, sample data</p>
+    </div>
+  </div>
+
+  <div class="wrap in-list">
+    <div class="in-list-head">
+      <h3 class="h-sub">List your bot</h3>
+      <a class="btn" href="https://stoop.gg/integrations/" target="_blank" rel="noopener">All integrations <span aria-hidden="true">&#8599;</span></a>
+    </div>
+    <ol class="in-pipe">
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <div class="in-file">
+            <div class="in-file-tab">your-bot.json</div>
+            <div class="in-code"><span>{</span><span class="f">name</span><span class="f">public key</span><span class="f">icon <em>optional</em></span><span>}</span></div>
+          </div>
+        </div>
+        <b>One JSON file</b>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <svg viewBox="0 0 160 100" fill="none">
+            <path class="base" d="M16 72H144"/>
+            <path class="flow" d="M40 72C62 72 58 30 82 30H104"/>
+            <circle cx="40" cy="72" r="7"/><circle cx="104" cy="30" r="7" class="tip"/>
+          </svg>
+          <span class="in-pill open">Open</span>
+        </div>
+        <b>Pull request</b><span>on Stoop's GitHub</span>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <svg viewBox="0 0 160 100" fill="none">
+            <path class="base" d="M16 72H144"/>
+            <path class="flow merged" d="M28 72C50 72 46 30 70 30H86C110 30 106 72 128 72"/>
+            <circle cx="28" cy="72" r="7"/><circle cx="78" cy="30" r="7"/><circle cx="128" cy="72" r="10" class="tip merged"/>
+            <path class="check" d="M123.5 72l3.2 3.2 6-6.4"/>
+          </svg>
+          <span class="in-pill done">Merged</span>
+        </div>
+        <b>Merged</b>
+      </li>
+      <li class="in-step on">
+        <div class="in-plate" aria-hidden="true">
+          <div class="in-mini"><u></u><u></u><u class="new"><em>Your block</em><s></s></u><u></u></div>
+        </div>
+        <b>Blocks register</b><span>updated through the API</span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="in-alt sr">
+    <p>Diagram: the Stoop logo in the middle, with integrations orbiting it.</p>
+    <ul>
+      <li>Stoop: the built-in blocks. Works in any server.</li>
+      <li>GitHub: stars, issues and latest releases of a public repository. Works in any server.</li>
+      <li>Steam: a game's price, how many people play it, latest announcements. Works in any server.</li>
+      <li>Twitch: whether a channel is live, what it streams, how many watch.</li>
+      <li>Weather: current weather and next days for a city, from Open-Meteo.</li>
+      <li>Examples from the editor demo: leaderboard (levels bot), Minecraft server (MC status), latest video (YouTube), status (Uptime).</li>
+    </ul>
+  </div>
+</section>
+<section class="chapter" id="bots" data-title="Bots" data-glow="#5865f2">
+  <div class="wrap">
+    <header class="b-head">
+      <div>
+        <p class="eyebrow rv">For bot developers</p>
+        <h2 class="h-chap" data-words>Your bot. <span class="grad">Its own block.</span></h2>
+      </div>
+      <p class="lede rv" style="--d:.15s">JSON in, block out. <strong>No frontend to ship.</strong></p>
+    </header>
+
+    <div class="b-tools rv">
+      <div class="b-chips" role="group" aria-label="Example JSON">
+        <button type="button" class="chip" aria-pressed="true" data-preset="official">Official example</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="stats">Stats</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="list">List</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="chart">Chart</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="buttons">Buttons</button>
+        <button type="button" class="chip" aria-pressed="false" data-preset="select">Select menu</button>
+      </div>
+      <p class="note">Extra presets are illustrative. The API is early and will change.</p>
+    </div>
+
+    <div class="b-lab rv" style="--d:.1s">
+      <div class="b-editor">
+        <div class="b-bar">
+          <span class="b-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="b-file">block.json</span>
+          <span class="b-status" role="status">live</span>
+        </div>
+        <div class="b-code">
+          <div class="b-scale">
+            <div class="b-gutter" aria-hidden="true"><div></div></div>
+            <div class="b-area">
+              <div class="b-errline" hidden></div>
+              <pre aria-hidden="true"><code></code></pre>
+              <textarea aria-label="Block JSON, editable. The block preview updates as you type." spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+            </div>
+          </div>
+        </div>
+        <noscript><p class="note">The live editor needs JavaScript.</p></noscript>
+      </div>
+
+      <div class="b-beam" aria-hidden="true"><span></span></div>
+
+      <div class="b-preview">
+        <div class="b-board">
+          <div class="b-board-top"><span class="b-tile">PR</span><b>Pixel Raiders</b><span>Home</span></div>
+          <div class="b-ghost b-ghost-1" aria-hidden="true"><i></i><i></i></div>
+          <div class="b-slot">
+            <article class="sb b-block" data-theme="dark">
+              <h4></h4>
+              <div class="b-body"></div>
+            </article>
+            <span class="b-shine" aria-hidden="true"></span>
+          </div>
+          <div class="b-ghost b-ghost-2" aria-hidden="true"><i></i><i></i></div>
+          <p class="b-hint" aria-live="polite"></p>
+        </div>
+        <div class="b-themes" role="group" aria-label="Member's Discord theme">
+          <button type="button" data-th="dark" aria-pressed="true"><i></i>Dark</button>
+          <button type="button" data-th="ash" aria-pressed="false"><i></i>Ash</button>
+          <button type="button" data-th="onyx" aria-pressed="false"><i></i>Onyx</button>
+          <button type="button" data-th="light" aria-pressed="false"><i></i>Light</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="b-flow">
+      <div class="b-flow-head rv">
+        <h3 class="h-sub">Then pull the plug.</h3>
+        <div class="b-controls">
+          <button type="button" class="b-switch" role="switch" aria-checked="true" data-sw="open"><i></i><span>Someone has the board open</span></button>
+          <button type="button" class="b-switch b-danger" role="switch" aria-checked="false" data-sw="unplug"><i></i><span>Unplug the bot</span></button>
+          <button type="button" class="chip b-push">Push update</button>
+        </div>
+      </div>
+
+      <p class="b-say" aria-live="polite">Board open: Stoop asks your bot on your interval.</p>
+
+      <div class="b-stage">
+        <svg class="b-wires" aria-hidden="true"></svg>
+
+        <div class="b-node b-bot">
+          <svg class="b-art b-art-bot" viewBox="-100 -130 200 200" aria-hidden="true"></svg>
+          <p class="b-name">Your bot</p>
+          <i class="b-port" data-port="bot"></i>
+        </div>
+
+        <div class="b-node b-stoop">
+          <div class="b-saved" aria-hidden="true" inert>
+            <span class="b-saved-tag">last saved</span>
+            <div class="b-mini"></div>
+          </div>
+          <div class="b-art-wrap">
+            <svg class="b-art b-art-stoop" viewBox="-106 -142 212 214" aria-hidden="true"></svg>
+            <i class="b-port" data-port="sin"></i>
+            <i class="b-port" data-port="sout"></i>
+          </div>
+          <p class="b-name">Stoop</p>
+          <p class="b-interval"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="b-ring" cx="12" cy="12" r="9"/></svg><span>your interval</span></p>
+        </div>
+
+        <div class="b-node b-mem">
+          <div class="b-phone">
+            <div class="b-phone-top"><span class="b-tile">PR</span><b>Pixel Raiders</b><span class="b-tag"></span></div>
+            <div class="b-phone-body"></div>
+            <div class="b-toast" role="status" hidden></div>
+          </div>
+          <p class="b-name">Member</p>
+          <i class="b-port" data-port="mem"></i>
+        </div>
+
+        <svg class="b-packets" aria-hidden="true"></svg>
+        <p class="b-shout" aria-hidden="true">Bot down. <span>Block up.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="chapter" id="themes" data-title="Themes" data-glow="#ffbba6">
+  <div class="th-stick">
+    <div class="th-amb" aria-hidden="true">
+      <i class="th-amb-prism"></i><i class="th-amb-light"></i><i class="th-amb-ash"></i><i class="th-amb-dark"></i><i class="th-amb-onyx"></i>
+    </div>
+
+    <div class="th-grid wrap">
+      <header class="th-head">
+        <p class="eyebrow">Themes</p>
+        <h2 class="h-chap" data-words>Looks like it <span class="grad">belongs.</span></h2>
+        <p class="lede">Each member sees the board in their own Discord theme.</p>
+      </header>
+
+      <div class="th-stage">
+        <div class="th-beams" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></div>
+        <div class="th-floor" aria-hidden="true"></div>
+        <div class="th-deck"></div>
+        <p class="sr">One example board shown four times, in Discord's Light, Ash, Dark and Onyx themes.</p>
+      </div>
+
+      <div class="th-controls">
+        <div class="th-themes" role="radiogroup" aria-label="Discord theme">
+          <button type="button" role="radio" aria-checked="false" data-i="0" data-k="light"><i aria-hidden="true"></i><span>Light</span></button>
+          <button type="button" role="radio" aria-checked="false" data-i="1" data-k="ash"><i aria-hidden="true"></i><span>Ash</span></button>
+          <button type="button" role="radio" aria-checked="true" data-i="2" data-k="dark"><i aria-hidden="true"></i><span>Dark</span></button>
+          <button type="button" role="radio" aria-checked="false" data-i="3" data-k="onyx"><i aria-hidden="true"></i><span>Onyx</span></button>
+        </div>
+        <p class="th-hint note">Swipe or tap the board</p>
+        <div class="th-dials">
+          <label class="th-size">
+            <span>Text size</span>
+            <b class="th-a-s" aria-hidden="true">A</b>
+            <input type="range" min="85" max="130" step="5" value="100" aria-label="Text size">
+            <b class="th-a-l" aria-hidden="true">A</b>
+          </label>
+          <button type="button" class="th-switch" role="switch" aria-checked="false" data-set="still"><span>Reduce motion</span><i aria-hidden="true"></i></button>
+          <button type="button" class="th-switch" role="switch" aria-checked="false" data-set="underline"><span>Underline links</span><i aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <p class="sr th-live" aria-live="polite"></p>
+  </div>
+</section>
+<section class="chapter" id="start" data-title="Start" data-glow="#ff5b2e" aria-labelledby="start-title">
+  <div class="st-pin">
+
+    <div class="st-scene" aria-hidden="true">
+      <canvas class="stage"></canvas>
+    </div>
+    <p class="sr">A front stoop at night: three stone steps lead up to a door under a porch lamp. Each step is one part of setting up your board.</p>
+    <div class="st-shade" aria-hidden="true"></div>
+    <div class="st-flood" aria-hidden="true"></div>
+    <div class="st-dusk" aria-hidden="true"></div>
+    <svg class="st-beam" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="start-beam-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
+          <stop offset="0" stop-color="#ffbba6" stop-opacity=".55"/>
+          <stop offset=".55" stop-color="#ff5b2e" stop-opacity=".13"/>
+          <stop offset="1" stop-color="#5865f2" stop-opacity=".04"/>
+        </linearGradient>
+      </defs>
+      <polygon fill="url(#start-beam-g)"/>
+      <path fill="none"/>
+    </svg>
+
+    <header class="st-head">
+      <p class="eyebrow rv">Start here</p>
+      <h2 class="h-chap" id="start-title" data-words>Three steps <span class="grad">up.</span></h2>
+      <p class="lede rv" style="--d:.2s">From invite to saved board, one step at a time.</p>
+    </header>
+
+    <!-- static picture, used with reduced motion or without WebGL -->
+    <svg class="st-art" viewBox="0 0 640 496" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="start-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a0a12"/><stop offset="1" stop-color="#232145"/>
+        </linearGradient>
+        <radialGradient id="start-halo">
+          <stop offset="0" stop-color="#ffb47a" stop-opacity=".75"/><stop offset=".45" stop-color="#ff5b2e" stop-opacity=".22"/><stop offset="1" stop-color="#ff5b2e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="start-room" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff0d6"/><stop offset=".55" stop-color="#ffb473"/><stop offset="1" stop-color="#d0450e"/>
+        </linearGradient>
+        <linearGradient id="start-spill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc48a" stop-opacity=".65"/><stop offset="1" stop-color="#ff5b2e" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="start-brick" width="44" height="32" patternUnits="userSpaceOnUse">
+          <rect width="44" height="32" fill="#2b1d2a"/>
+          <path d="M0 .5H44M0 16.5H44M11 0V16M33 16V32" stroke="#170f19" stroke-width="2"/>
+        </pattern>
+        <clipPath id="start-frame"><rect x="8" y="8" width="624" height="480" rx="28"/></clipPath>
+      </defs>
+      <g clip-path="url(#start-frame)">
+        <rect width="640" height="520" fill="url(#start-sky)"/>
+        <g fill="#f6f1ea">
+          <circle cx="54" cy="70" r="1.6"/><circle cx="96" cy="142" r="1"/><circle cx="38" cy="208" r="1.3"/><circle cx="118" cy="44" r="1"/><circle cx="556" cy="150" r="1.4"/><circle cx="604" cy="64" r="1"/><circle cx="520" cy="38" r="1.7"/><circle cx="592" cy="236" r="1"/><circle cx="68" cy="290" r="1"/><circle cx="573" cy="292" r="1.5"/>
+        </g>
+        <path d="M82 84a22 22 0 1 0 24 32 18 18 0 1 1-24-32z" fill="#ffe9d6"/>
+        <rect x="150" y="56" width="340" height="404" fill="url(#start-brick)"/>
+        <rect x="136" y="44" width="368" height="18" rx="3" fill="#4a3a52"/>
+        <g>
+          <rect x="170" y="168" width="56" height="96" rx="3" fill="#ffcf98"/><path d="M198 168v96M170 214h56" stroke="#4a3a52" stroke-width="5"/><rect x="164" y="264" width="68" height="9" rx="2" fill="#4a3a52"/>
+          <rect x="428" y="168" width="48" height="96" rx="3" fill="#8e96f5"/><path d="M452 168v96M428 214h48" stroke="#4a3a52" stroke-width="5"/><rect x="422" y="264" width="60" height="9" rx="2" fill="#4a3a52"/>
+        </g>
+        <circle cx="320" cy="250" r="190" fill="url(#start-halo)"/>
+        <rect x="256" y="128" width="128" height="234" rx="4" fill="#5a4660"/>
+        <rect x="266" y="140" width="108" height="222" fill="url(#start-room)"/>
+        <g opacity=".92">
+          <rect x="296" y="196" width="66" height="30" rx="4" fill="#5865f2"/>
+          <rect x="296" y="231" width="31" height="44" rx="4" fill="#1c1c21"/><rect x="331" y="231" width="31" height="44" rx="4" fill="#1c1c21"/>
+          <rect x="296" y="280" width="66" height="26" rx="4" fill="#1c1c21"/>
+        </g>
+        <path d="M266 140l32 16v188l-32 18z" fill="#30367a"/>
+        <circle cx="291" cy="258" r="4" fill="#f0c27a"/>
+        <g>
+          <rect x="226" y="362" width="188" height="34" fill="#4d495a"/><rect x="220" y="360" width="200" height="8" rx="2" fill="#8a8494"/>
+          <rect x="198" y="396" width="244" height="34" fill="#444051"/><rect x="192" y="394" width="256" height="8" rx="2" fill="#7b7687"/>
+          <rect x="170" y="430" width="300" height="34" fill="#3b3848"/><rect x="164" y="428" width="312" height="8" rx="2" fill="#6d6879"/>
+        </g>
+        <path d="M268 362h104l62 108H206z" fill="url(#start-spill)"/>
+        <g font-family="Figtree, Inter, sans-serif" font-weight="800" font-size="20" text-anchor="middle" fill="#ffd9c4">
+          <text x="320" y="455">1</text><text x="320" y="421">2</text><text x="320" y="387">3</text>
+        </g>
+        <g stroke="#14111c" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M178 430v-62M232 362v-62M178 372l54-70M462 430v-62M408 362v-62M462 372l-54-70M205 396v-58M435 396v-58"/>
+        </g>
+        <g fill="#f0c27a"><circle cx="178" cy="366" r="6"/><circle cx="462" cy="366" r="6"/></g>
+        <circle cx="404" cy="182" r="58" fill="url(#start-halo)"/>
+        <path d="M393 166h22l-4 34h-14z" fill="#ffd9a6"/><path d="M390 166l14-12 14 12z" fill="#14111c"/><rect x="396" y="199" width="16" height="6" fill="#14111c"/>
+        <g fill="#1f3a34"><circle cx="242" cy="340" r="15"/><circle cx="256" cy="344" r="11"/><circle cx="392" cy="340" r="15"/><circle cx="379" cy="345" r="11"/></g>
+        <g fill="#7a3f2e"><path d="M231 348h34l-5 14h-24zM375 348h34l-5 14h-24z"/></g>
+        <rect y="464" width="640" height="56" fill="#15131f"/>
+        <g fill="#f8e58c"><circle cx="128" cy="392" r="2.5"/><circle cx="96" cy="430" r="2"/><circle cx="508" cy="360" r="2.5"/><circle cx="540" cy="424" r="2"/><circle cx="486" cy="306" r="1.8"/></g>
+      </g>
+    </svg>
+
+    <ol class="st-steps">
+      <li class="st-step" data-step="1">
+        <div class="st-label">
+          <h3><button type="button" class="st-jump" data-jump="0"><span class="st-num" aria-hidden="true">1</span><span>Add Stoop to your server</span></button></h3>
+          <div class="st-more"><p>Its bot reads your roles.</p></div>
+        </div>
+        <div class="st-holo" aria-hidden="true">
+          <div class="st-bar"><span class="st-tile">PR</span><b>Pixel Raiders</b><span class="st-dim">example</span></div>
+          <div class="st-body">
+            <div class="st-join" data-at="0.06">
+              <img src="assets/stoop-mark.svg" width="34" height="34" alt="">
+              <b>Stoop</b><span class="st-tag">APP</span><span class="st-dim">joined the server</span>
+            </div>
+            <ul class="st-roles">
+              <li data-at="0.28"><span class="st-role" style="--c:#f0b232">Staff</span><i></i><span class="st-view">Staff view</span></li>
+              <li data-at="0.44"><span class="st-role" style="--c:#2ecc71">Moderator</span><i></i><span class="st-view">Moderator view</span></li>
+              <li data-at="0.6"><span class="st-role" style="--c:#9aa3ff">All members</span><i></i><span class="st-view">Home</span></li>
+            </ul>
+            <span class="st-scan" data-at="0.18"></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="st-step" data-step="2">
+        <div class="st-label">
+          <h3><button type="button" class="st-jump" data-jump="1"><span class="st-num" aria-hidden="true">2</span><span>Choose “Set up the board”</span></button></h3>
+          <div class="st-more"><p>Needs Manage Server. Opens inside Discord.</p></div>
+        </div>
+        <div class="st-holo" aria-hidden="true">
+          <div class="st-bar"><span class="st-dots"><i></i><i></i><i></i></span><b>Stoop</b><span class="st-dim">in Discord</span></div>
+          <div class="st-body st-open">
+            <div class="st-empty">
+              <img src="assets/stoop-mark.svg" width="44" height="44" alt="">
+              <span class="st-setup" data-at="0.46">Set up the board</span>
+              <span class="st-perm" data-at="0.18"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="currentColor" opacity=".25"/><path d="m8 12 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Manage Server</span>
+              <svg class="st-cursor" data-at="0.3" viewBox="0 0 24 24" width="26" height="26"><path d="M5 3l14 8-6 1.500-3.500 5.500z" fill="#fff" stroke="#0a0a12" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="st-editor" data-at="0.72">
+              <div class="st-palette"><span>Banner</span><span>Next event</span><span>Poll</span><span>Role picker</span></div>
+              <div class="st-sheet"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="st-step" data-step="3">
+        <div class="st-label">
+          <h3><button type="button" class="st-jump" data-jump="2"><span class="st-num" aria-hidden="true">3</span><span>Add blocks and save</span></button></h3>
+          <div class="st-more"><p>Members see changes once you save.</p></div>
+        </div>
+        <div class="st-holo" aria-hidden="true">
+          <div class="st-bar"><span class="st-tabs"><b>Edit</b><span>Preview</span></span><span class="st-undo"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" width="17" height="17"><path d="m15 7 5 5-5 5M20 12H9a5 5 0 0 0-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="st-body">
+            <div class="st-grid">
+              <div class="st-mini st-m-banner" data-at="0.06"><b>Pixel Raiders</b></div>
+              <div class="st-mini" data-at="0.2"><small>Next event</small><b>Game night</b><em class="st-m-time"></em></div>
+              <div class="st-mini" data-at="0.34"><small>Poll</small><em class="st-m-bar" style="--v:78%"></em><em class="st-m-bar" style="--v:52%"></em><em class="st-m-bar" style="--v:26%"></em></div>
+              <div class="st-mini st-m-roles" data-at="0.48"><small>Role picker</small><span></span><span></span><span></span></div>
+            </div>
+            <div class="st-save" data-at="0.7"><span class="st-save-a">Save changes</span><span class="st-save-b">✓ Saved</span></div>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <nav class="st-climb" aria-label="Setup steps">
+      <button type="button" data-jump="0" aria-label="Step 1"><i></i></button>
+      <button type="button" data-jump="1" aria-label="Step 2"><i></i></button>
+      <button type="button" data-jump="2" aria-label="Step 3"><i></i></button>
+    </nav>
+
+    <div class="st-finale">
+      <div class="st-welcome">
+        <h3>Come <span class="grad">on in.</span></h3>
+        <p>Pixel Raiders, an example server</p>
+      </div>
+      <div class="st-boardwrap"><div class="st-board"></div></div>
+      <a class="btn btn-porch st-cta" href="https://discord.com/oauth2/authorize?client_id=1580350287003127860" target="_blank" rel="noopener">Add Stoop to your server</a>
+    </div>
+
+    <span class="st-hint" aria-hidden="true"></span>
+  </div>
+</section>
+<section class="chapter" id="faq" data-title="Questions" data-glow="#ff5b2e">
+  <svg class="fq-sprite" aria-hidden="true" width="0" height="0">
+    <symbol id="faq-i-where" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 3.2 3.4 14.800 0 18M12 3c-3.4 3.200-3.400 14.800 0 18"/></symbol>
+    <symbol id="faq-i-outside" viewBox="0 0 24 24"><path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+    <symbol id="faq-i-google" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></symbol>
+    <symbol id="faq-i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14 7l3 3"/></symbol>
+    <symbol id="faq-i-staff" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/></symbol>
+    <symbol id="faq-i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" style="fill:currentColor"/></symbol>
+    <symbol id="faq-i-bot" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 0 1-11 0zM12 17v4"/></symbol>
+  </svg>
+
+  <div class="fq-ask wrap">
+    <div class="fq-intro">
+      <p class="eyebrow">Questions</p>
+      <h2 class="h-chap" data-words>Ask the <span class="grad">front step.</span></h2>
+      <p class="lede">Tap a question. Stoop types back.</p>
+      <svg class="fq-house" viewBox="0 0 320 366" aria-hidden="true">
+        <path class="fq-chim" d="M232 30h26v52h-26z"/>
+        <path class="fq-roof" d="M14 98 160 12l146 86z"/>
+        <path class="fq-body" d="M34 98h252v240H34z"/>
+        <path class="fq-trim" d="M24 98h272M34 174h252M34 250h252"/>
+        <g class="fq-win" data-k="where" transform="translate(56 108)"><rect width="52" height="56" rx="12"/><use href="#faq-i-where" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="outside" transform="translate(134 108)"><rect width="52" height="56" rx="12"/><use href="#faq-i-outside" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="google" transform="translate(212 108)"><rect width="52" height="56" rx="12"/><use href="#faq-i-google" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="edit" transform="translate(56 184)"><rect width="52" height="56" rx="12"/><use href="#faq-i-edit" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="staff" transform="translate(134 184)"><rect width="52" height="56" rx="12"/><use href="#faq-i-staff" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="theme" transform="translate(212 184)"><rect width="52" height="56" rx="12"/><use href="#faq-i-theme" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <g class="fq-win" data-k="bot" transform="translate(212 264)"><rect width="52" height="56" rx="12"/><use href="#faq-i-bot" x="13" y="15" width="26" height="26"/><path class="fq-sill" d="M-4 60h60"/></g>
+        <path class="fq-doorway" d="M70 338v-48a36 36 0 0 1 72 0v48z"/>
+        <path class="fq-door" d="M70 338v-48a36 36 0 0 1 72 0v48z"/>
+        <circle class="fq-knob" cx="129" cy="306" r="3"/>
+        <circle class="fq-lampglow" cx="168" cy="276" r="26"/>
+        <path class="fq-housecap" d="M161 268h14l-3-6h-8z"/>
+        <rect class="fq-housebulb" x="163" y="268" width="10" height="14" rx="4"/>
+        <path class="fq-step" d="M62 338h88v9H62zM50 347h112v9H50zM38 356h136v9H38z"/>
+      </svg>
+    </div>
+
+    <div class="fq-chat">
+      <div class="fq-bar">
+        <span class="fq-hash" aria-hidden="true">#</span><b>front-step</b>
+        <span class="fq-topic">FAQ</span>
+        <span class="fq-count" aria-hidden="true"></span>
+      </div>
+      <div class="fq-log"><div class="fq-flow"></div></div>
+
+      <dl class="fq-all" aria-label="All questions and answers">
+        <div class="fq-qa" data-k="where" data-chip="Where is it?">
+          <dt>Where do members see the board?</dt>
+          <dd>
+            <p>In Discord, as an Activity. If you like, also on the web at its own address.</p>
+            <div class="fq-vis fq-v-where">
+              <div class="fq-mini fq-mini-dc"><span class="fq-mini-side"><i></i><i></i><i></i></span><span class="fq-mini-board"><i></i><i></i><i></i></span><em>In Discord</em></div>
+              <span class="fq-wire" aria-hidden="true"><i></i></span>
+              <div class="fq-mini fq-mini-web"><span class="fq-mini-url"><svg><use href="#faq-i-where"/></svg>/s/your-server</span><span class="fq-mini-board"><i></i><i></i><i></i></span><em>On the web</em></div>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="outside" data-chip="Outsiders?">
+          <dt>Can people outside my server see it?</dt>
+          <dd>
+            <p>Only the views you show on the web.</p>
+            <div class="fq-vis fq-v-outside">
+              <span class="fq-vhead">Show on the web</span>
+              <button type="button" class="fq-view" aria-pressed="true" disabled><b>Home</b><span data-on="Anyone with the link" data-off="Behind sign-in">Anyone with the link</span><i class="fq-sw"></i></button>
+              <button type="button" class="fq-view" aria-pressed="false" disabled><b>Staff</b><span data-on="Anyone with the link" data-off="Behind sign-in">Behind sign-in</span><i class="fq-sw"></i></button>
+              <button type="button" class="fq-view" aria-pressed="false" disabled><b>Moderator</b><span data-on="Anyone with the link" data-off="Behind sign-in">Behind sign-in</span><i class="fq-sw"></i></button>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="google" data-chip="On Google?">
+          <dt>Will it show up on Google?</dt>
+          <dd>
+            <p>Not unless you let search engines in.</p>
+            <div class="fq-vis fq-v-google">
+              <span class="fq-search"><svg><use href="#faq-i-google"/></svg>your server</span>
+              <span class="fq-result"><span class="fq-r-off">Nothing listed</span><span class="fq-r-on"><b>Your server</b><i></i><i></i></span></span>
+              <button type="button" class="fq-toggle" aria-pressed="false" disabled>Show in search engines<i class="fq-sw"></i></button>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="edit" data-chip="Who can edit?">
+          <dt>Who can edit it?</dt>
+          <dd>
+            <p>Anyone with Manage Server.</p>
+            <div class="fq-vis fq-v-edit">
+              <div class="fq-seat is-admin">
+                <span class="fq-mini-board"><i></i><i></i><i></i></span>
+                <span class="fq-editbtn"><svg><use href="#faq-i-edit"/></svg>Edit</span>
+                <em>Manage Server</em>
+              </div>
+              <div class="fq-seat">
+                <span class="fq-mini-board"><i></i><i></i><i></i></span>
+                <span class="fq-noedit">no edit button</span>
+                <em>Everyone else</em>
+              </div>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="staff" data-chip="Staff only?">
+          <dt>Can I keep a board to my staff?</dt>
+          <dd>
+            <p>Yes. Set the view to Some roles.</p>
+            <div class="fq-vis fq-v-staff locked">
+              <svg class="fq-lock" viewBox="0 0 64 76" aria-hidden="true"><path class="fq-shackle" d="M16 36V22a16 16 0 0 1 32 0v14"/><rect class="fq-lockbody" x="6" y="33" width="52" height="40" rx="10"/><path class="fq-keyhole" d="M32 46a5.500 5.500 0 0 1 2.600 10.300V63h-5.200v-6.700A5.500 5.500 0 0 1 32 46z"/></svg>
+              <div class="fq-who">
+                <div class="fq-seg">
+                  <button type="button" data-mode="all" aria-pressed="false" disabled>All members</button>
+                  <button type="button" data-mode="some" aria-pressed="true" disabled>Some roles</button>
+                </div>
+                <div class="fq-roles">
+                  <button type="button" class="fq-role" aria-pressed="true" disabled>Staff</button>
+                  <button type="button" class="fq-role" aria-pressed="false" disabled>Moderator</button>
+                </div>
+                <span class="fq-sees">Staff can see it</span>
+              </div>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="theme" data-chip="My theme?">
+          <dt>Does it match each member's Discord theme?</dt>
+          <dd>
+            <p>Yes: Light, Ash, Dark and Onyx, plus font size, reduced motion and link underline.</p>
+            <div class="fq-vis fq-v-theme">
+              <div class="fq-swatches">
+                <button type="button" data-set="light" aria-pressed="false" disabled><i></i>Light</button>
+                <button type="button" data-set="ash" aria-pressed="false" disabled><i></i>Ash</button>
+                <button type="button" data-set="dark" aria-pressed="true" disabled><i></i>Dark</button>
+                <button type="button" data-set="onyx" aria-pressed="false" disabled><i></i>Onyx</button>
+              </div>
+              <div class="sboard" data-theme="dark" style="--s-accent:#5865f2">
+                <article class="sb wide" style="--s-accent:#5865f2"><h4>Boost goal</h4><p class="sb-big">11 / 14 <span class="sb-muted">boosts</span></p><span class="sb-meter"><i style="--v:78.5%"></i></span></article>
+              </div>
+            </div>
+          </dd>
+        </div>
+
+        <div class="fq-qa" data-k="bot" data-chip="Bot goes down?">
+          <dt>What if a bot behind a block goes down?</dt>
+          <dd>
+            <p>The board still opens. That block shows its last saved content.</p>
+            <div class="fq-vis fq-v-bot">
+              <button type="button" class="fq-plugger" aria-pressed="false" disabled>
+                <svg viewBox="0 0 150 84" aria-hidden="true">
+                  <path class="fq-ant" d="M32 22V11"/><circle class="fq-antdot" cx="32" cy="9" r="4"/>
+                  <rect class="fq-head" x="6" y="22" width="52" height="44" rx="14"/>
+                  <g class="fq-dead"><path d="m17 37 8 8m0-8-8 8M39 37l8 8m0-8-8 8"/></g>
+                  <g class="fq-alive"><rect x="17" y="35" width="8" height="12" rx="4"/><rect x="39" y="35" width="8" height="12" rx="4"/></g>
+                  <path class="fq-mouth" d="M24 55h16"/>
+                  <path class="fq-cable" d="M58 46c14 0 12 24 30 24"/>
+                  <g class="fq-plug"><rect x="86" y="62" width="17" height="16" rx="4"/><path d="M103 66h8M103 74h8"/></g>
+                  <g class="fq-socket"><rect x="122" y="57" width="22" height="26" rx="6"/><path d="M128 66h3M128 74h3"/></g>
+                  <path class="fq-spark" d="m115 55 3 6m6-11-1 6m-9 33 3-5"/>
+                </svg>
+                <span class="fq-pluglabel">Plug it in</span>
+              </button>
+              <div class="fq-saved">
+                <span class="fq-saved-h">Minecraft server</span>
+                <b>42 / 100</b>
+                <span class="fq-state" data-on="Fresh data" data-off="Last saved content">Last saved content</span>
+              </div>
+            </div>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="fq-composer" role="group" aria-label="Ask a question">
+        <p class="fq-ph" aria-hidden="true"><i></i>Pick a question</p>
+        <div class="fq-chips"></div>
+      </div>
+      <p class="sr fq-announce" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="fq-end">
+    <div class="fq-stars" aria-hidden="true"></div>
+    <svg class="fq-gable" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+      <path class="fq-gfill" d="M0 150 720 8l720 142v-16L720 0 0 134z"/>
+      <path class="fq-gline" d="M0 148 720 7l720 141"/>
+      <path class="fq-gline fq-gline2" d="M0 128 720 0l720 128"/>
+    </svg>
+    <div class="fq-beam" aria-hidden="true"></div>
+    <div class="fq-hang">
+      <span class="fq-cord" aria-hidden="true"></span>
+      <button type="button" class="fq-lamp" aria-pressed="true" aria-label="Porch light">
+        <svg viewBox="0 0 90 118" aria-hidden="true">
+          <path class="fq-l-metal" d="M45 0c5 0 8 3 8 7H37c0-4 3-7 8-7zM16 30 37 7h16l21 23z"/>
+          <path class="fq-l-glass" d="M22 30h46l-8 56H30z"/>
+          <path class="fq-l-bulb" d="M45 44c8 0 12 6 12 13 0 6-4 9-5 14H38c-1-5-5-8-5-14 0-7 4-13 12-13z"/>
+          <path class="fq-l-frame" d="M22 30h46l-8 56H30zM45 30v12"/>
+          <path class="fq-l-metal" d="M27 86h36v7H27zM38 93h14l-7 8z"/>
+          <g class="fq-pull"><path d="M70 30v60"/><circle cx="70" cy="96" r="6"/></g>
+        </svg>
+      </button>
+      <div class="fq-moths" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <h2 class="h-chap fq-ready" data-words>Ready to try it?</h2>
+
+    <div class="fq-stoop" aria-hidden="true">
+      <svg class="fq-town" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+        <path class="fq-houses" d="M0 220v-92l52-40 52 40v30h30V74h22V52h18v22h44v84h38v-38l62-46 62 46v100zM1060 220V120l58-44 58 44v24h34V66h80v72h24V96l44-34 82 62v96z"/>
+        <g class="fq-windows">
+          <path d="M34 140h14v18H34zM62 140h14v18H62zM168 96h14v18h-14zM192 130h14v18h-14zM296 142h16v20h-16zM338 142h16v20h-16z"/>
+          <path d="M1094 140h16v20h-16zM1126 140h16v20h-16zM1232 90h14v18h-14zM1264 118h14v18h-14zM1358 134h14v18h-14zM1388 134h14v18h-14z"/>
+        </g>
+      </svg>
+      <span class="fq-pool"></span>
+      <span class="fq-ground"></span>
+      <div class="fq-word"><span data-l="s">s</span><span data-l="t">t</span><span data-l="o">o</span><span data-l="o">o</span><span data-l="p">p</span></div>
+      <div class="fq-mascot">
+        <span class="fq-z"><i>z</i><i>z</i><i>z</i></span>
+        <svg viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#ff5b2e"/>
+          <g transform="translate(30.720 30.720) scale(.76)">
+            <path d="M40 172H80A12 12 0 0 1 92 184V200A12 12 0 0 1 80 212H56A28 28 0 0 1 28 184A12 12 0 0 1 40 172Z" fill="#ffbba6"/>
+            <path d="M64 44H192A36 36 0 0 1 228 80V146A12 12 0 0 1 216 158H40A12 12 0 0 1 28 146V80A36 36 0 0 1 64 44Z" fill="#fff"/>
+            <path d="M118 172H216A12 12 0 0 1 228 184A28 28 0 0 1 200 212H118A12 12 0 0 1 106 200V184A12 12 0 0 1 118 172Z" fill="#fff"/>
+            <g class="fq-eyes">
+              <rect class="fq-eye" x="90" y="74" width="24" height="54" rx="12" fill="#ff5b2e"/>
+              <rect class="fq-eye" x="142" y="74" width="24" height="54" rx="12" fill="#ff5b2e"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="fq-cta">
+      <a class="btn btn-porch" href="https://discord.com/oauth2/authorize?client_id=1580350287003127860" target="_blank" rel="noopener">Add Stoop to your server</a>
+      <a class="btn" href="https://stoop.gg/editor/" target="_blank" rel="noopener">Try the editor</a>
+    </div>
+    <p class="note fq-early">Early version: expect rough edges.</p>
+  </div>
+
+  <footer class="fq-foot">
+    <a class="fq-brand" href="#main"><img src="assets/stoop-mark.svg" width="28" height="28" alt="">Stoop</a>
+    <nav aria-label="Footer">
+      <a href="https://stoop.gg/" target="_blank" rel="noopener">stoop.gg</a>
+      <a href="https://stoop.gg/editor/" target="_blank" rel="noopener">Editor demo</a>
+      <a href="https://stoop.gg/integrations/" target="_blank" rel="noopener">Integrations</a>
+    </nav>
+    <p>A design concept built from the content of stoop.gg. Not the official site. Example servers are made up. Stoop isn't affiliated with Discord.</p>
+  </footer>
+</section>
+</main>
+<script type="module" src="js/core.js"></script>
+<script type="module" src="js/00-hero.js"></script>
+<script type="module" src="js/10-chaos.js"></script>
+<script type="module" src="js/20-blocks.js"></script>
+<script type="module" src="js/30-editor.js"></script>
+<script type="module" src="js/40-views.js"></script>
+<script type="module" src="js/50-web.js"></script>
+<script type="module" src="js/60-integrations.js"></script>
+<script type="module" src="js/70-bots.js"></script>
+<script type="module" src="js/80-themes.js"></script>
+<script type="module" src="js/90-start.js"></script>
+<script type="module" src="js/95-faq.js"></script>
+</body>
+</html>
