@@ -11,7 +11,7 @@ Plandaten:
 | Plan | Lageplan und Grundrisse als SVG, ohne three.js | sofort (Start) |
 | 2,5D | prozedurales three.js-Modell von Haus und Grundstück, orthografisch, drehbar | auf Wunsch |
 | 3D | dasselbe Modell, perspektivisch | auf Wunsch |
-| Scan | Gaussian Splat des Gartens (Spark, aus den Aufnahmen vom 14. und 21.11.2026) mit dem Hausmodell darin; je nach Qualitätsstufe 5,3 bis 40,1 MB | auf Wunsch |
+| Scan | Gaussian Splat des Gartens (Spark, aus den Aufnahmen vom 14. und 21.11.2026) mit dem Hausmodell darin; je nach Qualitätsstufe 5,3 bis 35,8 MB | auf Wunsch |
 
 - **Geschosse:** Dach (im Plan „Lageplan“), OG, EG und Schnitt (Puppenhaus; nicht im Plan).
   Umfang „Grundstück“ oder „Nur Haus“; ein mit „Nur Haus“ geöffneter Scan lädt keinen Splat.
@@ -45,8 +45,8 @@ npm run dev      # lokal ansehen
 npm run build    # erzeugt dist/ und prüft den Start-Chunk (tools/check_bundle.mjs)
 ```
 
-Die Quelle muss genau die in `scene.json` eingetragene sein (Stufe `max`: 40.108.918 B, Hash
-`078567d79a66`, 2.599.763 Splats). `build_splat_tiers.py` prüft das vor dem Bauen und bricht bei
+Die Quelle muss genau die in `scene.json` eingetragene sein (Stufe `max`: 35.779.355 B, Hash
+`18a860cfc995`, 2.536.542 Splats). `build_splat_tiers.py` prüft das vor dem Bauen und bricht bei
 einer anderen Datei mit den abweichenden Werten ab; eine absichtlich neue Quelle (neue Begehung)
 wird mit `--new-source` eingetragen.
 
@@ -61,7 +61,8 @@ cd ../.. && npm run build                     # im Repo-Wurzelverzeichnis: publi
 Alle `.sog`-Dateien liegen im Repo nur im veröffentlichten Ordner `public/grundstueck-3d/scene/`
 (und dessen Kopie in `docs/`); hier sind `public/scene/*.sog` per `.gitignore` ausgeschlossen. Die
 Karte (`public/scene/map/`, rund 1,2 MB: 30 WebP-Kacheln mit 1,07 MB und das Bodenmodell mit
-0,15 MB) wird mit `tools/build_map.py` erzeugt.
+0,15 MB) wird mit `tools/build_map.py` erzeugt; danach hat `tools/trim_scan.py ortho` die Doppelung der
+Nachbarmauer aus den Kacheln genommen (siehe Datengrundlage).
 
 ## Datengrundlage
 
@@ -69,7 +70,16 @@ Karte (`public/scene/map/`, rund 1,2 MB: 30 WebP-Kacheln mit 1,07 MB und das Bod
   erste). Registriert sind 1.058 Bilder aus drei Videos, davon 600 neue aus der zweiten Begehung.
   Rund 630 weitere neue Bilder mit dichtem Bewuchs ließen sich nicht verorten; dort bleibt das
   Modell lückenhaft bzw. unscharf.
-- Quelle `public/scene/garden.sog`: 2.599.763 Splats, SH 3, 40,1 MB (SOG v2).
+- Quelle `public/scene/garden.sog`: 2.536.542 Splats, SH 3, 35,8 MB (SOG v2).
+- Getrimmt (`tools/trim_scan.py`): In der zusammengeführten Aufnahme (2.599.763 Splats, 40,1 MB, Hash
+  `078567d79a66`, im Git-Verlauf bei c71725f) stand hinter der Mauer an der Grenze 213/214 (Haus Nr. 4) eine
+  zweite, gekippte Kopie von Mauer und Fenstern, aus schlecht registrierten Bildern der zweiten Begehung.
+  Sie lag 0,6 m (bei z = −10 m) bis 1,7 m (z = +5 m) neben der Grenze und bis 1,4 m zu hoch; die erste Begehung
+  allein liegt dort auf der Linie. Überall sonst decken sich beide Aufnahmen (bester Versatz je 6 × 6 m
+  Block 0,0 m), eine neue Ausrichtung war also nicht nötig. Entfernt wurden 63.221 Splats mit z von −11,5
+  bis 6,4 m und x hinter einer Linie bei 5,5 … 5,95 m (`CUT_KNOTS` im Werkzeug); der Streifen jenseits der
+  Mauer ist damit im Scan und im Orthofoto leer. Wer die Aufnahme neu zusammenführt, muss den Schnitt
+  wiederholen oder prüfen, ob die Doppelung noch auftritt.
 - Qualitätsstufen (`tools/build_splat_tiers.py`, `--decimate-adaptive`):
 
   | Stufe | Datei | Splats | SH | Positionen | Größe |
@@ -77,7 +87,7 @@ Karte (`public/scene/map/`, rund 1,2 MB: 30 WebP-Kacheln mit 1,07 MB und das Bod
   | Niedrig | `garden-400k.sog` | 400.000 | 0 | 16 Bit (bis ±1,9 cm gerundet) | 5,3 MB |
   | Mittel | `garden-1m.sog` | 1.000.000 | 0 | 16 Bit (bis ±1,9 cm gerundet) | 13,0 MB |
   | Hoch | `garden-1600k.sog` | 1.600.000 | 1 | 32 Bit (ExtSplats) | 21,7 MB |
-  | Maximal | `garden.sog` (Quelle) | 2.599.763 | 3 | 32 Bit (ExtSplats) | 40,1 MB |
+  | Maximal | `garden.sog` (Quelle) | 2.536.542 | 3 | 32 Bit (ExtSplats) | 35,8 MB |
 
   „Hoch“ ist eine eigene Datei mit nur dem ersten SH-Band, passend zu `render.maxSh` 1; ein Wechsel
   zwischen „Hoch“ und „Maximal“ lädt deshalb die andere Datei.
@@ -132,6 +142,9 @@ python3 tools/build_splat_tiers.py --scene public/scene/scene.json --scene-dir p
 # Karte: Orthofoto-Kacheln (WebP, 4 Stufen) und Bodenmodell, füllt den Block map
 python3 tools/build_map.py --ortho <work/ortho/ortho_top_plain.png> --npz <work/ortho/ortho.npz> \
   --scene public/scene/scene.json --out-dir public/scene
+# Doppelung der Nachbarmauer aus Scan (PLY) und Orthofoto-Kacheln schneiden, Ablauf im Kopf des Werkzeugs
+python3 tools/trim_scan.py ply <garden.ply> <garden-getrimmt.ply> --scene public/scene/scene.json
+python3 tools/trim_scan.py ortho --scene public/scene/scene.json --scene-dir public/scene
 # Hausdateien neu erzeugen (nach Änderungen an spec.js oder am Modell), in dieser Reihenfolge
 node tools/export_house.mjs
 blender --background --factory-startup --python tools/blender_render.py

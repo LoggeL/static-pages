@@ -7623,8 +7623,8 @@
     "hint": "für einfache Handys · Lage bis ±2 cm gerundet",
     "file": "garden-400k.sog",
     "count": 400000,
-    "bytes": 5267913,
-    "hash": "662daf790fc4",
+    "bytes": 5260585,
+    "hash": "f56a8d4e40ff",
     "sh": 0,
     "ext": false,
     "build": {
@@ -7651,8 +7651,8 @@
     "hint": "für aktuelle Handys und Tablets · Lage bis ±2 cm gerundet",
     "file": "garden-1m.sog",
     "count": 1000000,
-    "bytes": 12958288,
-    "hash": "4b2ea750f05c",
+    "bytes": 12939324,
+    "hash": "aae4efd17b92",
     "sh": 0,
     "ext": false,
     "build": {
@@ -7679,8 +7679,8 @@
     "hint": "für Laptops und starke Rechner",
     "file": "garden-1600k.sog",
     "count": 1600000,
-    "bytes": 21685864,
-    "hash": "b5bd22b39056",
+    "bytes": 21674046,
+    "hash": "3860b67c20d1",
     "sh": 1,
     "ext": true,
     "build": {
@@ -7705,9 +7705,9 @@
     "label": "Maximal",
     "hint": "volle Qualität, nur von Hand wählbar · ruckelt beim Drehen auch auf starken Rechnern",
     "file": "garden.sog",
-    "count": 2599763,
-    "bytes": 40108918,
-    "hash": "078567d79a66",
+    "count": 2536542,
+    "bytes": 35779355,
+    "hash": "18a860cfc995",
     "sh": 3,
     "ext": true,
     "build": null,
@@ -7743,7 +7743,7 @@
   "image": {
    "dir": "map/",
    "format": "webp",
-   "version": "840691525939",
+   "version": "12526bda8211",
    "bounds": [
     -16.0,
     16.0,
@@ -7806,10 +7806,6 @@
        2
       ],
       [
-       3,
-       2
-      ],
-      [
        0,
        3
       ],
@@ -7819,10 +7815,6 @@
       ],
       [
        2,
-       3
-      ],
-      [
-       3,
        3
       ],
       [
@@ -7915,7 +7907,7 @@
      ]
     }
    ],
-   "bytes": 1067736
+   "bytes": 984650
   },
   "ground": {
    "file": "map/ground.json",
