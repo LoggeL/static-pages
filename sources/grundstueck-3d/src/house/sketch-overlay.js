@@ -77,5 +77,6 @@ export function referenceStrokes(key, footprint) {
 
 export function referenceMarkup(key, footprint) {
   const paths = referenceStrokes(key, footprint).map(line => 'M' + line.map(p => p.map(n => n.toFixed(3)).join(',')).join('L')).join('');
-  return '<g data-layer="sketch" fill="none" stroke="#a82f75" stroke-opacity=".82" stroke-width=".032" stroke-linejoin="round" stroke-linecap="round"><title>Nachgezeichnete Skizzenkonturen (' + key.toUpperCase() + ')</title><path d="' + paths + '"/></g>';
+  // Strichbreite in px (die Zeichnung skaliert Striche nicht mit)
+  return '<g data-layer="sketch" fill="none" stroke="#b02a78" stroke-opacity=".9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>Nachgezeichnete Skizzenkonturen (' + key.toUpperCase() + ')</title><path vector-effect="non-scaling-stroke" d="' + paths + '"/></g>';
 }

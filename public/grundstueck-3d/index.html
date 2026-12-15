@@ -3,294 +3,182 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1216">
+  <meta name="theme-color" content="#f4f1ea">
   <meta name="robots" content="noindex, nofollow">
-  <title>Grundstück – Karte und 3D-Begehung</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1216'/%3E%3Cpath d='M6 22 16 8l10 14z' fill='none' stroke='%233ddc97' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='8' r='2.4' fill='%23ffd23f'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/main-DFBbaDUq.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/preload-helper-DLr8UypG.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-CfYf4tCu.css">
+  <title>Grundstück – Plan, 2,5D und 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232c6e5b'/%3E%3Cpath d='M6 16 16 7l10 9M9 14v11h14V14' fill='none' stroke='%23fffdf9' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/main-K6YUL-9f.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-DC7UxY2A.css">
 </head>
 <body>
-  <div id="app" data-tool="nav" data-view="2d">
-    <div id="map" role="region" aria-label="2D-Karte des Grundstücks"><div id="tiles"></div></div>
-    <svg id="overlay" aria-hidden="true"></svg>
-    <div id="labels" aria-hidden="true"></div>
-
+  <div id="app" data-tool="nav" data-view="plan" data-level="full" data-scope="site" data-labels="true">
     <header class="topbar">
       <div class="brand">
         <h1 id="title">Grundstück</h1>
         <p id="subtitle"></p>
       </div>
+      <nav class="views seg" aria-label="Ansicht">
+        <button type="button" data-view="plan" aria-pressed="true" title="Plan von oben (V)">Plan</button>
+        <button type="button" data-view="iso" aria-pressed="false" title="Modell von schräg oben">2,5D</button>
+        <button type="button" data-view="3d" aria-pressed="false" title="Modell frei in 3D">3D</button>
+        <button type="button" data-view="scan" aria-pressed="false" title="Scan (Aufnahme als 3D-Punktwolke)">Scan<small id="scan-size"></small></button>
+      </nav>
       <div class="top-actions">
-        <button class="chip accent" id="btn-view" title="3D-Ansicht laden (V)">
-          <svg viewBox="0 0 24 24"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z"/><path d="M4 8l8 4.5L20 8M12 12.5V20.5"/></svg><span id="btn-view-text">3D laden</span>
+        <button type="button" class="tb wide-only" id="btn-plans" title="Grundrisse und Schnitte (L)" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 11h9M13 4v16M9 11v9"/></svg><span>Pläne</span>
         </button>
-        <div class="quality-wrap">
-          <button class="chip" id="btn-quality" title="Qualität der 3D-Ansicht" aria-haspopup="menu" aria-expanded="false" aria-controls="quality-menu">
-            <svg viewBox="0 0 24 24"><path d="M4 18h3v-4H4zM10.5 18h3V9h-3zM17 18h3V5h-3z"/></svg><span id="quality-label">Qualität</span>
-          </button>
-          <div class="quality-menu" id="quality-menu" hidden></div>
-        </div>
-        <button class="chip" id="btn-home" title="Startausschnitt (H)">
-          <svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5h11V10"/></svg><span>Start</span>
+        <button type="button" class="tb wide-only" id="btn-tour" title="Gerenderte Innenräume in 360 Grad" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/></svg><span>360°</span>
         </button>
-        <button class="chip" id="btn-top" title="Draufsicht (T)">
-          <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M12 9v6M9 12h6"/></svg><span>Draufsicht</span>
+        <button type="button" class="tb" id="btn-quality" title="Qualität des Scans" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5v-4M12 18.5v-9M19 18.5v-13"/></svg><span id="quality-label">Qualität</span>
         </button>
-        <button class="chip on" id="btn-bounds" title="Flurstücksgrenzen ein-/ausblenden (G)" aria-pressed="true" hidden>
-          <svg viewBox="0 0 24 24"><path d="M5 6.5 18.5 5 20 17.5 6.5 19z" stroke-dasharray="3.2 2.4"/><circle cx="5" cy="6.5" r="1.3"/><circle cx="18.5" cy="5" r="1.3"/><circle cx="20" cy="17.5" r="1.3"/><circle cx="6.5" cy="19" r="1.3"/></svg><span>Grenzen</span>
+        <button type="button" class="tb" id="btn-layers" title="Ebenen ein- und ausblenden" aria-expanded="false" aria-controls="layer-menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 9l-9 5-9-5z"/><path d="m3 14 9 5 9-5"/></svg><span>Ebenen</span>
         </button>
-        <button class="chip on" id="btn-buildings" title="Gebäude laut Plan ein-/ausblenden (B)" aria-pressed="true" hidden>
-          <svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10z"/><path d="M10 20v-5h4v5"/></svg><span>Gebäude</span>
+        <button type="button" class="tb" id="btn-panel" title="Haus, Grundstück und Messungen (M)" aria-expanded="false" aria-controls="panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M14.5 5v14M17 9h1M17 12h1"/></svg><span>Info</span>
+          <b class="badge" id="count-badge" hidden>0</b>
         </button>
-        <button class="chip on" id="btn-sewer" title="Kanal und Schutzstreifen ein-/ausblenden (K)" aria-pressed="true" hidden>
-          <svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18" stroke-dasharray="3 2.6"/><path d="M3 12h18"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg><span>Kanal</span>
-        </button>
-        <button class="chip on" id="btn-house" title="Hausentwurf ein-/ausblenden (P)" aria-pressed="true" hidden>
-          <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Haus</span>
-        </button>
-        <button class="chip icon" id="btn-help" title="Hilfe (?)" aria-label="Hilfe">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 2M12 16.7v.1"/></svg>
-        </button>
-        <button class="chip icon" id="btn-panel" title="Messungen ein-/ausblenden (M)" aria-label="Messungen" aria-expanded="true" aria-controls="panel">
-          <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><b id="count-badge" hidden>0</b>
+        <button type="button" class="tb" id="btn-help" title="Hilfe (?)" aria-label="Hilfe" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 2M12 16.7v.1"/></svg>
         </button>
       </div>
     </header>
 
-    <div class="house-bar" id="house-bar" role="region" aria-label="Hausentwurf-Steuerung" hidden>
-      <button class="hb-btn accent" id="btn-house-tour" title="In Blender gerenderte Innenräume in 360 Grad ansehen">Innenräume</button>
-      <a class="hb-btn" id="btn-house-standalone" href="./haus.html" title="Eigenständige 3D-Hausansicht ohne Grundstücks-Scan">Haus-Ansicht ↗</a>
-      <button class="hb-btn" id="btn-house-isolate" aria-pressed="false" title="Haus ohne Grundstück und Vegetation zeigen">Haus isolieren</button>
-      <button class="hb-btn" id="btn-house-focus" title="Haus fokussieren (F)">Fokus</button>
-      <div class="hb-seg" role="group" aria-label="Geschossweise aufdecken">
-        <button class="hb-mode active" data-hmode="full" aria-pressed="true" title="Komplettes Haus mit Dach">Dach</button>
-        <button class="hb-mode" data-hmode="og" aria-pressed="false" title="Ohne Dach – Blick ins OG">OG</button>
-        <button class="hb-mode" data-hmode="eg" aria-pressed="false" title="Ohne Dach & OG – Blick ins EG">EG</button>
-        <button class="hb-mode" data-hmode="cutaway" aria-pressed="false" title="Aufgeschnittene Innenansicht">Schnitt</button>
-      </div>
-      <button class="hb-btn" id="btn-services" aria-expanded="false" aria-controls="service-menu">Leitungen</button>
-      <button class="hb-btn accent" id="btn-house-plan" title="Grundriss, Schnitt & Bemaßung (L)">Grundriss</button>
-      <button class="hb-btn on" id="btn-baugrenze" aria-pressed="true" title="Blaue hintere Baugrenze ein-/ausblenden (R)">Baugrenze</button>
-    </div>
+    <main class="stage" id="stage">
+      <div id="views"></div>
+      <svg id="overlay" aria-hidden="true"></svg>
+      <div id="labels" aria-hidden="true"></div>
 
-    <nav class="toolbar" aria-label="Werkzeuge">
-      <button data-tool="nav" class="active" aria-pressed="true" title="Bewegen (1)">
-        <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>
-        <span>Bewegen</span>
-      </button>
-      <button data-tool="dist" title="Strecke messen (2)">
-        <svg viewBox="0 0 24 24"><path d="M4 18 18 4l2 2L6 20zM8 14l1.5 1.5M11 11l1.5 1.5M14 8l1.5 1.5"/></svg>
-        <span>Strecke</span>
-      </button>
-      <button data-tool="area" title="Fläche messen (3)">
-        <svg viewBox="0 0 24 24"><path d="M5 8 12 4l7 5-2 10H7z"/><circle cx="5" cy="8" r="1.2"/><circle cx="12" cy="4" r="1.2"/><circle cx="19" cy="9" r="1.2"/><circle cx="17" cy="19" r="1.2"/><circle cx="7" cy="19" r="1.2"/></svg>
-        <span>Fläche</span>
-      </button>
-      <button data-tool="height" title="Höhe messen (4)">
-        <svg viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M4 17l3 3 3-3M13 20h7M13 4h7"/></svg>
-        <span>Höhe</span>
-      </button>
-      <span class="sep"></span>
-      <button data-tool="calib" title="Maßstab kalibrieren (5)">
-        <svg viewBox="0 0 24 24"><path d="M3 15h18v4H3zM7 15v-2M11 15v-3M15 15v-2M19 15v-3M6 9h12M6 9l2-2M6 9l2 2M18 9l-2-2M18 9l-2 2"/></svg>
-        <span>Maßstab</span>
-      </button>
-    </nav>
-
-    <div class="hint" id="hint" role="status" aria-live="polite"></div>
-
-    <aside class="panel" id="panel" aria-label="Messungen">
-      <div class="panel-head">
-        <h2>Messungen</h2>
-        <div class="panel-actions">
-          <button id="btn-export" class="mini" title="Als CSV exportieren">CSV</button>
-          <button id="btn-clear" class="mini danger" title="Alle Messungen löschen">Alle löschen</button>
-        </div>
-      </div>
-      <div class="panel-body">
-      <p class="storage-note" id="storage-note" hidden></p>
-      <ul id="list" class="list"></ul>
-      <p class="empty" id="empty">Noch keine Messungen. Wähle unten ein Werkzeug und tippe Punkte auf der Karte oder im Modell an.</p>
-      <div class="calib house-card" id="house-box" hidden>
-        <div class="house-card-head">
-          <h3>Hausentwurf · Flurstück 214</h3>
-          <div class="house-card-acts">
-            <button id="btn-house-focus-panel" class="mini" title="Haus fokussieren (F)">Fokus</button>
-            <button id="btn-house-plan-panel" class="mini" title="Grundriss & Schnitt (L)">Pläne</button>
+      <div class="hud">
+        <div class="hud-top">
+          <div class="levels seg card" role="group" aria-label="Geschoss">
+            <button type="button" data-level="full" aria-pressed="true">Lageplan</button>
+            <button type="button" data-level="og" aria-pressed="false" title="Obergeschoss (Umschalt+2)">OG</button>
+            <button type="button" data-level="eg" aria-pressed="false" title="Erdgeschoss (Umschalt+3)">EG</button>
+            <button type="button" data-level="cutaway" aria-pressed="false" title="Aufgeschnittenes Haus (Umschalt+4)" hidden>Schnitt</button>
+          </div>
+          <div class="scope seg card" role="group" aria-label="Umfang">
+            <button type="button" data-scope="site" aria-pressed="true">Grundstück</button>
+            <button type="button" data-scope="house" aria-pressed="false">Nur Haus</button>
+          </div>
+          <div class="presets seg card" role="group" aria-label="Blickpunkt" hidden>
+            <button type="button" data-preset="street" title="Von der Dautengasse">Straße</button>
+            <button type="button" data-preset="hof" title="Vom Hof">Hof</button>
+            <button type="button" data-preset="garden" title="Vom Garten">Garten</button>
+            <button type="button" data-preset="air" title="Aus der Luft">Luft</button>
           </div>
         </div>
-        <div id="house-content"></div>
-      </div>
-      <div class="calib" id="bounds-box" hidden>
-        <h3>Flurstück</h3>
-        <p id="bounds-text"></p>
-      </div>
-      <div class="calib" id="buildings-box" hidden>
-        <h3>Gebäude</h3>
-        <p id="buildings-text"></p>
-      </div>
-      <div class="calib" id="sewer-box" hidden>
-        <h3>Kanal</h3>
-        <p id="sewer-text"></p>
-        <div class="stepper" role="group" aria-label="Schutzstreifen je Seite">
-          <span>Schutzstreifen je Seite</span>
-          <button id="corr-minus" aria-label="Schutzstreifen schmaler">−</button><b id="corr-value" aria-live="polite">2,0 m</b><button id="corr-plus" aria-label="Schutzstreifen breiter">+</button>
+
+        <div class="toast-slot"><p class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-act" class="btn small" hidden></button></p></div>
+
+        <div class="hud-mid">
+          <section class="profile card" id="profile" hidden aria-label="Höhenprofil">
+            <header>
+              <h2 id="profile-title">Höhenprofil</h2>
+              <button type="button" id="profile-close" class="icon-btn" title="Höhenprofil schließen" aria-label="Höhenprofil schließen">×</button>
+            </header>
+            <svg id="profile-svg" role="img" aria-label="Höhenverlauf entlang der gewählten Strecke"></svg>
+            <p id="profile-info" aria-live="polite"></p>
+          </section>
+          <div class="viewctl card" role="group" aria-label="Ansicht steuern">
+            <button type="button" data-act="rotateLeft" title="Nach links drehen" aria-label="Nach links drehen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1-.8 5"/><path d="M4.5 4.5V9H9"/></svg></button>
+            <button type="button" data-act="rotateRight" title="Nach rechts drehen" aria-label="Nach rechts drehen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a8 8 0 1 0 .8 5"/><path d="M19.5 4.5V9H15"/></svg></button>
+            <button type="button" data-act="zoomIn" title="Vergrößern (+)" aria-label="Vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+            <button type="button" data-act="zoomOut" title="Verkleinern (−)" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
+            <button type="button" data-act="top" title="Draufsicht (T)" aria-label="Draufsicht" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+            <button type="button" data-act="home" title="Startausschnitt (H)" aria-label="Startausschnitt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5h11V10"/></svg></button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="scalebar" id="scalebar" aria-hidden="true" hidden><i></i><span>1 m</span></div>
+          <div class="dock">
+            <div id="loadslot"></div>
+            <div class="hint" id="hint" role="status" aria-live="polite"></div>
+            <nav class="toolbar card" aria-label="Messwerkzeuge">
+              <button type="button" data-tool="nav" aria-pressed="true" title="Bewegen (1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M12 3.5 9.8 5.7M12 3.5l2.2 2.2M12 20.5l-2.2-2.2M12 20.5l2.2-2.2M3.5 12l2.2-2.2M3.5 12l2.2 2.2M20.5 12l-2.2-2.2M20.5 12l-2.2 2.2"/></svg><span>Bewegen</span>
+              </button>
+              <button type="button" data-tool="dist" aria-pressed="false" title="Strecke messen (2)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 18 4l2 2L6 20zM8 14l1.5 1.5M11 11l1.5 1.5M14 8l1.5 1.5"/></svg><span>Strecke</span>
+              </button>
+              <button type="button" data-tool="area" aria-pressed="false" title="Fläche messen (3)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8 12 4l7 5-2 10H7z"/></svg><span>Fläche</span>
+              </button>
+              <button type="button" data-tool="height" aria-pressed="false" title="Höhe messen (4)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M4 17l3 3 3-3M13 20h7M13 4h7"/></svg><span>Höhe</span>
+              </button>
+              <button type="button" data-tool="calib" class="sep" aria-pressed="false" title="Maßstab kalibrieren (5)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18v4H3zM7 15v-2M11 15v-3M15 15v-2M19 15v-3M6 8h12M6 8l2-2M6 8l2 2M18 8l-2-2M18 8l-2 2"/></svg><span>Maßstab</span>
+              </button>
+            </nav>
+          </div>
+          <div class="status" id="status"></div>
         </div>
       </div>
-      <div class="calib" id="ground-box">
-        <h3>Höhen in der 2D-Karte</h3>
-        <p id="ground-text"></p>
-      </div>
-      <div class="calib" id="calib-box">
-        <h3>Maßstab</h3>
-        <p id="calib-text"></p>
-        <div class="calib-user" id="calib-user" hidden>
-          <span id="calib-user-text"></span>
-          <button id="btn-calib-reset" class="mini">Zurücksetzen</button>
+    </main>
+
+    <aside class="panel" id="panel" aria-label="Haus, Grundstück und Messungen" hidden>
+      <div class="panel-head">
+        <div role="tablist" aria-label="Inhalt der Seitenleiste">
+          <button type="button" role="tab" id="tab-house" data-tab="house" aria-controls="pane-house" aria-selected="true">Haus</button>
+          <button type="button" role="tab" id="tab-measure" data-tab="measure" aria-controls="pane-measure" aria-selected="false" tabindex="-1">Messungen</button>
         </div>
+        <button type="button" class="icon-btn" id="panel-close" aria-label="Seitenleiste schließen" title="Schließen (M)">×</button>
       </div>
+      <div class="panel-body">
+        <div id="pane-house" role="tabpanel" aria-labelledby="tab-house">
+          <div class="house-acts">
+            <button type="button" class="btn small" id="btn-house-focus" title="Haus fokussieren (F)">Haus zeigen</button>
+            <button type="button" class="btn small" id="btn-house-plan" title="Grundrisse und Schnitte (L)">Grundrisse</button>
+            <button type="button" class="btn small" id="btn-house-tour">360°-Innenräume</button>
+          </div>
+          <div id="house-content"><p class="h-note">Hausentwurf wird geladen …</p></div>
+          <section class="fact" id="bounds-box" hidden><h3>Flurstück</h3><p id="bounds-text"></p></section>
+          <section class="fact" id="buildings-box" hidden><h3>Gebäude</h3><p id="buildings-text"></p></section>
+          <section class="fact" id="sewer-box">
+            <h3>Kanal</h3>
+            <p id="sewer-text"></p>
+            <div class="stepper" role="group" aria-label="Schutzstreifen je Seite">
+              <span>Schutzstreifen je Seite</span>
+              <button type="button" id="corr-minus" aria-label="Schutzstreifen schmaler">−</button><b id="corr-value" aria-live="polite">2,0 m</b><button type="button" id="corr-plus" aria-label="Schutzstreifen breiter">+</button>
+            </div>
+          </section>
+          <section class="fact" id="ground-box"><h3>Höhen im Plan</h3><p id="ground-text"></p></section>
+          <button type="button" class="btn small" id="btn-panel-help">Bedienung und Tastenkürzel</button>
+        </div>
+        <div id="pane-measure" role="tabpanel" aria-labelledby="tab-measure" hidden>
+          <p class="storage-note" id="storage-note" hidden></p>
+          <div class="panel-actions">
+            <button type="button" id="btn-export" class="btn small" title="Als CSV exportieren">CSV exportieren</button>
+            <button type="button" id="btn-clear" class="btn small danger" title="Alle Messungen löschen">Alle löschen</button>
+          </div>
+          <ul id="list" class="list"></ul>
+          <p class="empty" id="empty">Noch keine Messungen. Unten ein Werkzeug wählen und Punkte im Plan oder Modell antippen.</p>
+          <section class="fact" id="calib-box">
+            <h3>Maßstab</h3>
+            <p id="calib-text"></p>
+            <div class="calib-user" id="calib-user" hidden>
+              <span id="calib-user-text"></span>
+              <button type="button" id="btn-calib-reset" class="btn small">Zurücksetzen</button>
+            </div>
+          </section>
+        </div>
       </div>
     </aside>
 
-    <section class="profile" id="profile" hidden aria-label="Höhenprofil">
-      <header>
-        <h2 id="profile-title">Höhenprofil</h2>
-        <button id="profile-close" class="mini" title="Höhenprofil schließen" aria-label="Höhenprofil schließen">×</button>
-      </header>
-      <svg id="profile-svg" role="img" aria-label="Höhenverlauf entlang der gewählten Strecke"></svg>
-      <p id="profile-info" aria-live="polite"></p>
-    </section>
-
-    <div class="scalebar" id="scalebar" aria-hidden="true"><i></i><span>1 m</span></div>
-    <div class="status" id="status"></div>
-    <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-act" class="mini" hidden></button></div>
-
-    <!-- keine Live-Region: Fortschritt sagt #load3d-live gedrosselt an, ein Fehler setzt role="alert" -->
-    <div class="load3d" id="load3d" hidden>
-      <div class="load3d-row">
-        <div class="spinner"></div>
-        <strong id="load3d-title">3D-Programm wird geladen …</strong>
-      </div>
-      <div class="bar" id="load3d-barbox" hidden><i id="load3d-bar"></i></div>
-      <small id="load3d-text"></small>
-      <div class="load3d-actions">
-        <button id="load3d-cancel" class="mini">Abbrechen</button>
-        <button id="load3d-retry" class="mini go" hidden>Erneut versuchen</button>
-        <button id="load3d-prev" class="mini" hidden>Vorherige Stufe laden</button>
-        <button id="load3d-low" class="mini" hidden>Mit Stufe „Niedrig“ neu laden</button>
-        <button id="load3d-stay" class="mini" hidden>In 2D bleiben</button>
-      </div>
-    </div>
+    <div class="menu" id="layer-menu" aria-label="Ebenen" role="group" hidden></div>
     <p id="load3d-live" class="sr-only" role="status" aria-live="polite"></p>
 
     <div class="fatal" id="fatal" role="alert" hidden>
       <div class="fatal-card">
         <strong id="fatal-title"></strong>
         <p id="fatal-text"></p>
-        <button id="fatal-reload" class="primary">Neu laden</button>
+        <button type="button" id="fatal-reload" class="btn primary">Neu laden</button>
       </div>
     </div>
-
-    <dialog id="calib-dialog">
-      <form method="dialog">
-        <h2>Maßstab kalibrieren</h2>
-        <p>Gemessener Abstand der beiden Punkte: <b id="calib-measured"></b></p>
-        <label for="calib-input">Tatsächliche Länge in Metern</label>
-        <input id="calib-input" inputmode="decimal" autocomplete="off" value="2,00">
-        <p class="note">Tipp: mehrere Referenzstrecken an verschiedenen Stellen erhöhen die Genauigkeit – der Faktor wird über alle gemittelt.</p>
-        <menu>
-          <button type="button" id="calib-cancel" class="ghost">Abbrechen</button>
-          <button value="ok" id="calib-ok" class="primary">Übernehmen</button>
-        </menu>
-      </form>
-    </dialog>
-
-    <dialog id="help-dialog">
-      <form method="dialog">
-        <h2>Bedienung</h2>
-        <div class="help-grid">
-          <section>
-            <h3>2D-Karte</h3>
-            <ul>
-              <li>Die Seite startet in der Karte (Luftbild aus der Aufnahme, Grenzen, Gebäude, Kanal) – leicht und auf jedem Gerät flüssig</li>
-              <li><kbd>Ziehen</kbd> verschiebt · <kbd>Mausrad</kbd> bzw. zwei Finger zoomen</li>
-              <li><kbd>Doppelklick</kbd> zoomt zur Stelle · <kbd>+</kbd>/<kbd>−</kbd> zoomen · Pfeile bzw. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> verschieben</li>
-              <li>Höhen kommen aus dem Bodenmodell (0,5-m-Raster): gemessen, außerhalb der Aufnahme aus Planhöhen geschätzt</li>
-              <li><kbd>V</kbd> oder „3D laden“ öffnet die 3D-Ansicht (lädt das Modell herunter)</li>
-            </ul>
-          </section>
-          <section>
-            <h3>3D-Ansicht</h3>
-            <ul>
-              <li><kbd>Ziehen</kbd> dreht · rechte Maustaste oder <kbd>Umschalt</kbd> + Ziehen verschiebt</li>
-              <li><kbd>Mausrad</kbd> zoomt zur Mausposition · <kbd>Doppelklick</kbd> setzt den Drehpunkt</li>
-              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> laufen · <kbd>Q</kbd>/<kbd>E</kbd> runter/hoch · <kbd>T</kbd> Draufsicht</li>
-              <li>Touch: ein Finger dreht, zwei Finger zoomen und verschieben</li>
-              <li><b>Qualität:</b> Stufe passend zum Gerät vorgewählt; bei Ruckeln „Niedrig“ wählen</li>
-              <li>„2D-Karte“ (<kbd>V</kbd>) schließt 3D und gibt den Speicher frei</li>
-            </ul>
-          </section>
-          <section class="wide">
-            <h3>Messen</h3>
-            <ul>
-              <li><b>Strecke:</b> zwei Punkte antippen · <b>Höhe:</b> zwei Punkte – Höhenunterschied und horizontaler Abstand</li>
-              <li><b>Fläche:</b> Eckpunkte antippen, dann „Fläche schließen“ (oder <kbd>Enter</kbd> bzw. Doppelklick)</li>
-              <li><b>Höhenprofil:</b> erscheint zu jeder Strecke und Höhenmessung – in der Liste anwählen, mit dem Zeiger über das Profil fahren. In 2D zeigt es das Gelände, in 3D die Oberfläche von oben (unter Bäumen deren Krone)</li>
-              <li><b>Grenzen</b> (<kbd>G</kbd>), <b>Gebäude</b> (<kbd>B</kbd>), <b>Kanal</b> (<kbd>K</kbd>), <b>Haus</b> (<kbd>P</kbd>) und <b>Baugrenze</b> (<kbd>R</kbd>) ein- und ausblenden; <b>Fokus Haus</b> (<kbd>F</kbd>), <b>Grundriss &amp; Schnitt</b> (<kbd>L</kbd>)</li>
-              <li>Bei Strecke und Fläche rastet der Punkt auf Gebäudeecken, Grenzpunkte und Schächte ein (mit gedrückter <kbd>Alt</kbd>-Taste ohne Einrasten)</li>
-              <li><b>Maßstab:</b> eine bekannte Strecke antippen und ihre echte Länge eingeben</li>
-              <li>„Rückgängig“ (<kbd>⌫</kbd>) entfernt den letzten Punkt, „Abbrechen“ (<kbd>Esc</kbd>) verwirft die Messung · Werkzeuge <kbd>1</kbd>–<kbd>5</kbd> · <kbd>H</kbd> Start · <kbd>M</kbd> Liste</li>
-            </ul>
-          </section>
-        </div>
-        <p class="note">Für genaue Maße in 3D möglichst steil von oben und aus der Nähe tippen. Bei Bewuchs gibt es keine harte Oberfläche – dort sind Maße naturgemäß unschärfer. Messungen bleiben beim Wechsel zwischen Karte und 3D erhalten.</p>
-        <menu><button value="ok" class="primary">Verstanden</button></menu>
-      </form>
-    </dialog>
-
-    <section id="service-menu" class="service-menu" aria-label="Leitungen im Entwurf" hidden>
-      <strong>Leitungen im Entwurf</strong>
-      <label><input type="checkbox" data-service-switch="water"> <i class="key-water"></i> Trinkwasser</label>
-      <label><input type="checkbox" data-service-switch="power"> <i class="key-power"></i> Strom</label>
-      <p>„Dach“ zeigt die Hausanschlüsse. Mit EG, OG oder Schnitt siehst du die Verteilung im Haus. Die Netzanschlusspunkte sind offen.</p>
-      <button id="service-plans" class="mini">Leitungsplan öffnen</button>
-    </section>
-    <dialog id="plan-dialog" aria-labelledby="plan-dialog-title">
-      <div class="plan-shell">
-        <header class="plan-head">
-          <div>
-            <h2 id="plan-dialog-title">Grundriss, Schnitt &amp; Bemaßung</h2>
-            <p class="plan-sub">Modellabgeleitete Maße (11,00 × 7,15 m) · Flurstück 214 · Entwurf, keine baurechtliche Zusicherung</p>
-          </div>
-          <div class="plan-actions">
-            <a class="mini" href="./Hausentwurf-Wattenheim.pdf" target="_blank" rel="noopener">Planheft (PDF)</a>
-            <a class="mini" href="./blender/haus.glb" download="Wohnhaus-214.glb">Blender-Modell (GLB)</a>
-            <button type="button" id="plan-close" class="mini" aria-label="Dialog schließen">Schließen ×</button>
-          </div>
-        </header>
-        <div class="plan-tabs" role="tablist" aria-label="Planansicht wählen">
-          <button type="button" role="tab" class="active" aria-selected="true" data-ptab="eg">EG</button>
-          <button type="button" role="tab" aria-selected="false" data-ptab="og">OG</button>
-          <button type="button" role="tab" aria-selected="false" data-ptab="dach">Dach 35°</button>
-          <button type="button" role="tab" aria-selected="false" data-ptab="section-cross">Querschnitt</button>
-          <button type="button" role="tab" aria-selected="false" data-ptab="section-long">Längsschnitt</button>
-        </div>
-        <div class="plan-body">
-          <div id="plan-layers" class="plan-layers">
-            <label><input type="checkbox" id="sketch-switch"> <i class="key-sketch"></i> Skizze überlagern</label>
-            <label><input type="checkbox" data-service-switch="water"> <i class="key-water"></i> Trinkwasser</label>
-            <label><input type="checkbox" data-service-switch="power"> <i class="key-power"></i> Strom</label>
-          </div>
-          <p id="service-explain" class="layer-note" hidden>Leitungsentwurf · W = Wasserzähler, E = Elektroverteilung im HWR. Kreise zeigen Abgänge, Rauten die offenen Anschlusspunkte an der Straßengrenze. Lage und Tiefe im Bestand sind offen. <a href="https://www.vg-l.de/kommunale-betriebe/wasserversorgung/faq-wasser/" target="_blank" rel="noopener">VG-Werke Wasser</a> · <a href="https://www.keep-gmbh.com/de/strom/" target="_blank" rel="noopener">KEEP Planauskunft</a></p>
-          <p id="sketch-explain" class="layer-note" hidden>Magenta zeigt die von Hand nachgezeichneten Linien der jeweiligen Fotovorlage. Jede Skizze ist an den vier Außenecken auf 11,00 × 7,15 m eingepasst. Die Gebäudetiefe ist ein Entwurfsmaß.</p>
-          <button type="button" class="mini plan-zoom" id="plan-zoom" aria-controls="plan-stage" aria-pressed="false">Zeichnung vergrößern</button>
-          <div class="plan-stage" id="plan-stage"><p class="plan-loading">Plan wird geladen …</p></div>
-          <div id="plan-meta"></div>
-        </div>
-      </div>
-    </dialog>
   </div>
 </body>
 </html>

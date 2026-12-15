@@ -1,0 +1,67 @@
+/* Dialoge (Maßstab, Bedienung, Pläne) – kommt mit dem ersten geöffneten Dialog. */
+dialog { padding: 0; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink); box-shadow: 0 30px 80px rgb(31 42 38 / .3); user-select: text; -webkit-user-select: text; }
+dialog::backdrop { background: rgb(31 42 38 / .45); }
+dialog form { padding: 20px 22px 18px; }
+dialog h2 { margin: 0 0 10px; font-size: 17px; }
+dialog h3 { margin: 0 0 6px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+dialog p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+dialog label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--ink-2); }
+dialog input:not([type="checkbox"]) { width: 100%; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 18px; font-variant-numeric: tabular-nums; }
+dialog input.invalid { border-color: var(--danger); background: var(--danger-soft); }
+dialog .note { font-size: 12.5px; color: var(--ink-3); }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 14px 0 0; padding: 0; }
+
+#help-dialog { width: min(720px, calc(100vw - 24px)); }
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-bottom: 12px; }
+.help-grid ul { margin: 0; padding-left: 17px; font-size: 13px; line-height: 1.65; }
+
+#plan-dialog { width: min(1140px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: hidden; }
+.plan-shell { display: flex; flex-direction: column; max-height: calc(100dvh - 22px); }
+.plan-head { flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; padding: 14px 16px 8px; }
+.plan-head h2 { margin: 0; font-size: 16px; }
+.plan-sub { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+.plan-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.plan-tabs { flex: none; display: flex; gap: 4px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.plan-tabs button { flex: none; padding: 8px 12px 9px; border-bottom: 3px solid transparent; font-size: 13px; font-weight: 650; color: var(--ink-3); white-space: nowrap; }
+.plan-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--ink); }
+.plan-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px 18px; }
+.plan-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
+.plan-layers { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.plan-layers label { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; margin: 0; white-space: nowrap; cursor: pointer; }
+.plan-layers input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+#plan-zoom { margin-left: auto; }
+.layer-note { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+dialog p.layer-note { font-size: 12px; }
+.plan-stage { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.plan-stage.zoomed { max-height: 68dvh; cursor: grab; }
+.plan-loading { margin: 24px 0; text-align: center; color: var(--ink-3); }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.plan-grid ul, .legend-cols ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; line-height: 1.55; }
+.plan-tbl { width: 100%; margin-top: 4px; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.plan-tbl th, .plan-tbl td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.plan-tbl th { font-weight: 600; color: var(--ink-3); }
+.plan-small { margin: 6px 0 0; font-size: 11.5px !important; line-height: 1.45; color: var(--ink-2); }
+.plan-legend { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.plan-legend h4 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.legend-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+.tag.v { background: var(--accent-soft); color: var(--accent); }
+.tag.f { background: #dbe8f6; color: #24558c; }
+.tag.i { background: var(--warn-soft); color: var(--warn); }
+.tag.e { background: var(--danger-soft); color: var(--danger); }
+#plan-meta a { color: var(--accent); }
+
+@media (max-width: 720px) {
+  .help-grid, .plan-grid, .legend-cols { grid-template-columns: 1fr; }
+  .wide-only { display: none; }
+  .plan-layers { gap: 2px 12px; }
+  .plan-sub { font-size: 11px; }
+  .plan-head { position: relative; padding: 12px 12px 6px; }
+  .plan-head > div:first-child { padding-right: 44px; }
+  .plan-actions { justify-content: flex-start; }
+  #plan-close { position: absolute; top: 9px; right: 10px; min-width: 36px; min-height: 36px; font-size: 16px; }
+  #plan-close span { display: none; }
+  .plan-tabs { justify-content: space-between; gap: 0; padding: 0 6px; }
+  .plan-tabs button { padding: 8px 6px 9px; font-size: 12.5px; }
+  .plan-body { padding: 10px 10px 14px; }
+}

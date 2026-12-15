@@ -1,517 +1,192 @@
-import { splitWallSegments } from './dimensions.js';
-import { accessGeometry } from './access.js';
+// Zeichnungen für den Plan-Dialog: Grundrisse und Dachaufsicht mit der Grafik der Plan-Ansicht,
+// Schnitte aus section-art.js. Geometrie in Metern (Planmaße u/v), Beschriftung in px; fitDrawing legt
+// beides auf die tatsächliche Breite, damit die Schrift auch am Telefon lesbar bleibt.
+import '../views/plan/plan.css';
+import '../ui/plan-drawing.css';
+import { floorMarkup, floorAnno, extent as floorExtent, margins as floorMargins } from '../views/plan/floor-art.js';
+import { roofMarkup } from '../views/plan/roof-art.js';
+import { dimension, fmt } from '../views/plan/dims.js';
+import { sectionDrawing, cutLines } from './section-art.js';
 
-// Each unit of the viewBox represents one metre. The plan uses the sketch's u/v axes.
-const color = {
-  paper: '#f8f6ee',
-  line: '#2d3b34',
-  dim: '#32675c',
-  soft: '#a8b2a9',
-  wet: '#e3ece5',
-  wood: '#e6d8bf',
-  fixture: '#d8d8ce',
-  edge: '#ac9e89',
-  glass: '#88ada8',
-  door: '#906d41',
-  roof: '#aa634b',
-  ground: '#90683f',
-};
-const dec = (number) => Number(number).toFixed(2).replace('.', ',');
-const n = (coordinate) => Number(coordinate.toFixed(4));
-const xml = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&apos;',
-      })[c]
-  );
-const pts = (points) => points.map(([x, y]) => `${n(x)},${n(y)}`).join(' ');
-function line(x1, y1, x2, y2, stroke = color.line, width = 0.022, extra = '') {
-  return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
+const drawings = new Map();
+let ground = null;
+
+// Geländemodell für die Schnittlinie (ohne gilt das Profil durch die Hausmitte)
+export function useGround(model) { ground = model; }
+
+const xml = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f1 = (n) => n.toFixed(1);
+// eigene Muster-IDs: die Plan-Ansicht hinter dem Dialog benutzt dieselben Namen
+const ownIds = (s) => s.replaceAll('id="pl-', 'id="dlg-pl-').replaceAll('url(#pl-', 'url(#dlg-pl-');
+
+// ---------------------------------------------------------------- Maßstab
+function layout(d, width, maxHeight) {
+  const [x0, y0, x1, y1] = d.extent;
+  const [ml, mr, mt, mb] = d.margins(width);
+  let ppm = (width - ml - mr) / (x1 - x0);
+  if (maxHeight) ppm = Math.min(ppm, (maxHeight - mt - mb) / (y1 - y0));
+  ppm = Math.max(ppm, 10);
+  const spare = width - ml - mr - (x1 - x0) * ppm;
+  return { ppm, w: width, h: Math.ceil((y1 - y0) * ppm + mt + mb), vx: x0 - (ml + spare / 2) / ppm, vy: y0 - mt / ppm };
 }
-function rect(x, y, x2, y2, fill, stroke = 'none', width = 0.017) {
-  return `<rect x="${n(x)}" y="${n(y)}" width="${n(x2 - x)}" height="${n(y2 - y)}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const viewBox = (v) => `${v.vx} ${v.vy} ${v.w / v.ppm} ${v.h / v.ppm}`;
+const annoTransform = (v) => `translate(${v.vx} ${v.vy}) scale(${1 / v.ppm})`;
+
+function compose(id, title, description, d) {
+  drawings.set(id, d);
+  const v = layout(d, 960, 620);
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="pl-svg dwg" data-dwg="${id}" role="img" aria-label="${xml(title)}" viewBox="${viewBox(v)}" style="width:${v.w}px;height:${v.h}px"><title>${xml(title)}</title><desc>${xml(description)}</desc>${d.body}<g class="dwg-anno" transform="${annoTransform(v)}">${d.anno(v)}</g></svg>`;
 }
-function poly(points, fill, stroke = 'none', width = 0.017) {
-  return `<polygon points="${pts(points)}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
-}
-function label(
-  x,
-  y,
-  text,
-  size = 0.21,
-  anchor = 'middle',
-  ink = color.line,
-  options = ''
-) {
-  return `<text x="${n(x)}" y="${n(y)}" fill="${ink}" font-size="${size}" text-anchor="${anchor}" ${options}>${xml(text)}</text>`;
-}
-function drawing(title, description, box, contents) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(title)}" viewBox="${box.join(' ')}" font-family="Arial, sans-serif"><title>${xml(title)}</title><desc>${xml(description)}</desc>${rect(box[0], box[1], box[0] + box[2], box[1] + box[3], color.paper)}${contents.join('')}</svg>`;
-}
-// Dimension line with witness lines, slash ticks and a label kept upright on vertical chains.
-function dimension(a, b, offset, caption) {
-  const dx = b[0] - a[0],
-    dy = b[1] - a[1],
-    length = Math.hypot(dx, dy);
-  if (length < 0.005) return '';
-  const vx = dx / length,
-    vy = dy / length,
-    nx = -vy,
-    ny = vx,
-    side = Math.sign(offset);
-  const start = [a[0] + nx * offset, a[1] + ny * offset],
-    end = [b[0] + nx * offset, b[1] + ny * offset];
-  let out = line(...start, ...end, color.dim, 0.012);
-  for (const [source, tick] of [
-    [a, start],
-    [b, end],
-  ]) {
-    out += line(
-      source[0] + nx * side * 0.05,
-      source[1] + ny * side * 0.05,
-      tick[0] + nx * side * 0.07,
-      tick[1] + ny * side * 0.07,
-      color.soft,
-      0.009
-    );
-    out += line(
-      tick[0] - 0.052 * (vx + nx),
-      tick[1] - 0.052 * (vy + ny),
-      tick[0] + 0.052 * (vx + nx),
-      tick[1] + 0.052 * (vy + ny),
-      color.dim,
-      0.02
-    );
+
+export function fitDrawing(stage, zoomed) {
+  const svg = stage.querySelector('svg[data-dwg]');
+  const d = svg && drawings.get(svg.dataset.dwg);
+  if (!d || !stage.clientWidth) return;
+  let v = layout(d, stage.clientWidth, Math.max(360, window.innerHeight * 0.62));
+  if (zoomed) {
+    // vergrößert: 1,6-fach, am Telefon mindestens so groß, dass alle Maße Platz haben
+    const ppm = Math.max(v.ppm * 1.6, 56);
+    const [x0, y0, x1, y1] = d.extent;
+    const [ml, mr, mt, mb] = d.margins(Math.max(600, (x1 - x0) * ppm));
+    const width = Math.max(stage.clientWidth, Math.ceil((x1 - x0) * ppm + ml + mr));
+    v = layout(d, width, (y1 - y0) * ppm + mt + mb);
   }
-  if (caption) {
-    const cx = (start[0] + end[0]) / 2,
-      cy = (start[1] + end[1]) / 2;
-    const angle = Math.abs(vy) > 0.9 ? -90 : 0;
-    out += `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${angle})">${label(0, -0.072, caption, 0.177, 'middle', color.dim, 'font-weight="600"')}</g>`;
-  }
-  return out;
+  svg.setAttribute('viewBox', viewBox(v));
+  // als Stil, weil die Oberfläche allen SVGs Symbolgröße gibt
+  svg.style.width = `${v.w}px`;
+  svg.style.height = `${v.h}px`;
+  const anno = svg.querySelector('.dwg-anno');
+  anno.setAttribute('transform', annoTransform(v));
+  anno.innerHTML = d.anno(v);
+  svg.classList.toggle('narrow', v.w < 600);
+  svg.append(anno); // Beschriftung über Leitungen und Skizze
+  for (const m of svg.querySelectorAll('.px-mark')) m.setAttribute('transform', `translate(${m.dataset.u} ${m.dataset.v}) scale(${1 / v.ppm})`);
 }
-function drawFixtures(furniture) {
-  return furniture
-    .map((f) => {
-      const { u0: a, v0: b, u1: c, v1: d } = f;
-      const isSoft = ['sofa', 'table', 'bed-desk', 'chair', 'bench'].includes(
-        f.kind
-      );
-      let out = rect(
-        a,
-        b,
-        c,
-        d,
-        isSoft ? color.wood : color.fixture,
-        color.edge,
-        0.014
-      );
-      if (['wc', 'sink', 'kitchen-sink'].includes(f.kind)) {
-        out += `<ellipse cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" rx="${n((c - a) * 0.34)}" ry="${n((d - b) * 0.32)}" fill="#f3f4eb" stroke="${color.soft}" stroke-width=".015"/>`;
-      } else if (f.kind === 'shower') {
-        out +=
-          line(a, b, c, d, color.soft, 0.018) +
-          line(a, d, c, b, color.soft, 0.018) +
-          `<circle cx="${n(c - 0.19)}" cy="${n(b + 0.19)}" r=".055" fill="#f3f4eb" stroke="${color.soft}" stroke-width=".016"/>`;
-      } else if (f.kind === 'kitchen-hob') {
-        for (const u of [0.28, 0.72])
-          for (const v of [0.27, 0.73])
-            out += `<circle cx="${n(a + (c - a) * u)}" cy="${n(b + (d - b) * v)}" r=".078" fill="none" stroke="${color.edge}" stroke-width=".018"/>`;
-      } else if (f.kind === 'sofa') {
-        const back = f.back || (c - a > d - b ? 'bottom' : 'left');
-        if (back === 'bottom')
-          out += line(a + 0.06, d - 0.15, c - 0.06, d - 0.15, color.edge, 0.018);
-        else if (back === 'top')
-          out += line(a + 0.06, b + 0.15, c - 0.06, b + 0.15, color.edge, 0.018);
-        else if (back === 'right')
-          out += line(c - 0.15, b + 0.06, c - 0.15, d - 0.06, color.edge, 0.018);
-        else
-          out += line(a + 0.15, b + 0.06, a + 0.15, d - 0.06, color.edge, 0.018);
-      }
-      return `<g><title>${xml(f.label || 'Möbel')} · ${dec(c - a)} × ${dec(d - b)} m</title>${out}</g>`;
-    })
-    .join('');
+
+const caption = (v, long, short) => `<text class="area-t s-start" x="8" y="${v.h - 11}">${v.w < 600 ? short : long}</text>`;
+
+// ---------------------------------------------------------------- Grundrisse
+// Schnittverlauf am Rand des Grundrisses, Pfeile in Blickrichtung
+function cutMarks(spec, level, v) {
+  if (v.w < 600) return '';
+  const { length: L, width: W } = spec.footprint;
+  const cut = cutLines(spec);
+  const P = (u, w) => [(u - v.vx) * v.ppm, (w - v.vy) * v.ppm];
+  const extra = level === 'eg' ? spec.entrance.side.landing.depthM : 0;
+  const mark = (x, y, dx, dy, t) => `<path class="s-cutmark" d="M${f1(x - dy * 9)} ${f1(y - dx * 9)}L${f1(x + dy * 9)} ${f1(y + dx * 9)}M${f1(x)} ${f1(y)}l${f1(dx * 9)} ${f1(dy * 9)}"/>`
+    + `<path class="s-cutarrow" d="M${f1(x + dx * 14)} ${f1(y + dy * 14)}L${f1(x + dx * 7 - dy * 4)} ${f1(y + dy * 7 - dx * 4)}L${f1(x + dx * 7 + dy * 4)} ${f1(y + dy * 7 + dx * 4)}Z"/>`
+    + `<text class="room-t" x="${f1(x - dx * 9)}" y="${f1(y - dy * 9)}">${t}</text>`;
+  const [ax] = P(cut.cross, 0), [, by] = P(0, cut.long);
+  return mark(ax, P(0, 0)[1] - 66, 1, 0, 'A') + mark(ax, P(0, W)[1] + extra * v.ppm + 46, 1, 0, 'A')
+    + mark(P(0, 0)[0] - 66, by, 0, 1, 'B') + mark(P(L, 0)[0] + 58 + (level === 'eg' ? 0.1 * v.ppm : 0), by, 0, 1, 'B');
 }
-function openingMarkup(w, o) {
-  const [a, b, c, d] = o.rect,
-    horizontal = w.axis === 'u';
-  const u = (a + c) / 2,
-    v = (b + d) / 2;
-  let out = '';
-  if (o.kind === 'window') {
-    for (const t of [0.39, 0.61])
-      out += horizontal
-        ? line(a, b + (d - b) * t, c, b + (d - b) * t, color.glass, 0.028)
-        : line(a + (c - a) * t, b, a + (c - a) * t, d, color.glass, 0.028);
-  } else {
-    out += horizontal
-      ? line(a, v, c, v, color.door, 0.035)
-      : line(u, b, u, d, color.door, 0.035);
-    if (o.swing) {
-      const hingeAtEnd = o.swing.endsWith('right');
-      const hinge = hingeAtEnd ? o.s1 : o.s0;
-      const sign =
-        o.swing.startsWith('in-neg') || o.side === 'east' || o.side === 'north'
-          ? -1
-          : 1;
-      const direction = hingeAtEnd ? -1 : 1,
-        r = o.s1 - o.s0;
-      const project = (along, across) =>
-        horizontal ? [hinge + along, v + across] : [u + across, hinge + along];
-      const curve = Array.from({ length: 15 }, (_, i) =>
-        project(
-          direction * r * Math.cos((i * Math.PI) / 28),
-          sign * r * Math.sin((i * Math.PI) / 28)
-        )
-      );
-      out +=
-        line(...project(0, 0), ...project(0, sign * r), color.door, 0.017) +
-        `<polyline points="${pts(curve)}" fill="none" stroke="${color.edge}" stroke-width=".012" stroke-dasharray=".055 .035"/>`;
-    }
-  }
-  return `<g><title>${xml(o.label || 'Öffnung')} · ${dec(o.s1 - o.s0)} × ${dec(o.height)} m</title>${out}</g>`;
-}
-function roomLabel(room) {
-  const [u, v] = room.labelAt;
-  const small = room.areaM2 < 8;
-  const aliases = {
-    eg_hwr: 'Technik / HWR',
-    eg_halle: 'Offener Bereich',
-    og_wohnen: 'Wohnen / Essen / Küche',
-    og_treppe: 'Treppenloch',
-    eg_treppe: 'Treppe',
+
+function floorDrawing(spec, level, placement) {
+  const { length: L, width: W } = spec.footprint;
+  const layers = { furniture: true, labels: true, dimensions: true, water: false, power: false, sewer: false };
+  const ctx = { level, layers, scope: 'house', placement };
+  const [x0, x1, z0, z1] = floorExtent(level);
+  const name = level === 'eg' ? 'Erdgeschoss' : 'Obergeschoss';
+  return {
+    body: `<g transform="translate(${L / 2} ${W / 2})">${ownIds(floorMarkup(ctx))}</g>`,
+    extent: [x0 + L / 2, z0 + W / 2, x1 + L / 2, z1 + W / 2],
+    margins: floorMargins,
+    anno(v) {
+      const screen = (x, z) => [(x + L / 2 - v.vx) * v.ppm, (z + W / 2 - v.vy) * v.ppm];
+      return floorAnno({ ...ctx, cam: { mpp: 1 / v.ppm }, w: v.w, h: v.h, screen }).svg
+        + cutMarks(spec, level, v) + caption(v, `Grundriss ${name} · Maße in m`, `${level.toUpperCase()} · Maße in m`);
+    },
   };
-  const name = aliases[room.id] || room.name;
-  const halo = `font-weight="600" paint-order="stroke" stroke="${color.paper}" stroke-width=".08" stroke-linejoin="round"`;
-  return (
-    label(
-      u,
-      v - 0.012,
-      name,
-      small ? 0.177 : 0.225,
-      'middle',
-      color.line,
-      halo
-    ) +
-    label(
-      u,
-      v + 0.185,
-      `${dec(room.areaM2)} m²`,
-      0.149,
-      'middle',
-      color.dim,
-      halo
-    )
-  );
 }
-function addFloorDimensions(s, l, out) {
-  const { length: L, width: W, wallExt: t } = s.footprint;
-  out.push(
-    dimension([0, 0], [L, 0], -0.78, `${dec(L)} m`),
-    dimension([0, 0], [0, W], 0.85, `${dec(W)} m`)
-  );
-  const core = l.walls.find(
-    (w) => w.id === 'eg_hwr_east' || w.id === 'og_bath_east'
-  );
-  const chain = core ? [0, t, core.u0, core.u1, L - t, L] : [0, t, L - t, L];
-  chain
-    .slice(1)
-    .forEach((x, i) =>
-      out.push(
-        dimension(
-          [chain[i], 0],
-          [x, 0],
-          -0.33,
-          x - chain[i] > 0.6 ? dec(x - chain[i]) : ''
-        )
-      )
-    );
-  for (const side of ['east', 'north']) {
-    const horizontal = side === 'east';
-    const total = horizontal ? L : W;
-    const points = [
-      ...new Set([
-        0,
-        total,
-        ...l.openings
-          .filter((o) => o.side === side)
-          .flatMap((o) => [o.s0, o.s1]),
-      ]),
-    ].sort((a, b) => a - b);
-    points.slice(1).forEach((x, i) => {
-      const a = points[i],
-        b = x,
-        cap = b - a > 0.53 ? dec(b - a) : '';
-      out.push(
-        horizontal
-          ? dimension([a, W], [b, W], l.id === 'eg' ? 1.42 : 0.38, cap)
-          : dimension([L, a], [L, b], -0.42, cap)
-      );
-    });
-  }
+
+// ---------------------------------------------------------------- Dachaufsicht
+function roofDrawing(spec, placement) {
+  const { length: L, width: W } = spec.footprint;
+  const { roof, heights: h, entrance } = spec;
+  const [u0, v0, u1, v1] = roof.eaveRectPlan;
+  const tf = placement?.transform ?? { cos: 1, sin: 0, cx: L / 2, cz: W / 2 };
+  const { cos, sin, cx, cz } = tf;
+  // roofMarkup zeichnet in die Welt; die Umkehrung holt es in Planmaße (Licht und Schatten stimmen weiter)
+  const e = cx - (L / 2) * cos - (W / 2) * sin, f = cz + (L / 2) * sin - (W / 2) * cos;
+  const back = `matrix(${cos} ${sin} ${-sin} ${cos} ${-(cos * e - sin * f)} ${-(sin * e + cos * f)})`;
+  const body = `<rect class="house-shadow" x="${u0 + 0.06}" y="${v0 + 0.12}" width="${u1 - u0 + 0.14}" height="${v1 - v0 + 0.1}"/>`
+    + `<g transform="${back}">${ownIds(roofMarkup({ placement: { transform: tf } }))}</g>`;
+  const mid = W / 2;
+  return {
+    body,
+    extent: [-1, v0, L + 0.3, W + entrance.side.landing.depthM],
+    margins: (w) => (w < 600 ? [34, 46, 60, 46] : [70, 100, 74, 64]),
+    anno(v) {
+      const narrow = v.w < 600;
+      const P = (u, w) => [(u - v.vx) * v.ppm, (w - v.vy) * v.ppm];
+      const out = { svg: '', boxes: [] };
+      const text = (u, w, t, cls, dx = 0, dy = 0, deg = 0) => {
+        const [x, y] = P(u, w);
+        const at = `x="${f1(x + dx)}" y="${f1(y + dy)}"`;
+        out.svg += `<text class="${cls}" ${at}${deg ? ` transform="rotate(${deg} ${f1(x + dx)} ${f1(y + dy)})"` : ''}>${t}</text>`;
+      };
+      dimension(P(u0, v0), P(u1, v0), -22, fmt(u1 - u0), out);
+      dimension(P(L, v0), P(L, W), -24, fmt(W), out);
+      dimension(P(L, W), P(L, v1), -24, fmt(v1 - W), out);
+      if (!narrow) dimension(P(L, v0), P(L, v1), -48, fmt(v1 - v0), out);
+      // Gefällepfeile vom First zur Traufe
+      for (const [from, to] of [[mid - 0.55, 0.85], [mid + 0.55, v1 - 0.8]]) {
+        for (const u of narrow ? [L * 0.2] : [L * 0.2, L * 0.8]) {
+          const [x, y0] = P(u, from), [, y1] = P(u, to), s = Math.sign(y1 - y0);
+          out.svg += `<path class="s-slope" d="M${f1(x)} ${f1(y0)}V${f1(y1)}M${f1(x - 5)} ${f1(y1 - s * 8)}L${f1(x)} ${f1(y1)}l5 ${-s * 8}"/>`;
+          text(u, (from + to) / 2, `${roof.pitchDeg}°`, 'roof-t', 17);
+        }
+      }
+      text(L / 2, mid, `First +${fmt(h.ridgeTopY)}`, 'roof-t', 0, -11);
+      text(L / 2, 0.42, narrow ? `+${fmt(h.eaveBoundaryTopY)}` : `Traufe Grenze +${fmt(h.eaveBoundaryTopY)} · Rinne innenliegend`, 'roof-t');
+      text(L / 2, v1 - 0.42, narrow ? `+${fmt(h.eaveHofTopY)}` : `Traufe Hof +${fmt(h.eaveHofTopY)} · Rinne mit Fallrohr`, 'roof-t');
+      const [px, py] = P(L - 0.36, v1 + 0.035);
+      out.svg += `<circle class="gutter" cx="${f1(px)}" cy="${f1(py)}" r="4"/>`;
+      if (!narrow) {
+        text(entrance.side.landing.u1, W + 0.82, 'Außentreppe Hof', 'area-t s-start', 10);
+        text(-0.55, entrance.main.plan[1], 'Eingang', 'anno-t', 0, -16);
+      }
+      text(0, mid, 'DAUTENGASSE', 'side-t', narrow ? -32 : -84, 0, -90);
+      text(L, mid, 'GARTEN', 'side-t', narrow ? 38 : 76, 0, 90);
+      text(L / 2, v0, 'GRENZE FLST. 215/3', 'side-t', 0, -48);
+      text(L / 2, W + entrance.side.landing.depthM, 'HOF · KANAL', 'side-t', 0, 18);
+      return out.svg + caption(v, `Dachaufsicht · Satteldach ${roof.pitchDeg}° · Maße in m`, `Dach ${roof.pitchDeg}°`);
+    },
+  };
 }
-export function renderFloorPlanSvg(s, levelId, options = {}) {
-  const { length: L, width: W } = s.footprint;
-  if (levelId === 'dach') return roofPlan(s);
-  const l = s.levels[levelId],
-    out = [rect(0, 0, L, W, '#f1eee2')];
-  for (const r of l.rooms.filter((r) => /bad|wc|hwr/.test(r.id)))
-    for (const q of r.rects) out.push(rect(...q, color.wet));
-  if (levelId === 'eg') {
-    const access =
-      options.access ??
-      accessGeometry(s, { doors: options.terrainInfo?.doors });
-    const footprint = (q, fill) =>
-      rect(q.u0, q.v0, q.u1, q.v1, fill, color.edge, 0.018);
-    out.push(
-      footprint(access.foyer.bottom, '#d9d9ce'),
-      ...access.foyer.steps.map((q) => footprint(q, color.wood))
-    );
-    out.push(
-      ...[
-        access.hof.top,
-        ...access.hof.steps,
-        access.hof.bottom,
-        access.gardenStep,
-      ].map((q) => footprint(q, '#d6d4c8'))
-    );
+
+export function renderFloorPlanSvg(spec, level, options = {}) {
+  if (level === 'dach') {
+    return compose('dach', 'Dachaufsicht', 'Satteldach mit gleicher Dachneigung auf beiden Seiten und bündiger Grenztraufe.',
+      roofDrawing(spec, options.placement));
   }
-  out.push(drawFixtures(l.furniture || []));
-  for (const step of s.stairs.steps)
-    out.push(poly(step.poly, color.wood, color.edge, 0.018));
-  const walk = s.stairs.walkLine;
-  if (walk?.length >= 2) {
-    const start = walk[0];
-    const prev = walk[walk.length - 2];
-    const tip = walk[walk.length - 1];
-    const dx = tip[0] - prev[0];
-    const dy = tip[1] - prev[1];
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const ah = 0.19;
-    const aw = 0.11;
-    const leftWing = [tip[0] - ux * ah - uy * aw, tip[1] - uy * ah + ux * aw];
-    const rightWing = [tip[0] - ux * ah + uy * aw, tip[1] - uy * ah - ux * aw];
-    out.push(
-      `<polyline points="${pts(walk)}" fill="none" stroke="${color.door}" stroke-width=".024" stroke-dasharray=".065 .04"/>`,
-      `<circle cx="${n(start[0])}" cy="${n(start[1])}" r=".055" fill="${color.paper}" stroke="${color.door}" stroke-width=".022"/>`,
-      `<polyline points="${pts([leftWing, tip, rightWing])}" fill="none" stroke="${color.door}" stroke-width=".026" stroke-linejoin="round" stroke-linecap="round"/>`
-    );
-  }
-  for (const w of l.walls) {
-    const parts = splitWallSegments(w, l.openings);
-    for (const solid of parts.solid) out.push(rect(...solid, color.line));
-    for (const o of parts.openings) out.push(openingMarkup(w, o));
-  }
-  out.push(...l.rooms.map(roomLabel));
-  addFloorDimensions(s, l, out);
-  const footer = W + (levelId === 'eg' ? 1.96 : 1.04);
-  out.push(
-    label(
-      0,
-      footer,
-      'Dautengasse links · Garten rechts',
-      0.179,
-      'start',
-      color.dim
-    ),
-    label(L, footer, 'Maße in m', 0.17, 'end', color.dim)
-  );
-  return drawing(
-    `Grundriss ${l.label}`,
-    'Bemaßte Außenwände, Öffnungen, Einrichtung und Geschosstreppe aus dem Hausmodell.',
-    [-1.27, -1.14, L + 2.27, footer + 1.44],
-    out
-  );
+  return compose(level, `Grundriss ${spec.levels[level].label}`,
+    'Bemaßte Außenwände, Öffnungen, Einrichtung und Treppen aus dem Hausmodell. Dautengasse links, Garten rechts.',
+    floorDrawing(spec, level, options.placement));
 }
-function roofPlan(s) {
-  const { length: L, width: W } = s.footprint,
-    r = s.roof;
-  const [u0, v0, u1, v1] = r.eaveRectPlan,
-    middle = W / 2;
-  const out = [
-    rect(u0, v0, u1, middle, '#c18a6a', color.roof),
-    rect(u0, middle, u1, v1, '#b57457', color.roof),
-  ];
-  for (let v = v0 + 0.3; v < v1; v += 0.3)
-    out.push(line(u0, v, u1, v, '#a16b52', 0.016));
-  for (let u = u0 + 0.23; u < u1; u += 0.34)
-    out.push(line(u, v0, u, v1, '#af785b', 0.012));
-  out.push(
-    line(0, middle, L, middle, '#794734', 0.085),
-    label(
-      L / 2,
-      middle - 0.12,
-      `First +${dec(s.heights.ridgeTopY)} m`,
-      0.23,
-      'middle',
-      '#402c22',
-      'font-weight="600"'
-    ),
-    label(L / 2, 1.4, `${r.pitchDeg}°`, 0.3),
-    label(L / 2, W - 1, `${r.pitchDeg}°`, 0.3)
-  );
-  out.push(
-    dimension([u0, v0], [u1, v0], -0.55, `${dec(u1 - u0)} m`),
-    dimension([u0, v0], [u0, v1], 0.65, `${dec(v1 - v0)} m`),
-    dimension([L, W], [L, v1], -0.45, dec(r.overhangEast))
-  );
-  out.push(
-    label(
-      0,
-      v1 + 0.7,
-      'Hof und Kanal · Traufe mit Überstand',
-      0.185,
-      'start',
-      color.dim
-    )
-  );
-  return drawing(
-    'Dachaufsicht',
-    'Satteldach mit gleicher Dachneigung auf beiden Seiten und bündiger Grenztraufe.',
-    [-1, -1, L + 2.1, v1 + 2],
-    out
-  );
+
+// ---------------------------------------------------------------- Schnitte
+// Geländehöhe (relativ OKFF EG) entlang der Schnittlinie
+function groundAlong(spec, terrain, placement) {
+  const { length: L, width: W } = spec.footprint;
+  return (axis, cut, a) => {
+    const long = axis === 'long';
+    if (ground && placement) {
+      const hit = ground.sample(...placement.transform.toWorldXZ((long ? a : cut) - L / 2, (long ? cut : a) - W / 2));
+      if (!hit.error) return hit.y - placement.terrain.okffEgY;
+    }
+    const profile = (long ? terrain.sectionLong : terrain.sectionCross) || [];
+    const s = a - (long ? L : W) / 2;
+    const i = profile.findIndex((p) => p.s >= s);
+    if (i < 0) return profile.at(-1)?.yLocal ?? -0.5;
+    const p = profile[Math.max(0, i - 1)], q = profile[i];
+    return q.s === p.s ? q.yLocal : p.yLocal + ((q.yLocal - p.yLocal) * (s - p.s)) / (q.s - p.s);
+  };
 }
-export function renderSectionSvg(s, terrain = {}, options = {}) {
-  const long = options.axis === 'long',
-    f = s.footprint,
-    h = s.heights,
-    r = s.roof;
-  const width = long ? f.length : f.width,
-    half = width / 2;
-  const under = h.eaveWallY,
-    t = f.wallExt,
-    earth = terrain.plinthBottomLocalY ?? -h.defaultPlinthDepth;
-  const out = [],
-    component = (a, y0, b, y1, fill) =>
-      rect(a, -y1, b, -y0, fill, color.line, 0.018);
-  out.push(
-    component(0, earth, width, 0, '#b6b4a5'),
-    component(0, -h.floorSlabEg, width, 0, '#787e71')
-  );
-  out.push(
-    component(0, 0, t, under, color.line),
-    component(width - t, 0, width, under, color.line),
-    component(0, h.egClear, width, h.okffOg, '#738275'),
-    component(0, h.okffOg + h.ogClear, width, under, '#738275')
-  );
-  if (long) {
-    const roofEdge = h.ridgeTopY - h.ridgeWallY;
-    out.push(
-      component(0, under, t, h.ridgeWallY, color.line),
-      component(width - t, under, width, h.ridgeWallY, color.line),
-      component(0, h.ridgeWallY, width, h.ridgeWallY + roofEdge, color.roof)
-    );
-  } else {
-    const top = (u) => h.ridgeTopY - Math.abs(u - half) * Math.tan(r.pitchRad),
-      left = -r.overhangWest,
-      right = width + r.overhangEast;
-    const thick = h.ridgeTopY - h.ridgeWallY;
-    out.push(
-      poly(
-        [
-          [left, -top(left)],
-          [half, -h.ridgeTopY],
-          [right, -top(right)],
-          [right, -top(right) + thick],
-          [half, -h.ridgeTopY + thick],
-          [left, -top(left) + thick],
-        ],
-        color.roof,
-        '#824831',
-        0.024
-      )
-    );
-    out.push(
-      label(half, -under - 0.4, `${r.pitchDeg}°`, 0.3, 'middle', color.roof)
-    );
-  }
-  const profile = long ? terrain.sectionLong : terrain.sectionCross;
-  if (profile?.length)
-    out.push(
-      `<polyline points="${pts(profile.map((p) => [p.s + half, -p.yLocal]))}" fill="none" stroke="${color.ground}" stroke-width=".045" stroke-dasharray=".15 .075"/>`
-    );
-  for (const [height, caption, end] of [
-    [0, '±0,00 EG', width],
-    [h.okffOg, `+${dec(h.okffOg)} OG`, width],
-    [under, `+${dec(under)} Wand`, width],
-    [h.ridgeTopY, `+${dec(h.ridgeTopY)} First`, long ? width : half],
-  ]) {
-    out.push(
-      line(
-        -1.52,
-        -height,
-        end,
-        -height,
-        color.soft,
-        0.015,
-        'stroke-dasharray=".10 .055"'
-      ),
-      label(-1.5, -height - 0.09, caption, 0.18, 'start', color.dim)
-    );
-  }
-  out.push(
-    dimension([width, 0], [width, -h.egClear], 0.52, dec(h.egClear)),
-    dimension(
-      [width, -h.okffOg],
-      [width, -h.okffOg - h.ogClear],
-      0.52,
-      dec(h.ogClear)
-    )
-  );
-  out.push(dimension([0, -earth], [width, -earth], 0.38, `${dec(width)} m`));
-  out.push(
-    label(
-      0,
-      -earth + 1.04,
-      long ? 'Dautengasse' : 'Grenzwand 215/3',
-      0.22,
-      'start',
-      color.dim
-    ),
-    label(
-      width,
-      -earth + 1.04,
-      long ? 'Garten' : 'Hof und Kanal',
-      0.22,
-      'end',
-      color.dim
-    )
-  );
-  out.push(
-    line(
-      0,
-      -earth + 1.48,
-      0.5,
-      -earth + 1.48,
-      color.ground,
-      0.045,
-      'stroke-dasharray=".12 .06"'
-    ),
-    label(
-      0.64,
-      -earth + 1.55,
-      'Gelände in der Hausmitte',
-      0.17,
-      'start',
-      color.ground
-    )
-  );
-  return drawing(
-    long
-      ? 'Längsschnitt durch die Hausmitte'
-      : 'Querschnitt durch die Hausmitte',
-    'Geschosse und Dach in ihrer tatsächlichen Höhe. Die gestrichelte Linie zeigt das Gelände im jeweiligen Schnitt.',
-    [-2.12, -h.ridgeTopY - 0.65, width + 4.3, h.ridgeTopY - earth + 2.5],
-    out
-  );
+
+export function renderSectionSvg(spec, terrain = {}, options = {}) {
+  const axis = options.axis === 'long' ? 'long' : 'cross';
+  const d = sectionDrawing(spec, axis, groundAlong(spec, terrain, options.placement));
+  return compose(axis, axis === 'long' ? 'Längsschnitt B–B durch Haustür und Treppen' : 'Querschnitt A–A durch die U-Treppe',
+    'Geschnittene Wände, Decken und Dach in ihrer tatsächlichen Höhe, dahinter die Ansicht mit Fenstern, Türen und Treppen.', d);
 }

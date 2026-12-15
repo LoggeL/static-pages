@@ -1,0 +1,75 @@
+/* Linien und Beschriftungen über den Ansichten (ui/overlay.js). Schriftmaße auch in overlay.js (TYPE). */
+.ov-svg, .ov-labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+
+.mlabel { position: absolute; left: 0; top: 0; box-sizing: border-box; white-space: nowrap; text-align: center; font: 600 11.5px/15px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); background: rgb(255 253 249 / .93); border: 1px solid rgb(196 188 171 / .85); border-radius: 7px; padding: 2px 7px; box-shadow: 0 1px 3px rgb(31 42 38 / .16); }
+.mlabel small { display: block; font-size: 10.5px; font-weight: 500; line-height: 14px; color: var(--ink-2); }
+.mlabel.name { font-size: 12.5px; font-weight: 700; padding: 4px 9px; border-radius: 9px; }
+.mlabel.name.own { border: 1.5px solid var(--accent); }
+.mlabel.side { font-size: 10.5px; padding: 0 5px; border-radius: 5px; color: var(--ink-2); }
+.mlabel.nb { font-size: 11px; padding: 0 2px; color: var(--ink-3); background: none; border-color: transparent; box-shadow: none; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+.mlabel.house { color: var(--ink-2); background: rgb(246 243 236 / .9); }
+.mlabel.sewer { color: #7c2f23; border-color: rgb(142 59 47 / .42); }
+.mlabel.sewer small { color: #8b5147; }
+.mlabel.bg { color: #1d4f8c; border-color: rgb(40 103 178 / .5); }
+.mlabel.conflict { color: #fff; background: var(--danger); border-color: var(--danger); }
+.mlabel.conflict small { color: #ffe4df; }
+.ov-svg path.ov-lead { fill: none; stroke: var(--danger); stroke-width: 1.4; }
+.ov-svg circle.ov-lead-dot { fill: var(--danger); stroke: #fff; stroke-width: 1.2; }
+.mlabel.main, .mlabel.seg { color: #fff; background: rgb(31 42 38 / .94); border: 1.5px solid var(--c); }
+.mlabel.main { font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 9px; }
+.mlabel.draft { border-style: dashed; }
+
+/* Messungen: farbiger Kern auf dunkler Unterlage, auf Papier und Foto lesbar */
+.ov-svg line.m { stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.ov-svg line.m.halo { stroke: rgb(31 42 38 / .82); stroke-width: 5.4; }
+.ov-svg line.m.sel:not(.halo) { stroke-width: 3.6; }
+.ov-svg polygon.fill { fill-opacity: .2; stroke: none; }
+.ov-svg polygon.fill.sel { fill-opacity: .32; }
+.ov-svg circle.dot { stroke: #1f2a26; stroke-width: 2; }
+.ov-svg circle.dot.hover { fill-opacity: .6; stroke-opacity: .65; }
+.ov-svg circle.marker { fill: #fff; stroke: #1f2a26; stroke-width: 2.5; }
+.ov-svg circle.snap, .ov-svg circle.snap-case { fill: none; stroke: #1f2a26; stroke-width: 2; }
+.ov-svg circle.snap-case { stroke: #fff; stroke-width: 5; }
+
+/* Planlinien (Scan-Ansicht): helle Unterlage, dunkler Kern */
+.ov-svg path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+/* Maske: so viel bleibt von Linien hinter dem Haus sichtbar (Helligkeit = Deckkraft) */
+.ov-svg path.ov-occ { fill: #191919; stroke: none; }
+.ov-svg path.halo { fill: none; stroke: rgb(255 255 255 / .86); stroke-width: 5; stroke-dasharray: none; }
+.ov-svg path.boundary:not(.halo) { stroke: #1f2a26; stroke-width: 2.2; stroke-dasharray: 11 5 2 5; }
+.ov-svg path.boundary.secondary { stroke: #fff; stroke-width: 1.3; stroke-dasharray: 5 5; opacity: .75; }
+.ov-svg circle.corner { fill: #fffdf9; stroke: #1f2a26; stroke-width: 2; }
+.ov-svg path.building:not(.halo) { stroke: #6a5a46; stroke-width: 1.4; }
+.ov-svg path.building.halo { stroke-width: 3.2; }
+.ov-svg path.bwall { fill: #e6d3b3; fill-opacity: .2; stroke: none; }
+.ov-svg path.bwall.own { fill: #d8ad7c; }
+.ov-svg path.sewer:not(.halo) { stroke: #a2392a; stroke-width: 2.6; }
+.ov-svg path.sewer.conn:not(.halo) { stroke-width: 1.4; }
+.ov-svg path.sewer.conn.halo { stroke-width: 3.6; }
+.ov-svg path.corridor { fill: #e08a6a; fill-opacity: .28; stroke: none; }
+.ov-svg path.corridor-edge { stroke: #ffd9c9; stroke-width: 1.4; stroke-dasharray: 7 5; }
+.ov-svg circle.manhole { fill: #fffdf9; stroke: #8e3b2f; stroke-width: 2.6; }
+.ov-svg path.bg-band { fill: #2867b2; fill-opacity: .2; stroke: none; }
+.ov-svg path.bg-edge { stroke: #cfe0f6; stroke-width: 1; stroke-dasharray: 4 4; }
+.ov-svg path.bg-line:not(.halo) { stroke: #2867b2; stroke-width: 2.4; stroke-dasharray: 12 5 2 5; }
+.ov-svg path.house-floor-fill { fill: #fffdf9; fill-opacity: .3; stroke: none; }
+.ov-svg path.house-roof-fill { fill: #b25a3e; fill-opacity: .55; stroke: none; }
+.ov-svg path.house-roof-edge:not(.halo) { stroke: #8d4330; stroke-width: 2; }
+.ov-svg path.house-ridge { stroke: #fff; stroke-width: 2.4; }
+.ov-svg path.house-footprint-dash { stroke: #fff; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.ov-svg path.house-footprint-edge:not(.halo) { stroke: #2b3531; stroke-width: 1.8; }
+.ov-svg path.house-wall-ext { fill: #2b3531; fill-opacity: .9; stroke: #fff; stroke-width: .6; }
+.ov-svg path.house-wall-int { fill: #47544f; fill-opacity: .85; stroke: #fff; stroke-width: .5; }
+.ov-svg path.house-win { stroke: #8fd0e4; stroke-width: 2.6; }
+.ov-svg path.house-door { stroke: #c99360; stroke-width: 2.6; }
+.ov-svg path.house-stair { fill: rgb(216 185 142 / .3); stroke: #f4e3c6; stroke-width: 1.1; }
+.ov-svg path.house-stair-open { fill: #1f2a26; fill-opacity: .25; stroke: #f4e3c6; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ov-svg path.house-cut { stroke: #b25a3e; stroke-width: 1.8; stroke-dasharray: 8 4 2 4; }
+.ov-svg path.house-entry { stroke: #fff; stroke-width: 2.4; }
+.ov-svg path.house-conflict { fill: #d6402e; fill-opacity: .34; stroke: none; }
+.ov-svg path.house-conflict-edge { stroke: #b53424; stroke-width: 1.8; stroke-dasharray: 6 4; }
+.ov-svg path.svc-case { stroke: #fff; stroke-width: 4.4; }
+.ov-svg path.svc { stroke-width: 2.3; }
+.ov-svg circle.svc-end { fill: #fff; stroke-width: 1.8; }
+.ov-svg g.station rect { stroke: #fff; stroke-width: 1.5; }
+.ov-svg g.station text { font: 700 9.5px var(--font); fill: #1f2a26; text-anchor: middle; }

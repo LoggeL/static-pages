@@ -1,0 +1,32 @@
+/* empty css                */import{n as e,t,v as n,y as r}from"./main-K6YUL-9f.js";import{fitDrawing as i,useGround as a}from"./plan2d-COafBZm-.js";var o=[[`eg`,`EG`],[`og`,`OG`],[`dach`,`Dach 35°`],[`section-cross`,`Querschnitt`],[`section-long`,`Längsschnitt`]],s=[`#grundriss`,`#leitungen`,`#leitungen-og`,`#planabgleich`,`#planabgleich-og`],c=e=>e.toFixed(2).replace(`.`,`,`),l=null,u=0,d=``,f=``,p=()=>n(`plan-stage`).classList.contains(`zoomed`);function m(e){let t=n(`plan-stage`),r=`${t.clientWidth}|${window.innerHeight}|${p()}`;(e||r!==f)&&(f=r,i(t,p()))}function h(){let r=document.createElement(`dialog`);r.id=`plan-dialog`,r.setAttribute(`aria-labelledby`,`plan-dialog-title`),r.innerHTML=`
+    <div class="plan-shell">
+      <header class="plan-head">
+        <div>
+          <h2 id="plan-dialog-title">Grundriss, Schnitt &amp; Bemaßung</h2>
+          <p class="plan-sub" id="plan-sub">Modellabgeleitete Maße · Flurstück 214 · Entwurf, keine baurechtliche Zusicherung</p>
+        </div>
+        <div class="plan-actions">
+          <a class="btn small" href="./Hausentwurf-Wattenheim.pdf" target="_blank" rel="noopener">Planheft (PDF)</a>
+          <a class="btn small" href="./blender/haus.glb" download="Wohnhaus-214.glb">3D-Modell (GLB)</a>
+          <a class="btn small" href="./blender/Wohnhaus-214.blend" download="Wohnhaus-214.blend">Blender</a>
+          <button type="button" id="plan-close" class="btn small" aria-label="Dialog schließen"><span>Schließen</span> ×</button>
+        </div>
+      </header>
+      <div class="plan-tabs" role="tablist" aria-label="Planansicht wählen">
+        ${o.map(([e,t])=>`<button type="button" role="tab" data-ptab="${e}" aria-controls="plan-stage">${t}</button>`).join(``)}
+      </div>
+      <div class="plan-body">
+        <div class="plan-tools">
+          <div id="plan-layers" class="plan-layers">
+            <label><input type="checkbox" id="sketch-switch"> <i class="key key-sketch" aria-hidden="true"></i> <span>Skizze<span class="wide-only"> überlagern</span></span></label>
+            <label><input type="checkbox" data-service-switch="water"> <i class="key key-water" aria-hidden="true"></i> Trinkwasser</label>
+            <label><input type="checkbox" data-service-switch="power"> <i class="key key-power" aria-hidden="true"></i> Strom</label>
+          </div>
+          <button type="button" class="btn small" id="plan-zoom" aria-controls="plan-stage" aria-pressed="false"><span><span class="wide-only">Zeichnung </span><span id="plan-zoom-t">vergrößern</span></span></button>
+        </div>
+        <p id="service-explain" class="layer-note" hidden>Leitungsentwurf · W = Wasserzähler, E = Elektroverteilung im HWR. Kreise zeigen Abgänge, Rauten die offenen Anschlusspunkte an der Straßengrenze. Lage und Tiefe im Bestand sind offen. <a href="https://www.vg-l.de/kommunale-betriebe/wasserversorgung/faq-wasser/" target="_blank" rel="noopener">VG-Werke Wasser</a> · <a href="https://www.keep-gmbh.com/de/strom/" target="_blank" rel="noopener">KEEP Planauskunft</a></p>
+        <p id="sketch-explain" class="layer-note" hidden></p>
+        <div class="plan-stage" id="plan-stage" tabindex="0" role="tabpanel" aria-label="Zeichnung"><p class="plan-loading">Plan wird geladen …</p></div>
+        <div id="plan-meta"></div>
+      </div>
+    </div>`,n(`app`).append(r),r.querySelector(`[role="tablist"]`).addEventListener(`click`,e=>{let t=e.target.closest(`[data-ptab]`);t&&_(t.dataset.ptab)}),r.querySelector(`[role="tablist"]`).addEventListener(`keydown`,e=>{if(e.key!==`ArrowLeft`&&e.key!==`ArrowRight`)return;e.preventDefault();let[t]=o[(o.findIndex(([e])=>e===l.store.state.planTab)+(e.key===`ArrowRight`?1:o.length-1))%o.length];_(t),r.querySelector(`[data-ptab="${t}"]`).focus()});for(let e of r.querySelectorAll(`[data-service-switch]`))e.addEventListener(`change`,()=>l.actions.setServices({[e.dataset.serviceSwitch]:e.checked}));return n(`sketch-switch`).addEventListener(`change`,e=>l.actions.setServices({sketch:e.target.checked})),n(`plan-zoom`).addEventListener(`click`,()=>{let e=n(`plan-stage`),t=e.classList.toggle(`zoomed`);n(`plan-zoom`).setAttribute(`aria-pressed`,String(t)),n(`plan-zoom-t`).textContent=t?`verkleinern`:`vergrößern`,m(!0),e.scrollLeft=(e.scrollWidth-e.clientWidth)/2,e.scrollTop=(e.scrollHeight-e.clientHeight)/2}),new ResizeObserver(()=>{r.open&&requestAnimationFrame(()=>m())}).observe(n(`plan-stage`)),window.addEventListener(`resize`,()=>{r.open&&m()}),n(`plan-close`).addEventListener(`click`,()=>r.close()),r.addEventListener(`click`,e=>{e.target===r&&r.close()}),r.addEventListener(`close`,()=>{s.includes(location.hash.toLowerCase())&&e(t(l.store.state))}),l.store.subscribe(e=>{r.open&&(e.has(`layers`)||e.has(`sketch`))&&_(l.store.state.planTab)}),r}function g(){let{planTab:e,layers:t,sketch:r}=l.store.state;for(let t of document.querySelectorAll(`#plan-dialog [data-ptab]`)){let n=t.dataset.ptab===e;t.setAttribute(`aria-selected`,String(n)),t.tabIndex=n?0:-1}for(let e of document.querySelectorAll(`#plan-dialog [data-service-switch]`))e.checked=!!t[e.dataset.serviceSwitch];let i=e===`eg`||e===`og`;n(`plan-layers`).hidden=!i,n(`sketch-switch`).checked=r,n(`service-explain`).hidden=!i||!(t.water||t.power),n(`sketch-explain`).hidden=!i||!r}async function _(e){l.store.set({planTab:e}),g();let t=++u;try{let r=await l.house.ready;if(t!==u)return;let{length:i,width:o}=r.spec.footprint,s=`${c(i)} × ${c(o)} m`;n(`plan-sub`).textContent=`Modellabgeleitete Maße (${s}) · Flurstück 214 · Entwurf, keine baurechtliche Zusicherung`,n(`sketch-explain`).textContent=`Magenta zeigt die von Hand nachgezeichneten Linien der jeweiligen Fotovorlage. Jede Skizze ist an den vier Außenecken auf ${s} eingepasst. Die Gebäudetiefe ist ein Entwurfsmaß.`;let f=document.createElement(`div`),p=document.createElement(`div`),{layers:h,sketch:g}=l.store.state;if(a(r.ground),await r.renderPlanDialog(e,{canvas:f,meta:p},{water:h.water,power:h.power,sketch:g}),t!==u)return;let _=n(`plan-stage`),[v,y]=e===d?[_.scrollLeft,_.scrollTop]:[0,0];d=e,_.replaceChildren(...f.childNodes),m(!0),_.scrollLeft=v,_.scrollTop=y,n(`plan-meta`).replaceChildren(...p.childNodes)}catch(e){console.error(`Planansicht fehlgeschlagen:`,e),t===u&&(n(`plan-stage`).innerHTML=`<p class="plan-loading">Planansicht konnte nicht geladen werden: ${r(e.message)}</p>`)}}function v(e,t){l=e;let r=n(`plan-dialog`)??h();r.open||r.showModal(),_(t),r.querySelector(`[data-ptab="${t}"]`)?.focus({preventScroll:!0})}export{v as openPlanDialog};

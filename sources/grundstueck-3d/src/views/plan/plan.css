@@ -1,0 +1,67 @@
+/* Planansicht: Lageplan. Linienbreiten in px (non-scaling-stroke), Musterinhalte in Metern. */
+.pl-view { position: absolute; inset: 0; overflow: hidden; background: var(--paper); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; font-family: var(--font); }
+.pl-view[hidden] { display: none; }
+.pl-view:active { cursor: grabbing; }
+[data-tool]:not([data-tool="nav"]) .pl-view { cursor: crosshair; }
+.pl-svg { position: absolute; display: block; max-width: none; transform-origin: 0 0; shape-rendering: geometricPrecision; }
+.pl-svg :is(path, rect, circle, ellipse) { vector-effect: non-scaling-stroke; }
+.pl-svg :is(.tuft, .joint, .grit, .hatch, .tile-joint, .plank, .grout, .screed-dot, .corridor path) { vector-effect: none; fill: none; }
+.tuft { stroke: #93a773; stroke-width: .034; stroke-linecap: round; }
+.joint { stroke: #cbc2ae; stroke-width: .02; }
+.grit { stroke: #b9b2a2; stroke-width: .05; stroke-linecap: round; }
+.hatch { stroke: #a53b2d; stroke-width: .08; }
+.street { fill: #e3dfd3; }
+.curb { fill: none; stroke: #b0a895; stroke-width: 1.2; }
+.lawn { fill: #d5ddbf; }
+.lawn.bare { fill: #dee2d0; }
+.pave { fill: #e9e4d8; }
+.contour { fill: none; stroke: #ab9b7c; stroke-width: .6; opacity: .42; }
+.contour.major { stroke-width: 1.1; opacity: .6; }
+.nbline { fill: none; stroke: #bab2a0; stroke-width: 1; }
+.shadow path { fill: #25302c; fill-opacity: .085; }
+.bld.lit { fill: #d8d0c1; }
+.bld.dim { fill: #c4bbab; }
+.bld.flat { fill: #d8d3c6; stroke: #8b8373; stroke-width: 1; }
+.bld.lit.own { fill: #dccab4; }
+.bld.dim.own { fill: #c7b29b; }
+.bld.edge { fill: none; stroke: #857c6c; stroke-width: 1.1; }
+.bld.edge.own { stroke: #665844; stroke-width: 1.6; }
+.courses { fill: none; stroke: #6e5c48; stroke-width: .7; opacity: .2; }
+.ridge { fill: none; stroke: #756b5b; stroke-width: 1.8; stroke-linecap: round; }
+.far :is(.courses, .tex, [fill="url(#pl-tiles)"], [fill="url(#pl-pave)"]) { display: none; }
+.bound, .bound-glow, .corner, .corner-in { fill: none; stroke: #35413c; stroke-width: 1.2; stroke-dasharray: 11 4 2 4; stroke-linejoin: round; }
+.bound.main { stroke: #1f2a26; stroke-width: 2.2; stroke-dasharray: 14 4 3 4; }
+.bound-glow { stroke: var(--accent); stroke-width: 9; stroke-dasharray: none; opacity: .2; }
+.corner { stroke-width: 7.5; stroke-linecap: round; stroke-dasharray: none; stroke: #1f2a26; }
+.corner-in { stroke-width: 4; stroke-linecap: round; stroke-dasharray: none; stroke: #fffdf9; }
+.bg-band { fill: #2867b2; fill-opacity: .1; }
+.bg-line { fill: none; stroke: #2867b2; stroke-width: 1.8; stroke-dasharray: 12 4 3 4; }
+.corridor { opacity: .17; }
+.corridor path { stroke: #c4603c; stroke-linecap: round; stroke-linejoin: round; }
+.corridor-edge { fill: none; stroke: #b0603f; stroke-width: 1; stroke-dasharray: 6 5; opacity: .75; }
+.conn, .pipe, .pipe-case, .hole, .hole-in, .hole-dot { fill: none; stroke: #8e3b2f; stroke-linejoin: round; stroke-linecap: round; }
+.conn { stroke-width: 1.2; stroke-dasharray: 5 3; opacity: .55; }
+.pipe-case { stroke: #fffdf9; stroke-width: 5; opacity: .85; }
+.pipe { stroke-width: 2.2; }
+.hole { stroke-width: 13; }
+.hole-in { stroke: #fffdf9; stroke-width: 9; }
+.hole-dot { stroke-width: 3.5; }
+.conflict { fill: #c0392b; fill-opacity: .14; stroke: #a53b2d; stroke-width: 1.5; stroke-dasharray: 6 3; }
+.photo { opacity: .92; }
+.aerial .bld:is(.lit, .dim, .flat) { fill-opacity: .5; }
+.floor .pl-site { opacity: .5; }
+.floor .pl-site [fill^="url"] { display: none; }
+.pl-svg text { pointer-events: none; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.pl-svg .street-name { font-weight: 600; letter-spacing: .3em; fill: #756e5f; stroke: none; }
+.contour-label { font-size: 9px; fill: #93835f; }
+.anno-t { font-size: 11px; font-weight: 650; fill: var(--accent); }
+.dim, .dim-ext, .dim-tick { fill: none; stroke: #2c6e5b; stroke-width: 1; }
+.dim-ext { stroke: #9ca9a1; stroke-width: .8; }
+.dim-tick { stroke-width: 1.6; }
+.dim-t { font-size: 11px; font-weight: 650; fill: #1f5445; }
+.pl-north { position: absolute; width: 40px; height: 52px; pointer-events: none; }
+.pl-north svg { display: block; width: 40px; height: 52px; }
+.pl-north circle { fill: rgb(255 253 249 / .9); stroke: var(--line-strong); }
+.pl-north .n { fill: #1f2a26; }
+.pl-north .s { fill: #fffdf9; stroke: #1f2a26; stroke-linejoin: round; }
+.pl-north text { font: 700 11px var(--font); fill: var(--ink-2); text-anchor: middle; }

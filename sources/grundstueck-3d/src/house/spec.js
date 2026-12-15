@@ -457,7 +457,7 @@ function buildUStairSteps() {
 
   const treadWinder = +(rWalk * (Math.PI / winderN)).toFixed(4);
   const treadMean = +((10 * treadStraight + 6 * treadWinder) / 16).toFixed(4);
-  const openingAreaM2 = +((u1 - u0) * (v1 - v0)).toFixed(2); // 5.93 m²
+  const openingAreaM2 = +((u1 - u0) * (v1 - v0)).toFixed(2); // 5,83 m²
 
   return {
     type: 'u-winder',

@@ -1,0 +1,77 @@
+/* Planansicht: Haus (Dachaufsicht und Grundrisse), erst mit diesen Ansichten geladen. */
+.roof.lit { fill: #c66b4f; }
+.roof.dim { fill: #a5503a; }
+.house .courses { stroke: #652717; stroke-width: .8; opacity: .42; }
+.tile-joint { stroke: #6a2b1c; stroke-width: .018; opacity: .38; }
+.house .ridge-ticks { opacity: .7; }
+.verge { fill: #e0cbac; stroke: #7d5a40; stroke-width: .6; }
+.gutter { fill: #9aa3a7; stroke: #596266; stroke-width: .6; }
+.ridge-case, .ridge-cap { fill: none; stroke: #682a1c; stroke-width: 6; }
+.ridge-cap { stroke: #c4755a; stroke-width: 3; }
+.outline { fill: none; stroke: #3d1f16; stroke-width: 1.5; }
+.hidden { fill: none; stroke: #ffeedc; stroke-width: 1; stroke-dasharray: 4 4; opacity: .65; }
+.stone { fill: #e7dcc8; stroke: #85745c; stroke-width: 1; }
+.rail, .rail-case { fill: none; stroke: #fffdf9; stroke-width: 4; stroke-linecap: round; }
+.rail { stroke: #3e4a46; stroke-width: 1.6; }
+.entry { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pl-svg .roof-t { font-size: 11px; font-weight: 650; letter-spacing: .06em; fill: #fff4e8; stroke: #9a4a35; }
+
+.house-shadow { fill: #1f2a26; opacity: .13; }
+.floor.wood { fill: #efe0c5; }
+.floor.tile { fill: #e3ebea; }
+.floor.stonefloor { fill: #e0d9ca; }
+.floor.screed { fill: #e6e4dd; }
+.plank { stroke: #cbaf86; stroke-width: .008; }
+.grout { stroke: #b7c2bf; stroke-width: .009; }
+.screed-dot { stroke: #bfbab0; stroke-width: .02; stroke-linecap: round; }
+.drop { fill: #4a3a24; opacity: .13; }
+.white, .basin, .cab, .counter, .fabric, .fabric-back, .oak, .linen, .blanket { stroke: #776f60; stroke-width: 1; }
+.white { fill: #fdfcf8; }
+.basin { fill: #dfeaed; }
+.tap { fill: #6f7f86; }
+.cab { fill: #e3d5bb; }
+.counter { fill: #d8dad3; }
+.fabric { fill: #b7c6bd; stroke: #5f7066; }
+.fabric-back { fill: #9bafa3; stroke: #5f7066; }
+.oak { fill: #d6b184; }
+.linen { fill: #f2ede1; }
+.blanket { fill: #9db5b6; }
+.hob { fill: #3a423f; }
+.burner { fill: none; stroke: #d3dad7; stroke-width: 1; }
+.thin { fill: none; stroke: #6c766f; stroke-width: .8; }
+.glasswall { fill: none; stroke: #5b9bb0; stroke-width: 2.4; }
+.tread, .landing { fill: #dfcaa5; stroke: #806b4a; stroke-width: 1; }
+.tread.above { fill: #efe3cb; stroke-dasharray: 3 3; }
+.tread.below { fill: #d8c29c; }
+.landing { fill: #dcd4c4; }
+.void { fill: #2b2117; opacity: .12; }
+.cut, .walk, .walk-start { fill: none; stroke: #232d29; stroke-width: 1.3; stroke-linejoin: round; }
+.walk-start { fill: #fffdf9; }
+.wall { fill: #2b3531; stroke: #18201d; stroke-width: .8; }
+.open { fill: #f3eee4; }
+.sill, .jamb, .sill-door { fill: #d3b08c; stroke: #8a6b4b; stroke-width: .7; }
+.sill-door { fill: #e0cbab; }
+.frame { fill: #fffdf9; stroke: #56645d; stroke-width: .8; }
+.pane { fill: none; stroke: #2f7f9c; stroke-width: 1.5; }
+.leaf { fill: #c79766; stroke: #66442a; stroke-width: .9; }
+.swing { fill: none; stroke: #6f7973; stroke-width: .9; stroke-dasharray: 4 3; }
+.svc-case, .svc { fill: none; stroke: #fff; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+.svc { stroke-width: 2.2; }
+.svc.water { stroke: #006da0; stroke-dasharray: 7 3; }
+.svc.power { stroke: #a8440d; stroke-dasharray: 10 4 2 4; }
+.svc-end { fill: #fff; stroke-width: 2; }
+.svc-end.water { stroke: #006da0; }
+.svc-end.power { stroke: #a8440d; }
+.svc-dot.water { fill: #006da0; }
+.svc-dot.power { fill: #a8440d; }
+.strip { fill: none; stroke: #a53b2d; stroke-width: 1.3; stroke-dasharray: 7 4; }
+.pl-svg .room-t { font-size: 12.5px; font-weight: 700; fill: #1f2a26; stroke: #f4f1ea; stroke-width: 4; }
+.pl-svg .area-t { font-size: 11px; font-weight: 550; fill: #47544f; stroke-width: 4; }
+.furn-t { font-size: 9.5px; font-weight: 650; fill: #3f382c; }
+.pl-svg .stair-t { font-size: 10px; font-weight: 650; fill: #2b3531; stroke: #efe3cb; }
+.side-t { font-size: 10px; font-weight: 700; letter-spacing: .18em; fill: #6b756d; }
+.station circle { stroke: #fff; stroke-width: 2; }
+.station.water circle { fill: #006da0; }
+.station.power circle { fill: #a8440d; }
+.pl-svg .station text { font-size: 10px; font-weight: 700; fill: #fff; stroke: none; }
+.pl-svg .strip-t { font-size: 10px; font-weight: 700; fill: #a53b2d; }

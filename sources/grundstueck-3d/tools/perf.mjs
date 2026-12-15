@@ -9,7 +9,7 @@
 //   3d           3D öffnen (10), Leerlauf 8 s (4), Leerlauf 6 s ab 2 s nach einer Ziehgeste (4), Kamerafahrt 10 s (5–7), Picks (14), Gitter gegen linear (15), Speicher (11)
 //   orbit        echte Maus-Orbitgeste ab der Startansicht (cfg.view), 2 Durchgänge: Bildabstände, GPU-Zeit
 //                je Render, Long Tasks, CPU-Profil. Misst den teuren Fall, den die Kamerafahrt (3d) nicht abfährt.
-//   switch       2D → 3D → 2D: Canvas, __viewer, Worker, Heap (12)
+//   switch       Plan → Scan → Plan: Canvas, __viewer, Worker, Heap (12)
 //   tiers        Stufenwechsel max → niedrig → max (13) und Bildvergleich je Stufe aus 3 Kamerastellungen (17)
 //                Nr. 13 gilt auf macOS für gpuGraphicsRatioLowToMax (Grafikspeicher des GPU-Prozesses laut
 //                `footprint`); das RSS (gpuRatioLowToMax) enthält auf Apple Silicon keinen GPU-Speicher.
@@ -196,7 +196,7 @@ async function open3d(tierId) {
   const ts = Date.now();
   await page.evaluate((id) => window.__app.open3d(id || undefined), tierId || null);
   const st = await page.evaluate(() => ({ view: window.__app.state.view, card: document.getElementById('load3d')?.hidden ? null : document.getElementById('load3d').innerText }));
-  if (st.view !== '3d') throw new Error(`3D ließ sich nicht öffnen (${tierId || 'Auto'}): ${st.card}`);
+  if (st.view !== 'scan') throw new Error(`3D ließ sich nicht öffnen (${tierId || 'Auto'}): ${st.card}`);
   await page.waitForFunction(() => window.__viewer?.spark?.activeSplats > 0, null, { timeout: 120000, polling: 20 });
   const wall = Date.now() - ts;
   const info = await page.evaluate((t0) => {
@@ -404,7 +404,7 @@ async function picks() {
 async function picksRun() {
   return page.evaluate(async (legacy) => {
     const v = window.__viewer;
-    if (!legacy) await v.view.pickReady();
+    if (!legacy) await v.view.picks.prepare(v.mesh, v.view.tier.count);
     const r = v.renderer.domElement.getBoundingClientRect();
     const t1 = []; const t5 = [];
     for (let i = 0; i < 10; i++) {
@@ -428,9 +428,9 @@ async function picksRun() {
 async function gridVsLinear() {
   return page.evaluate(async () => {
     const v = window.__viewer; const T = v.THREE; const view = v.view;
-    await view.pickReady();
+    await view.picks.prepare(v.mesh, view.tier.count);
     const save = { p: v.camera.position.clone(), t: v.controls.target.clone() };
-    const h = view.home3;
+    const h = { position: save.p, target: save.t }; // Startkamera der Ansicht
     const cams = [
       [h.position.clone(), h.target.clone()],
       [h.target.clone().add(new T.Vector3(0.01, 25, 0.01)), h.target.clone()],
@@ -557,10 +557,10 @@ try {
       a.store.add('height', [P(cx + 3, cz - 6), [cx + 3, P(cx + 3, cz - 6)[1] + 2, cz - 6]], ['g', 'e']);
       return !!b;
     });
-    res.layers = await page.evaluate(() => ['btn-bounds', 'btn-buildings', 'btn-sewer'].map((id) => { const e = document.getElementById(id); return [id, e ? e.getAttribute('aria-pressed') : 'fehlt']; }));
+    res.layers = await page.evaluate(() => ['bounds', 'buildings', 'sewer'].map((id) => [id, window.__app.state.layers[id]]));
 
     // 240 Frames Pan und Zoom über 4 Zoomstufen
-    const box = await page.locator('#map').boundingBox();
+    const box = await page.locator('.view-layer[data-kind="plan"]').boundingBox();
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     const c0 = await appCounters();
     await page.evaluate(() => { window.__iv = []; let last = performance.now(); window.__ivOn = true; const f = (now) => { window.__iv.push(now - last); last = now; if (window.__ivOn) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -588,7 +588,7 @@ try {
     res.idle5s = await idle(5000, { threeD: false });
     const all = netList();
     res.network = all;
-    res.forbiddenRequests = all.filter((r) => /view3d|\.sog(\?|$)|pick-worker/.test(r.url)).map((r) => r.url);
+    res.forbiddenRequests = all.filter((r) => /model-view|scan-view|\.sog(\?|$)|pick-worker/.test(r.url)).map((r) => r.url);
   } else {
     await navigate(URL0);
     await appReady();
@@ -657,7 +657,7 @@ try {
       // Bildvergleich: 3 Kamerastellungen je Stufe, PSNR gegen max, Deckung
       await page.addStyleTag({ content: 'body.perf-noui * { visibility: hidden !important; } body.perf-noui canvas { visibility: visible !important; }' });
       const cams = await page.evaluate(() => {
-        const h = window.__viewer.view.home3; const t = h.target.toArray(); const p = h.position.toArray();
+        const t = window.__viewer.controls.target.toArray(); const p = window.__viewer.camera.position.toArray();
         return [{ p, t }, { p: [t[0] + 0.01, t[1] + 22, t[2] + 0.01], t }, { p: [t[0] + 5, t[1] + 2.2, t[2] - 3], t: [t[0] - 1, t[1], t[2] + 2] }];
       });
       const shots = {};

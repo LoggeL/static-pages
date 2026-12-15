@@ -1,0 +1,65 @@
+/* Zeichnungen im Plan-Dialog. Grundrisse nutzen plan.css/house.css; hier Schnitte (s-*) und Anpassungen.
+   Linienbreiten in px (non-scaling-stroke aus plan.css), Schraffuren in Metern. */
+.plan-stage svg.dwg { position: static; display: block; max-width: none; margin: 0 auto; font-family: var(--font); }
+.dwg .shadow { display: none; }
+/* am Telefon rückt „Dautengasse“ neben das senkrechte Außenmaß statt darauf */
+.dwg.narrow:is([data-dwg="eg"], [data-dwg="og"]) .side-t[transform^="rotate(-90"] { translate: -9px 0; }
+.dwg .s-start { text-anchor: start; }
+.dwg .s-end { text-anchor: end; }
+
+.dwg .s-hatch { fill: none; stroke: #c3b9a3; stroke-width: .014; vector-effect: none; }
+.dwg .s-hatch.earth { stroke: #a8926f; stroke-width: .028; }
+.dwg .s-hatch.wool { stroke: #c9a35c; }
+.s-earth { fill: #e0d6c1; }
+.s-infill { fill: #ebe6da; }
+.s-ground { fill: none; stroke: #7d6246; stroke-width: 1.8; stroke-linejoin: round; }
+.s-ground.hidden-ground { stroke-width: 1.2; stroke-dasharray: 6 4; opacity: .8; }
+
+/* Ansicht hinter der Schnittebene */
+.s-room { fill: #f8f2e6; stroke: #a79f8e; stroke-width: .8; }
+.s-attic { fill: #eee5d3; stroke: #a79f8e; stroke-width: .8; }
+.s-rafter { fill: #dcbf95; stroke: #9a7a52; stroke-width: .7; }
+.s-face { fill: #e8e0cf; stroke: #8f8877; stroke-width: .9; }
+.s-reveal { fill: #dbd3c2; }
+.s-frame { fill: #fffdf9; stroke: #56645d; stroke-width: .9; }
+.s-glass { fill: #cbe0e5; stroke: #2f7f9c; stroke-width: .8; }
+.s-board { fill: #d3b08c; stroke: #8a6b4b; stroke-width: .7; }
+.s-door { fill: #c79766; stroke: #66442a; stroke-width: .9; }
+.s-panel { fill: none; stroke: #66442a; stroke-width: .9; }
+.s-muntin { fill: none; stroke: #66442a; stroke-width: 1.2; }
+.s-knob { fill: #46524d; }
+.s-person { fill: #6f7f77; opacity: .45; }
+.s-step { fill: #e6d4b2; stroke: #806b4a; stroke-width: .9; }
+.s-tread { fill: none; stroke: #806b4a; stroke-width: 2; }
+.s-handrail { fill: none; stroke: #3e4a46; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.s-baluster { fill: none; stroke: #3e4a46; stroke-width: .8; }
+.s-post { fill: #b58a5c; stroke: #66442a; stroke-width: .8; }
+.s-removed { fill: none; stroke: #806b4a; stroke-width: .9; stroke-dasharray: 4 3; }
+
+/* geschnittene Bauteile */
+.s-wall { fill: #2b3531; stroke: #18201d; stroke-width: .8; }
+.s-slab { fill: #5b6661; stroke: #18201d; stroke-width: .8; }
+.s-screed { fill: #cfc9bb; stroke: #5d665f; stroke-width: .6; }
+.s-plaster { fill: #f3eee4; stroke: #8b8373; stroke-width: .6; }
+.s-parquet { fill: #cbaf86; }
+.s-tiled { fill: #a9c3c2; }
+.s-wood { fill: #c79766; stroke: #66442a; stroke-width: .7; }
+.s-tile { fill: #b25a3e; stroke: #6d2f1e; stroke-width: .8; }
+.s-wool { fill: #f1e2bd; stroke: #8a6b4b; stroke-width: .7; }
+.s-outline { fill: none; stroke: #3d1f16; stroke-width: 1.2; stroke-linejoin: round; }
+.s-fascia { fill: none; stroke: #66442a; stroke-width: 2.5; }
+.s-gap { fill: #fbf9f4; }
+.s-stone { fill: #d3b08c; stroke: #8a6b4b; stroke-width: .7; }
+.s-zinc { fill: #9aa3a7; stroke: #596266; stroke-width: .6; }
+.s-zincline { fill: none; stroke: #6f7a7f; stroke-width: 2; stroke-linejoin: round; }
+.s-pipe { fill: none; stroke: #8d969a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.s-boundary { fill: none; stroke: #27322e; stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+
+/* Koten, Winkel, Gefälle, Schnittverlauf */
+.s-lvl { fill: none; stroke: #9ca9a1; stroke-width: .8; }
+.s-mark { fill: #1f5445; }
+.s-angle { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+.dwg .s-note { font-size: 9.5px; font-weight: 600; fill: #6b756d; }
+.s-slope { fill: none; stroke: #fff4e8; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.s-cutmark { fill: none; stroke: #1f2a26; stroke-width: 2.4; }
+.s-cutarrow { fill: #1f2a26; }

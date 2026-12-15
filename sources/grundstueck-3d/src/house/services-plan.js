@@ -1,3 +1,4 @@
+// Leitungen über den Grundrissen im Plan-Dialog, in der Grafik der Plan-Ansicht (house.css).
 import { systems } from './services.js';
 
 const esc = (s) => String(s)
@@ -17,6 +18,8 @@ function project2D(points) {
   return out;
 }
 
+const circle = (u, v, r, cls) => '<circle class="' + cls + '" cx="' + u + '" cy="' + v + '" r="' + r + '"/>';
+
 export function servicePlanMarkup(design, floor, active) {
   const routes = design.routes
     .filter((r) => active[r.system] && (r.level === floor || (floor === 'eg' && r.level === 'site')))
@@ -31,22 +34,18 @@ export function servicePlanMarkup(design, floor, active) {
     const [u, v] = projected.at(-1);
     let strokes = '';
     if (projected.length >= 2) {
-      const d = 'M' + projected.map((p) => p.join(',')).join('L');
-      strokes =
-        '<path d="' + d + '" stroke="white" stroke-width=".095"/>' +
-        '<path d="' + d + '" stroke="' + sys.ink + '" stroke-width=".054" stroke-dasharray="' + sys.dash + '"/>';
+      const d = 'M' + projected.map((p) => p.join(' ')).join('L');
+      strokes = '<path class="svc-case" d="' + d + '"/><path class="svc ' + r.system + '" d="' + d + '"/>';
     }
     let marker = '';
     if (r.mark === 'outlet') {
-      marker = '<circle cx="' + u + '" cy="' + v + '" r=".065" fill="white" stroke="' + sys.ink + '" stroke-width=".035"/>';
+      marker = circle(u, v, 0.06, 'svc-end ' + r.system);
     } else if (r.mark === 'riser') {
-      marker =
-        '<circle cx="' + u + '" cy="' + v + '" r=".105" fill="white" stroke="' + sys.ink + '" stroke-width=".038"/>' +
-        '<circle cx="' + u + '" cy="' + v + '" r=".04" fill="' + sys.ink + '"/>';
+      marker = circle(u, v, 0.1, 'svc-end ' + r.system) + circle(u, v, 0.035, 'svc-dot ' + r.system);
     }
     if (r.level === 'site') {
       const [x, y] = projected[0];
-      marker += '<path d="M' + x + ',' + (y - .105) + 'l.105,.105l-.105,.105l-.105,-.105Z" fill="white" stroke="' + sys.ink + '" stroke-width=".04"/>';
+      marker += '<path class="svc-end ' + r.system + '" d="M' + x + ' ' + (y - .11) + 'l.11 .11l-.11 .11l-.11 -.11Z"/>';
     }
     paths.push(
       '<g data-service="' + r.system + '" data-route="' + esc(r.id) + '">' +
@@ -54,16 +53,15 @@ export function servicePlanMarkup(design, floor, active) {
       strokes + marker + '</g>'
     );
   }
+  // Zähler und Verteiler bleiben in jeder Größe gleich groß (Inhalt in px, plan2d.fitDrawing skaliert)
   for (const st of stations) {
     const [x, y] = st.point;
-    const col = systems[st.system].ink;
     paths.push(
-      '<g data-station="' + esc(st.id) + '" data-service="' + st.system + '">' +
+      '<g class="station ' + st.system + ' px-mark" data-u="' + x + '" data-v="' + y + '" transform="translate(' + x + ' ' + y + ') scale(.02)" data-station="' + esc(st.id) + '" data-service="' + st.system + '">' +
       '<title>' + esc(st.label) + '</title>' +
-      '<rect x="' + (x - .13) + '" y="' + (y - .13) + '" width=".26" height=".26" rx=".04" fill="' + col + '" stroke="white" stroke-width=".025"/>' +
-      '<text x="' + x + '" y="' + (y + .062) + '" text-anchor="middle" font-size=".17" font-weight="bold" fill="white">' + esc(st.id) + '</text>' +
+      '<circle r="9"/><text>' + esc(st.id) + '</text>' +
       '</g>'
     );
   }
-  return '<g data-layer="services" fill="none" stroke-linejoin="round" stroke-linecap="round">' + paths.join('') + '</g>';
+  return '<g data-layer="services">' + paths.join('') + '</g>';
 }

@@ -1,24 +1,44 @@
-# Grundstück · 3D-Begehung
+# Grundstück · Plan, 2,5D, 3D und Scan
 
-Quelltext des Viewers unter `public/grundstueck-3d/`. Die Seite ist bewusst nicht in der
-Galerie und nicht im Haupt-README verlinkt und trägt `noindex`.
+Quelltext des Viewers unter `public/grundstueck-3d/`. Die Seite ist als Karte in der Galerie
+verlinkt und trägt weiterhin `noindex`.
 
-Die Seite startet als leichte 2D-Karte (Orthofoto-Kacheln aus der Rekonstruktion, Grenzen,
-Gebäude, Kanal und alle Messwerkzeuge, rund 130 KB bis zum ersten Kartenbild). Die 3D-Ansicht
-lädt erst auf Wunsch („3D laden“, Taste V): ein Gaussian Splat des Gartengrundstücks
-(bis 2,6 Mio. Splats, SOG-komprimiert, je nach Qualitätsstufe 5,3 bis 40,1 MB), aus den
-Begehungen vom 14. und 21.11.2026 rekonstruiert (siehe „Datengrundlage“). Messwerkzeuge in beiden Ansichten: Strecke,
-Fläche, Höhe, Höhenprofil entlang einer Strecke und Nachkalibrierung des Maßstabs. Aus dem
-Katasterplan (1:500) eingepasst und einblendbar: die Flurstücke 213, 214 und 215 mit Seitenlängen
-und Fläche, die angrenzenden Flurstücke, die Gebäudeumrisse der Umgebung als Hilfswände sowie
-der Kanal mit Schächten und einstellbarem Schutzstreifen. Bei Strecke und Fläche rasten
-Messpunkte auf Gebäudeecken, Grenzpunkte und Schächte ein.
+Der Viewer zeigt das Gartengrundstück mit dem geplanten Haus in vier Ansichten auf dieselben
+Plandaten:
+
+| Ansicht | Inhalt | lädt |
+|---|---|---|
+| Plan | Lageplan und Grundrisse als SVG, ohne three.js | sofort (Start) |
+| 2,5D | prozedurales three.js-Modell von Haus und Grundstück, orthografisch, drehbar | auf Wunsch |
+| 3D | dasselbe Modell, perspektivisch | auf Wunsch |
+| Scan | Gaussian Splat des Gartens (Spark, aus den Aufnahmen vom 14. und 21.11.2026) mit dem Hausmodell darin; je nach Qualitätsstufe 5,3 bis 40,1 MB | auf Wunsch |
+
+- **Geschosse:** Dach (im Plan „Lageplan“), OG, EG und Schnitt (Puppenhaus; nicht im Plan).
+  Umfang „Grundstück“ oder „Nur Haus“; ein mit „Nur Haus“ geöffneter Scan lädt keinen Splat.
+- **Messen:** Strecke, Fläche, Höhe, Höhenprofil entlang einer Strecke und Nachkalibrierung des
+  Maßstabs. Bei Strecke und Fläche rasten Messpunkte auf Gebäudeecken, Grenzpunkte und Schächte
+  der eingeblendeten Ebenen ein.
+- **Pläne und 360°:** Grundrisse, Dachaufsicht und Schnitte (mit Skizzen- und
+  Leitungsüberlagerung) sowie in Blender gerenderte Innenräume und eine Außenansicht.
+- **Ebenen:** die Flurstücke 213, 214 und 215 (aus dem Katasterplan 1:500 eingepasst) mit den
+  angrenzenden Grenzen, die Gebäudeumrisse der Umgebung, Kanal mit Schächten und einstellbarem
+  Schutzstreifen, Baugrenze (aus dem Bebauungsplan), Leitungsentwurf für Trinkwasser und Strom
+  und im Plan ein Luftbild aus der Rekonstruktion.
+
+**Was nur Anschauung ist:** Im Gelände von 2,5D und 3D sind die Höhen und Dächer der
+Nachbargebäude, die Oberflächen (Rasen, Kies, Pflaster, Terrasse), die Bepflanzung und die Maße
+der Mauern nicht aus Plänen, sondern angenommen. Auch die Hilfswände an den Gebäudeumrissen im
+Scan (2,5 m) sind keine Planhöhen.
+
+**Hausmaße:** Verbindlich ist `src/house/spec.js`. Das Planheft
+`public/Hausentwurf-Wattenheim.pdf` (22.11.2026) ist älter; bei Abweichungen gilt `spec.js`.
 
 ## Bauen
 
 ```bash
 npm install
-cp ../../public/grundstueck-3d/scene/garden.sog public/scene/   # der Splat liegt nur einmal im Repo (siehe unten)
+# nur für den Scan nötig (der Splat liegt nur einmal im Repo, siehe unten):
+cp ../../public/grundstueck-3d/scene/garden.sog public/scene/
 python3 tools/build_splat_tiers.py --scene public/scene/scene.json --scene-dir public/scene \
   --work-dir /tmp/splat-tiers               # erzeugt garden-400k.sog, garden-1m.sog, garden-1600k.sog
 npm run dev      # lokal ansehen
@@ -28,17 +48,20 @@ npm run build    # erzeugt dist/ und prüft den Start-Chunk (tools/check_bundle.
 Die Quelle muss genau die in `scene.json` eingetragene sein (Stufe `max`: 40.108.918 B, Hash
 `078567d79a66`, 2.599.763 Splats). `build_splat_tiers.py` prüft das vor dem Bauen und bricht bei
 einer anderen Datei mit den abweichenden Werten ab; eine absichtlich neue Quelle (neue Begehung)
-wird mit `--new-source` eingetragen. Achtung: Bis die zweite Begehung veröffentlicht ist, liegt
-unter `public/grundstueck-3d/scene/garden.sog` noch der alte Splat der ersten Begehung
-(28.173.255 B, 1.786.380 Splats) – das Skript lehnt ihn ab.
+wird mit `--new-source` eingetragen.
 
-Den Inhalt von `dist/` nach `public/grundstueck-3d/` kopieren und im Repo-Wurzelverzeichnis
-`npm run build` ausführen (kopiert `public/` nach `docs/`).
+Veröffentlichen (nach `npm run build`, weiter in diesem Ordner):
 
-Alle `.sog`-Dateien liegen nur im veröffentlichten Ordner `public/grundstueck-3d/scene/`;
-hier sind `public/scene/*.sog` per `.gitignore` ausgeschlossen. Die Karte
-(`public/scene/map/`, rund 1,2 MB: 30 WebP-Kacheln mit 1,07 MB und das Bodenmodell mit 0,15 MB)
-wird mit `tools/build_map.py` erzeugt.
+```bash
+rm -r ../../public/grundstueck-3d/assets      # alte Chunks, sonst bleiben sie neben den neuen liegen
+cp -R dist/. ../../public/grundstueck-3d/     # die .sog-Dateien dort bleiben erhalten
+cd ../.. && npm run build                     # im Repo-Wurzelverzeichnis: public/ nach docs/
+```
+
+Alle `.sog`-Dateien liegen im Repo nur im veröffentlichten Ordner `public/grundstueck-3d/scene/`
+(und dessen Kopie in `docs/`); hier sind `public/scene/*.sog` per `.gitignore` ausgeschlossen. Die
+Karte (`public/scene/map/`, rund 1,2 MB: 30 WebP-Kacheln mit 1,07 MB und das Bodenmodell mit
+0,15 MB) wird mit `tools/build_map.py` erzeugt.
 
 ## Datengrundlage
 
@@ -63,59 +86,41 @@ wird mit `tools/build_map.py` erzeugt.
 
 ## Aufbau
 
-Ladeablauf: `index.html` lädt nur `src/app.js` (rund 32 KB gzip, ohne three.js und Spark).
-`scene.json`, das Bodenmodell `map/ground.json` und die gröbste Kartenkachel ergeben das erste
-Kartenbild; feinere Kacheln folgen danach. Erst „3D laden“ holt per dynamischem `import()` den
-3D-Chunk (`view3d.js` mit three.js und Spark, rund 1,1 MB gzip) und danach die Splat-Datei der
-gewählten Stufe; bis dahin bleibt die 2D-Karte sichtbar und bedienbar. „2D-Karte“ gibt Canvas,
-WebGL-Kontext, Splat-Daten und den Mess-Worker wieder frei. Spark hält seinen eigenen Worker-Pool
-(ein Worker mit WASM-Speicher) bis zum Neuladen der Seite am Leben. Das kostet im Leerlauf keine
-Rechenzeit, aber Speicher: Nach der Rückkehr in 2D belegt der Renderer-Prozess gemessen rund
-590 MB (nach Niedrig) bzw. 1.390 MB (nach Maximal) gegenüber etwa 500 MB vor dem ersten 3D, also
-rund 100 bis 900 MB mehr (Handy-Emulation auf dem Mac, Metal, Stand 21.11.2026). Auf
-Touch-Geräten bietet die App deshalb nach dem Schließen von 3D und nach dem Herunterschalten
-„Seite neu laden“ an.
+`index.html` lädt nur `src/main.js`. `src/app/boot.js` prüft `scene.json`, lädt das Bodenmodell
+`map/ground.json` und den Hausentwurf und zeigt den Plan. 2,5D, 3D, Scan, Dialoge und Tour kommen
+per dynamischem `import()` erst bei Bedarf; `tools/check_bundle.mjs` hält den Start-Chunk bei
+höchstens 45 KB gzip ohne three.js und Spark, das Start-CSS bei höchstens 8 KB.
 
-- `src/app.js` – Einstieg: Szene laden und prüfen, Werkzeuge, Liste, Hinweise, Tasten,
-  Qualitätsmenü, Wechsel 2D ↔ 3D, Lade- und Fehlerkarten
-- `src/scene.js` – `scene.json` laden und streng prüfen (Fehler nennen den Feldpfad)
-- `src/map2d.js` – 2D-Karte: Kacheln als `<img>` in einem per CSS-Matrix skalierten Container,
-  Gesten (Ziehen, Pinch, Mausrad, Trägheit), Rendern nur bei Bedarf. Während einer Geste,
-  Trägheit oder Animation sind Kacheln, SVG-Overlay und Labels eigene Compositor-Ebenen
-  (`will-change: transform`) und werden nur verschoben/skaliert; neu aufgebaut wird das Overlay
-  nach der Geste, bei ruhendem Finger und – höchstens alle 400 ms – wenn der Ausschnitt die
-  vorgezeichnete Fläche verlässt. Linien und Schrift sind dabei kurz mitskaliert (Faktor 0,5–2)
-  und werden beim Neuaufbau korrigiert. Beide Wartezeiten wachsen mit der gemessenen Dauer der
-  drei Bilder nach einem Aufbau (4× bzw. 2×): Bei Software-Rendering kostet das Rastern des
-  Overlays 0,3–1 s, dann wird seltener neu aufgebaut und dazwischen auch über Faktor 2 hinaus
-  mitskaliert (SwiftShader, Pinch 1→8→1: 5–6 statt 13 Aufbauten; auf Metal unverändert 5). Größe 0 (Tab oder Fenster beim Laden ausgeblendet,
-  `display:none`) ist ein normaler Zustand: Startausschnitt und erstes Kartenbild folgen beim
-  ersten echten Layout (ResizeObserver); dasselbe gilt für die 3D-Ansicht
-- `src/ground.js` – Bodenmodell (0,5-m-Raster, Herkunft je Zelle: gemessen / geschätzt / keine)
-- `src/view3d.js` – 3D-Ansicht (dynamisch geladen): three.js, Spark, Kamera, Rendern nur bei
-  Bedarf, geringere Auflösung während Bewegung, Kontextverlust, `dispose()`. Ein Kontextverlust
-  während des Ladens bricht das Laden ab (`ContextLostError`, Fehlerkarte mit „Erneut versuchen“,
-  „Mit Stufe „Niedrig“ laden“, „In 2D bleiben“); in der aktiven Ansicht bietet die Karte
-  „Zur 2D-Karte“ und „Mit Stufe „Niedrig“ neu laden“. `dispose()` gibt Renderer, Canvas und Kontext
-  vollständig frei, auch die `dispose`-Listener, die three an Sparks modulweite Texturen und
-  Geometrien hängt (sonst blieb je 3D-Sitzung ein alter Kontext erreichbar)
-- `src/quality.js` – Geräteprobe (nach dem ersten Kartenbild in einem Worker mit OffscreenCanvas,
-  sonst erst beim Öffnen des Qualitätsmenüs bzw. bei „3D laden“), Geräteklasse, Auto-Stufe, gemerkte Wahl
-- `src/overlay.js`, `src/clip.js` – Linien, Flächen und Maßzahlen als SVG über Karte bzw.
-  3D-Bild, im Clip-Raum zugeschnitten (gleich für 2D und 3D)
-- `src/snap.js` – Einrasten auf Gebäudeecken, Grenzpunkte und Schächte; vereinheitlicht beim Laden
-  die Höhe mehrfach eingetragener Planpunkte (siehe „Maßstab, Grenzen und Kanal“)
-- `src/picker.js`, `src/pick-worker.js` – Punktbestimmung in 3D: Ein Web Worker summiert die
-  Gaußglocken entlang des Klickstrahls von vorn nach hinten auf und nimmt die Tiefe, bei der
-  die Deckkraft 35 % erreicht; beschleunigt über mehrstufige Gitter (identisch zur linearen Suche)
-- `src/measure.js` – Messdaten mit Punktherkunft, Flächenformel, CSV-Export, Speicherung im
-  Browser (Schlüssel `grundstueck-viewer:v2:<Pfad>|<frame>`, einmalige Übernahme aus v1)
-- `src/profile.js` – Höhenprofil: in 2D aus dem Bodenmodell (geschätzte Abschnitte gestrichelt),
-  in 3D über lotrechte Strahlen auf die Oberfläche (ein Batch)
-- `public/scene/scene.json` – Titel, Transformation, Startansicht, Grenzen, Kanal, Gebäude,
-  Qualitätsstufen (`splats`) und Karte (`map`)
+| Ort | Zuständig für |
+|---|---|
+| `src/core/` | Logik ohne three.js: Szene prüfen (`scene.js`), Bodenmodell, Lage und Abstände des Hauses (`site.js`), Baugrenze, Einrasten, Messdaten und CSV |
+| `src/house/` | Hausentwurf ohne three.js: `spec.js` (alle Hausmaße), Bemaßung, Leitungen, Grundriss- und Schnittzeichnungen, Prüfpanel (`controller.js`) |
+| `src/app/` | Zustand, Deep-Links (`router.js`), Ansichtswechsel (`view-manager.js`), Laden, Qualität und Fehlerkarten (`loading.js`), Messablauf, Tasten |
+| `src/ui/` | CSS, Seitenleiste, Menüs, Dialoge, SVG-Overlay für Linien und Maßzahlen, Höhenprofil, 360°-Tour |
+| `src/views/plan/` | Plan |
+| `src/views/model/` | 2,5D und 3D: Kameras, Licht, im Code erzeugte Materialien, `house/` (Außenhülle, Innenausbau), `site/` (Gelände, Nachbarn, Bewuchs, Linien) |
+| `src/views/scan/` | Scan: Splat laden, Qualitätsstufen, Haus im Scan, Punktbestimmung |
+| `dev/` | nur die Export-Seite (für `export_house.mjs`) und die Modell-Testseite; nicht Teil des Builds |
+| `haus.html` | nur noch Weiterleitung der früheren Haus-Seite in die App |
+| `public/scene/scene.json` | Titel, Transformation, Startansicht, Grenzen, Kanal, Gebäude, Qualitätsstufen (`splats`) und Karte (`map`) |
 
-three.js 0.180.0 und Spark 2.4.0 sind exakt gepinnt. Spark 2.4.0 liest nur SOG Version 2.
+Schnittstellen und Koordinaten stehen in [ARCHITECTURE.md](ARCHITECTURE.md). three.js 0.180.0 und
+Spark 2.4.0 sind exakt gepinnt; Spark 2.4.0 liest nur SOG Version 2.
+
+- **Links:** `#plan`, `#iso`, `#3d`, `#scan`, ergänzt um `-eg`, `-og` oder `-schnitt` und `-haus`
+  (nur Haus). Die alten Links (`#haus…`, `#innen…`, `#grundriss` usw.) gelten weiter.
+- **Speicher:** Gezeichnet wird nur bei Bedarf. Der Plan bleibt im Hintergrund erhalten, die
+  anderen Ansichten werden beim Verlassen freigegeben. Sparks Worker-Pool bleibt nach dem Scan
+  bis zum Neuladen am Leben (Messung vor dem Umbau, Handy-Emulation auf dem Mac, 21.11.2026: rund
+  100 bis 900 MB Mehrbedarf); auf Touch-Geräten bietet die App deshalb nach dem Verlassen des
+  Scans und nach dem Herunterschalten der Stufe „Seite neu laden“ an.
+- **Punkte im Scan:** Ein Web Worker (`pick-worker.js`) summiert die Gaußglocken entlang des
+  Klickstrahls von vorn nach hinten auf und nimmt die Tiefe, bei der die Deckkraft 35 % erreicht;
+  beschleunigt über mehrstufige Gitter (identisch zur linearen Suche).
+- **Höhenprofil:** im Plan aus dem Bodenmodell (geschätzte Abschnitte gestrichelt), in 2,5D, 3D
+  und Scan über lotrechte Strahlen auf die sichtbare Oberfläche.
+- **Messungen** bleiben im Browser (Schlüssel `grundstueck-viewer:v2:<Pfad>|<frame>`, einmalige
+  Übernahme aus v1).
 
 ## Werkzeuge (`tools/`)
 
@@ -127,13 +132,21 @@ python3 tools/build_splat_tiers.py --scene public/scene/scene.json --scene-dir p
 # Karte: Orthofoto-Kacheln (WebP, 4 Stufen) und Bodenmodell, füllt den Block map
 python3 tools/build_map.py --ortho <work/ortho/ortho_top_plain.png> --npz <work/ortho/ortho.npz> \
   --scene public/scene/scene.json --out-dir public/scene
-# nach vite build (läuft in npm run build): Start-Chunk ≤ 45 KB gzip, ohne three/Spark
+# Hausdateien neu erzeugen (nach Änderungen an spec.js oder am Modell), in dieser Reihenfolge
+node tools/export_house.mjs
+blender --background --factory-startup --python tools/blender_render.py
+# nach vite build (läuft in npm run build): Start-Chunk ≤ 45 KB gzip ohne three/Spark, CSS ≤ 8 KB
 node tools/check_bundle.mjs
-# Messharness (headless Chromium, stumm); Szenarien 2d, 3d, orbit, switch, tiers, check-tiers
-# (orbit: echte Maus-Ziehgeste ab der Startansicht mit GPU-Zeit je Render und Long Tasks)
+# Messharness (headless Chromium, stumm); Szenarien 2d (Plan), 3d und orbit (Scan), switch, tiers,
+# check-tiers (orbit: echte Maus-Ziehgeste ab der Startansicht mit GPU-Zeit je Render und Long Tasks)
 node tools/perf.mjs --url http://127.0.0.1:<port>/ --playwright <pfad>/node_modules/playwright \
   --profile desktop|mobile|mobile-cpu4|mobile-cpu6 --gpu metal|swiftshader --scenario 3d --tier max --out <json>
 ```
+
+`export_house.mjs` (braucht Chrome oder Chromium, sonst `CHROME=<Pfad>`) schreibt
+`public/Hausentwurf-214.glb`, `public/blender/haus.glb` und den Zwischenstand für Blender.
+`blender_render.py` erzeugt daraus in `public/blender/` die 360°-Bilder, die Standbilder, die
+Außenansicht und `Wohnhaus-214.blend`. Optionen stehen in den Kopfzeilen beider Skripte.
 
 `build_splat_tiers.py` nutzt `@playcanvas/splat-transform@3.12.0` (`--decimate-adaptive`; die
 Alternative `importance` über `tools/prune_importance.py` war im Bildvergleich deutlich
@@ -143,11 +156,12 @@ schlechter). Die Orthofoto-Eingaben stammen aus der Rekonstruktion und liegen ni
 
 `map` (von `build_map.py` geschrieben):
 
-- `extent` [x0, x1, z0, z1] – Grenzen der Karte in Weltmetern; `start` – Startausschnitt;
-  `grid_m` – Rasterweite; `min_mpp` – stärkster Zoom (Meter je Bildschirmpixel)
-- `image`: `dir`, `format`, `version` (Hash, Cache-Schlüssel), `bounds`, `res` (m/px der Stufe 1),
-  `size`, `tile`, `overlap`, `levels` [{`f`, `size`, `tiles` [[tx, ty] …]}] – nicht gelistete
-  Kacheln sind absichtlich leer; `bytes`
+- `extent` [x0, x1, z0, z1] – Grenzen der Karte in Weltmetern; `start` – Ausweich-Ausschnitt des
+  Plans, falls die Flurstücke 213 bis 215 fehlen; `grid_m` – Rasterweite; `min_mpp` – stärkster
+  Zoom (Meter je Bildschirmpixel)
+- `image` (Luftbild-Ebene): `dir`, `format`, `version` (Hash, Cache-Schlüssel), `bounds`, `res`
+  (m/px der Stufe 1), `size`, `tile`, `overlap`, `levels` [{`f`, `size`, `tiles` [[tx, ty] …]}] –
+  nicht gelistete Kacheln sind absichtlich leer; `bytes`
 - `ground`: `file`, `version`, `bounds`, `cell`, `cols`, `rows`, `bytes`,
   `accuracy_m` {`measured`, `estimated`} (p90 der Gegenprobe)
 
@@ -188,11 +202,11 @@ die Lage nur an Flurstück 214. Die Höhen sind an den Schachtdeckelhöhen des K
 ausgerichtet (längs des Wegs etwa ±1°). Die Breite des Schutzstreifens am Kanal ist eine
 Annahme – verbindlich ist die Vorgabe des Kanalbetreibers.
 
-Planpunkthöhen beim Einrasten (eine Quelle der Wahrheit für 2D und 3D): In `scene.json` steht
+Planpunkthöhen beim Einrasten (eine Quelle der Wahrheit für alle Ansichten): In `scene.json` steht
 dieselbe Ecke teils mehrfach (je Flurstück bzw. Gebäude) mit unterschiedlich geschätzter Höhe
-(heute bis 0,35 m Unterschied). `unifyPlanHeights()` in `src/snap.js` fasst beim Laden alle
+(heute bis 0,35 m Unterschied). `unifyPlanHeights()` in `src/core/snap.js` fasst beim Laden alle
 Einrastpunkte (Flurstücksecken, Gebäudeecken, Schächte) zusammen, deren Lage auf unter 1 cm
-übereinstimmt: Alle bekommen die Lage des ersten Vorkommens und eine gemeinsame Höhe – die
-Deckelhöhe des Schachts, wenn einer dabei ist, sonst den Mittelwert. Die Stützpunkte der
-Grenzlinien an diesen Ecken bekommen dieselbe Höhe. Eingerastete Messpunkte haben deshalb in 2D
-und 3D dieselben Koordinaten, egal welches Duplikat die Ansicht trifft.
+übereinstimmt: Alle bekommen die Lage des Schachts bzw. des ersten Vorkommens und eine gemeinsame
+Höhe – die Deckelhöhe des Schachts, wenn einer dabei ist, sonst den Mittelwert. Die Stützpunkte der
+Grenzlinien an diesen Ecken bekommen dieselbe Höhe. Eingerastete Messpunkte haben deshalb in allen
+Ansichten dieselben Koordinaten, egal welches Duplikat die Ansicht trifft.
