@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Lichtkegel · Ein Museum lernt hinschauen](https://loggel.github.io/static-pages/future-skills-3d-opus/)** is a German interactive 3D stage presentation for BA3000 *Future Skills & Tools* (Hochschule Worms) on Design-Thinking-Kompetenz (NextSkills Profile 10) and Innovationskompetenz (Profile 11). In a fictional city museum, the audience uses a beam of light as a perspective: uncover clues, see through four visitors’ eyes, sharpen a “How might we…?” question, walk the six HPI phases, watch the first prototype fail, improve it and plan a pilot, then map both skills onto the competency model from the course slides (own mapping). Includes moderator notes (`N`) with sources, keyboard/touch controls, a 2D fallback without WebGL, reduced motion and a self-contained [offline file](public/future-skills-3d-opus/praesentation-offline.html). [Source and build](sources/future-skills-3d-opus/).
+
 - **[Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)** is a German interactive 3D stage presentation for BA3000 *Future Skills & Tools* (Hochschule Worms) exploring Design-Thinking-Kompetenz (NextSkills Profile 10) and Innovationskompetenz (Profile 11) through a fictional exterior-foil sample-consultation case inspired by real RENOLIT EXOFOL PX Anthrazitgrau 7016 surfaces. Drag raking light across procedural PBR samples, test surface recognition under changing lighting, iterate through the 6-phase HPI Design Thinking loop, try three 3D marking prototypes, configure a fictional pilot and explore all 10 fields of the RENOLIT Competency Model. Includes toggleable moderator notes (`N`) with primary sources, keyboard/touch controls, an interactive 2D SVG fallback and a self-contained offline IIFE bundle (`file://`-ready). Schematic 3D learning model; fictional case. Source and build script: `sources/future-skills-3d/`.
 
 - **[Warum steht Lea im Regen?](https://loggel.github.io/static-pages/im-regen/)** is a German group exercise on design thinking and innovation. See a bus stop through Lea’s eyes, try three ways to redesign it and compare standing and seated views. All ten slides, interactive models, speaker notes and fallback views run offline in [one HTML file](public/im-regen/index.html). [Source and build](sources/im-regen/).
@@ -111,6 +113,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Lichtkegel · Ein Museum lernt hinschauen](https://loggel.github.io/static-pages/future-skills-3d-opus/)
 - [Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)
 - Stoop redesign concept: <https://loggel.github.io/static-pages/stoop-reimagined/>
 - [Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)

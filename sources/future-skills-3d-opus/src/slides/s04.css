@@ -1,0 +1,430 @@
+/* S04 · Wessen Blick? */
+[data-slide='s04'] .s04 {
+  position: absolute;
+  inset: 0;
+  --gap: calc(var(--u) * 18);
+}
+
+/* ---------- Bühne ---------- */
+[data-slide='s04'] .s04-stage {
+  position: absolute;
+  inset: 0;
+}
+[data-slide='s04'] .s04-gl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+[data-slide='s04'] .s04-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(7, 11, 20, 0.72) 0%, rgba(7, 11, 20, 0.28) 30%, rgba(7, 11, 20, 0) 48%),
+    linear-gradient(0deg, rgba(7, 11, 20, 0.86) 0%, rgba(7, 11, 20, 0.35) 16%, rgba(7, 11, 20, 0) 32%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0.55) 0%, rgba(7, 11, 20, 0) 22%);
+  transition: opacity 0.8s var(--ease);
+}
+
+/* Sockelschilder = Bedienelemente, projiziert aus der Szene */
+[data-slide='s04'] .s04-who {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease);
+}
+[data-slide='s04'] .s04-who__btn {
+  --lit: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 34px;
+  padding: 0.42em 0.9em 0.42em 0.75em;
+  border-radius: 3px;
+  border: 1px solid rgba(232, 224, 208, calc(0.22 + var(--lit) * 0.5));
+  background: rgba(10, 15, 28, calc(0.78 - var(--lit) * 0.2));
+  color: var(--ink);
+  font: 600 var(--fs-label) / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 calc(var(--lit) * 26px) rgba(255, 225, 90, calc(var(--lit) * 0.32));
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+[data-slide='s04'] .s04-who__btn i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 224, 208, 0.55);
+  flex: none;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+[data-slide='s04'] .s04-who__btn.is-heard i {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+[data-slide='s04'] .s04-who__btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+[data-slide='s04'] .s04-who__btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+[data-slide='s04'] .is-focus .s04-who {
+  opacity: 0;
+}
+[data-slide='s04'] .is-focus .s04-who__btn {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s;
+}
+
+/* ---------- Kopf ---------- */
+[data-slide='s04'] .s04-head {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  top: calc(var(--pad) * 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 16);
+  max-width: 46%;
+  pointer-events: none; /* Büsten darunter bleiben antippbar */
+}
+[data-slide='s04'] .s04-head .s04-back {
+  pointer-events: auto;
+}
+[data-slide='s04'] .s04-head .k-dt {
+  color: var(--ink-2);
+}
+[data-slide='s04'] .s04-title {
+  font-size: var(--fs-h1);
+  white-space: nowrap;
+}
+[data-slide='s04'] .s04-title em {
+  color: var(--accent);
+}
+[data-slide='s04'] .s04-hint {
+  margin: calc(var(--u) * 6) 0 0;
+  transition: opacity 0.4s;
+}
+[data-slide='s04'] .has-lit .s04-hint,
+[data-slide='s04'] .is-focus .s04-hint {
+  display: none;
+}
+[data-slide='s04'] .s04-back {
+  display: none;
+}
+[data-slide='s04'] .s04-back svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-slide='s04'] .is-focus .s04-back {
+  display: inline-flex;
+  animation: s04-in 0.5s var(--ease) both 0.2s;
+}
+[data-slide='s04'] .nudge .s04-hint {
+  animation: s04-nudge 0.6s var(--ease);
+  color: var(--accent);
+}
+
+/* ---------- Stimme ---------- */
+[data-slide='s04'] .s04-voice {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  top: 40%;
+  margin: 0;
+  max-width: calc(var(--u) * 640);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-slide='s04'] .s04-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--fs-h2);
+  line-height: 1.06;
+  color: var(--ink);
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(7, 11, 20, 0.9);
+}
+[data-slide='s04'] .s04-cap {
+  display: block;
+  margin-top: calc(var(--u) * 20);
+  color: var(--accent);
+}
+[data-slide='s04'] .voice-in .s04-voice {
+  visibility: visible;
+  opacity: 1;
+}
+[data-slide='s04'] .voice-in .s04-quote {
+  animation: s04-in 0.9s var(--ease) both 0.35s;
+}
+[data-slide='s04'] .voice-in .s04-cap {
+  animation: s04-in 0.9s var(--ease) both 0.7s;
+}
+
+/* ---------- Wie könnten wir …? ---------- */
+[data-slide='s04'] .s04-hmw {
+  position: absolute;
+  z-index: 6;
+  left: var(--pad);
+  right: max(330px, calc(var(--u) * 360));
+  bottom: max(24px, calc(var(--u) * 40));
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+}
+[data-slide='s04'] .s04-hmw__tag {
+  pointer-events: none;
+  color: var(--muted);
+  transition: color 0.4s;
+}
+[data-slide='s04'] .has-question .s04-hmw__tag {
+  color: var(--ink-2);
+}
+[data-slide='s04'] .s04-hmw__q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 46);
+  line-height: 1.16;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+[data-slide='s04'] .s04-hmw__lead {
+  color: var(--ink);
+}
+[data-slide='s04'] .s04-slot {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid rgba(255, 225, 90, 0.75);
+  padding: 0 0.08em 0.02em;
+  margin: 0;
+  font: inherit;
+  font-style: italic;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 0;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+[data-slide='s04'] .s04-slot:hover {
+  color: var(--accent);
+}
+[data-slide='s04'] .s04-slot:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+[data-slide='s04'] .s04-slot.is-empty {
+  color: var(--muted);
+  font-style: normal;
+  border-bottom: 2px dashed rgba(139, 147, 167, 0.6);
+  min-width: 2.2em;
+  text-align: center;
+}
+[data-slide='s04'] .s04-slot.is-add {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  line-height: 1;
+  vertical-align: 0.3em;
+  min-width: 2.6em;
+  padding: 0.36em 0.7em;
+  border: 1.5px dashed rgba(255, 225, 90, 0.5);
+  border-radius: 999px;
+  color: var(--accent);
+}
+[data-slide='s04'] .s04-slot.is-add:hover {
+  border-style: solid;
+}
+[data-slide='s04'] .s04-slot.is-new {
+  animation: s04-flash 1.4s var(--ease);
+}
+[data-slide='s04'] .s04-hmw__qm {
+  color: var(--muted);
+  transition: color 0.4s, text-shadow 0.4s;
+}
+[data-slide='s04'] .has-question .s04-hmw__qm {
+  color: var(--accent);
+  text-shadow: 0 0 18px var(--accent-glow);
+}
+
+@keyframes s04-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes s04-flash {
+  0% {
+    background: rgba(255, 225, 90, 0.38);
+    color: var(--accent);
+  }
+  100% {
+    background: rgba(255, 225, 90, 0);
+  }
+}
+@keyframes s04-nudge {
+  30% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+}
+.reduced [data-slide='s04'] .voice-in .s04-quote,
+.reduced [data-slide='s04'] .voice-in .s04-cap,
+.reduced [data-slide='s04'] .is-focus .s04-back {
+  animation-duration: 0.2s;
+  animation-delay: 0s;
+}
+.reduced [data-slide='s04'] .s04-slot.is-new {
+  animation: none;
+}
+
+/* ---------- 2D-Fassung ---------- */
+[data-slide='s04'] .s04-flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+[data-slide='s04'] .s04-flat__p {
+  cursor: pointer;
+  transition: opacity 0.6s var(--ease), filter 0.6s var(--ease);
+}
+[data-slide='s04'] .s04-flat__p--aufsicht {
+  filter: brightness(0.62);
+}
+[data-slide='s04'] .s04-flat__ring {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+[data-slide='s04'] .s04-flat__p.is-heard .s04-flat__ring {
+  opacity: 0.6;
+}
+[data-slide='s04'] .s04-flat.is-focus .s04-flat__p {
+  opacity: 0.38;
+  filter: brightness(0.6);
+}
+[data-slide='s04'] .s04-flat.is-focus .s04-flat__p.is-on {
+  opacity: 1;
+  filter: none;
+}
+[data-slide='s04'] .s04-flat.is-focus .s04-flat__p.is-on .s04-flat__ring {
+  opacity: 1;
+}
+
+/* ---------- Hochformat: Bühne oben, Text unten ---------- */
+@media (max-aspect-ratio: 1/1) {
+  [data-slide='s04'] .s04 {
+    --stage-h: clamp(50%, calc(100% - 390px), 58%);
+  }
+  [data-slide='s04'] .s04-stage {
+    bottom: auto;
+    height: var(--stage-h);
+  }
+  /* Schilder als festes Raster unter der Szene */
+  [data-slide='s04'] .s04-who {
+    inset: auto;
+    top: calc(100% + 8px);
+    left: var(--pad);
+    right: var(--pad);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  [data-slide='s04'] .s04-who .s04-who__btn {
+    position: relative;
+    transform: none;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5em 0.8em;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  [data-slide='s04'] .s04-shade {
+    background:
+      linear-gradient(0deg, rgba(7, 11, 20, 1) 0%, rgba(7, 11, 20, 0) 22%),
+      linear-gradient(180deg, rgba(7, 11, 20, 0.8) 0%, rgba(7, 11, 20, 0) 34%);
+  }
+  [data-slide='s04'] .s04-head {
+    top: 56px;
+    max-width: calc(100% - 2 * var(--pad));
+    gap: 8px;
+  }
+  [data-slide='s04'] .s04-head .k-dt {
+    max-width: 62vw;
+  }
+  [data-slide='s04'] .s04-title {
+    font-size: calc(var(--u) * 84);
+  }
+  [data-slide='s04'] .s04-voice {
+    top: calc(var(--stage-h) + 8px);
+    left: var(--pad);
+    right: var(--pad);
+    max-width: none;
+  }
+  [data-slide='s04'] .s04-quote {
+    font-size: max(21px, calc(var(--u) * 44));
+  }
+  [data-slide='s04'] .s04-cap {
+    margin-top: 8px;
+  }
+  [data-slide='s04'] .s04-hmw {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 84px;
+    gap: 6px;
+  }
+  [data-slide='s04'] .s04-hmw__q {
+    font-size: max(20px, calc(var(--u) * 40));
+  }
+  [data-slide='s04'] .s04-slot.is-add {
+    min-height: 34px;
+    min-width: 44px;
+    font-size: 15px;
+  }
+  /* Im Hochformat bleibt das Raster auch im Fokus bedienbar (direkt Rolle wechseln);
+     das Zitat rückt dafür auf den unteren, abgedunkelten Rand der Bühne. */
+  [data-slide='s04'] .is-focus .s04-who {
+    opacity: 1;
+  }
+  [data-slide='s04'] .is-focus .s04-who__btn {
+    pointer-events: auto;
+    visibility: visible;
+    transition: none;
+  }
+  [data-slide='s04'] .s04-who__btn[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--ink, #fff);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  [data-slide='s04'] .is-focus .s04-voice {
+    top: auto;
+    bottom: calc(100% - var(--stage-h) + 10px);
+    text-shadow: 0 1px 2px rgba(7, 11, 20, 0.9), 0 0 18px rgba(7, 11, 20, 0.85);
+  }
+}
