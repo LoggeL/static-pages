@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)** is a German interactive 3D stage presentation for BA3000 *Future Skills & Tools* (Hochschule Worms) exploring Design-Thinking-Kompetenz (NextSkills Profile 10) and Innovationskompetenz (Profile 11) through a fictional exterior-foil sample-consultation case inspired by real RENOLIT EXOFOL PX Anthrazitgrau 7016 surfaces. Drag raking light across procedural PBR samples, test surface recognition under changing lighting, iterate through the 6-phase HPI Design Thinking loop, try three 3D marking prototypes, configure a fictional pilot and explore all 10 fields of the RENOLIT Competency Model. Includes toggleable moderator notes (`N`) with primary sources, keyboard/touch controls, an interactive 2D SVG fallback and a self-contained offline IIFE bundle (`file://`-ready). Schematic 3D learning model; fictional case. Source and build script: `sources/future-skills-3d/`.
+
 - **[Warum steht Lea im Regen?](https://loggel.github.io/static-pages/im-regen/)** is a German group exercise on design thinking and innovation. See a bus stop through Lea’s eyes, try three ways to redesign it and compare standing and seated views. All ten slides, interactive models, speaker notes and fallback views run offline in [one HTML file](public/im-regen/index.html). [Source and build](sources/im-regen/).
 
 - **[Stoop · On the front step](https://loggel.github.io/static-pages/stoop-reimagined/)** is a redesign concept for [stoop.gg](https://stoop.gg/), a home board for Discord servers, told as an English scroll story in 3D and 2D: clutter collapsing into one board, playable blocks, a mini editor, view permissions, the web page, integrations, a JSON-to-block lab, Discord themes and a three-step stoop. Built from the content of stoop.gg with made-up example servers; not the official site. Source, chapter contract and build script: `sources/stoop-reimagined/`.
@@ -109,6 +111,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)
 - Stoop redesign concept: <https://loggel.github.io/static-pages/stoop-reimagined/>
 - [Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)
 - [Bruchwerk](https://loggel.github.io/static-pages/bruchwerk/)
