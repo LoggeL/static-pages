@@ -5,7 +5,7 @@
  *   - ../../public/future-skills-3d/
  *   - ../../docs/future-skills-3d/
  *
- * Uses esbuild with format: 'iife' so index.html opens cleanly via double-click offline
+ * Uses esbuild with format: 'iife' so uebung.html opens cleanly via double-click offline
  * with zero CORS ES-module issues and zero external CDN dependencies.
  */
 
@@ -34,7 +34,7 @@ async function writeTarget(outDir, { jsCode, cssCode, htmlCode }) {
   await Promise.all([
     fs.writeFile(path.join(outDir, 'app.js'), jsCode, 'utf8'),
     fs.writeFile(path.join(outDir, 'app.css'), cssCode, 'utf8'),
-    fs.writeFile(path.join(outDir, 'index.html'), htmlCode, 'utf8')
+    fs.writeFile(path.join(outDir, 'uebung.html'), htmlCode, 'utf8')
   ]);
 }
 

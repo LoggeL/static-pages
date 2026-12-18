@@ -2,9 +2,11 @@
 
 Eine Gruppenübung zu Design-Thinking-Kompetenz und Innovationskompetenz. Lea, der Werksbus und die Dialoge sind erfunden. Die Sichtprüfung vergleicht zwei feste Augenhöhen im Modell. Ob der Umbau im Alltag hilft, bleibt eine Frage für den Pilotversuch.
 
+Die [Vortragsfolien](../vortrag/) haben eine eigene Referentenansicht.
+
 ## Vorführen
 
-Öffne [die Präsentation](https://loggel.github.io/static-pages/im-regen/) oder die einzelne Datei `public/im-regen/index.html` lokal im Browser. Die Schriftarten, Modelle und Ersatzansichten sind eingebettet. Internet ist nur für die externen Quellenlinks nötig.
+Öffne [die Gruppenübung](https://loggel.github.io/static-pages/im-regen/uebung.html) oder die einzelne Datei `public/im-regen/uebung.html` lokal im Browser. Die Schriftarten, Modelle und Ersatzansichten sind eingebettet. Internet ist nur für die externen Quellenlinks nötig.
 
 - Blättere mit den Pfeiltasten oder der Leertaste. Die Punkte unten springen zu einzelnen Folien.
 - Mit den Ziffern 1 bis 6 oder den Schaltflächen triffst du die Wahl der Gruppe. Die Jury stimmt per Handzeichen ab.

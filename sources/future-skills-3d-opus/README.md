@@ -13,7 +13,9 @@ eigenen Arbeitsalltag.
 
 - Moderationsnotizen mit `N`, Pfeiltasten/Leertaste/Home/End, Klick, Touch, Vollbild, Neustart
 - Echtes WebGL-3D (three.js), 2D-Ersatzansicht ohne WebGL (`?nogl`) und reduzierte Bewegung (`?reduced`)
-- Kein Audio, alle Assets lokal; `praesentation-offline.html` läuft ohne Server
+- Kein Audio, alle Assets lokal; `uebung-offline.html` läuft ohne Server
+
+Die [Gruppenübung](https://loggel.github.io/static-pages/future-skills-3d-opus/uebung.html) hat einen eigenen Link. Die [Vortragsfolien](../vortrag/) liegen im selben Zielordner als `index.html`.
 
 ## Bauen
 

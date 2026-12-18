@@ -15,5 +15,5 @@ const notices=['three','@fontsource-variable/bricolage-grotesque','@fontsource-v
 const license=(await Promise.all(notices.map(async n=>n+'\n'+await read('node_modules/'+n+'/LICENSE')))).join('\n\n');
 const html=(await read('src/page.html')).replace('/*STYLE*/',()=>css).replace('/*CODE*/',()=>outputFiles[0].text.replace(/[ \t]+$/gm,"").replaceAll('</script','<\\/script')).replace('</body>',()=>'<template id="lizenzen"><pre>'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></template></body>');
 const out=process.argv.includes('--draft')?['../../../qa/build']:['../../public/im-regen','../../docs/im-regen'];
-for(const folder of out){await fs.mkdir(folder,{recursive:true});await fs.writeFile(folder+'/index.html',html)}
+for(const folder of out){await fs.mkdir(folder,{recursive:true});await fs.writeFile(folder+(process.argv.includes('--draft')?'/index.html':'/uebung.html'),html)}
 console.log(out.join(', '),Buffer.byteLength(html),Object.keys(stills).length,'Fallbacks');

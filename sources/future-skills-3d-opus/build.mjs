@@ -1,5 +1,5 @@
 // Build: bündelt Engine + Folien mit esbuild.
-//   node build.mjs                      → ../../public/future-skills-3d-opus (index.html, app.js, app.css, fonts/, praesentation-offline.html)
+//   node build.mjs                      → ../../public/future-skills-3d-opus (uebung.html, app.js, app.css, fonts/, uebung-offline.html)
 //   node build.mjs --only s04 --out DIR → nur eine Folie (Einzeltest)
 //   node build.mjs --watch --out DIR    → neu bauen bei Änderungen
 import * as esbuild from 'esbuild';
@@ -67,12 +67,12 @@ async function buildOnce() {
     loader: { '.woff2': 'file' },
     assetNames: 'fonts/[name]',
   });
-  writeFileSync(join(out, 'index.html'), html({ inline: false }));
+  writeFileSync(join(out, opt('--out') ? 'index.html' : 'uebung.html'), html({ inline: false }));
   if (!noOffline) {
     const r = await esbuild.build({ ...common, write: false, outdir: out, loader: { '.woff2': 'dataurl' } });
     const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text;
     const css = r.outputFiles.find((f) => f.path.endsWith('.css'))?.text || '';
-    writeFileSync(join(out, 'praesentation-offline.html'), html({ css, js, inline: true }));
+    writeFileSync(join(out, opt('--out') ? 'praesentation-offline.html' : 'uebung-offline.html'), html({ css, js, inline: true }));
   }
   if (existsSync(join(here, 'static'))) {
     for (const f of readdirSync(join(here, 'static'))) writeFileSync(join(out, f), readFileSync(join(here, 'static', f)));
@@ -83,7 +83,7 @@ async function buildOnce() {
 if (watch) {
   const ctx = await esbuild.context({ ...common, outdir: out, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html'), html({ inline: false }));
+  writeFileSync(join(out, opt('--out') ? 'index.html' : 'uebung.html'), html({ inline: false }));
   await ctx.watch();
   console.log('watch …', out);
 } else {

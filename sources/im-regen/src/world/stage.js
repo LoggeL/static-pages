@@ -38,9 +38,9 @@ function makeSight(scene){
  ring(light,-.37,2.02,.216);point(light,-.37,2.02,.087);path(light,-.37,2.02,-4.88,2.85);
  return group;
 }
-export function makeStage(canvas){
+export function makeStage(canvas,{lecture=false}={}){
  const small=innerWidth<800;
- const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});
+ const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,preserveDrawingBuffer:lecture,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,small?1.65:1.45));
  renderer.setClearColor(0x1b425b,1);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.038,108);
@@ -65,7 +65,7 @@ export function makeStage(canvas){
  let destBus=-18.2,last=0,needs=true,portrait=false,targetWidth=0,targetHeight=0,stamp=0,dt=0,animTime=0;
  const calcSize=()=>{
   const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);
-  portrait=matchMedia('(max-aspect-ratio: 1/1)').matches;
+  portrait=!lecture&&matchMedia('(max-aspect-ratio: 1/1)').matches;
   if(w!==targetWidth||h!==targetHeight){renderer.setSize(w,h,false);targetWidth=w;targetHeight=h}
  };
  function pointCamera(){
@@ -82,6 +82,7 @@ export function makeStage(canvas){
    camera.position.copy(offset.setFromSpherical(spherical).add(look));
   } else {
    camera.position.set(...a);
+   if(lecture)camera.position.z+=yaw*.74;
    if(portrait)fov*=1.08;
   }
   camera.fov=fov;camera.aspect=r;
@@ -133,10 +134,10 @@ export function makeStage(canvas){
   feet.position.set(lea.position.x,.016,lea.position.z);
   bounce.position.set(lea.position.x-.64,1.84,lea.position.z+.61);bounce.intensity=lea.visible?2.62:0;
   canvas.classList.toggle('no-drag',pov||id==='method');
-  base=shot(id,state);calcSize();pointCamera();rain(animTime);draw();
+  base=shot(id,state);if(lecture&&id==='pov')base=[[1.78,1.52,-.30],[-5,1.33,.84],46,.70];calcSize();pointCamera();rain(animTime);draw();
  }
  canvas.onpointerdown=e=>{
-  if(eyeModes.includes(id)||id==='method')return;
+  if(lecture||eyeModes.includes(id)||id==='method')return;
   drag=true;px=e.clientX;py=e.clientY;startAngle=yaw;startTilt=pitch;
   canvas.setPointerCapture(e.pointerId);
  };
@@ -147,7 +148,7 @@ export function makeStage(canvas){
   pitch=clamp(startTilt-y*2.7/targetHeight,-.81,.68);pointCamera();draw();
  };
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=false};
- canvas.ondblclick=()=>{yaw=pitch=0;pointCamera();draw()};
+ canvas.ondblclick=()=>{if(lecture)return;yaw=pitch=0;pointCamera();draw()};
  requestAnimationFrame(tick);
- return {sync,reset:()=>{yaw=pitch=0;pointCamera();draw()},pause(value){paused=value;if(paused){bus.position.x=destBus;draw()}}};
+ return {sync,turn(x){yaw=-x*.17;pointCamera();draw()},reset:()=>{yaw=pitch=0;pointCamera();draw()},pause(value){paused=value;if(paused){bus.position.x=destBus;draw()}}};
 }
