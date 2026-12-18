@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Warum steht Lea im Regen?](https://loggel.github.io/static-pages/im-regen/)** is a German group exercise on design thinking and innovation. See a bus stop through Lea’s eyes, try three ways to redesign it and compare standing and seated views. All ten slides, interactive models, speaker notes and fallback views run offline in [one HTML file](public/im-regen/index.html). [Source and build](sources/im-regen/).
+
 - **[Stoop · On the front step](https://loggel.github.io/static-pages/stoop-reimagined/)** is a redesign concept for [stoop.gg](https://stoop.gg/), a home board for Discord servers, told as an English scroll story in 3D and 2D: clutter collapsing into one board, playable blocks, a mini editor, view permissions, the web page, integrations, a JSON-to-block lab, Discord themes and a three-step stoop. Built from the content of stoop.gg with made-up example servers; not the official site. Source, chapter contract and build script: `sources/stoop-reimagined/`.
 
 - **[Golf 1 Cabrio · AKR mit CE2](https://loggel.github.io/static-pages/golf-1-cabrio-akr/)** is a German interactive wiring reference for fitting a 2.0 AKR engine, wiring harness and CE2 fuse box to a Golf 1 Cabriolet while keeping its instruments and switches. Explore 27 diagrams, compare 97 contacts and export a CSV checklist. The [3D viewer](https://loggel.github.io/static-pages/golf-1-cabrio-akr/#3d) shows the harness, both sides of the CE2, the cluster and the car. Routing is schematic. The plan flags connections that still need verification on the car. [Source and build](sources/golf-1-cabrio-akr/).

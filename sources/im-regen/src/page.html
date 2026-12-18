@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061823">
+<meta name="description" content="Eine interaktive 3D-Lerneinheit zu Design Thinking und Innovationskompetenz. Am Werksbus entscheiden Sie mit, was Lea wirklich hilft.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://loggel.github.io/static-pages/im-regen/">
+<meta property="og:title" content="Warum steht Lea im Regen?">
+<meta property="og:description" content="Die Bank ist frei. Trotzdem wartet Lea vor dem Häuschen. Wo würden Sie stehen, um den Werksbus rechtzeitig zu sehen?">
+<meta property="og:image" content="https://loggel.github.io/static-pages/im-regen/vorschau.jpg">
+<meta property="og:image:alt" content="Lea wartet im Regen vor dem beleuchteten Wartehäuschen.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Warum steht Lea im Regen? | Future Skills, Hochschule Worms</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffcb39' rx='8'/%3E%3Cpath stroke='%230a2330' stroke-width='3' d='M9 10L6 22M17 7l-4 18M25 10l-3 12'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="max" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="min" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="notes" viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2V16l-5 5H6a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2ZM15 21v-5h5M8 8h8m-8 4h6"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M4 11a8.3 8.3 0 1 1 1.6 6M4 4v7h7"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M9 8c-7 1-10 5-4 8l5 1m5-9c11 1 11 8 0 9m2-3-3 3 3 3M12 3v9"/></symbol>
+</svg>
+<div id="app">
+<div id="stage"><canvas id="world" aria-label="Interaktive Modellansicht der Haltestelle" role="img"></canvas><img id="still" alt="" hidden><div id="wash"></div></div>
+<header>
+ <div class="brand"><div class="stamp"><svg viewBox="0 0 24 24" fill="none"><path d="M6 18a2 2 0 0 1-2-2V6c0-3 3-3 8-3s8 0 8 3v10a2 2 0 0 1-2 2ZM4 12h16M8 6h8m-9 9h1m8 0h1M6 18v3m12-3v3"/></svg> W1</div><span>Future Skills<span class="thin"> &nbsp;/&nbsp; Übungsfall</span></span></div>
+ <div class="tools">
+   <button id="restart" title="Neu starten (R)" aria-label="Neu starten"><svg><use href="#replay"/></svg></button>
+   <button id="freeze" title="Bewegung pausieren (P)" aria-label="Bewegung pausieren"><svg><use href="#pause"/></svg></button>
+   <button id="memo" title="Sprechernotizen und Quellen (N)" aria-label="Sprechernotizen und Quellen"><svg><use href="#notes"/></svg><span>Notizen</span></button>
+   <button id="expand" title="Vollbild (F)" aria-label="Vollbild"><svg><use href="#max"/></svg></button>
+ </div>
+</header>
+<main id="script">
+ <div id="content">
+  <div id="kicker"></div>
+  <div aria-live="polite" aria-atomic="true"><h1 id="headline"></h1><p id="line"></p></div>
+  <div id="options"></div>
+ </div>
+</main>
+<footer>
+ <div class="route"><span class="counter"><b id="num">01</b> / 10</span><nav aria-label="Direkt zur Folie" id="dots"></nav></div>
+ <div id="tip"><svg><use href="#turn"/></svg>Ziehen zum Drehen</div>
+ <div class="nav"><button id="back" title="Vorherige Folie (←)" aria-label="Vorherige Folie"><svg><use href="#prev"/></svg></button>
+  <button id="forward" title="Weiter (→)" aria-label="Nächste Folie"><span id="continue">Weiter</span><svg><use href="#next"/></svg></button></div>
+</footer>
+</div>
+<dialog id="notepad" aria-labelledby="n-title">
+<div class="n-wrap">
+<div class="n-top"><span id="n-id"></span><button aria-label="Notizen schließen" id="dismiss"><svg><use href="#close"/></svg></button></div>
+<h2 id="n-title"></h2>
+<p id="n-time"></p>
+<h3>Sprechtext</h3><p id="n-say"></p>
+<h3>Regie</h3><p id="n-do"></p>
+<h3 id="n-bridge">Übergang</h3><p id="n-handoff"></p>
+<h3>Quellen und Einordnung</h3><ul id="n-sources"></ul>
+<details><summary>Bedienung und Rollen</summary><p id="keys">Mit den Pfeiltasten, der Leertaste oder den Knöpfen unten blättern. Mit den Ziffern 1 bis 6 eine Option wählen. Die Außenansicht lässt sich ziehen und mit einem Doppelklick zurücksetzen. N öffnet die Notizen, P hält die Bewegung an, F schaltet ins Vollbild und R startet neu. Die Jury stimmt per Handzeichen ab.</p><p id="n-plan"></p></details>
+</div></dialog>
+<noscript>Bitte JavaScript aktivieren, um die Präsentation aufzurufen.</noscript>
+<script>/*CODE*/</script>
+</body></html>
