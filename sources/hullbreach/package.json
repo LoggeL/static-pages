@@ -1,0 +1,15 @@
+{
+  "name": "hullbreach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Space battle simulator with fully modelled ships, compartment decompression and structural breakup.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "start": "node tools/build.mjs --play",
+    "test": "node tools/walk-test.mjs && node tools/sim-test.mjs"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
