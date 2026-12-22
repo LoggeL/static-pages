@@ -24,7 +24,6 @@ import {
 } from './scenery';
 import type { TerrainSystem } from './terrain';
 import type {
-  BraveReferenceEntry,
   BuildingRecord,
   FieldParcelRecord,
   FieldPropPlacement,
@@ -339,7 +338,7 @@ export async function buildAgriculturalFields(
   sceneData: SceneData,
   terrain: TerrainSystem,
   maxAnisotropy: number,
-  references?: BraveReferenceEntry[]
+  keepClear: readonly [number, number][] = []
 ): Promise<FieldsSystemResult> {
   const group = new THREE.Group();
   group.name = 'KindenheimAgriculturalFields';
@@ -440,12 +439,9 @@ export async function buildAgriculturalFields(
   };
 
   const occupancy = buildOccupancy(terrain.mapSizeM, sceneData.buildings, sceneData.roads, sceneData);
-  const svCamPoints: [number, number][] = (references ?? [])
-    .filter((r) => (r.cameraHeightM ?? 2.5) < 15 && typeof r.localX === 'number' && typeof r.localZ === 'number')
-    .map((r) => [r.localX!, r.localZ!]);
   const isNearSvCam = (x: number, z: number, rM = 5.0): boolean => {
     const r2 = rM * rM;
-    for (const [cx, cz] of svCamPoints) {
+    for (const [cx, cz] of keepClear) {
       const dx = x - cx;
       const dz = z - cz;
       if (dx * dx + dz * dz < r2) return true;

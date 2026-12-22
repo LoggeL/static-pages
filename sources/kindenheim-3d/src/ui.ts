@@ -762,9 +762,7 @@ export class UIController {
     });
 
     if (shots.length > 0) {
-      const heroIdx = shots.findIndex((s) => s.ref.id === 'sv_kirche_full_west');
-      const initialIdx = heroIdx >= 0 ? heroIdx : 0;
-      this.displayActiveReference(shots[initialIdx], initialIdx);
+      this.displayActiveReference(shots[0], 0);
     }
   }
 

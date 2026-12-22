@@ -520,7 +520,7 @@ async function bootstrap(): Promise<void> {
   if (dataset.braveRefs.references.length === 0) {
     throw new Error('Data: /data/references/brave/manifest.json lists no usable reference shots');
   }
-  const references = dataset.braveRefs.references;
+  const { references, keepClear } = dataset.braveRefs;
 
   ui.setLoadingProgress('terrain', 22, 'Höhenmodell bereit, erstelle Gelände…');
   const map = new TerrainSystem(dataset.meta, dataset.heightmap);
@@ -554,7 +554,7 @@ async function bootstrap(): Promise<void> {
       if (roadGroup) ui.setLoadingProgress('buildings', 56 + (done / total) * 24, label);
     }, dataset.scene.buildings),
     loadRoadsAndTractor(),
-    buildAgriculturalFields(dataset.fieldsLayout, dataset.fieldsManifest, dataset.scene, map, maxAnisotropy, references),
+    buildAgriculturalFields(dataset.fieldsLayout, dataset.fieldsManifest, dataset.scene, map, maxAnisotropy, keepClear),
     buildRecreationAreas(map, collider, maxAnisotropy),
     collider.loadLandmarkColliders(dataset.landmarksManifest),
   ]);
@@ -571,7 +571,7 @@ async function bootstrap(): Promise<void> {
   // place for the footpath graph and parking. Neither NPC system depends on vegetation.
   ui.setLoadingProgress('scenery', 84, 'Pflanze Weinberge und starte den Dorfverkehr…');
   const [sceneryRes, pedestrianSystem, trafficSystem] = await Promise.all([
-    buildSceneryAndProps(dataset.scene, dataset.villageManifest, buildingRes.landmarks, map, maxAnisotropy, references),
+    buildSceneryAndProps(dataset.scene, dataset.villageManifest, buildingRes.landmarks, map, maxAnisotropy, keepClear),
     PedestrianSystem.create({ scene, sceneData: dataset.scene, terrain: map, roadGroup: roads, collider, quality: quality.level }),
     TrafficSystem.create({ roads: dataset.scene.roads, terrain: map, roadGroup: roads, collider, tractor: vehicle, maxAnisotropy }),
   ]);
@@ -590,8 +590,6 @@ async function bootstrap(): Promise<void> {
   benchmarkOverlay = new BenchmarkOverlay(terrain, references, ui.minimapCanvas);
   scene.add(benchmarkOverlay.group);
   const allShots = benchmarkOverlay.getShots();
-  const heroShotIdx = allShots.findIndex((s) => s.ref.id === 'sv_kirche_full_west');
-  if (heroShotIdx >= 0) benchmarkOverlay.selectShot(heroShotIdx);
   ui.populateReferenceShots(allShots);
 
   // Start in chase mode on Hauptstraße.

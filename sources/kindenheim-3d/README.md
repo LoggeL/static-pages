@@ -28,6 +28,10 @@ the initial quality setting. Save-Data skips those upgrades. Sound starts on
 the first user input. The dev server loads the original assets directly, so use
 the production build for performance tests.
 
+The comparison mode ships official aerial images only (DOP20, dl-de/by-2-0). Do not
+publish Google Maps or Street View captures there. `keepClear` in the reference
+manifest lists viewpoints that vegetation and lamps must not block.
+
 Jonny's courtyard at Triftstraße 3 loads on approach, on J or via `#jonny`.
 Enter starts the round. Use A for a jab, D for a cross and hold Space to guard.
 Release the guard to counter. Escape returns to the parked tractor and the tour.

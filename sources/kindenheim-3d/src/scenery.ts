@@ -7,7 +7,7 @@ import { RECREATION_EXCLUSION_POLYS } from './recreation';
 import { dedupeModelTextures } from './sharedAssets';
 import type { TerrainSystem } from './terrain';
 import { resolveAssetUrl } from './url';
-import type { BraveReferenceEntry, BuildingRecord, LanduseRecord, RoadRecord, SceneData, VillageManifest, VillagePropEntry } from './types';
+import type { BuildingRecord, LanduseRecord, RoadRecord, SceneData, VillageManifest, VillagePropEntry } from './types';
 
 function extractRoadXZ(p: [number, number] | [number, number, number]): [number, number] {
   return p.length === 3 ? [p[0], p[2]] : [p[0], p[1]];
@@ -2103,7 +2103,7 @@ export async function buildSceneryAndProps(
   landmarks: Map<string, LoadedLandmarkInfo>,
   terrain: TerrainSystem,
   maxAnisotropy: number,
-  references?: BraveReferenceEntry[]
+  keepClear: readonly [number, number][] = []
 ): Promise<SceneryResult> {
   const group = new THREE.Group();
   group.name = 'KindenheimScenery';
@@ -2192,13 +2192,10 @@ export async function buildSceneryAndProps(
     const r = hScale(e, 2) * wM * 0.5;
     return [[e[12] - hx, e[14] - hz, r], [e[12], e[14], r], [e[12] + hx, e[14] + hz, r]];
   };
-  // Keep Street View camera positions free of random trees / lamps right in front of the lens
-  const svCamPoints: [number, number][] = (references ?? [])
-    .filter((r) => (r.cameraHeightM ?? 2.5) < 15 && typeof r.localX === 'number' && typeof r.localZ === 'number')
-    .map((r) => [r.localX!, r.localZ!]);
+  // Keep the street-level viewpoints free of random trees / lamps right in front of the lens
   const isNearSvCamera = (x: number, z: number, radiusM = 4.6): boolean => {
     const r2 = radiusM * radiusM;
-    for (const [cx, cz] of svCamPoints) {
+    for (const [cx, cz] of keepClear) {
       const dx = x - cx;
       const dz = z - cz;
       if (dx * dx + dz * dz < r2) return true;

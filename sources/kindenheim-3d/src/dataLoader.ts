@@ -210,7 +210,7 @@ export function normalizeBraveReferences(raw: unknown): BraveReferenceManifest |
       id: String(r.id ?? `ref_${i + 1}`),
       title: String(r.title ?? r.name ?? r.label ?? `Referenz ${i + 1}`),
       file: normalizeUrlPath(rawFile, '/data/references/brave'),
-      source: String(r.source ?? 'Google Street View'),
+      source: String(r.source ?? 'Quelle unbekannt'),
       lat,
       lon,
       localX: typeof r.localX === 'number' && Number.isFinite(r.localX) ? r.localX : undefined,
@@ -230,6 +230,9 @@ export function normalizeBraveReferences(raw: unknown): BraveReferenceManifest |
 
   return {
     capturedAt: typeof obj.capturedAt === 'string' ? obj.capturedAt : undefined,
+    keepClear: (Array.isArray(obj.keepClear) ? (obj.keepClear as unknown[]) : []).filter(
+      (p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
+    ),
     references: refs,
   };
 }

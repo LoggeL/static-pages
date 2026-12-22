@@ -202,6 +202,8 @@ export interface BraveReferenceEntry {
 export interface BraveReferenceManifest {
   capturedAt?: string;
   references: BraveReferenceEntry[];
+  /** Street-level viewpoints [x, z] in metres that vegetation and lamps must not block. */
+  keepClear: [number, number][];
 }
 
 export interface TractorManifest {

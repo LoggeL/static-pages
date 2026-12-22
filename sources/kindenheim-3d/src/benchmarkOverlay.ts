@@ -11,46 +11,8 @@ export interface ReferencePoseOverride {
   fovDeg?: number;
 }
 
-/**
- * Per-shot camera alignment calibration overrides (leaves data/references/brave/manifest.json untouched!).
- * Round 2 precision calibration dialed directly from iter1 15-shot Sobel Edge_Corr & visual diff strips.
- */
-export const REF_POSE_OVERRIDES: Record<string, ReferencePoseOverride> = {
-  // Aerial satellite shots (locked to Google Maps zoom spans & 72px left sidebar)
-  aerial_overview_village: { dx: -15, dy: 25 },
-  aerial_center_church_roofs: { dx: -36, dz: 35, dy: 145 },
-  aerial_north_vineyards: { dx: 35, dz: 10, dy: -15 },
-
-  // Street View shots (Round 2 sub-degree pose calibration from iter1 diff strips!)
-  sv_kirche_full_west: { dx: -5.2, dz: 2.6, dHeadingDeg: 3.0, dPitchDeg: -1.5, fovDeg: 78 },
-  sv_kirche_front_detail: { dHeadingDeg: -1.0, dPitchDeg: -2.0 },
-  sv_kirche_east_angle: { dHeadingDeg: -6.0, dPitchDeg: -0.5 },
-  sv_rathaus_ortsmitte: { dx: 0.4, dz: -0.6, dHeadingDeg: 2.5, dPitchDeg: 1.5, fovDeg: 72 },
-  sv_hauptstrasse_west_weingueter: { dHeadingDeg: 0.5, dPitchDeg: -0.6 },
-  sv_hauptstrasse_center_east: { dHeadingDeg: 0.0, dPitchDeg: -0.4 },
-  sv_weingut_kreutzenberger: { dHeadingDeg: -2.2, dPitchDeg: 0.2 },
-  sv_side_street_neugasse: { dHeadingDeg: 2.5, dPitchDeg: 0.5 },
-  sv_side_street_burgweg: { dHeadingDeg: 4.5, dPitchDeg: -1.0 },
-  sv_vineyard_edge_east: { dHeadingDeg: 0.4, dPitchDeg: 0.0 },
-  sv_vineyard_edge_west: { dHeadingDeg: -1.4, dPitchDeg: 0.0 },
-  sv_vineyard_hills_west: { dHeadingDeg: -2.2, dPitchDeg: 0.8, fovDeg: 66 },
-
-  // Wave 2 — Triftstraße, Am Kirchrain & adjacent streets (Round 2 dual-point calibrated from wave2_baseline + wave2_iter1 #76/#88)
-  aerial_trift_kirchrain_west: { dx: -28, dz: 15, dy: 65 },
-  sv_triftstrasse_north_entry: { dHeadingDeg: 1.8, dPitchDeg: 1.5 },
-  sv_triftstrasse_mid_southbound: { dHeadingDeg: -3.2, dPitchDeg: 0.5 },
-  sv_triftstrasse_mid_northbound: { dHeadingDeg: 0.0, dPitchDeg: 0.5 },
-  sv_triftstrasse_south_house3: { dHeadingDeg: -4.2, dPitchDeg: 0.5 },
-  sv_triftstrasse_south_vista: { dHeadingDeg: -0.8, dPitchDeg: -3.2 },
-  sv_kirchrain_sw_eastbound: { dHeadingDeg: -5.5, dPitchDeg: 1.5 },
-  sv_kirchrain_mid_westbound: { dHeadingDeg: 3.0, dPitchDeg: -1.8 },
-  sv_kirchrain_ne_eastbound: { dHeadingDeg: -5.0, dPitchDeg: -0.5 },
-  sv_kirchrain_bend_east_vista: { dHeadingDeg: 2.2, dPitchDeg: -1.2 },
-  sv_kirchrain_north_southbound: { dHeadingDeg: 5.2, dPitchDeg: 0.8 },
-  sv_extra_im_rosengarten: { dHeadingDeg: 3.0, dPitchDeg: 1.0 },
-  sv_extra_judenberg: { dHeadingDeg: -3.8, dPitchDeg: 1.0 },
-  sv_extra_raiffeisenstrasse: { dHeadingDeg: 1.4, dPitchDeg: 1.0 },
-};
+/** Per-shot camera alignment corrections on top of data/references/brave/manifest.json, set via setPoseOverride. */
+export const REF_POSE_OVERRIDES: Record<string, ReferencePoseOverride> = {};
 
 export interface ResolvedReferenceShot {
   ref: BraveReferenceEntry;
@@ -220,7 +182,7 @@ export class BenchmarkOverlay {
 
     ctx.fillStyle = '#a9b5ae';
     ctx.font = '600 14px system-ui, sans-serif';
-    ctx.fillText(isAerial ? 'Luftbild-Ref' : 'Street View', 70, 54);
+    ctx.fillText(isAerial ? 'Luftbild-Ref' : 'Straßenfoto', 70, 54);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
