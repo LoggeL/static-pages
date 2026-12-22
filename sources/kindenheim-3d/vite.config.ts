@@ -156,7 +156,7 @@ for name in files:
   }
 }
 
-function attachAssetMiddleware(server: Pick<ViteDevServer, 'middlewares'>, mount: string, dataRoot: string): void {
+function attachAssetMiddleware(server: Pick<ViteDevServer, 'middlewares'>, mount: string, dataRoot: string, passThrough = false): void {
   server.middlewares.use(mount, (req, res, next) => {
     if (!req.url) {
       next();
@@ -167,6 +167,10 @@ function attachAssetMiddleware(server: Pick<ViteDevServer, 'middlewares'>, mount
     const filePath = path.join(dataRoot, normalized);
 
     if (!filePath.startsWith(dataRoot) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      if (passThrough) {
+        next();
+        return;
+      }
       // The benchmark summary is optional: answer with a stub. Everything else under /data is a real 404, so a
       // missing data file is reported by the loaders instead of being masked by the dev server's index.html.
       const optional = cleanUrl === '/benchmark/latest_summary.json';
@@ -189,10 +193,11 @@ function attachAssetMiddleware(server: Pick<ViteDevServer, 'middlewares'>, mount
   });
 }
 
-// This repository keeps the generated Blender models and geodata in the
-// static export. A standalone Blender checkout supplies public/ and data/.
+// This repository keeps the geodata, manifests and textures in the static export
+// and the original models in originals/. A standalone Blender checkout supplies public/ and data/.
 const exported = path.resolve('../../public/kindenheim-3d');
 const modelRoot = fs.existsSync('public/assets/models') ? path.resolve('public') : exported;
+const originals = path.resolve('originals/assets');
 const dataRoot = fs.existsSync('data') ? path.resolve('data') : path.join(exported, 'data');
 
 function packForWeb(root: string, dist: string): void {
@@ -206,6 +211,15 @@ function packForWeb(root: string, dist: string): void {
   );
   const html = path.join(dist, 'index.html');
   fs.writeFileSync(html, fs.readFileSync(html, 'utf8').replace('</head>', '  ' + meta.join('\n    ') + '\n  </head>'));
+}
+
+/** The packs already contain every model and its images. Shipping the originals too would add about 95 MB. */
+function dropPackedOriginals(dist: string): void {
+  const models = path.join(dist, 'assets/models');
+  for (const rel of fs.readdirSync(models, { recursive: true, encoding: 'utf8' })) {
+    if (rel.endsWith('.glb')) fs.rmSync(path.join(models, rel));
+  }
+  fs.rmSync(path.join(models, 'village/tex'), { recursive: true, force: true });
 }
 
 function serveAndCopyDataPlugin(): Plugin {
@@ -222,7 +236,10 @@ function serveAndCopyDataPlugin(): Plugin {
     },
     configureServer(server) {
       attachAssetMiddleware(server, '/data', dataRoot);
-      if (modelRoot === exported) attachAssetMiddleware(server, '/assets', path.join(exported, 'assets'));
+      if (modelRoot === exported) {
+        attachAssetMiddleware(server, '/assets', originals, true);
+        attachAssetMiddleware(server, '/assets', path.join(exported, 'assets'));
+      }
     },
     configurePreviewServer(server) {
       const distData = path.resolve(rootDir, outDir, 'data');
@@ -238,6 +255,7 @@ function serveAndCopyDataPlugin(): Plugin {
         for (const dir of ['assets/models', 'assets/textures']) {
           fs.cpSync(path.join(exported, dir), path.join(dist, dir), { recursive: true });
         }
+        fs.cpSync(originals, path.join(dist, 'assets'), { recursive: true });
       }
       // Model manifests the loaders require: a build without them would start as an empty world.
       for (const rel of ['landmarks', 'village', 'tractor', 'fields', 'people' /* NPC pedestrians */]) {
@@ -247,6 +265,7 @@ function serveAndCopyDataPlugin(): Plugin {
         }
       }
       packForWeb(rootDir, dist);
+      dropPackedOriginals(dist);
     },
   };
 }

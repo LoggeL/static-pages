@@ -13,9 +13,12 @@ python3 scripts/check_web_build.py
 npm run preview
 ```
 
-The Vite build reads the original models, textures and geodata from
-`../../public/kindenheim-3d/` when local Blender output and geodata are absent.
-Keep those files intact. They also let the browser fall back to individual GLBs.
+The Vite build reads the original models from `originals/` and the manifests,
+textures and geodata from `../../public/kindenheim-3d/` when local Blender output
+and geodata are absent. Keep those files intact. The export ships only the packs,
+so a pack that fails to load has no individual GLBs to fall back to.
+The texture benchmark parameters `texBudget=off` and `texCaps` bypass the packs and
+therefore only work on the dev server.
 The audio clips are part of the source tree. See [recording credits](public/audio/credits.txt).
 
 The production HTML lists content-hashed packs. Geometry and shared image data

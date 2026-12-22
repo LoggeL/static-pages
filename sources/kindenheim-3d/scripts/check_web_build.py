@@ -54,9 +54,14 @@ def verify(root):
                 for part in (view, compressed):
                     if part and part.get('buffer', 0) == 0:
                         assert part.get('byteOffset', 0) + part['byteLength'] <= length - size - 28, path
-    models = root / 'assets/models'
+    project = Path(__file__).resolve().parent.parent
+    models = project / 'public/assets/models'
+    if not models.exists():
+        models = project / 'originals/assets/models'
     raw = {path.relative_to(models).as_posix() for path in models.rglob('*.glb')}
     assert found == raw, found ^ raw
+    shipped = list((root / 'assets/models').rglob('*.glb'))
+    assert not shipped, f'originals must not ship next to the packs: {shipped[:3]}'
     print(f'{len(found)} models, {len(packs["textures"])} shared images and {len(packs)} packs verified.')
 
 
