@@ -1,0 +1,12 @@
+/* Ein Band aus Text, fünf Räume. Gemeinsame Regeln, je Slide kommt ein eigener Block mit Klassenpräfix dazu. */
+:root { --hell:#F6F1E7; --tinte:#17110E; }
+section { font-family:'Bricolage Grotesque', Arial, sans-serif; color:var(--hell); padding:128px; }
+.bild { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:cover; }
+.titel { font-size:132px; font-weight:800; line-height:0.94; letter-spacing:-4px; }
+.satz { font-size:40px; font-weight:500; line-height:1.28; letter-spacing:-0.5px; }
+.zahl { font-size:88px; font-weight:800; line-height:1; letter-spacing:-3px; font-variant-numeric:tabular-nums; }
+.mono { font-family:'PT Mono', 'Courier New', monospace; font-size:26px; font-weight:400; line-height:1.4; }
+.dunkel { color:var(--tinte); }
+@keyframes auf { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+.auf { animation:auf 700ms cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i, 0) * 140ms); }
+.nurlesen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }

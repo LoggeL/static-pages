@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Opus 5.6: Selbstporträt in fünf Räumen</title>
+<!--{LINK}-->
+<style>
+/*{FONTS}*/
+* { margin:0; box-sizing:border-box }
+html, body { height:100%; overflow:hidden; background:/*{RAUM1}*/ }
+body { position:fixed; inset:0 }
+body { transition:background-color 1100ms cubic-bezier(.65,0,.2,1); -webkit-font-smoothing:antialiased }
+h1, h2, h3 { font-weight:inherit }
+#buehne { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden }
+#band { display:flex; width:max-content; height:1080px; will-change:transform; transition:transform 1300ms cubic-bezier(.65,0,.2,1) }
+#band > section { position:relative; flex:none; width:1920px; height:1080px; overflow:hidden }
+#band.sprung { transition:none }
+section aside { display:none }
+.film { opacity:0 } .film.da { opacity:1 }
+/*{CSS}*/
+section:not(.dran) .auf { animation:none; opacity:0 }
+#notiz { position:fixed; left:50%; bottom:32px; transform:translateX(-50%); width:min(960px, 88vw); padding:24px 30px; background:#17110E; color:#F6F1E7; font:400 19px/1.55 'Bricolage Grotesque', Arial, sans-serif; border-radius:6px; display:none }
+#notiz.an { display:block }
+body.still { cursor:none }
+@media (prefers-reduced-motion: reduce) { #band, body { transition:none } .auf { animation:none } .film { display:none } }
+@media print {
+  @page { size:1920px 1080px; margin:0 }
+  html, body { height:auto; overflow:visible } body { position:static } #buehne { position:static; transform:none!important; height:auto; overflow:visible }
+  #band { display:block; transform:none!important; height:auto; width:1920px } #band > section { break-after:page; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .film, #notiz { display:none!important } section .auf { opacity:1!important; animation:none!important }
+}
+</style>
+</head>
+<body>
+<main id="buehne"><div id="band">
+<!--{SLIDES}-->
+</div></main>
+<div id="notiz" role="note"></div>
+<!--{FILME}-->
+<script>
+(() => {
+  const band = document.getElementById('band'), S = [...band.children], buehne = document.getElementById('buehne'), notiz = document.getElementById('notiz');
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'); let i = -1, t;
+  const passe = () => { const d = document.documentElement, k = Math.min(d.clientWidth / 1920, d.clientHeight / 1080); buehne.style.transform = `scale(${k}) translate(-50%,-50%)`; };
+  addEventListener('resize', passe); passe();
+  // Filme aus Base64 als Blob laden, damit sie flüssig laufen und nahtlos wiederholen
+  const lade = v => { if (v.src) return; if (v.dataset.src) { v.src = v.dataset.src; return; } const el = document.getElementById('film-' + v.dataset.film); if (!el) return;
+    const b = atob(el.textContent.trim()), a = new Uint8Array(b.length); for (let n = 0; n < b.length; n++) a[n] = b.charCodeAt(n);
+    el.remove(); v.src = URL.createObjectURL(new Blob([a], { type: 'video/mp4' })); };
+  const film = n => S[n] && S[n].querySelector('.film');
+  const spiele = n => { const v = film(n); if (!v || ruhig.matches) return; lade(v); v.currentTime = 0;
+    v.play().then(() => { const zeig = () => v.classList.add('da'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(zeig) : zeig(); }).catch(() => {}); };
+  const geh = (n, sprung) => { n = Math.max(0, Math.min(S.length - 1, n)); if (n === i) return; const alt = i; i = n; clearTimeout(t);
+    band.classList.toggle('sprung', !!sprung); band.style.transform = `translateX(${-1920 * n}px)`; document.body.style.backgroundColor = S[n].dataset.raum;
+    history.replaceState(null, '', '#' + (n + 1)); notiz.textContent = S[n].querySelector('aside')?.textContent.trim() || '';
+    S.forEach((s, k) => s.setAttribute('aria-hidden', k !== n)); spiele(n);
+    const zeit = sprung || ruhig.matches ? 0 : 1300;
+    setTimeout(() => { if (i === n) S[n].classList.add('dran'); }, zeit * .55);
+    t = setTimeout(() => { S.forEach((s, k) => { if (k !== i) { s.classList.remove('dran'); const v = film(k); if (v) { v.pause(); v.classList.remove('da'); } } });
+      for (const k of [i + 1, i - 1]) { const v = film(k); if (v && !ruhig.matches) setTimeout(() => lade(v), 300); } }, zeit + 60); };
+  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); geh(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); geh(i - 1); }
+    else if (k === 'Home') geh(0); else if (k === 'End') geh(S.length - 1); else if (/^[1-9]$/.test(k)) geh(k - 1);
+    else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    else if (k === 'n' || k === 'N') notiz.classList.toggle('an'); });
+  addEventListener('click', e => { if (getSelection().toString()) return; geh(i + (e.clientX < document.documentElement.clientWidth * .25 ? -1 : 1)); });
+  let x0; addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) geh(i + (d < 0 ? 1 : -1)); });
+  let ruhe; addEventListener('mousemove', () => { document.body.classList.remove('still'); clearTimeout(ruhe); ruhe = setTimeout(() => document.body.classList.add('still'), 2000); });
+  addEventListener('hashchange', () => geh((parseInt(location.hash.slice(1)) || 1) - 1));
+  geh((parseInt(location.hash.slice(1)) || 1) - 1, true);
+})();
+</script>
+</body>
+</html>

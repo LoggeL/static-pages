@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Claude Opus 5.6 · Selbstporträt in fünf Räumen](https://loggel.github.io/static-pages/opus-5-6-selbstportraet/)** is an unofficial five-slide German presentation in which Claude Opus 5.6 introduces itself. A single printed paper ribbon runs through five rooms and becomes a number, a hand, a mountain, a shadow and finally a blank page. Every scene is modelled in code, rendered in Blender and loops as a video. Move with the arrow keys, press `F` for full screen and `N` for speaker notes with sources. Built by Claude, not published by Anthropic. Scene scripts, player and build: `sources/opus-5-6-selbstportraet/`.
+
 - **[Hullbreach](https://loggel.github.io/static-pages/hullbreach/)** is a German 3D space battle simulator. Command one of five warships, from a 66 m corvette to a 278 m battleship, across five maps. Ships are built from up to 7,190 parts that break off individually. Air escapes through the actual holes, and hulls split into drifting wrecks. Walk through 1,430 rooms, vent compartments to put out fires or fly the fighters yourself. Everything is procedural and ships as one HTML file. Needs a keyboard and mouse. Source and tests: `sources/hullbreach/`. Run `npm ci && npm run build` there, then copy `dist/index.html` to `public/hullbreach/`.
 
 - **[Lichtkegel · Wie ein Museum hinschauen lernt](https://loggel.github.io/static-pages/future-skills-3d-opus/)** is a ten-slide German talk on design thinking and innovation for BA3000. A class can finish its worksheet without looking at the exhibits. A museum tries a different way to help children notice details. Press `S` to open a separate presenter window. [Offline slides](public/future-skills-3d-opus/index.html) · [Workshop](https://loggel.github.io/static-pages/future-skills-3d-opus/uebung.html) · [Source](sources/vortrag/).
@@ -115,6 +117,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Claude Opus 5.6 · Selbstporträt in fünf Räumen](https://loggel.github.io/static-pages/opus-5-6-selbstportraet/)
 - [Lichtkegel · Ein Museum lernt hinschauen](https://loggel.github.io/static-pages/future-skills-3d-opus/)
 - [Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)
 - Stoop redesign concept: <https://loggel.github.io/static-pages/stoop-reimagined/>

@@ -1,0 +1,21 @@
+// node shot.mjs <id> <ziel.png>   rendert eine Slide (Standbild). Bilder: src="/_blob/NAME" wird aus assets/NAME.* geladen.
+import { spawn } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+const R = path.resolve(path.dirname(new URL(import.meta.url).pathname), ".."), [id, ziel] = process.argv.slice(2);
+const files = fs.readdirSync(R + "/assets"); let html = id.split(",").map(i => fs.readFileSync(`${R}/project/slides/${i}.html`, "utf8")).join("\n");
+html = html.replace(/\s(src|data-video)="\/_blob\/([\w-]+)"/g, (m, a, n) => { const f = files.find(f => path.parse(f).name === n); if (!f) console.log("FEHLT in assets:", n); return ` ${a}="file://${R}/assets/${f}"`; });
+const base = `*{margin:0}body{font:32px/1.2 sans-serif}body>section{width:1920px!important;height:1080px!important;overflow:hidden!important;box-sizing:border-box!important;position:relative;isolation:isolate}aside{display:none!important}h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}p,h1,h2,h3{overflow-wrap:break-word;text-wrap:pretty}`;
+const extra = fs.existsSync(`${R}/project/css/${id}.css`) ? id.split(",").map(i => fs.readFileSync(`${R}/project/css/${i}.css`, "utf8")).join("\n") : id.split(",").map(i => { try { return fs.readFileSync(`${R}/project/css/${i}.css`, "utf8"); } catch { return ""; } }).join("\n");
+const n = id.split(",").length, page = path.join(os.tmpdir(), `shot-${process.pid}.html`);
+fs.writeFileSync(page, `<!doctype html><meta charset=utf8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=PT+Mono&display=block"><style>${base}${n > 1 ? "body{display:flex;width:" + n * 1920 + "px}" : ""}\n${fs.readFileSync(R + "/project/deck.css", "utf8")}\n${extra}</style>${html}`);
+const B = os.homedir() + "/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell";
+const prof = fs.mkdtempSync(os.tmpdir() + "/shot-"), p = spawn(B, ["--remote-debugging-port=0", "--user-data-dir=" + prof, "--allow-file-access-from-files", "--hide-scrollbars"], { stdio: ["ignore", "ignore", "pipe"] });
+const url = await new Promise((r, j) => { let b = ""; p.stderr.on("data", d => { b += d; const m = /listening on (ws:\S+)/.exec(b); if (m) r(m[1]); }); setTimeout(() => j(Error("Browser startet nicht")), 20000); });
+const ws = new WebSocket(url); await new Promise(r => ws.onopen = r); let k = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { w.get(m.id)(m.result ?? m); } };
+const send = (method, params = {}, sessionId) => new Promise(r => { w.set(++k, r); ws.send(JSON.stringify({ id: k, method, params, sessionId })); });
+const { targetId } = await send("Target.createTarget", { url: "about:blank" }), { sessionId: s } = await send("Target.attachToTarget", { targetId, flatten: true });
+await send("Page.enable", {}, s); await send("Emulation.setDeviceMetricsOverride", { width: 1920 * n, height: 1080, deviceScaleFactor: 1, mobile: false }, s);
+await send("Page.navigate", { url: "file://" + page }, s); await new Promise(r => setTimeout(r, 1500));
+const r = await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression: `(async()=>{await document.fonts.ready;document.getAnimations().forEach(a=>{try{a.finish()}catch{}});await Promise.all([...document.images].map(i=>i.decode().catch(()=>0)));
+ const out=[];for(const e of document.querySelectorAll('h1,h2,h3,p')){const b=e.getBoundingClientRect(),c=getComputedStyle(e);out.push(e.tagName+' '+[b.left,b.top,b.right,b.bottom].map(Math.round).join(',')+' '+c.fontSize+' '+e.textContent.trim().slice(0,40)+(parseFloat(c.fontSize)<24?'  <-- ZU KLEIN':''))}
+ out.push('Schriften: '+[...document.fonts].filter(f=>f.status=='loaded').map(f=>f.family).join(', '));return out.join('\\n')})()` }, s);
+console.log(r.result.value); const b = await send("Page.captureScreenshot", { format: "png" }, s); fs.writeFileSync(ziel, Buffer.from(b.data, "base64")); p.kill(); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }); fs.unlinkSync(page); process.exit(0);

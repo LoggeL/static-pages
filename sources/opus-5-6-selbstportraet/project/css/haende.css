@@ -1,0 +1,6 @@
+.haende { background:#F04E37; }
+.haende .t2 { position:absolute; left:104px; top:806px; width:560px; font-size:34px; }
+.haende .t3 { position:absolute; left:102px; top:945px; width:380px; font-size:56px; letter-spacing:-2px; white-space:nowrap; }
+.haende .t4 { position:absolute; left:456px; top:951px; width:590px; font-size:24px; line-height:1.2; letter-spacing:-.5px; }
+.haende .pfeil { width:.75em; height:.5em; vertical-align:.08em; }
+.haende .mono .pfeil { width:.9em; height:.6em; vertical-align:-.02em; }

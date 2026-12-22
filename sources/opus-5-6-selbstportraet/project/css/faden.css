@@ -1,0 +1,6 @@
+.faden { background:#0A0F1C; }
+.faden .titel { position:absolute; left:360px; top:848px; width:1200px; font-size:110px; letter-spacing:-3.4px; text-align:center; white-space:nowrap; }
+.faden .beleg { position:absolute; left:360px; top:966px; width:1200px; text-align:center; white-space:nowrap; }
+.faden .mess { position:absolute; left:0; top:0; width:1920px; height:1080px; fill:none; stroke:var(--hell); stroke-opacity:.8; }
+.faden .gipfel { position:absolute; left:1080px; top:155px; width:700px; }
+.faden .kili { position:absolute; left:250px; top:195px; width:340px; text-align:right; }

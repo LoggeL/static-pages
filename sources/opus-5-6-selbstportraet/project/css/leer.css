@@ -1,0 +1,6 @@
+.leer { background:#F3EFE6; }
+.leer .satz, .leer .mono { color:#221F1D; }
+.leer .satz { position:absolute; left:0; top:0; width:700px; font-size:44px; white-space:nowrap; transform-origin:0 0; transform:matrix3d(0.68056984,-0.21759365,0,-0.00032427769,-0.10080006,0.99751798,0,-0.00010185375,0,0,1,0,731.01644,532.8443,0,1); animation:leer-tinte 900ms ease-out both; animation-delay:250ms; }
+.leer .mono { position:absolute; left:0; top:0; width:980px; font-size:25.6px; white-space:nowrap; transform-origin:0 0; transform:matrix3d(0.76142639,-0.18984454,0,-0.000289551,-0.13256767,1.0278394,0,-0.00013154234,0,0,1,0,722.85445,799.46192,0,1); animation:leer-tinte 900ms ease-out both; animation-delay:300ms; }
+.leer .mono { line-height:1.4; }
+@keyframes leer-tinte { from { opacity:0; } to { opacity:1; } }

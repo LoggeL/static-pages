@@ -1,0 +1,5 @@
+.schatten { background:#F5B90F; }
+.schatten .titel { position:absolute; left:110px; top:850px; width:900px; font-size:84px; line-height:1; letter-spacing:-2.5px; white-space:nowrap; }
+.schatten .mono { position:absolute; left:114px; top:958px; width:800px; font-size:24px; line-height:1.3; }
+.schatten .satz { position:absolute; left:1010px; top:860px; width:800px; font-size:30px; line-height:1.38; }
+.schatten .satz b { font-weight:800; }
