@@ -174,6 +174,20 @@ export const SHOTS = {
     s.burst(0.0006, { type: 'lowpass', f: 3200, tau: 0.01, g: 0.9, to: s.hp(220, hull) });
   } },
 
+  // Shield: a soft electric slap that slides down, no metal in it.
+  shield: { bus: 'own', n: 3, dur: 0.7, db: -25, prio: 4, max: 4, gap: 0.05, jitter: 0.1, reach: 0.7, make(s, v) {
+    const f = [520, 610, 460][v], p = s.swell(0.001, [[0, 0], [0.006, 0.5], [0.09, 0.22], [0.5, 0]], s.lp(3600));
+    for (const [m, g] of [[1, 0.5], [1.51, 0.28], [2.67, 0.12]]) { const o = s.osc('sine', f * m, 0.001, 0.55, s.gain(g, p)); s.env(o.frequency, 0.001, [[0, f * m * 1.7], [0.06, f * m], [0.5, f * m * 0.72]], true); }
+    s.burst(0.001, { type: 'bandpass', f: 3400, f2: 700, sweep: 0.12, q: 0.8, a: 0.001, tau: 0.07, g: 0.7 });
+    s.thump(0.001, { f0: 150, f1: 62, drop: 0.03, tau: 0.07, g: 0.6 });
+  } },
+  shield_down: { bus: 'own', rate: 32000, n: 1, dur: 2, channels: 2, db: -18, prio: 8, max: 2, gap: 0.3, jitter: 0.03, reach: 0.9, make(s) {
+    const p = s.swell(0.001, [[0, 0], [0.01, 0.6], [0.3, 0.35], [1.5, 0]], s.lp(2600));
+    for (const [f, g] of [[392, 0.4], [415, 0.34], [784, 0.12]]) { const o = s.osc('sawtooth', f, 0.001, 1.6, s.gain(g * 0.5, p)); s.env(o.frequency, 0.001, [[0, f * 1.5], [0.12, f], [1.5, f * 0.16]], true); }
+    for (let i = 0; i < 14; i++) { const t = 0.02 + s.R() * s.R() * 0.7; s.burst(t, { type: 'bandpass', f: 1800 + s.R() * 4200, q: 1.4, a: 0.0006, tau: 0.008 + s.R() * 0.02, g: 0.8, to: s.pan(s.R() * 1.6 - 0.8) }); }
+    s.thump(0.001, { f0: 120, f1: 36, drop: 0.08, tau: 0.24, g: 1 });
+  } },
+
   // Shell hit: slam, plate crumpling, the whole frame ringing, bits settling.
   impact_big: { bus: 'own', rate: 32000, n: 4, dur: 3.4, channels: 2, db: -14, prio: 7, max: 4, gap: 0.04, jitter: 0.07, reach: 0.9, duck: 0.35, *make(s, v) {
     const R = s.R, bus = s.drive(3), hull = s.conv('hull', 2.2), l = s.pan(-0.4), r = s.pan(0.4); yield;

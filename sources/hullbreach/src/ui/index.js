@@ -5,6 +5,7 @@ import { Hud } from './hud.js';
 import { Damage } from './damage.js';
 import { Markers } from './markers.js';
 import { Loading, Pause, End, settingsPanel, controlsPanel } from './screens.js';
+import { tacticsPanel } from './tips.js';
 
 const STORE = 'hullbreach.settings';
 const LIMITS = { quality: [0, 2], volume: [0, 1], sensitivity: [0.2, 3], shake: [0, 1] };
@@ -30,12 +31,12 @@ export class UI {
     this.settings = loadSettings(); this.screen = ''; this.damageOpen = false; this.fresh = true; this.lastShip = null;
     this.choice = { ship: order.includes('cruiser') ? 'cruiser' : order[0], map: mapOrder[0], size: 'squadron', difficulty: 'normal', cutaway: 0.5 };
 
-    const settings = () => this.panel('settings'), controls = () => this.panel('controls');
-    this.menu = new Menu({ classes, order, maps, mapOrder, on: this.on, pick: this.choice, openSettings: settings, openControls: controls });
+    const settings = () => this.panel('settings'), controls = () => this.panel('controls'), tactics = () => this.panel('tactics');
+    this.menu = new Menu({ classes, order, maps, mapOrder, on: this.on, pick: this.choice, openSettings: settings, openControls: controls, openTactics: tactics });
     this.hud = new Hud(classes); this.damage = new Damage(this.on, () => this.setDamage(false));
     this.markerCanvas = h('canvas', { class: 'hb-markers', 'aria-hidden': 'true' }); this.markers = new Markers(this.markerCanvas);
     this.hud.node.prepend(this.markerCanvas); this.hud.node.insertBefore(this.hud.node.querySelector('.hb-scrim'), this.markerCanvas);
-    this.loading = new Loading(classes); this.pause = new Pause(this.on, settings, controls); this.end = new End(this.on, classes);
+    this.loading = new Loading(classes, this.on); this.pause = new Pause(this.on, settings, controls, tactics); this.end = new End(this.on, classes);
     this.sub = h('div', { class: 'hb-veil hb-sub' });
     this.node = h('div', { class: 'hb' }, this.menu.node, this.hud.node, this.damage.node, this.loading.node, this.end.node, this.pause.node, this.sub);
     for (const n of [this.menu.node, this.hud.node, this.loading.node, this.end.node, this.pause.node, this.sub]) show(n, false);
@@ -72,6 +73,9 @@ export class UI {
     this.loading.set(progress, what, this.choice.ship, `${this.classes[this.choice.ship].name}, ${this.maps[this.choice.map]?.name || ''}`);
   }
 
+  /** Loading is done; the player reads as long as they like and starts the battle themselves. */
+  showReady() { this.loading.setReady(true); this.dirty = true; this.layout(); this.focus(this.loading.start); }
+
   showBattle() {
     if (this.fresh) { this.hud.reset(); this.markers.clear(); this.fresh = false; this.lastShip = null; }
     this.go('battle'); document.activeElement?.blur?.();
@@ -86,7 +90,7 @@ export class UI {
   panel(kind) {
     this.returnTo = document.activeElement;
     const back = () => this.closePanel();
-    this.sub.replaceChildren(kind === 'settings' ? settingsPanel(this.settings, (k, v) => this.setting(k, v), back) : controlsPanel(back));
+    this.sub.replaceChildren(kind === 'settings' ? settingsPanel(this.settings, (k, v) => this.setting(k, v), back) : kind === 'tactics' ? tacticsPanel(this.classes[this.choice.ship].kind, this.choice.ship, back) : controlsPanel(back));
     show(this.sub, true); this.node.classList.add('has-sub');
     this.focus(this.sub.querySelector('.hb-panel > button:last-child'));
   }
@@ -105,6 +109,7 @@ export class UI {
 
   key(e) {
     if (e.code === 'Escape' && !this.sub.hidden) { e.preventDefault(); e.stopImmediatePropagation(); this.closePanel(); return; }
+    if (this.screen === 'loading' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); this.loading.showTip(this.loading.tip + (e.code === 'ArrowLeft' ? -1 : 1)); return; }
     if (this.screen !== 'battle') return;
     if (e.code === 'Escape' && this.damageOpen) { e.preventDefault(); e.stopImmediatePropagation(); this.setDamage(false); return; }
     // While damage control is open Tab closes it again; the buttons inside stay reachable with Shift+Tab and the arrow keys.
@@ -164,8 +169,8 @@ export class UI {
     u.plan.setSize(parseFloat(css2.getPropertyValue('--pw')) * fs, parseFloat(css2.getPropertyValue('--ph')) * fs, fs);
     const zones = [], pad = fs * 0.4;
     let floor = hgt;
-    for (const n of [u.planBox, u.own, u.walk, u.weapons]) if (!n.hidden) { const b = box(n); floor = Math.min(floor, b[1]); }
-    for (const n of [u.planBox, u.own, u.walk, u.weapons, u.target, u.fleet, u.alerts, u.hintAge < u.hintTime ? u.hints : u.weapons]) if (!n.hidden) { const b = box(n); zones.push([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]); }
+    for (const n of [u.planBox, u.shieldBox, u.own, u.walk, u.weapons]) if (!n.hidden) { const b = box(n); floor = Math.min(floor, b[1]); }
+    for (const n of [u.planBox, u.shieldBox, u.own, u.walk, u.weapons, u.target, u.fleet, u.alerts, u.hintAge < u.hintTime ? u.hints : u.weapons]) if (!n.hidden) { const b = box(n); zones.push([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]); }
     const s = box(u.sphere), r = Math.min(s[2] - s[0], s[3] - s[1]) / 2 - 2;
     const cw = Math.min(fs * 38, w - 2 * Math.max(box(u.target)[2], w - box(u.fleet)[0]) - fs * 2, w * 0.42);
     zones.push([w / 2 - cw / 2, 0, w / 2 + cw / 2, fs * 3.6]);

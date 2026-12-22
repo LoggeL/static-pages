@@ -162,6 +162,7 @@ export class Markers {
         ctx.beginPath(); ctx.moveTo(x - r, ly); ctx.lineTo(x - r + lw * t.lock, ly); this.line(AMBER, 2);
       } else { this.text('Aufgeschaltet', x, ly + this.fs * 0.55, AMBER, 0.87); this.claim(x - this.fs * 3, ly, x + this.fs * 3, ly + this.fs * 1.2); }
     }
+    if (fight && t.open) { const oy = y + r + this.fs * (up ? 0.95 : 2.1) + (t.lock > 0.01 ? this.fs * 1.2 : 0); this.text('Schild offen', x, oy, AMBER, 1); this.claim(x - this.fs * 3, oy - this.fs * 0.5, x + this.fs * 3, oy + this.fs * 0.5); }
     const l = t.lead;
     if (fight && l && l.visible) {
       const lx = l.x * this.kx, ly = l.y * this.ky, d = Math.hypot(lx - x, ly - y), g = 9 * s;
@@ -197,7 +198,11 @@ export class Markers {
       if (c.targeted) continue;
       if (this.inZone(x, y)) continue;
       if (pass === 2) {
-        if (!foe) { ctx.beginPath(); ctx.arc(x, y, 2.4 * s, 0, 7); this.line('rgba(236,231,220,.8)', 1.1); continue; }
+        if (!foe) {
+          const big = c.kind === 'torpedo'; ctx.beginPath(); ctx.arc(x, y, (big ? 6 : 3) * s, 0, 7); this.line(big ? AMBER : 'rgba(236,231,220,.8)', big ? 1.8 : 1.1);
+          if (big && c.eta != null) { ctx.beginPath(); ctx.arc(x, y, 1.6 * s, 0, 7); ctx.fillStyle = AMBER; ctx.fill(); const label = `Torpedo ${Math.max(1, Math.round(c.eta))}\u00a0s`; if (this.claim(x + 8 * s, y - fs * 0.5, x + 8 * s + fs * 6, y + fs * 0.5)) this.text(label, x + 11 * s, y, AMBER, 0.87, 'left'); }
+          continue;
+        }
         const r = (c.kind === 'torpedo' ? 8 : 6) * s;
         ctx.beginPath(); ctx.moveTo(x, y + r); ctx.lineTo(x - r * 0.9, y - r * 0.7); ctx.lineTo(x + r * 0.9, y - r * 0.7); ctx.closePath();
         ctx.strokeStyle = DARK; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = RED; ctx.fill();

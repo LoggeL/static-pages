@@ -5,6 +5,7 @@ import { Hull } from '../ship/hull.js';
 import { Body } from './body.js';
 import { Compartments } from './rooms.js';
 import { buildTurret } from '../ship/turrets.js';
+import { Shield } from './shield.js';
 import { lead, WEAPONS } from './weapons.js';
 
 const V = () => new THREE.Vector3();
@@ -36,7 +37,7 @@ export class Ship {
     const n = this.cls.spec.fighters || 0; const bombers = Math.floor(n * .32);
     this.wing = n ? { stock: { interceptor: n - bombers, bomber: bombers }, max: n, order: 'attack', queue: [], timer: 0, out: 0 } : null;
     this.kills = 0; this.lostCrew = 0; this.crewMax = this.cls.spec.crew; this.fnT = 0; this.compT = this.rand() * .06; this.coolT = this.rand() * .2; this.hot = [];
-    this.stats = { hits: 0, shots: 0, damage: 0, breaches: 0 }; this.cook = [];
+    this.stats = { hits: 0, shots: 0, damage: 0, breaches: 0 }; this.cook = []; this.shield = new Shield(this);
   }
 
   get pos() { return this.body.pos; }
@@ -72,20 +73,21 @@ export class Ship {
     if ((this.compT -= dt) <= 0) { this.compT += 1 / 15; this.comp.step(1 / 15); }
     if ((this.coolT -= dt) <= 0) { this.coolT += .25; if (this.hull.hot.length) this.hull.cool(.25); }
     for (let i = this.cook.length - 1; i >= 0; i--) if ((this.cook[i].t -= dt) <= 0) { const k = this.cook[i]; this.cook.splice(i, 1); world.cookOff(this, k); }
+    this.shield.step(dt);
     if (this.dead) { this.thrust *= Math.exp(-dt); return; }
     if (this.countdown !== null) { this.countdown -= dt; if (this.countdown <= 0) { world.reactorBlast(this); return; } }
     this.fly(dt); this.gunnery(dt); this.launchers(dt);
   }
 
   fly(dt) {
-    const B = this.body, i = this.input, eng = this.engineLeft * (.15 + .85 * this.fn.engine) * (.2 + .8 * this.power), helm = .35 + .65 * Math.max(this.fn.bridge, this.fn.cic * .8);
+    const B = this.body, i = this.input, drive = this.shield.gain('engine'), eng = this.engineLeft * (.15 + .85 * this.fn.engine) * (.2 + .8 * this.power), helm = (.35 + .65 * Math.max(this.fn.bridge, this.fn.cic * .8)) * (.4 + .6 * drive);
     const mr = clamp(this.cls.totalMass / B.mass, 1, 1.8), turn = this.cls.spec.turn * helm;
     b.copy(B.omega).applyQuaternion(q.copy(B.quat).conjugate());
     const acc = this.cls.spec.turn * 1.3 * dt * (.3 + .7 * this.power);
     a.set(clamp(i.pitch * turn - b.x, -acc, acc), clamp(-i.yaw * turn - b.y, -acc, acc), clamp(-i.roll * turn * 1.4 - b.z, -acc, acc));
     this.rcs.lerp(c3.copy(a).multiplyScalar(1 / (acc || 1)), .2);
     B.omega.add(a.applyQuaternion(B.quat));
-    const A = this.cls.spec.accel * eng * mr, fwd = this.forward(d), top = this.vmax * (i.boost ? 1.6 : 1) * clamp(eng * 1.4, 0, 1);
+    const A = this.cls.spec.accel * eng * mr * drive, fwd = this.forward(d), top = this.vmax * drive * (i.boost ? 1.6 : 1) * clamp(eng * 1.4, 0, 1);
     let acc1 = 0;
     if (this.assist) {
       c3.copy(fwd).multiplyScalar(i.throttle * top).sub(B.vel); const along = c3.dot(fwd);
@@ -116,7 +118,7 @@ export class Ship {
   }
 
   gunnery(dt) {
-    const { world } = this, slot = this.body.slot, ready = .25 + .75 * this.power, ctl = .4 + .6 * Math.max(this.fn.cic, this.fn.sensors * .7);
+    const { world } = this, slot = this.body.slot, ready = (.25 + .75 * this.power) * this.shield.gain('weapon'), ctl = .4 + .6 * Math.max(this.fn.cic, this.fn.sensors * .7);
     const tgt = this.target && !this.target.gone ? this.target : null;
     for (const t of this.turrets) {
       if (!t.alive) continue;
@@ -170,7 +172,7 @@ export class Ship {
   }
 
   launchers(dt) {
-    this.launchT -= dt; this.torpT -= dt * (.3 + .7 * this.power);
+    this.launchT -= dt; this.torpT -= dt * (.3 + .7 * this.power) * this.shield.gain('weapon');
     if (this.launchQ.length && this.launchT <= 0) { this.launchT = WEAPONS.missile.reload; const x = this.launchQ.shift(); if (this.hull.owner[x.m.cell] === this.body.slot && this.ammo.missile > 0) { this.ammo.missile--; this.launch('missile', x.m, x.target); } }
     const w = this.wing; if (!w) return;
     w.timer -= dt; if (w.queue.length && w.timer <= 0) {

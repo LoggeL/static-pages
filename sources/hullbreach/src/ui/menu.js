@@ -13,7 +13,7 @@ export function lengthOf(cls) {
 
 /** Ship selection, laid straight onto the live picture. Everything except the controls lets the pointer through. */
 export class Menu {
-  constructor({ classes, order, maps, mapOrder, on, pick, openSettings, openControls }) {
+  constructor({ classes, order, maps, mapOrder, on, pick, openSettings, openControls, openTactics }) {
     this.classes = classes; this.on = on; this.pick = pick;
     this.canvas = h('canvas', { class: 'hb-labels', 'aria-hidden': 'true' });
     this.labels = new LabelLayer(this.canvas);
@@ -23,7 +23,7 @@ export class Menu {
       this.ships.set(id, b); return b;
     }));
     this.head = h('header', { class: 'hb-menu-head' }, h('h1', null, 'Hullbreach'),
-      h('div', null, h('button', { type: 'button', class: 'hb-link', onclick: openSettings }, 'Einstellungen'), h('button', { type: 'button', class: 'hb-link', onclick: openControls }, 'Steuerung')));
+      h('div', null, h('button', { type: 'button', class: 'hb-link', onclick: openSettings }, 'Einstellungen'), h('button', { type: 'button', class: 'hb-link', onclick: openControls }, 'Steuerung'), h('button', { type: 'button', class: 'hb-link', onclick: openTactics }, 'Taktik')));
 
     this.name = h('strong'); this.kind = h('span'); this.about = h('p');
     this.fig = {};

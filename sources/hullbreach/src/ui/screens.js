@@ -1,9 +1,11 @@
 import { h, text, show, num, pct, clock, choice, slider, fitCanvas } from './dom.js';
 import { DeckPlan, drawElevation } from './deckplan.js';
+import { PLANS, TIPS, rich } from './tips.js';
 
 const KEYS = [
   ['Steuern', [[['Maus'], 'Zielen'], [['W', 'S'], 'Schub vor, zurück'], [['A', 'D'], 'Nach links, rechts drehen'], [['R', 'F'], 'Nase hoch, runter'], [['Q', 'E'], 'Rollen'], [['Umschalt'], 'Nachbrenner'], [['X'], 'Flughilfe an, aus']]],
-  ['Kämpfen', [[['Linksklick'], 'Feuern'], [['Rechtsklick'], 'Heranzoomen'], [['1', '2', '3', '4'], 'Waffengruppe'], [['T'], 'Ziel im Fadenkreuz wählen'], [['G'], 'Raketen starten'], [['H'], 'Torpedos starten']]],
+  ['Kämpfen', [[['Linksklick'], 'Feuern'], [['Rechtsklick'], 'Heranzoomen'], [['1', '2', '3', '4'], 'Waffengruppe'], [['T'], 'Ziel im Fadenkreuz wählen'], [['G'], 'Raketensalve auf das Ziel'], [['H'], 'Torpedo auf das Ziel']]],
+  ['Schilde und Energie', [[['←'], 'Energie auf die Schilde'], [['↑'], 'Energie auf den Antrieb'], [['→'], 'Energie auf die Waffen'], [['↓'], 'Energie gleichmäßig'], [['5', '6'], 'Schild Bug, Heck verstärken'], [['7', '8'], 'Schild Backbord, Steuerbord']]],
   ['Jäger', [[['J'], 'Staffel starten'], [['K'], 'Befehl an die Staffel'], [['V'], 'Selbst einen Jäger fliegen']]],
   ['Schiff und Ansicht', [[['Tab'], 'Schadensabwehr'], [['B'], 'Durchs Schiff gehen'], [['C'], 'Kamera wechseln'], [['Mausrad'], 'Abstand der Kamera'], [['Esc'], 'Pause']]],
 ];
@@ -24,19 +26,42 @@ export function controlsPanel(onBack) {
     h('button', { type: 'button', class: 'hb-btn', onclick: onBack }, 'Zurück'));
 }
 
-/** Loading: the side elevation of the chosen ship is drawn from stern to bow. */
+/** Loading and briefing: the side elevation of the chosen ship is drawn from stern to bow, below it how to fight with it. */
 export class Loading {
-  constructor(classes) {
+  constructor(classes, on) {
     this.classes = classes; this.canvas = h('canvas', { 'aria-hidden': 'true' }); this.ctx = this.canvas.getContext('2d');
     this.what = h('p'); this.value = h('b'); this.title = h('h2');
     this.bar = h('div', { class: 'hb-load-line', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Laden' });
     this.stage = h('div', { class: 'hb-load-stage' }, this.canvas);
-    this.node = h('div', { class: 'hb-loading' }, this.title, this.stage, h('div', { class: 'hb-load-text' }, this.what, this.value), this.bar);
-    this.progress = 0;
+    this.planTitle = h('h3'); this.planList = h('ol');
+    this.tipGroup = h('span'); this.tipTitle = h('strong'); this.tipText = h('p');
+    this.tip = Math.floor(Math.random() * TIPS.length);
+    const step = (d) => () => this.showTip(this.tip + d);
+    this.start = h('button', { type: 'button', class: 'hb-start', onclick: () => on.begin?.() }, 'Gefecht beginnen');
+    this.back = h('button', { type: 'button', class: 'hb-btn', onclick: () => on.quit?.() }, 'Zum Menü');
+    this.text = h('div', { class: 'hb-load-text' }, this.what, this.value);
+    this.ready = h('div', { class: 'hb-actions hb-load-go' }, this.start, this.back);
+    this.node = h('div', { class: 'hb-loading' }, this.title, this.stage,
+      h('div', { class: 'hb-load-foot' }, this.text, this.bar, this.ready),
+      h('div', { class: 'hb-brief' }, h('section', { class: 'hb-plan-card', 'aria-label': 'Vorgehen' }, this.planTitle, this.planList),
+        h('section', { class: 'hb-tip', 'aria-label': 'Tipp', 'aria-live': 'polite' }, h('h3', null, this.tipGroup, h('span', { class: 'hb-tip-nav' }, h('button', { type: 'button', class: 'hb-step-btn', 'aria-label': 'Voriger Tipp', onclick: step(-1) }, '‹'), h('button', { type: 'button', class: 'hb-step-btn', 'aria-label': 'Nächster Tipp', onclick: step(1) }, '›'))), this.tipTitle, this.tipText)));
+    this.progress = 0; this.setReady(false);
   }
 
+  showTip(i) {
+    const n = TIPS.length; this.tip = ((i % n) + n) % n; const [g, t, d] = TIPS[this.tip];
+    text(this.tipGroup, `Tipp ${this.tip + 1} von ${n}: ${g}`); text(this.tipTitle, t); this.tipText.replaceChildren(...rich(d));
+  }
+
+  setReady(on) { this.isReady = on; if (on) this.progress = 1; show(this.ready, on); show(this.text, !on); show(this.bar, !on); }
+
   set(progress, what, ship, title) {
-    this.progress = Math.min(1, Math.max(0, progress || 0)); this.ship = ship;
+    this.progress = Math.min(1, Math.max(0, progress || 0));
+    if (this.isReady || this.ship !== ship || !this.planList.firstChild) {
+      this.setReady(false); this.showTip(this.tip + 1); const p = PLANS[ship];
+      text(this.planTitle, `${this.classes[ship].kind}: ${p[0]}`); this.planList.replaceChildren(...p[1].map((x) => h('li', null, h('span', null, ...rich(x)))));
+    }
+    this.ship = ship;
     text(this.what, what || ''); text(this.value, pct(this.progress)); text(this.title, title);
     this.bar.setAttribute('aria-valuenow', Math.round(this.progress * 100));
     this.bar.style.setProperty('--v', this.progress);
@@ -54,10 +79,10 @@ export class Loading {
 }
 
 export class Pause {
-  constructor(on, openSettings, openControls) {
+  constructor(on, openSettings, openControls, openTactics) {
     this.first = h('button', { type: 'button', class: 'hb-start', onclick: () => on.resume?.() }, 'Weiter');
     this.node = h('div', { class: 'hb-veil hb-pause' }, h('section', { class: 'hb-panel', role: 'dialog', 'aria-label': 'Pause' }, h('h2', null, 'Pause'), this.first,
-      h('button', { type: 'button', class: 'hb-btn', onclick: openSettings }, 'Einstellungen'), h('button', { type: 'button', class: 'hb-btn', onclick: openControls }, 'Steuerung'),
+      h('button', { type: 'button', class: 'hb-btn', onclick: openSettings }, 'Einstellungen'), h('button', { type: 'button', class: 'hb-btn', onclick: openControls }, 'Steuerung'), h('button', { type: 'button', class: 'hb-btn', onclick: openTactics }, 'Taktik'),
       h('button', { type: 'button', class: 'hb-btn', onclick: () => on.quit?.() }, 'Gefecht verlassen')));
   }
 }

@@ -115,6 +115,9 @@ ui.damageFrom(angle, strength)  // screen angle in radians, 0 = up
   weapons: [{ key, name, selected, ammo, ammoMax /* null = unlimited */, ready /* 0..1 */, count, alive, auto }],
   wing: null | { stock, out, order, orderName },
   target: null | { name, kind, side, dist, closing, hull, air, status, x, y, r, onScreen, lead: { x, y, visible }, lock /* 0..1 */ },
+  // target also: shield /* 0..1 of the side facing the player, null for fighters */, shieldSide, open /* that side is down */
+  // ship.shield: { q: [bow, stern, port, starboard] /* 0..1, up to 1.4 when reinforced */, down /* s left */, focus /* -1 or side */, pips: { shield, engine, weapon } }
+  // weapons[].eta, contacts[].eta: seconds until an own missile or torpedo arrives, otherwise null
   contacts: [{ id, kind: 'capital' | 'fighter' | 'missile' | 'torpedo', side: 0 | 1, name, dist, x, y, onScreen, targeted, rel: [x, y, z] /* m, in the player's ship frame */ }],
   reticle: { x, y, blocked, inRange, spread },
   fleet: { friends, friendsMax, foes, foesMax, kills },
@@ -124,7 +127,7 @@ ui.damageFrom(angle, strength)  // screen angle in radians, 0 = up
 Side 0 is the player's side.
 
 Controls the UI has to explain: mouse aim, left click fire, right click zoom, wheel distance, W/S thrust, A/D yaw, R/F pitch, Q/E roll, Shift boost, X flight assist,
-1 to 4 weapon groups, T target under the reticle, G missiles, H torpedoes, J launch fighters, K wing order, V fly a fighter, B walk through the ship, Tab damage control, C camera, Esc pause.
+arrow keys energy (left shields, up engines, right weapons, down even), 5 to 8 reinforce one shield side, 1 to 4 weapon groups, T target under the reticle, G missiles, H torpedoes, J launch fighters, K wing order, V fly a fighter, B walk through the ship, Tab damage control, C camera, Esc pause.
 
 ## Audio (`src/audio.js`)
 ```js
@@ -134,5 +137,5 @@ export class AudioSystem {
   setLoop(name, level /* 0..1 */)     // 'engine' | 'reactor' | 'vent' | 'fire' | 'alarm' | 'wind' | 'music' | 'music_tension'
   update(dt)
 }
-// one-shots: pdc, cannon, heavy, rail, missile, torpedo, launch, impact_small, impact_big, explosion, explosion_big, internal, hull_break, groan, door, decompress, step, ui_click, ui_hover, lock, warn, klaxon, kill, reactor_alarm
+// one-shots: pdc, cannon, heavy, rail, missile, torpedo, launch, impact_small, impact_big, shield, shield_down, explosion, explosion_big, internal, hull_break, groan, door, decompress, step, ui_click, ui_hover, lock, warn, klaxon, kill, reactor_alarm
 ```

@@ -9,11 +9,13 @@ import { HullView } from './render/hullview.js';
 import { shared } from './render/material.js';
 import { Pipeline } from './render/pipeline.js';
 import { Props } from './render/props.js';
+import { ShieldView } from './render/shieldview.js';
 import { CLASSES, ORDER, ROOM_NAMES } from './ship/classes.js';
 import { buildClass, DIRS, SPECIAL } from './ship/generate.js';
 import { Hull } from './ship/hull.js';
 import { Captain, steer } from './sim/ai.js';
 import { CRAFT } from './sim/craft.js';
+import { SIDES } from './sim/shield.js';
 import { lead, WEAPONS } from './sim/weapons.js';
 import { World } from './sim/world.js';
 import { UI } from './ui/index.js';
@@ -40,7 +42,7 @@ export class Game {
     this.audio = new AudioSystem(); this.input = new Input(R.domElement); this.input.onUnlock = () => { if (this.state === 'battle' && !this.ui.damageOpen && !this.unlocking) this.pause(); this.unlocking = false; };
     this.views = new Map(); this.state = 'boot'; this.scale = 1; this.fps = 60; this.slow = 0; this.shake = 0; this.hurt = 0; this.shakeV = V();
     this.ui = new UI(root, { classes: CLASSES, order: ORDER, roomNames: ROOM_NAMES, maps: MAPS, mapOrder: MAP_ORDER, on: {
-      selectShip: (id) => this.showcase(id), cutaway: (t) => { this.cut = t; }, start: (o) => this.start(o), resume: () => this.resume(), quit: () => this.quit(), again: () => this.start(this.last),
+      selectShip: (id) => this.showcase(id), cutaway: (t) => { this.cut = t; }, start: (o) => this.start(o), resume: () => this.resume(), quit: () => this.quit(), again: () => this.start(this.last), begin: () => this.begin(),
       setting: (k, v) => this.setting(k, v), room: (id, act) => { const r = this.player?.comp.rooms[id]; if (r && act === 'vent' && !r.lost && r.type !== 'hangar') { r.vent = !r.vent; this.ui.message(r.vent ? `${r.name} wird entlüftet` : `${r.name} wieder verschlossen`, 'info'); } },
       damageView: (open) => { if (open) { this.unlocking = this.input.locked; this.input.fire = false; } else if (this.state === 'battle') this.input.lock(); },
     } });
@@ -96,7 +98,7 @@ export class Game {
   }
 
   // --- battle --------------------------------------------------------------------------------------
-  clearViews() { for (const v of this.views.values()) v.dispose(); this.views.clear(); this.props?.clear(); this.fx?.clear(); for (const p of this.plumes?.values() || []) for (const x of p) x.dispose(); this.plumes = new Map(); this.show = null; }
+  clearViews() { for (const v of this.views.values()) v.dispose(); this.views.clear(); for (const v of this.shells?.values() || []) v.dispose(); this.shells = new Map(); this.props?.clear(); this.fx?.clear(); for (const p of this.plumes?.values() || []) for (const x of p) x.dispose(); this.plumes = new Map(); this.show = null; }
 
   async start(o) {
     if (this.state === 'loading') return; this.state = 'loading'; this.last = o; this.ui.showLoading(.05, 'Karte wird berechnet'); await tick(); await tick(); this.clearViews(); if (this.fxQ !== this.quality) { this.fx.dispose(); this.fx = new FX(this.scene, { quality: this.quality }); this.fxQ = this.quality; } this.setEnv(o.map); this.envUsed = true;
@@ -109,7 +111,7 @@ export class Game {
       for (let i = 0; i < list.length; i++) {
         this.ui.showLoading(.15 + .7 * k++ / total, `${CLASSES[list[i]].kind} ${NAMES[side][i % 7]}`); await tick();
         const off = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 430, pos = b.copy(sp.pos).addScaledVector(a, off).addScaledVector(UP, i ? (r() - .5) * 260 : 0).addScaledVector(sp.dir, i ? -r() * 260 : 60);
-        const s = W.addShip({ classId: list[i], side, pos, quat: q, name: NAMES[side][i % 7], skill: side ? skill : .6, seed: seed + i * 7 + side * 31 }); s.vel.copy(sp.dir).multiplyScalar(40); this.addView(s.hull); W.captains.push(new Captain(s));
+        const s = W.addShip({ classId: list[i], side, pos, quat: q, name: NAMES[side][i % 7], skill: side ? skill : .6, seed: seed + i * 7 + side * 31 }); s.vel.copy(sp.dir).multiplyScalar(40); this.addView(s.hull); this.shells.set(s, new ShieldView(this.scene, s)); W.captains.push(new Captain(s));
       }
     }
     for (const w of env.wrecks) { this.ui.showLoading(.88, 'Wracks'); await tick(); this.wreck(w); }
@@ -118,7 +120,12 @@ export class Game {
     this.player.target = W.nearestFoe(this.player, 1e6); this.simTime = 0; this.time = 0;
     // draw a few frames behind the loading screen so that no shader or texture is prepared in the middle of the action
     this.warm(true); for (let i = 0; i < 4; i++) { if (i === 2) this.warm(false); W.step(1 / 60); this.cameraFrame(1 / 60); this.present(1 / 60); this.renderFrame(1 / 60); await tick(); }
-    this.renderer.getContext().finish?.(); this.lastT = performance.now(); this.state = 'battle'; this.ui.showBattle(); this.input.setActive(true); this.input.lock(); this.audio.setPaused(false); this.ui.message('Gefechtsalarm. Alle Schotten geschlossen.', 'info');
+    this.renderer.getContext().finish?.(); this.volley = null; this.state = 'ready'; if (o.now) this.begin(); else this.ui.showReady();
+  }
+
+  /** Leave the briefing. The click that ends it also lets the browser capture the mouse. */
+  begin() {
+    if (this.state !== 'ready') return; this.lastT = performance.now(); this.state = 'battle'; this.ui.showBattle(); this.input.setActive(true); this.input.lock(); this.audio.setPaused(false); this.ui.message('Gefechtsalarm. Alle Schotten geschlossen.', 'info');
   }
 
   /** Show everything once that normally appears only later: opened interiors, every prop, every effect. */
@@ -139,18 +146,23 @@ export class Game {
     for (const c of s.cls.cells) if (s.hull.gone[c]) s.hull.state[c * 20 + 1] = .01; for (const p of s.comp.rooms) { p.p = 0; p.crew = 0; } s.hull.hot.length = 0; for (let i = 1; i < s.hull.dmg.length; i += 2) s.hull.dmg[i] = 0; s.body.omega.set((r() - .5) * .03, (r() - .5) * .03, (r() - .5) * .03); W.fx = fx; W.onEvent = ev; W.ships.pop(); (W.hulks ||= []).push(s);
   }
 
-  take(ship) { if (this.player) this.player.player = false; this.player = ship; ship.player = true; ship.manual = ship.groups[0]; ship.input.throttle = Math.max(.4, ship.input.throttle); this.roomView = null; ship.input.boost = false; ship.input.strafe = 0; }
+  take(ship) { if (this.player) this.player.player = false; this.player = ship; ship.player = true; ship.shield.even(); ship.shield.focus = -1; ship.manual = ship.groups[0]; ship.input.throttle = Math.max(.4, ship.input.throttle); this.roomView = null; ship.input.boost = false; ship.input.strafe = 0; }
 
   pause() { if (this.state !== 'battle') return; this.state = 'pause'; this.input.setActive(false); this.audio.setPaused(true); this.ui.showPause(); }
   resume() { if (this.state !== 'pause') return; this.state = 'battle'; this.ui.showBattle(); this.input.setActive(true); this.input.lock(); this.audio.setPaused(false); }
   quit() { this.world = null; if (this.env.dust) this.env.dust.visible = true; this.audio.setPaused(false); this.clearViews(); this.setEnv(this.envId); this.enterMenu(); }
 
   event(n, x) {
-    const P = this.player, au = this.audio, own = (s) => s && s === P; if (this.state === 'loading') return;
+    const P = this.player, au = this.audio, own = (s) => s && s === P; if (this.state === 'loading' || this.state === 'ready') return; const shell = x.ship && this.shells.get(x.ship), T = this.world.time;
     const say = (k, text, lvl, gap = 4) => { if ((this.msg[k] ?? -99) + gap > this.world.time) return; this.msg[k] = this.world.time; this.ui.message(text, lvl); };
     switch (n) {
       case 'shot': { const t = x.type === 'gun' ? 'pdc' : x.type; if (t === 'pdc') { if ((this.pdcT || 0) > this.world.time) return; this.pdcT = this.world.time + .045; } au.play(t, { pos: x.pos, own: own(x.owner) || x.owner === this.craft }); if (own(x.owner) && (t === 'heavy' || t === 'rail')) this.shake = Math.min(1, this.shake + (t === 'heavy' ? .16 : .1)); break; }
-      case 'launch': au.play(x.kind, { pos: x.pos, own: own(x.owner) }); break;
+      case 'launch': au.play(x.kind, { pos: x.pos, own: own(x.owner) }); if (own(x.owner) || x.owner === this.craft) this.track(x.m); break;
+      case 'shield': shell?.hit(x.hit, clamp(x.power / 420, .02, 1.2), this.time); if (x.kind !== 'pdc' && x.kind !== 'gun') { au.play('shield', { pos: x.ship.pos, own: own(x.ship), gain: clamp(x.power / 200, .4, 1) }); if (own(x.ship)) { this.shake = Math.min(1, this.shake + x.power / 2600); const h = x.hit, e = x.ship.shield.axes; this.damageDir(x.ship.body.toWorld(V(h.x * e.x, h.y * e.y, h.z * e.z), V()), clamp(x.power / 700, .1, .6)); } } break;
+      case 'shieldDown': shell?.collapse(x.side, this.time); au.play('shield_down', { pos: x.ship.pos, own: own(x.ship) }); if (own(x.ship)) this.ui.message(`Schild ${SIDES[x.side]} gebrochen`, 'crit'); else if (x.ship === P.target) say(`sd${x.side}`, `${x.ship.name}: Schild ${SIDES[x.side]} offen`, 'good'); break;
+      case 'shieldUp': shell?.restore(x.side, this.time); if (own(x.ship)) this.ui.message(`Schild ${SIDES[x.side]} steht wieder`, 'info'); break;
+      case 'strike': this.outcome(x.m, x.shield ? 'shield' : x.ship ? 'hit' : 'miss', x.ship); break;
+      case 'intercept': this.outcome(x.m, 'shot', null); break;
       case 'craft': au.play('launch', { pos: x.craft.pos, own: own(x.craft.home) }); if (this.wantCraft && own(x.craft.home)) { this.wantCraft = false; this.fly(x.craft); } break;
       case 'hit': if (own(x.ship)) { au.play(x.power > 130 ? 'impact_big' : 'impact_small', { own: true, pos: x.pos, gain: clamp(x.power / 250, .3, 1) }); if (x.inside) au.play('internal', { own: true }); this.shake = Math.min(1.4, this.shake + x.power / 700); this.hurt = Math.min(1, this.hurt + x.power / 900); this.damageDir(x.pos, clamp(x.power / 300, .2, 1)); } break;
       case 'tick': if (own(x.ship)) { au.play('impact_small', { own: true, pos: x.pos, gain: .25 }); this.damageDir(x.pos, .12); } break;
@@ -171,11 +183,25 @@ export class Game {
     }
   }
 
+  /** Follow own missiles so that the player learns what became of them. */
+  track(m) {
+    const T = this.world.time, name = m.target?.name || 'offenes Ziel';
+    if (m.kind === 'torpedo') { m.mine = { name }; const t = m.target ? this.flightTime(m) : 0; this.ui.message(t ? `Torpedo auf ${name}, noch etwa ${Math.round(t)} s` : 'Torpedo ohne Ziel gestartet', 'info'); return; }
+    let v = this.volley; if (!v || T - v.last > 1.5) v = this.volley = { name, n: 0, end: 0, hit: 0, shield: 0, shot: 0, miss: 0 }; v.n++; v.last = T; m.mine = v;
+  }
+  outcome(m, how, ship) {
+    const v = m.mine; if (!v || !this.world) return; m.mine = null; const who = ship?.name || v.name;
+    if (m.kind === 'torpedo') { this.ui.message({ hit: `Torpedo trifft ${who}`, shield: `Torpedo am Schild von ${who} verpufft`, shot: `Torpedo auf ${v.name} abgeschossen`, miss: 'Torpedo hat sein Ziel verfehlt' }[how], how === 'hit' ? 'good' : 'warn'); return; }
+    v[how]++; if (++v.end < v.n) return; const l = [[v.hit, 'im Rumpf'], [v.shield, 'am Schild'], [v.shot, 'abgeschossen'], [v.miss, 'vorbei']].filter((k) => k[0]).map(([k, t]) => `${k} ${t}`); this.ui.message(`Raketen auf ${v.name}: ${l.join(', ')}`, v.hit || v.shield ? 'good' : 'warn');
+  }
+  /** Seconds until a missile arrives, from its distance, speed and acceleration. */
+  flightTime(m) { const D = Math.max(0, m.pos.distanceTo(m.target.pos) - m.target.radius * .5), w = m.w; const v = Math.max(20, -a.copy(m.vel).sub(m.target.vel).dot(b.copy(m.pos).sub(m.target.pos).normalize())), t = Math.max(0, (w.top - v) / w.accel), s = v * t + w.accel * t * t / 2; return s >= D ? (Math.sqrt(v * v + 2 * w.accel * D) - v) / w.accel : t + (D - s) / w.top; }
+
   damageDir(p, s) { if (this.mode === 'spectate' || this.mode === 'fighter') return; a.copy(p).sub(this.camera.position).applyQuaternion(q.copy(this.camera.quaternion).conjugate()); this.ui.damageFrom(Math.atan2(a.x, a.y - a.z * .001), s); }
 
   toSpectate() { this.walk = null; this.mode = 'spectate'; this.specT = 0; this.specAt = this.player; if (this.ui.damageOpen) this.ui.toggleDamage(false); }
   leaveCraft() { this.craft = null; if (this.player.dead) this.toSpectate(); else this.mode = 'ship'; }
-  fly(x) { if (!x.tough) { x.tough = 3; x.hp *= 3; } x.player = true; x.input = { pitch: 0, yaw: 0, roll: 0, throttle: .8, fire: false, boost: false }; this.craft = x; this.mode = 'fighter'; this.stick = [0, 0]; this.camQ = x.quat.clone(); this.craftTarget = this.player.target && !this.player.target.gone ? this.player.target : this.world.nearestFoe(x, 1e6); this.ui.message(`${x.name} übernommen`, 'info'); }
+  fly(x) { x.mcool = Math.min(x.mcool, .3); if (!x.tough) { x.tough = 3; x.hp *= 3; } x.player = true; x.input = { pitch: 0, yaw: 0, roll: 0, throttle: .8, fire: false, boost: false }; this.craft = x; this.mode = 'fighter'; this.stick = [0, 0]; this.camQ = x.quat.clone(); this.craftTarget = this.player.target && !this.player.target.gone ? this.player.target : this.world.nearestFoe(x, 1e6); this.ui.message(`${x.name} übernommen`, 'info'); }
 
   // --- player input -----------------------------------------------------------------------------------
   control(dt) {
@@ -194,7 +220,7 @@ export class Game {
     const n = P.input, th = I.axis('KeyS', 'KeyW'); if (P.assist) n.throttle = clamp(n.throttle + th * dt * .7, -.4, 1); else n.throttle = th;
     n.yaw = I.axis('KeyA', 'KeyD'); n.pitch = I.axis('KeyF', 'KeyR'); n.roll = I.axis('KeyQ', 'KeyE'); n.boost = I.has('ShiftLeft'); P.trigger = I.fire && !free;
   }
-  autopilot(P) { const cap = this.world.captains.find((k) => k.ship === P); P.player = false; cap?.step(1 / 60); P.player = true; P.trigger = false; }
+  autopilot(P) { const cap = this.world.captains.find((k) => k.ship === P); const S = P.shield, { shield, engine, weapon } = S.pips, f = S.focus; P.player = false; cap?.step(1 / 60); P.player = true; S.set(shield, engine, weapon); S.focus = f; /* the energy stays as the player left it */ P.trigger = false; }
 
   press(k) {
     const P = this.player, W = this.world, ui = this.ui; if (k === 'Escape') { if (!ui.damageOpen) this.pause(); return; }
@@ -203,10 +229,20 @@ export class Game {
     if (k === 'KeyB') { if (this.mode === 'walk') { this.walk = null; this.mode = 'ship'; } else if (this.mode === 'ship') { this.walk = new Walk(P); this.mode = 'walk'; const v = this.views.get(P.hull); if (!v.allInterior) { v.allInterior = true; v.build(P.body.slot); } } return; }
     if (k === 'KeyV') { if (this.mode === 'fighter') { this.craft.player = false; this.craft = null; this.mode = 'ship'; ui.message(`Zurück auf ${P.name}`, 'info'); } else if (this.mode === 'ship') { const x = W.craft.filter((y) => !y.side && !y.gone).sort((y, z) => y.pos.distanceTo(P.pos) - z.pos.distanceTo(P.pos))[0]; if (x) this.fly(x); else if (P.launchWing(1)) { this.wantCraft = true; ui.message('Jäger wird startklar gemacht', 'info'); } else ui.message('Kein Jäger verfügbar', 'warn'); } return; }
     if (k === 'KeyT') { const t = this.pick(); if (t) { this.setTarget(t); this.audio.play('lock', { own: true }); } return; }
-    if (this.mode === 'fighter') { const x = this.craft; if (k === 'KeyG' || k === 'KeyH') { const tor = k === 'KeyH', kind = tor ? 'torpedo' : 'missile', left = tor ? x.torpedoes : x.missiles; if (left > 0 && x.mcool <= 0) { tor ? x.torpedoes-- : x.missiles--; x.mcool = 1.2; const f = x.forward(V()); W.missile(x, kind, x.pos.clone().addScaledVector(f, 4), f, x.vel.clone().addScaledVector(f, 25), this.craftTarget || this.pick()); } } return; }
+    if (this.mode === 'fighter') {
+      if (k !== 'KeyG' && k !== 'KeyH') return; const x = this.craft, tor = k === 'KeyH', kind = tor ? 'torpedo' : 'missile', left = tor ? x.torpedoes : x.missiles, t = this.craftTarget || this.pick();
+      if (left <= 0) ui.message(tor ? (x.s.torpedoes ? 'Torpedos verschossen' : 'Abfangjäger tragen keine Torpedos') : 'Raketen verschossen', 'warn');
+      else if (!t) ui.message('Kein Ziel. T wählt das Schiff im Fadenkreuz.', 'warn');
+      else if (x.mcool <= 0) { if (tor) x.torpedoes--; else x.missiles--; x.mcool = 1.2; const f = x.forward(V()); W.missile(x, kind, x.pos.clone().addScaledVector(f, 4), f, x.vel.clone().addScaledVector(f, 25), t); }
+      return;
+    }
+    const E = { ArrowLeft: 'shield', ArrowUp: 'engine', ArrowRight: 'weapon' }[k], S = P.shield, F = { Digit5: 0, Digit6: 1, Digit7: 2, Digit8: 3 }[k];
+    if (E || k === 'ArrowDown') { if (ui.damageOpen) return; if (E) S.boost(E); else S.even(); this.audio.play('ui_click', { own: true }); return; }
+    if (F !== undefined) { S.focus = S.focus === F ? -1 : F; this.audio.play('ui_click', { own: true }); ui.message(S.focus < 0 ? 'Schilde gleichmäßig verteilt' : `Schild ${SIDES[F]} wird verstärkt`, 'info'); return; }
     if (this.mode === 'walk') return;
     const g = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[k]; if (g !== undefined && P.groups[g]) { P.manual = P.groups[g]; this.audio.play('ui_click', { own: true }); }
     else if (k === 'KeyX') { P.assist = !P.assist; P.input.throttle = 0; ui.message(P.assist ? 'Flughilfe an' : 'Flughilfe aus: Das Schiff behält seine Fahrt bei', 'info'); }
+    else if ((k === 'KeyG' || k === 'KeyH') && (!P.target || P.target.gone)) ui.message('Kein Ziel. T wählt das Schiff im Fadenkreuz.', 'warn');
     else if (k === 'KeyG') { const n = P.salvo(P.target && !P.target.gone ? P.target : null, { corvette: 2, destroyer: 6, cruiser: 6, carrier: 6, battleship: 5 }[P.classId]); if (!n) ui.message('Keine Lenkwaffen bereit', 'warn'); }
     else if (k === 'KeyH') { if (!P.torpedo(P.target && !P.target.gone ? P.target : null)) ui.message(P.ammo.torpedo > 0 ? 'Torpedorohre laden nach' : 'Keine Torpedos', 'warn'); }
     else if (k === 'KeyJ') { const n = P.launchWing(6); ui.message(n ? `${n} Maschinen starten` : P.wing ? 'Hangar ist leer' : 'Dieses Schiff hat keinen Hangar', n ? 'info' : 'warn'); }
@@ -276,6 +312,7 @@ export class Game {
     for (const m of W.missiles) if (!m.gone) { P.missileAt(m); if (m.age > m.delay && dt > 0) { const z = P[m.kind].nozzle; a.set(z[0], z[1], z[2]).applyQuaternion(m.quat).add(m.pos); fx.trail(a, m.vel, m.kind, dt); } }
     if (this.walk) { const s = this.player; for (const x of s.comp.doors) { if (x.kind !== 'door' || s.hull.owner[x.c] !== s.body.slot) continue; const p = s.cls.centre(x.c); if (Math.abs(p[2] - this.walk.pos.z) > 40 || Math.abs(p[1] - this.walk.pos.y) > 9) continue; const D = DIRS[x.d]; P.door(s.body, [p[0] + D[0] * 2, p[1] - 1.5, p[2] + D[2] * 2], D[0] ? Math.PI / 2 : 0, this.walk.open[x.id] * 1.42, 0); } }
     if (this.warming) { m4.makeTranslation(a.copy(this.player.pos).addScaledVector(this.env.spawn.friend.dir, 700)); for (const k in P.sets) P.put(k, m4, 1, 0, 0); }
+    for (const v of this.shells.values()) v.update(this.time, this.warming);
     P.drift(dt); P.end(); fx.setProjectiles(W.shots, W.shots.length); this.env.syncAsteroids();
     // the nearest hulls push small rocks and scrap aside
     const near = (this.nearList ||= []); near.length = 0; for (const B of W.bodies) if (!B.dead && B.cells.length > 60) near.push(B); near.sort((x, y) => x.pos.distanceToSquared(cam) - y.pos.distanceToSquared(cam)); if (near.length > 8) near.length = 8;
@@ -315,16 +352,18 @@ export class Game {
     else {
       H.weapons = P.groups.map((g, i) => { const l = P.turrets.filter((t) => t.type === g), al = l.filter((t) => t.alive); return { key: String(i + 1), name: GROUP_NAMES[g], selected: P.manual === g, ammo: Math.round(P.ammo[g]), ammoMax: P.ammoMax[g], ready: al.length ? al.reduce((k, t) => k + clamp(1 - t.cool / t.w.reload), 0) / al.length : 0, count: l.length, alive: al.length, auto: P.manual !== g }; });
       if (P.cls.missiles.length) H.weapons.push({ key: 'G', name: 'Lenkwaffen', selected: false, ammo: P.ammo.missile, ammoMax: P.ammoMax.missile, ready: P.launchQ.length ? .4 : 1, count: P.cls.missiles.length, alive: P.cls.missiles.filter((m) => P.hull.owner[m.cell] === P.body.slot).length, auto: false });
-      if (P.cls.tubes.length) H.weapons.push({ key: 'H', name: 'Torpedos', selected: false, ammo: P.ammo.torpedo, ammoMax: P.ammoMax.torpedo, ready: clamp(1 - P.torpT / WEAPONS.torpedo.reload), count: P.cls.tubes.length, alive: P.cls.tubes.filter((m) => P.hull.owner[m.cell] === P.body.slot).length, auto: false });
+      if (P.cls.tubes.length) H.weapons.push({ key: 'H', name: 'Torpedos', selected: false, ammo: P.ammo.torpedo, ammoMax: P.ammoMax.torpedo, ready: clamp(1 - P.torpT / WEAPONS.torpedo.reload), eta: H.torpedoEta, count: P.cls.tubes.length, alive: P.cls.tubes.filter((m) => P.hull.owner[m.cell] === P.body.slot).length, auto: false });
     }
     H.wing = P.wing ? { stock: P.wing.stock.interceptor + P.wing.stock.bomber, out: W.craft.reduce((n, y) => n + (y.home === P && !y.gone ? 1 : 0), 0), order: P.wing.order, orderName: ORDERS[P.wing.order] } : null;
     const t = (x ? this.craftTarget : P.target); H.target = null; const pr = (o, k) => (o.radius || 6) / Math.max(1, k) * h / (2 * Math.tan(C.fov * Math.PI / 360));
     if (t && !t.gone) {
-      const D = t.pos.distanceTo(me.pos), T = this.T ||= { lead: {} }; proj(t.pos, T); a.copy(t.pos).sub(me.pos).normalize(); T.closing = -a.dot(b.copy(t.vel).sub(me.vel)); T.name = t.name; T.kind = t.cls ? t.cls.kind : 'Bordstaffel'; T.side = t.side; T.dist = D; T.hull = t.cls ? t.health() : t.hp / t.s.hp; T.air = t.cls ? t.comp.air : null; T.status = t.cls ? status(t) : 'Im Flug'; T.r = clamp(pr(t, t.pos.distanceTo(C.position)) * (t.cls ? .8 : 1.6), 12, h * .45); T.lock = this.mode === 'ship' ? this.locked : 0;
+      const D = t.pos.distanceTo(me.pos), T = this.T ||= { lead: {} }; proj(t.pos, T); a.copy(t.pos).sub(me.pos).normalize(); T.closing = -a.dot(b.copy(t.vel).sub(me.vel)); T.name = t.name; T.kind = t.cls ? t.cls.kind : 'Bordstaffel'; T.side = t.side; T.dist = D; T.hull = t.cls ? t.health() : t.hp / t.s.hp; T.air = t.cls ? t.comp.air : null; T.status = t.cls ? status(t) : 'Im Flug'; T.r = clamp(pr(t, t.pos.distanceTo(C.position)) * (t.cls ? .8 : 1.6), 12, h * .45); T.lock = this.mode === 'ship' ? this.locked : 0; if (t.cls) { const S = t.shield, i = S.facing(me.pos); T.shield = S.q[i]; T.shieldSide = SIDES[i]; T.open = !S.up(i); } else { T.shield = null; T.open = false; }
       const L = x ? lead(x.pos, x.vel, t.pos, t.vel, WEAPONS.gun.speed, this.leadV ||= V()) : this.leadP; if (L) { proj(L, T.lead); T.lead.visible = T.lead.onScreen; } else T.lead.visible = false; H.target = T;
     }
     const n = H.contacts; let k = 0; const push = (o, kind, name) => { const y = n[k] ||= { rel: [0, 0, 0] }; k++; y.id = o.id; y.kind = kind; y.side = o.side; y.name = name; y.dist = o.pos.distanceTo(me.pos); proj(o.pos, y); y.targeted = o === t; a.copy(o.pos).sub(me.pos).applyQuaternion(q.copy(x ? x.quat : P.body.quat).conjugate()); y.rel[0] = a.x; y.rel[1] = a.y; y.rel[2] = a.z; };
-    for (const o of W.ships) if (o !== P || x) if (!o.dead) push(o, 'capital', o.name); for (const o of W.craft) if (o !== x && !o.gone) push(o, 'fighter', o.name); for (const o of W.missiles) if (!o.gone && o.side && k < 90) push(o, o.kind, WEAPONS[o.kind].name); n.length = k;
+    for (const o of W.ships) if (o !== P || x) if (!o.dead) push(o, 'capital', o.name); for (const o of W.craft) if (o !== x && !o.gone) push(o, 'fighter', o.name); for (const o of W.missiles) if (!o.gone && (o.side || o.mine) && k < 90) { push(o, o.kind, WEAPONS[o.kind].name); n[k - 1].eta = o.mine && o.target && !o.target.gone ? this.flightTime(o) : null; } n.length = k;
+    H.torpedoEta = null; for (const y of n) if (y.kind === 'torpedo' && y.side === 0 && y.eta != null) H.torpedoEta = Math.min(H.torpedoEta ?? 1e9, y.eta);
+    if (!x) { const S = P.shield, V4 = s.shield ||= { q: [], down: [], pips: {} }; for (let i = 0; i < 4; i++) { V4.q[i] = S.q[i]; V4.down[i] = S.down[i]; } V4.focus = S.focus; Object.assign(V4.pips, S.pips); }
     const r = H.reticle; r.x = w / 2; r.y = h / 2; r.spread = 0; if (x) { proj(a.copy(x.forward(b)).multiplyScalar(900).add(x.pos).clone(), r); r.blocked = false; r.inRange = !!t && !t.gone && t.pos.distanceTo(x.pos) < WEAPONS.gun.range; } else if (this.mode === 'ship') { const l = P.turrets.filter((y) => y.type === P.manual && y.alive); r.blocked = l.length > 0 && l.every((y) => y.blocked || !y.aligned); r.inRange = !!t && !t.gone && t.pos.distanceTo(P.pos) < WEAPONS[P.manual].range; r.spread = l.length ? l.filter((y) => y.aligned && !y.blocked).length / l.length : 0; }
     let fr = 0, fo = 0; for (const o of W.ships) if (!o.dead) { if (o.side) fo++; else fr++; } H.fleet.friends = fr; H.fleet.foes = fo; H.fleet.friendsMax = this.score.friendsMax; H.fleet.foesMax = this.score.foesMax; H.fleet.kills = this.score.kills; H.walk = this.walk ? this.walk.view() : null;
     this.ui.update(H, dt);
@@ -334,7 +373,7 @@ export class Game {
 
   // --- main loop ---------------------------------------------------------------------------------------------------
   loop(now) {
-    if (!this.manualLoop) requestAnimationFrame(this.loop); const raw = (now - this.lastT) / 1000; this.lastT = now; if (this.state === 'loading' || this.state === 'boot') return; this.frame(clamp(raw, 0, .1), raw);
+    if (!this.manualLoop) requestAnimationFrame(this.loop); const raw = (now - this.lastT) / 1000; this.lastT = now; if (this.state === 'loading' || this.state === 'ready' || this.state === 'boot') return; this.frame(clamp(raw, 0, .1), raw);
   }
 
   frame(dt, raw = dt) {

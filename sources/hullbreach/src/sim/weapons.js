@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 
-/** pen and power use the hardness scale of the hulls (armour 46 to 176, bulkheads 13). */
+/** hp of missiles counts point defence rounds: one alone is shot down, a volley splits the fire and gets through.
+ * pen and power use the hardness scale of the hulls (armour 46 to 176, bulkheads 13). */
 export const WEAPONS = {
   pdc: { name: 'Nahbereich 30 mm', speed: 1250, reload: .055, spread: .0075, pen: 15, r: 1.15, power: 30, range: 1500, turn: 3.6, size: .3 },
   cannon: { name: 'Geschütze 120 mm', speed: 940, reload: 2.1, spread: .0034, pen: 72, r: 3.5, power: 92, fuse: 3, blast: 1, range: 3200, turn: 1.3, size: 1.2 },
   rail: { name: 'Railguns', speed: 3200, reload: 8, spread: .0012, pen: 760, r: 1.6, power: 300, range: 6500, turn: .55, size: 2 },
   heavy: { name: 'Hauptbatterie 400 mm', speed: 780, reload: 10.5, spread: .0042, pen: 230, r: 5.8, power: 215, fuse: 6, blast: 1, range: 4200, turn: .3, size: 4 },
   gun: { name: 'Bordkanone', speed: 1150, reload: .07, spread: .005, pen: 22, r: 1.1, power: 34, range: 1200, turn: 9, size: .3 },
-  missile: { name: 'Lenkwaffen', accel: 135, top: 640, turn: 2.6, pen: 170, r: 5, power: 150, fuse: 3, life: 24, hp: 1, reload: .32, range: 7000 },
-  torpedo: { name: 'Torpedos', accel: 62, top: 360, turn: .85, pen: 420, r: 11.5, power: 520, fuse: 6, life: 46, hp: 5, reload: 3.4, range: 6000 },
+  missile: { name: 'Lenkwaffen', accel: 135, top: 640, turn: 2.6, pen: 170, r: 5, power: 150, fuse: 3, life: 24, hp: 26, reload: .32, range: 7000 },
+  torpedo: { name: 'Torpedos', accel: 62, top: 360, turn: .85, pen: 420, r: 11.5, power: 520, fuse: 6, life: 46, hp: 130, reload: 3.4, range: 6000 },
 };
 
 const a = new THREE.Vector3();

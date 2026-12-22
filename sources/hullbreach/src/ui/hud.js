@@ -32,8 +32,8 @@ export function legend() {
 }
 
 const HINTS = [
-  [['W', 'S'], 'Schub'], [['A', 'D'], 'Drehen'], [['R', 'F'], 'Nase hoch, runter'], [['1', '4'], 'Waffen', 'bis'], [['T'], 'Ziel im Fadenkreuz'], [['Tab'], 'Schadensabwehr'],
-  [['G'], 'Raketen'], [['H'], 'Torpedos'], [['Q', 'E'], 'Rollen'], [['V'], 'Jäger fliegen'], [['B'], 'Durchs Schiff gehen'],
+  [['W', 'S'], 'Schub'], [['A', 'D'], 'Drehen'], [['R', 'F'], 'Nase hoch, runter'], [['1', '4'], 'Waffen', 'bis'], [['T'], 'Ziel im Fadenkreuz'], [['G'], 'Raketensalve'],
+  [['H'], 'Torpedo'], [['←', '↑', '→'], 'Energie verteilen'], [['5', '8'], 'Schild verstärken', 'bis'], [['Tab'], 'Schadensabwehr'], [['V'], 'Jäger fliegen'], [['B'], 'Durchs Schiff gehen'],
 ];
 const HINTS_FIGHTER = [[['W', 'S'], 'Schub'], [['Umschalt'], 'Nachbrenner'], [['A', 'D'], 'Drehen'], [['Q', 'E'], 'Rollen'], [['T'], 'Ziel im Fadenkreuz'], [['G'], 'Raketen'], [['V'], 'Zurück zum Schiff']];
 const HINTS_WALK = [[['W', 'A', 'S', 'D'], 'Gehen'], [['Umschalt'], 'Laufen'], [['Tab'], 'Schadensabwehr'], [['B'], 'Zurück zum Steuer']];
@@ -46,9 +46,9 @@ export class Hud {
     // target
     const t = this.t = {};
     t.side = h('i', { class: 'hb-side' }); t.name = h('strong'); t.kind = h('span');
-    t.status = figure('Zustand'); t.dist = figure('Entfernung'); t.closing = figure('Annäherung'); t.hull = gauge('Rumpf'); t.air = gauge('Luft');
+    t.status = figure('Zustand'); t.dist = figure('Entfernung'); t.closing = figure('Annäherung'); t.shield = gauge('Schild'); t.hull = gauge('Rumpf'); t.air = gauge('Luft');
     t.head = h('h2', null, t.side, t.name, t.kind);
-    t.box = h('div', { class: 'hb-target-rows' }, t.status.node, t.dist.node, t.closing.node, t.hull.node, t.air.node);
+    t.box = h('div', { class: 'hb-target-rows' }, t.status.node, t.dist.node, t.closing.node, t.shield.node, t.hull.node, t.air.node);
     t.none = h('p', { class: 'hb-none' }, 'Kein Ziel. ', key('T'), ' wählt das Schiff im Fadenkreuz.');
     this.target = h('section', { class: 'hb-target', 'aria-label': 'Ziel' }, t.head, t.box, t.none);
 
@@ -72,7 +72,8 @@ export class Hud {
     this.plan = new DeckPlan(this.planCanvas, { compact: true });
     this.planName = h('strong'); this.planKind = h('span');
     this.planBox = h('section', { class: 'hb-plan', 'aria-label': 'Deckplan' }, h('h2', null, this.planName, this.planKind, h('span', { class: 'hb-plan-key' }, key('Tab'), 'Schadensabwehr')),
-      h('div', { class: 'hb-plan-body' }, this.planCanvas, legend()));
+      h('div', { class: 'hb-plan-body' }, this.planCanvas));
+    this.buildShield();
 
     // own ship
     const o = this.o = { hull: gauge('Rumpf'), air: gauge('Luft'), power: gauge('Energie'), crew: figure('Besatzung'), breaches: figure('Lecks'), fires: figure('Brände'), repair: figure('Reparatur'), speed: h('b'), assist: h('span'), thrust: h('i'), thrustText: h('b') };
@@ -97,8 +98,33 @@ export class Hud {
 
     this.hints = h('ul', { class: 'hb-hints' });
     this.node = h('div', { class: 'hb-hud' }, h('div', { class: 'hb-scrim' }), this.target, this.alerts, this.fleet, this.prompt,
-      h('div', { class: 'hb-bottom' }, h('div', { class: 'hb-left' }, this.log, this.planBox), this.own, this.walk, h('div', { class: 'hb-right' }, this.hints, this.weapons)));
+      h('div', { class: 'hb-bottom' }, h('div', { class: 'hb-left' }, this.log, this.planBox), this.shieldBox, this.own, this.walk, h('div', { class: 'hb-right' }, this.hints, this.weapons)));
     this.mode = ''; this.slow = 1; this.hintAge = 0; this.hintTime = 45; this.now = 0;
+  }
+
+  /** Four sides around the ship, seen from above with the bow up, and the energy points next to them. */
+  buildShield() {
+    const u = this.sh = { side: [], pips: {} }, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+    svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', 'hb-shield-ring'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Schilde der vier Seiten');
+    el('path', { d: 'M60 32 66 44 68 72 73 82 66 88H54L47 82 52 72 54 44Z', class: 'hb-shield-ship' });
+    // centre angle of every side, drawn clockwise from the top: bow, stern, port, starboard
+    [0, 180, 270, 90].forEach((mid, i) => {
+      const at = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return `${(60 + Math.cos(a) * r).toFixed(2)} ${(60 + Math.sin(a) * r).toFixed(2)}`; }, d = `M${at(mid - 38, 42)}A42 42 0 0 1 ${at(mid + 38, 42)}`;
+      const g = el('g', { class: 'hb-shield-side' }); el('path', { d, class: 'is-track', pathLength: 100 }, g); const fill = el('path', { d, class: 'is-fill', pathLength: 100 }, g); u.side.push({ g, fill });
+    });
+    u.val = ['Bug', 'Heck', 'Backbord', 'Steuerbord'].map((n, i) => { const v = h('b'), node = h('p', { class: `hb-shield-val is-${i}`, title: n }, key(String(5 + i)), v); return { node, v }; });
+    const pips = [['shield', '←', 'Schilde'], ['engine', '↑', 'Antrieb'], ['weapon', '→', 'Waffen']].map(([k, arrow, name]) => { const dots = Array.from({ length: 4 }, () => h('i')); u.pips[k] = dots; return h('p', null, key(arrow), h('span', null, name), h('span', { class: 'hb-pips' }, ...dots)); });
+    this.shieldBox = h('section', { class: 'hb-shield', 'aria-label': 'Schilde und Energie' }, h('h2', null, h('strong', null, 'Schilde')), h('div', { class: 'hb-shield-body' }, h('div', { class: 'hb-shield-dial' }, svg, ...u.val.map((x) => x.node))), h('div', { class: 'hb-energy' }, ...pips));
+  }
+
+  updateShield(s) {
+    if (!s) return; const u = this.sh;
+    for (let i = 0; i < 4; i++) {
+      const q = s.q[i], down = s.down[i] > 0 || q <= 0, k = u.side[i], v = u.val[i];
+      style(k.fill, 'stroke-dasharray', `${Math.min(100, q / (s.focus === i ? 1.4 : 1) * 100).toFixed(1)} 200`); flag(k.g, 'is-down', down); flag(k.g, 'is-low', !down && q < .35); flag(k.g, 'is-focus', s.focus === i);
+      text(v.v, down ? 'offen' : `${Math.round(q * 100)}`); flag(v.node, 'is-red', down); flag(v.node, 'is-focus', s.focus === i);
+    }
+    for (const k in u.pips) u.pips[k].forEach((d, i) => flag(d, 'is-on', i < s.pips[k]));
   }
 
   reset() {
@@ -109,7 +135,7 @@ export class Hud {
   setMode(mode) {
     if (mode === this.mode) return;
     this.mode = mode; this.node.dataset.mode = mode;
-    show(this.walk, mode === 'walk'); show(this.own, mode === 'ship' || mode === 'fighter'); show(this.weapons, mode === 'ship' || mode === 'fighter');
+    show(this.walk, mode === 'walk'); show(this.own, mode === 'ship' || mode === 'fighter'); show(this.shieldBox, mode === 'ship' || mode === 'walk'); show(this.weapons, mode === 'ship' || mode === 'fighter');
     show(this.target, mode !== 'walk'); show(this.fleet, mode !== 'walk'); show(this.planBox, mode !== 'spectate');
     this.hints.replaceChildren(...HINT_SETS[mode].map(([keys, label, join]) => h('li', null, h('span', null, keys.flatMap((k, i) => (i && join ? [join, key(k)] : [key(k)]))), label)));
     this.hintAge = 0;
@@ -146,6 +172,7 @@ export class Hud {
         text(this.planName, s.name || ''); text(this.planKind, s.kind || '');
         this.plan.update(s, performance.now(), view.mode === 'walk' ? this.roomId(view) : -1);
       }
+      if (view.mode === 'ship' || view.mode === 'walk') this.updateShield(s.shield);
       if (view.mode === 'ship' || view.mode === 'fighter') { this.updateOwn(s, view); this.updateWeapons(view.weapons || []); this.updateWing(view.wing); }
     }
     if (view.mode === 'walk' && view.walk) this.updateWalk(view);
@@ -165,6 +192,7 @@ export class Hud {
     u.dist.set(metres(t.dist));
     text(u.closing.node.firstChild, t.closing >= 0 ? 'Nähert sich' : 'Entfernt sich'); u.closing.set(speed(Math.abs(t.closing)));
     show(u.hull.node, Number.isFinite(t.hull)); show(u.air.node, Number.isFinite(t.air));
+    show(u.shield.node, Number.isFinite(t.shield)); u.shield.set(t.open ? 0 : t.shield, 0, 0); text(u.shield.node.lastChild, t.open ? 'offen' : pct(t.shield)); flag(u.shield.node, 'is-open', !!t.open);
     u.hull.set(t.hull, 0, 0); u.air.set(t.air, 0, 0);
   }
 
@@ -202,11 +230,12 @@ export class Hud {
       show(r.node, !!w); if (!w) continue;
       text(r.key, String(w.key)); text(r.name, w.name);
       const dead = w.count > 0 && w.alive === 0, empty = w.ammoMax != null && w.ammo <= 0;
+      const fly = w.eta != null; text(r.auto, fly ? `Einschlag in ${Math.max(1, Math.round(w.eta))}\u00a0s` : 'auto'); flag(r.auto, 'is-fly', fly);
       text(r.count, dead ? 'zerstört' : w.count > 1 ? `${w.alive}/${w.count}` : '');
       flag(r.count, 'is-red', w.alive < w.count);
       text(r.ammo, w.ammoMax == null ? '∞' : `${num(w.ammo)} / ${num(w.ammoMax)}`);
       flag(r.ammo, 'is-red', empty || (w.ammoMax != null && w.ammo < w.ammoMax * 0.15));
-      show(r.auto, !!w.auto);
+      show(r.auto, !!w.auto || fly);
       flag(r.node, 'is-on', !!w.selected); flag(r.node, 'is-dead', dead || empty);
       style(r.bar, 'transform', `scaleX(${dead || empty ? 0 : clamp(w.ready ?? 1, 0, 1).toFixed(2)})`); flag(r.node, 'is-ready', w.ready >= 0.995 && !dead && !empty);
     }

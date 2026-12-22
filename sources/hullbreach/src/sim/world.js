@@ -34,8 +34,8 @@ export class World {
 
   missile(owner, kind, pos, dir, vel, target) {
     const w = WEAPONS[kind];
-    this.missiles.push({ id: this.nextId++, kind, w, owner, side: owner.side, pos: pos.clone(), vel: vel.clone(), dir: dir.clone(), quat: new THREE.Quaternion().setFromUnitVectors(a.set(0, 0, -1), dir), target, hp: w.hp, age: 0, gone: false, aim: V().set(this.rand() - .5, this.rand() - .5, this.rand() - .5), delay: owner.cls ? .55 : .25, radius: 3 });
-    this.fx.muzzle(pos, dir, owner.vel, kind === 'torpedo' ? 2.4 : 1.6, 'missile'); this.emit('launch', { owner, kind, pos });
+    const m = { id: this.nextId++, kind, w, owner, side: owner.side, pos: pos.clone(), vel: vel.clone(), dir: dir.clone(), quat: new THREE.Quaternion().setFromUnitVectors(a.set(0, 0, -1), dir), target, hp: w.hp, age: 0, gone: false, aim: V().set(this.rand() - .5, this.rand() - .5, this.rand() - .5), delay: owner.cls ? .55 : .25, radius: 3 }; this.missiles.push(m);
+    this.fx.muzzle(pos, dir, owner.vel, kind === 'torpedo' ? 2.4 : 1.6, 'missile'); this.emit('launch', { owner, kind, pos, m });
   }
 
   spawnCraft(home, type, pos, dir, hangar) {
@@ -102,7 +102,7 @@ export class World {
       }
     }
     for (const x of this.craft) if (!x.gone) { const D = x.pos.distanceTo(pos); if (D < r * 2.2 + x.radius) x.hit(power * .5 * (1 - D / (r * 2.2 + x.radius)) + 4); }
-    for (const x of this.missiles) if (!x.gone && x.pos.distanceTo(pos) < r * 1.3 && x.age > .5) { x.hp -= power * .01; if (x.hp <= 0) { x.gone = true; this.blasts.push({ t: .05, pos: x.pos.clone(), vel: x.vel.clone(), r: 3, power: 40, kind: 'missile' }); } }
+    for (const x of this.missiles) if (!x.gone && x.pos.distanceTo(pos) < r * 1.3 && x.age > .5) { x.hp -= power * .35; if (x.hp <= 0) { x.gone = true; this.emit('intercept', { m: x, by: null }); this.blasts.push({ t: .05, pos: x.pos.clone(), vel: x.vel.clone(), r: 3, power: 40, kind: 'missile' }); } }
     for (let i = 0; i < this.asteroids.length; i++) { const x = this.asteroids[i]; if (x.alive && x.pos.distanceTo(pos) < x.r + r) this.hurtRock(i, power * r * .05, pos, vel); }
     if (fx) { this.fx.explosion(pos, vel, r * (kind === 'reactor' ? 1.5 : 1.15), inside ? 'internal' : kind); this.emit('explosion', { pos, r, kind, inside, power }); }
   }
@@ -211,7 +211,7 @@ export class World {
     return false;
   }
 
-  detonate(s, pos, body, inside) { const w = s.w; this.explode(pos.clone(), body ? body.velAt(pos, V()) : s.vel, { r: w.r, power: w.power, kind: s.missile || 'he', shooter: s.owner, body, inside }); }
+  detonate(s, pos, body, inside) { const w = s.w; if (s.m) s.m.gone = true; this.explode(pos.clone(), body ? body.velAt(pos, V()) : s.vel, { r: w.r, power: w.power, kind: s.missile || 'he', shooter: s.owner, body, inside }); }
 
   stepShots(dt) {
     const list = this.shots;
@@ -223,13 +223,15 @@ export class World {
           if (B.dead || (s.age < .25 && B.ship === s.owner && s.inside !== B)) continue;
           // segment against bounding sphere
           a.copy(B.pos).sub(s.prev); const k = clamp(a.dot(s.vel) / (s.vel.lengthSq() * dt), 0, 1); b.copy(s.prev).addScaledVector(s.vel, dt * k);
-          if (b.distanceToSquared(B.pos) > B.radius * B.radius) continue;
+          const S = B.ship && B.ship !== s.owner && s.inside !== B ? B.ship.shield : null, reach = S ? Math.max(S.radius, B.radius) : B.radius;
+          if (b.distanceToSquared(B.pos) > reach * reach) continue;
+          if (S) { const hit = S.enter(s.prev, s.pos); if (hit) { const kind = s.type; if (S.absorb(hit, kind)) { if (kind === 'rail') s.pen *= .4; else { s.pos.lerpVectors(s.prev, s.pos, hit.t); done = true; break; } } } }
           if (this.pierce(s, B, s.prev, s.pos)) { done = true; break; }
         }
         if (!done && (s.kind === 'pdc' || s.kind === 'cannon')) {
           const dmg = s.type === 'gun' ? 13 : s.kind === 'pdc' ? 9 : 120, reach = s.kind === 'pdc' ? 3.4 : 11;
           const near = (x, r) => { a.copy(x.pos).sub(s.prev); const k = clamp(a.dot(s.vel) / (s.vel.lengthSq() * dt), 0, 1); return b.copy(s.prev).addScaledVector(s.vel, dt * k).distanceToSquared(x.pos) < r * r; };
-          for (const m of this.missiles) if (m.side !== s.side && !m.gone && near(m, reach)) { m.hp -= 1; done = true; if (m.hp <= 0) { m.gone = true; m.shot = true; this.fx.explosion(m.pos, m.vel, m.kind === 'torpedo' ? 6 : 3.2, 'missile'); this.fx.shards(m.pos, m.vel, 8, 14, .4, .9); this.emit('intercept', { m, by: s.owner }); } break; }
+          for (const m of this.missiles) if (m.side !== s.side && !m.gone && near(m, reach)) { m.hp -= s.kind === 'cannon' ? 25 : s.type === 'gun' ? 3 : 1; done = true; if (m.hp <= 0) { m.gone = true; m.shot = true; this.fx.explosion(m.pos, m.vel, m.kind === 'torpedo' ? 6 : 3.2, 'missile'); this.fx.shards(m.pos, m.vel, 8, 14, .4, .9); this.emit('intercept', { m, by: s.owner }); } break; }
           if (!done) for (const x of this.craft) if (x.side !== s.side && !x.gone && near(x, x.radius + (s.kind === 'cannon' ? 6 : 0))) { x.lastHit = s.owner; x.hit(dmg, s.vel); this.fx.impact(b, n0.copy(s.vel).normalize().negate(), x.vel, .4, 'pdc'); done = true; break; }
         }
         if (!done) for (let k = 0; k < this.asteroids.length; k++) { const x = this.asteroids[k]; if (!x.alive) continue; a.copy(x.pos).sub(s.prev); const l = a.length(); if (l > x.r + len) continue; const u = clamp(a.dot(s.vel) / (s.vel.lengthSq() * dt), 0, 1); b.copy(s.prev).addScaledVector(s.vel, dt * u); if (b.distanceToSquared(x.pos) < x.r * x.r * .92) { b.sub(x.pos).setLength(x.r).add(x.pos); if (s.w.blast) this.detonate(s, b.clone(), null, false); else this.hurtRock(k, s.w.power * .04, b.clone(), s.vel); done = true; break; } }
@@ -249,14 +251,20 @@ export class World {
         // steer for the predicted miss: proportional navigation with a cap on turn rate
         d.copy(b).addScaledVector(c3, Math.min(tgo, 6)).multiplyScalar(1.6).addScaledVector(b, .55).normalize();
         const ang = m.dir.angleTo(d); if (ang > 1e-4) m.dir.lerp(d, Math.min(1, w.turn * dt / ang)).normalize();
-        if (!t.cls && dist < 14) { this.detonate({ w: { ...w, r: 9, power: 130 }, owner: m.owner, missile: 'missile', vel: m.vel }, m.pos, null, false); m.gone = true; continue; }
+        if (!t.cls && dist < 14) { this.detonate({ w: { ...w, r: 9, power: 130 }, owner: m.owner, missile: 'missile', vel: m.vel, m }, m.pos, null, false); m.gone = true; this.emit('strike', { m, ship: t, shield: false }); continue; }
       }
       if (burn) { const sp = m.vel.dot(m.dir); m.vel.addScaledVector(m.dir, clamp(w.top - sp, 0, w.accel * dt)); c3.copy(m.vel).addScaledVector(m.dir, -m.vel.dot(m.dir)); const l = c3.length(); if (l > .01) m.vel.addScaledVector(c3, -Math.min(1, w.accel * .55 * dt / l)); }
       m.quat.setFromUnitVectors(a.set(0, 0, -1), m.dir); b.copy(m.pos); m.pos.addScaledVector(m.vel, dt);
-      if (m.age > w.life) { m.gone = true; this.fx.explosion(m.pos, m.vel, 2, 'missile'); continue; }
-      const s = m.s || (m.s = { w, pen: w.pen, inside: null, depth: 0, carved: -9, vel: m.vel, owner: m.owner, side: m.side, kind: 'missile', missile: m.kind, type: m.kind });
-      for (const B of this.bodies) { if (B.dead || (m.age < 1.6 && (B.ship === m.owner || B.ship === m.owner.home))) continue; if (B.pos.distanceToSquared(m.pos) > (B.radius + 14) ** 2) continue; if (this.pierce(s, B, b, m.pos)) { m.gone = true; break; } }
-      if (!m.gone) for (let k = 0; k < this.asteroids.length; k++) { const x = this.asteroids[k]; if (x.alive && x.pos.distanceToSquared(m.pos) < (x.r + 2) ** 2) { this.detonate(s, m.pos.clone(), null, false); m.gone = true; break; } }
+      if (m.age > w.life) { m.gone = true; this.emit('strike', { m, ship: null, shield: false }); this.fx.explosion(m.pos, m.vel, 2, 'missile'); continue; }
+      const s = m.s || (m.s = { w, pen: w.pen, inside: null, depth: 0, carved: -9, vel: m.vel, owner: m.owner, side: m.side, kind: 'missile', missile: m.kind, type: m.kind, m });
+      for (const B of this.bodies) {
+        if (B.dead || (m.age < 1.6 && (B.ship === m.owner || B.ship === m.owner.home))) continue; const S = B.ship && B.ship.side !== m.side ? B.ship.shield : null;
+        if (B.pos.distanceToSquared(m.pos) > (Math.max(B.radius, S ? S.radius : 0) + 14) ** 2) continue;
+        const hit = S && S.enter(b, m.pos);
+        if (hit && S.absorb(hit, m.kind)) { m.pos.lerpVectors(b, m.pos, hit.t); m.gone = true; this.emit('strike', { m, ship: B.ship, side: hit.side, shield: true }); this.fx.explosion(m.pos, B.ship.vel, m.kind === 'torpedo' ? 9 : 4, 'missile'); break; }
+        if (this.pierce(s, B, b, m.pos)) { m.gone = true; this.emit('strike', { m, ship: B.ship, shield: false }); break; }
+      }
+      if (!m.gone) for (let k = 0; k < this.asteroids.length; k++) { const x = this.asteroids[k]; if (x.alive && x.pos.distanceToSquared(m.pos) < (x.r + 2) ** 2) { this.detonate(s, m.pos.clone(), null, false); m.gone = true; this.emit('strike', { m, ship: null, shield: false }); break; } }
     }
   }
 
