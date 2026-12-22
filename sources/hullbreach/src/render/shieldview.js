@@ -1,15 +1,24 @@
 import * as THREE from 'three';
 
 const HITS = 8, TINT = [new THREE.Vector3(.28, .66, 1), new THREE.Vector3(1, .46, .2)];
-let sphere = null;
+let spheres = null;          // near and far
 
 const VERT = /* glsl */`
 uniform vec3 uAxes;
+uniform vec4 uHit[${HITS}], uBreak, uBack;
+uniform float uPow[${HITS}], uTime;
 varying vec3 vP;
 varying vec3 vN;
 varying vec3 vView;
+varying float vNear;                     // 0 where nothing can glow: most of the surface, most of the time
 void main() {
   vP = position * uAxes;
+  vNear = any(lessThan(uTime - uBreak, vec4(1.1))) || any(lessThan(uTime - uBack, vec4(1.4))) ? 1. : 0.;
+  float edge = max(uAxes.x, max(uAxes.y, uAxes.z)) * .13;      // longest edge of the far sphere
+  for (int i = 0; i < ${HITS}; i++) {
+    float age = uTime - uHit[i].w; if (age < 0. || age > 1.6) continue;
+    float p = uPow[i]; if (distance(vP, uHit[i].xyz * uAxes) < max(13. + 45. * p, age * (46. + 40. * p) + 7. + 31. * age) + edge) vNear = 1.;
+  }
   vN = normalize(mat3(modelMatrix) * (position / uAxes));
   vec4 w = modelMatrix * vec4(vP, 1.);   // the matrix only moves and turns, the size comes from uAxes
   vView = cameraPosition - w.xyz;
@@ -26,6 +35,7 @@ uniform float uTime;
 varying vec3 vP;
 varying vec3 vN;
 varying vec3 vView;
+varying float vNear;
 
 float hash(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x) {
@@ -34,6 +44,7 @@ float noise(vec3 x) {
              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
 void main() {
+  if (vNear <= 0.) discard;
   vec3 v = normalize(vView);
   float rim = pow(1. - abs(dot(normalize(vN), v)), 2.5);
   // charge runs along thin threads instead of filling the surface evenly
@@ -68,12 +79,12 @@ void main() {
 /** Invisible until something hits it: ripples around impacts, a crackling collapse of one side, a faint return. */
 export class ShieldView {
   constructor(scene, ship) {
-    sphere ||= new THREE.IcosahedronGeometry(1, 24);
+    spheres ||= [new THREE.IcosahedronGeometry(1, 24), new THREE.IcosahedronGeometry(1, 9)];
     this.ship = ship; this.scene = scene; this.next = 0; this.until = -1;
     const S = ship.shield, no = -1e3;
     this.u = { uAxes: { value: S.axes }, uTint: { value: TINT[ship.side ? 1 : 0] }, uTime: { value: 0 }, uHit: { value: Array.from({ length: HITS }, () => new THREE.Vector4(0, 0, 1, no)) }, uPow: { value: new Float32Array(HITS) }, uBreak: { value: new THREE.Vector4(no, no, no, no) }, uBack: { value: new THREE.Vector4(no, no, no, no) } };
-    this.mesh = new THREE.Mesh(sphere, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-    this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.visible = false; this.mesh.renderOrder = 5; scene.add(this.mesh);
+    this.mesh = new THREE.Mesh(spheres[0], new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.size = Math.max(S.axes.x, S.axes.y, S.axes.z); this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), this.size); this.mesh.matrixAutoUpdate = false; this.mesh.visible = false; this.mesh.renderOrder = 5; scene.add(this.mesh);
     this.m = new THREE.Matrix4(); this.p = new THREE.Vector3(); this.one = new THREE.Vector3(1, 1, 1);
   }
 
@@ -86,9 +97,9 @@ export class ShieldView {
   collapse(side, time) { this.u.uBreak.value.setComponent(side, time); this.until = Math.max(this.until, time + 1.2); }
   restore(side, time) { this.u.uBack.value.setComponent(side, time); this.until = Math.max(this.until, time + 1.5); }
 
-  update(time, force = false) {
+  update(time, force = false, eye = null) {
     const on = force || (time < this.until && !this.ship.body.dead); this.mesh.visible = on; if (!on) return;
-    this.u.uTime.value = time; const B = this.ship.body; B.toWorld(this.ship.shield.mid, this.p); this.mesh.matrix.compose(this.p, B.quat, this.one); this.mesh.matrixWorldNeedsUpdate = true;
+    this.u.uTime.value = time; const B = this.ship.body; B.toWorld(this.ship.shield.mid, this.p); this.mesh.geometry = spheres[!force && eye && this.p.distanceTo(eye) > this.size * 9 ? 1 : 0]; this.mesh.matrix.compose(this.p, B.quat, this.one); this.mesh.matrixWorldNeedsUpdate = true;
   }
 
   dispose() { this.scene.remove(this.mesh); this.mesh.material.dispose(); }

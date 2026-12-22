@@ -26,8 +26,8 @@ export function frame(o, n, f = [0, 0, -1]) {
 
 /** GeoBuilder with a transform stack. Mirrored transforms keep the winding outward. */
 export class Kit extends GeoBuilder {
-  constructor(seed, density = 1) {
-    super(rng(seed));
+  constructor(seed, density = 1, size = 1) {
+    super(rng(seed)); this.size = size;   // drawn at 1, built at size
     this.T = null; this.mirrored = false;
     this.pieces = []; this.tag = 'body'; this.skin = false; this.indoor = false;
     this.density = density;   // texture metres per real metre: small models need finer panel lines
@@ -41,8 +41,9 @@ export class Kit extends GeoBuilder {
   }
 
   vert(p, n, u, v, ao) {
-    u *= this.density; v *= this.density;
-    return this.T ? super.vert(apply(this.T, p), turnDir(this.T, n), u, v, ao) : super.vert(p, n, u, v, ao);
+    u *= this.density * this.size; v *= this.density * this.size;
+    if (this.T) { p = apply(this.T, p); n = turnDir(this.T, n); }
+    return super.vert(this.size === 1 ? p : mul(p, this.size), n, u, v, ao);
   }
 
   /** Dark lens instead of a lit window: the shader lights window pieces by their random seed. */
@@ -611,8 +612,101 @@ function heavy() {
   return { b, g, pivot: P, muzzles: X.map((x) => [x, 0, -L]), recoil: 0.95, height: 4.9 };
 }
 
-/** 'pdc' | 'cannon' | 'rail' | 'heavy' */
+/**
+ * Particle lance: accelerator chamber between two cheeks, a long emitter in magnet rings, a focusing head with four prongs.
+ * Spinal weapon of the lancer and turret on stations, so the tail is short enough to clear the deck at full elevation.
+ * NOZZLE parts (lens, slits between the rings) glow with the throttle value of the instance: 0 idle, 1 charged or burning.
+ */
+function beam() {
+  const K = 1.3, b = new Kit(451, 1, K);
+  b.part(MAT.PAINT2).lathe([0, 0, 0], UP, [[0, 0], [0, 4.2], [0.34, 4.2], [0.46, 3.95], [0.46, 3.7]], 24);
+  b.part(MAT.DARK).lathe([0, 0, 0], UP, [[0.4, 3.7], [0.72, 3.7]], 20);
+  b.part(MAT.PAINT2).brush({ plan: [[-2.3, -3.9], [-3.85, -2.3], [-3.85, 2.5], [-2.7, 3.9], [2.7, 3.9], [3.85, 2.5], [3.85, -2.3], [2.3, -3.9]], y: [0.62, 0.95] }, { bevel: 0.08, only: (p, q) => p[1] > 0.9 || q[1] > 0.9, skip: (n) => n[1] < -0.9, ao: 195 });
+  const cheek = [[-3.3, 0.93], [-3.05, 1.75], [-1.35, 5.15], [-0.75, 5.6], [0.75, 5.6], [1.35, 5.2], [2.9, 2.5], [3.15, 0.93]];
+  b.both(() => {
+    b.part(MAT.DARK); for (const f of solid([...shrink(planesOf({ side: cheek }), 0.1), ...planesOf({ x: [1.98, 3.0], cut: [[[1, 0.42, 0], 4.64]] })])) if (f.n[1] > -0.9) b.poly(f.pts, 150, f.n);
+    const skin = solid(planesOf({ side: cheek, x: [1.95, 3.1], cut: [[[1, 0.42, 0], 4.75]] })).filter((f) => f.n[0] > -0.5 && f.n[1] > -0.9);
+    plates(b, skin, [...seams(1, 2.35), ...seams(2, 0.1)], (m, n) => (n[1] > 0.3 || (n[0] > 0.8 && m[1] > 2.35) ? MAT.PAINT : MAT.PAINT2), { h: 0.07, gap: 0.02, bevel: 0.06, sink: 0.1, min: 0.05 });
+    // Trunnion with bolted cap.
+    b.part(MAT.STEEL).lathe([2.95, 4.5, 0], RIGHT, [[0, 0.86], [0.26, 0.78], [0.26, 0.55], [0.5, 0.48], [0.5, 0]], 14);
+    b.part(MAT.DARK, true);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; b.lathe([3.2, 4.5 + Math.sin(a) * 0.66, Math.cos(a) * 0.66], RIGHT, [[0, 0.07], [0.09, 0.07], [0.09, 0]], 4); }
+    b.part(MAT.STRIPE, true).panel([[3.11, 1.35, 0.95], [3.11, 1.35, 0.35], [3.11, 2.15, 0.35], [3.11, 2.15, 0.95]].reverse().map((p) => mad(p, RIGHT, 0.05)).reverse(), 0.03, 0, 0.02);
+    // Capacitor bank behind the cheek, bus bar, feed into the trunnion.
+    for (let i = 0; i < 3; i++) {
+      const x = 1.0 + i * 0.86, z = 3.12 - i * 0.12;
+      b.part(i % 2 ? MAT.PAINT2 : MAT.PAINT).lathe([x, 0.94, z], UP, [[0, 0.37], [1.15, 0.37], [1.3, 0.22], [1.3, 0]], 10);
+      b.part(MAT.HAZARD, true).lathe([x, 1.72, z], UP, [[0, 0.38], [0.14, 0.38]], 10);
+      b.part(MAT.STEEL, true).lathe([x, 2.2, z], UP, [[0, 0.09], [0.24, 0.07]], 5);
+    }
+    b.part(MAT.PIPE, true).bar([0.75, 2.46, 3.16], [2.95, 2.46, 2.84], 0.2, 0.08);
+    b.part(MAT.PIPE, true).pipe([[2.7, 2.46, 2.86], [3.3, 2.75, 2.2], [3.38, 3.7, 0.9], [3.34, 4.2, 0.35]], 0.12, 6);
+    // Coolant feed from the deck into the chamber, radiator stack in front of the cheek.
+    b.part(MAT.PIPE, true).pipe([[1.55, 0.95, -2.2], [1.55, 2.3, -2.2], [1.5, 2.9, -1.7]], 0.15, 6); b.pipe([[1.12, 0.95, -2.2], [1.12, 2.2, -2.2], [1.2, 2.9, -1.6]], 0.11, 6);
+    b.part(MAT.RADIATOR, true); for (let i = 0; i < 6; i++) b.box(3.5, 1.45, -1.55 + i * 0.3, 0.3, 0.5, 0.05, true);
+    b.part(MAT.STEEL, true).bar([3.5, 1.98, -1.7], [3.5, 1.98, 0.1], 0.66, 0.07);
+    lamp(b, [2.45, 5.66, 0.2], UP, 0.08);
+  });
+  // Director head on the right cheek, cable trunk across the front of the turntable.
+  b.part(MAT.PAINT2).brush({ side: [[-0.62, 5.6], [-0.62, 6.15], [-0.42, 6.36], [0.45, 6.3], [0.55, 5.6]], x: [2.05, 2.8] }, { bevel: 0.07, only: (p, q) => p[1] > 0.5 || q[1] > 0.5, skip: (n) => n[1] < -0.9 });
+  b.lens().poly([[2.14, 5.8, -0.625], [2.14, 6.1, -0.625], [2.7, 6.1, -0.625], [2.7, 5.8, -0.625]], 255);
+  b.part(MAT.MACHINE, true).brush({ side: [[-3.4, 0.93], [-3.2, 1.35], [-2.3, 1.35], [-2.1, 0.93]], x: [-1.7, 1.7] }, { bevel: 0.06, skip: (n) => n[1] < -0.9 });
+
+  const g = new Kit(452, 1, K);
+  const Z0 = -2.5, Z1 = -17.2, LENS = -18.75, TIP = -21;
+  // Accelerator chamber: plated octagon with injector and heat exchanger at the back.
+  const chamber = { side: [[2.5, -1.2], [3.1, -0.7], [3.1, 0.75], [2.4, 1.38], [-1.9, 1.38], [-2.7, 0.95], [-2.7, -0.95], [-1.9, -1.34], [1.6, -1.34]], front: [[-0.75, -1.38], [-1.5, -0.75], [-1.5, 0.75], [-0.8, 1.42], [0.8, 1.42], [1.5, 0.75], [1.5, -0.75], [0.75, -1.38]] };
+  g.part(MAT.DARK); for (const f of solid(shrink(planesOf(chamber), 0.09))) g.poly(f.pts, 140, f.n);
+  plates(g, solid(planesOf(chamber)), [...seams(2, -0.9, 1.05)], (m, n) => (Math.abs(n[2]) > 0.95 ? MAT.PAINT2 : n[1] < -0.3 ? MAT.PAINT2 : m[2] > 1.05 && Math.abs(n[0]) > 0.9 ? MAT.PAINT2 : MAT.PAINT), { h: 0.05, gap: 0.02, bevel: 0.045, sink: 0.09, min: 0.06 });
+  g.part(MAT.STEEL).lathe([0, 0, 3.05], [0, 0, 1], [[0, 0.62], [0.16, 0.6], [0.2, 0.42], [0.42, 0.36], [0.42, 0]], 12);
+  g.part(MAT.STRIPE, true).brush({ x: [-0.72, 0.72], y: [1.42, 1.485], z: [0.2, 0.75] }, { skip: (n) => n[1] < -0.9 });
+  louvre(g, frame([0, 1.47, 1.7], UP), 0.6, 0.45, 5);
+  g.both(() => {
+    louvre(g, frame([1.555, 0, 1.75], RIGHT, FWD), 0.45, 0.5, 5, MAT.STEEL);
+    g.part(MAT.PIPE, true).pipe([[0.42, -0.2, 3.2], [0.9, -0.2, 3.45], [1.2, -0.62, 3.0], [1.42, -0.98, 2.3], [1.42, -1.1, -1.5]], 0.1, 6);
+  });
+  // Emitter: dark tube, magnet rings that get smaller to the front, glowing slits between them.
+  g.part(MAT.DARK).lathe([0, 0, Z0], FWD, [[0, 0.8], [-Z1 + Z0, 0.56]], 14);
+  const N = 8, step = (Z0 - Z1) / N, R = (z) => 1.52 - 0.34 * ((Z0 - z) / (Z0 - Z1));
+  for (let i = 0; i < N; i++) {
+    const z = Z0 - 0.42 - i * step, r = R(z), w = 0.92;
+    g.part(i % 3 === 1 ? MAT.PAINT2 : MAT.PAINT).lathe([0, 0, z], FWD, [[0, 0.6], [0, r - 0.16], [0.14, r], [w - 0.14, r], [w, r - 0.16], [w, 0.6]], 8, { flat: true });
+    g.part(MAT.STEEL).lathe([0, 0, z - w], FWD, [[-0.02, r - 0.34], [0.16, r - 0.34], [0.16, 0.6]], 16);
+    g.part(MAT.PIPE, true); for (const a of [0.24, 0.42]) g.lathe([0, 0, z - w - a], FWD, [[0, 0.6], [0, r - 0.52], [0.1, r - 0.52], [0.1, 0.6]], 12);
+    if (i % 2 === 0) g.part(MAT.NOZZLE, true).lathe([0, 0, z - w - 0.62], FWD, [[0, 0.62], [0, 0.72], [0.09, 0.72], [0.09, 0.62]], 12);
+    // Clamps on the corners of the ring.
+    if (i % 2) { g.part(MAT.DARK, true); for (const [x, y] of [[1, 0], [-1, 0], [0, -1]]) g.box(x * (r + 0.02), y * (r + 0.02), z - w / 2, x ? 0.07 : 0.26, y ? 0.07 : 0.26, 0.26); }
+  }
+  // Backbone above and tray below hold the rings together, coolant lines run along the flanks.
+  for (let i = 0; i + 1 < N; i++) {
+    const z = Z0 - 0.42 - i * step - 0.86, z1 = z - step + 1.0, y = R(z);
+    g.part(i % 2 ? MAT.PAINT2 : MAT.PAINT).brush({ side: [[z, y - 0.42], [z, y - 0.06], [z1, y - 0.12], [z1, y - 0.46]], x: [-0.36, 0.36] }, { bevel: 0.05, only: (p, q) => p[1] > 0.5 || q[1] > 0.5, skip: (n) => Math.abs(n[2]) > 0.9 });
+    g.part(MAT.MACHINE, true).brush({ x: [-0.3, 0.3], y: [0.42 - y, 0.68 - y], z: [z1, z] }, { skip: (n) => Math.abs(n[2]) > 0.9 });
+  }
+  g.both(() => {
+    for (const [a, r, m] of [[0.42, 0.095, MAT.PIPE], [0.05, 0.075, MAT.STEEL], [-0.3, 0.095, MAT.PIPE]]) g.part(m, true).pipe([[1.35, a + 0.3, Z0 + 0.4], [1.36 * 0.98, a, Z0 - 0.25], [0.98, a * 0.8, Z1 + 0.5], [0.7, a * 0.6, Z1 - 0.3]], r, 5);
+  });
+  // Focusing head: collar, four prongs around the open lens, field coils between them.
+  g.part(MAT.PAINT2).lathe([0, 0, Z1 + 0.15], FWD, [[0, 0.7], [0.1, 1.05], [0.42, 1.42], [1.3, 1.42], [1.42, 1.3], [1.42, 0.86]], 8, { flat: true });
+  g.part(MAT.STRIPE, true).lathe([0, 0, Z1 - 0.45], FWD, [[0, 1.43], [0.26, 1.43]], 8, { flat: true });
+  g.part(MAT.STEEL).lathe([0, 0, Z1 - 1.2], FWD, [[0, 1.12], [0.32, 1.06], [0.36, 0.92], [0.36, 0.74]], 16);
+  g.part(MAT.DARK).lathe([0, 0, LENS], FWD, [[0.02, 0.74], [-0.42, 0.56]], 16, { ao: 130 });
+  g.part(MAT.NOZZLE).lathe([0, 0, LENS + 0.42], FWD, [[0, 0.57], [0.16, 0.34], [0.2, 0]], 16);
+  for (let i = 0; i < 4; i++) g.put(turnZ((i + 0.5) / 4 * TAU), () => {
+    g.part(MAT.PAINT).brush({ side: [[-18.1, 0.98], [-18.1, 1.5], [-18.9, 1.62], [-20.3, 1.34], [TIP, 0.86], [TIP, 0.7], [-20.2, 0.84], [-19.2, 0.94]], x: [-0.3, 0.3], cut: [[[1, 0.55, 0], 1.02], [[-1, 0.55, 0], 1.02]] }, { bevel: 0.05 });
+    g.part(MAT.STEEL, true).brush({ side: [[-18.9, 0.8], [-18.9, 0.96], [-20.6, 0.8], [-20.6, 0.68]], x: [-0.13, 0.13] });
+    g.part(MAT.DARK, true).box(0, 1.6, -18.7, 0.18, 0.07, 0.4);
+  });
+  g.part(MAT.STEEL, true).lathe([0, 0, -19.55], FWD, [[0, 1.24], [0.14, 1.24], [0.14, 1.12], [0, 1.12], [0, 1.24]], 16);
+  return { b, g, pivot: [0, 4.5 * K, 0], muzzles: [[0, 0, LENS * K]], recoil: 0, height: 6.4 * K };
+}
+
+/** Every type buildTurret knows. props.js makes one instance set for each. */
+/** How far the lance reaches out in front of its mount, for whoever frames the whole ship. */
+export const LANCE = 27.3;
+export const TURRET_TYPES = ['pdc', 'cannon', 'rail', 'heavy', 'beam'];
+
 export function buildTurret(type) {
-  const { b, g, pivot, muzzles, recoil, height } = { pdc, cannon, rail, heavy }[type]();
+  const { b, g, pivot, muzzles, recoil, height } = { pdc, cannon, rail, heavy, beam }[type]();
   return { yaw: b.finish(1), gun: g.finish(1), pivot, muzzles, recoil, height };
 }

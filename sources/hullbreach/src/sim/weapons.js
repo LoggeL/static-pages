@@ -9,6 +9,11 @@ export const WEAPONS = {
   heavy: { name: 'Hauptbatterie 400 mm', speed: 780, reload: 10.5, spread: .0042, pen: 230, r: 5.8, power: 215, fuse: 6, blast: 1, range: 4200, turn: .3, size: 4 },
   gun: { name: 'Bordkanone', speed: 1150, reload: .07, spread: .005, pen: 22, r: 1.1, power: 34, range: 1200, turn: 9, size: .3 },
   missile: { name: 'Lenkwaffen', accel: 135, top: 640, turn: 2.6, pen: 170, r: 5, power: 150, fuse: 3, life: 24, hp: 26, reload: .32, range: 7000 },
+  /** charge and burn in seconds (weapon energy shortens charge and reload), drain: shield charge per second it takes at the target, feed: per second out of the own side
+   * that faces the target, power: hardness it melts per second (hard plates take longer), sweep: rad/s of the emitter while burning. How far a mount turns is its own arc. */
+  beam: { name: 'Strahlenlanze', beam: true, charge: 1.5, burn: 2.5, reload: 26, range: 3500, power: 2500, near: [600, 1700, .3], r: 2.5, drain: 700, feed: 270, turn: .5, sweep: .14, speed: 3e8, spread: 0, size: 3 },
+  /** A mine that has sensed an enemy: a short sprint, then a warhead between missile and torpedo. */
+  mine: { name: 'Mine', accel: 190, top: 260, turn: 5, pen: 240, r: 7.5, power: 300, fuse: 4, life: 6, hp: 60, drain: 430 },
   torpedo: { name: 'Torpedos', accel: 62, top: 360, turn: .85, pen: 420, r: 11.5, power: 520, fuse: 6, life: 46, hp: 130, reload: 3.4, range: 6000 },
 };
 

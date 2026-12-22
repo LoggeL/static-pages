@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { rng, clamp, smooth, norm } from '../../math.js';
+import { across, boulders } from './hazards.js';
 
 /** Rock shapes, collidable bodies with level of detail, small analytic rocks and break-up fragments. */
 
@@ -37,15 +38,15 @@ export function makeNoise(seed) {
 }
 
 /** Returns height(dir) => radius for one body. Planar cuts give broken faces, craters are laid over them oldest first. */
-function shapeFunction(seed, { cuts = 7, craters = 34, rough = 1, stretch = 0.35, sharp = 0 }) {
+function shapeFunction(seed, { cuts = 7, craters = 34, rough = 1, stretch = 0.35, sharp = 0, edge = 0, near = 0.62 }) {
   const r = rng(seed), n = makeNoise(seed * 31 + 7);
   const ax = [1, 1 - stretch * r.range(0.3, 1), 1 - stretch * r.range(0.5, 1.15)];
   const planes = [], pits = [];
   const dir = () => { const z = r.range(-1, 1), a = r.range(0, 6.2832), s = Math.sqrt(1 - z * z); return [s * Math.cos(a), z, s * Math.sin(a)]; };
-  for (let i = 0; i < cuts; i++) planes.push([dir(), r.range(0.62, 0.92)]);
+  for (let i = 0; i < cuts; i++) planes.push([dir(), r.range(near, near + 0.30)]);
   for (let i = 0; i < craters; i++) { const s = 0.05 + 0.40 * r() ** 3.2; pits.push([dir(), s, r.range(0.55, 1)]); }
   pits.sort((a, b) => b[1] - a[1]);
-  const k = 26 - 14 * (1 - sharp);
+  const k = edge || 26 - 14 * (1 - sharp);
   return (d) => {
     let [x, y, z] = d;
     const wx = n(x * 1.3 + 5, y * 1.3, z * 1.3), wy = n(x * 1.3, y * 1.3 + 9, z * 1.3), wz = n(x * 1.3, y * 1.3, z * 1.3 + 13);
@@ -54,8 +55,8 @@ function shapeFunction(seed, { cuts = 7, craters = 34, rough = 1, stretch = 0.35
     let sum = Math.exp(-k * e);
     for (const [p, h] of planes) { const c = x * p[0] + y * p[1] + z * p[2] + 0.10 * (wx * p[1] + wy * p[2] + wz * p[0]); if (c > 0.25) sum += Math.exp(-k * (h / c)); }
     let h = -Math.log(sum) / k;
-    h += 0.115 * n(x * 1.7 + wx * 0.4, y * 1.7 + wy * 0.4, z * 1.7 + wz * 0.4) * rough;
-    let a = 0.052 * rough, f = 3.7;
+    h += (edge ? 0.03 : 0.115) * n(x * 1.7 + wx * 0.4, y * 1.7 + wy * 0.4, z * 1.7 + wz * 0.4) * rough;
+    let a = (edge ? 0.030 : 0.052) * rough, f = 3.7;
     for (let o = 0; o < 4; o++) { const q = n(x * f + wy, y * f + wz, z * f + wx + o * 7); h += a * (o === 1 || sharp ? (0.42 - Math.abs(q)) * 1.25 : q); a *= 0.5; f *= 2.13; }
     let floor = 0;
     for (const [c, s, depth] of pits) {
@@ -116,6 +117,8 @@ export const KINDS = {
   rock: { a: [0.205, 0.180, 0.155], b: [0.085, 0.074, 0.066], c: [0.30, 0.255, 0.205], rough: 0.96, ice: 0 },
   ice: { a: [0.60, 0.64, 0.67], b: [0.25, 0.27, 0.29], c: [0.80, 0.83, 0.85], rough: 0.55, ice: 1 },
   dark: { a: [0.135, 0.118, 0.108], b: [0.050, 0.044, 0.043], c: [0.225, 0.185, 0.150], rough: 0.93, ice: 0 },
+  frost: { a: [0.58, 0.67, 0.74], b: [0.17, 0.21, 0.25], c: [0.84, 0.91, 0.95], rough: 0.40, ice: 1 },
+  slag: { a: [0.118, 0.100, 0.096], b: [0.036, 0.031, 0.032], c: [0.20, 0.155, 0.13], rough: 0.88, ice: 0 },
   crust: { a: [0.150, 0.105, 0.085], b: [0.050, 0.038, 0.036], c: [0.24, 0.17, 0.125], rough: 0.95, ice: 0 },
 };
 
@@ -169,6 +172,10 @@ float gHeight, gMottle; vec3 gN;`)
   return m;
 }
 
+/** Shape of variant k of a kind. */
+const shapeOf = (kind, k) => kind === 'frost' ? { cuts: 11 + k * 2, craters: 0, rough: 0.75, stretch: 0.55, sharp: 1, edge: 120, near: 0.36 } : kind === 'ice' ? { cuts: 13, craters: 12, rough: 0.8, stretch: 0.5, sharp: 1 }
+  : k === 3 ? { cuts: 15, craters: 9, rough: 1.15, stretch: 0.55, sharp: 1 } : { cuts: 5 + k * 2, craters: 44 - k * 9, rough: 0.85 + k * 0.12, stretch: 0.32 + k * 0.1 };
+
 const MAX = 640;
 const _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
@@ -181,8 +188,7 @@ export class AsteroidField {
       const mat = rockMaterial(shared, KINDS[kind], { glow });
       const variants = [];
       for (let k = 0; k < 4; k++) {
-        const opt = kind === 'ice' ? { cuts: 13, craters: 12, rough: 0.8, stretch: 0.5, sharp: 1 } : k === 3 ? { cuts: 15, craters: 9, rough: 1.15, stretch: 0.55, sharp: 1 } : { cuts: 5 + k * 2, craters: 44 - k * 9, rough: 0.85 + k * 0.12, stretch: 0.32 + k * 0.1 };
-        const geos = buildShape(seed * 13 + k * 101 + kind.length * 7, opt, levels);
+        const geos = buildShape(seed * 13 + k * 101 + kind.length * 7, shapeOf(kind, k), levels);
         variants.push(geos.map((g) => {
           this.geos.push(g); const look = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); look.setUsage(THREE.DynamicDrawUsage);
           g.setAttribute('iLook', look);
@@ -197,7 +203,7 @@ export class AsteroidField {
   add(pos, r, kind, { vel, spin, heat = 0 } = {}) {
     const f = this.rand, a = {
       pos: pos.clone(), vel: vel ? vel.clone() : new THREE.Vector3(), r, hp: r * r * 0.9, alive: true, quat: new THREE.Quaternion(f.range(-1, 1), f.range(-1, 1), f.range(-1, 1), f.range(-1, 1)).normalize(),
-      spin: spin ? spin.clone() : new THREE.Vector3(f.range(-1, 1), f.range(-1, 1), f.range(-1, 1)).multiplyScalar(0.05 * Math.min(1.6, 60 / (r + 20))), kind,
+      heat, spin: spin ? spin.clone() : new THREE.Vector3(f.range(-1, 1), f.range(-1, 1), f.range(-1, 1)).multiplyScalar(0.05 * Math.min(1.6, 60 / (r + 20))), kind,
       shape: f.int(0, 3), look: [f.range(0, 1), f.range(0.78, 1.2), heat],
     };
     this.list.push(a); return this.list.length - 1;
@@ -257,25 +263,46 @@ mat3 axisRot(vec3 a, float t){ float c=cos(t), s=sin(t), k=1.0-c; return mat3(k*
 /** Vertex code for bodies that tumble inside a box which wraps around the camera; level pins them to a flat layer instead. */
 export function wrapMotion(level) {
   return {
-    head: `attribute vec4 iPos; attribute vec4 iSpin; uniform vec3 uEye, uBox; uniform float uTime; uniform vec2 uLevel; ${ROT_GLSL}${AVOID_GLSL} mat3 gR; vec3 gP; float gS;`,
-    normal: `{ vec3 q = iPos.xyz*uBox; vec3 e = uEye; vec3 c = mod(q-e+uBox*0.5,uBox)-uBox*0.5+e; ${level ? 'c.y = iPos.y*uLevel.x + uLevel.y;' : ''}
+    head: `attribute vec4 iPos; attribute vec4 iSpin; uniform vec3 uEye, uBox, uFlow; uniform float uTime; uniform vec2 uLevel; ${ROT_GLSL}${AVOID_GLSL} mat3 gR; vec3 gP; float gS;`,
+    normal: `{ vec3 q = iPos.xyz*uBox + uFlow*uTime*(0.6+0.8*iLook.x); vec3 e = uEye; vec3 c = mod(q-e+uBox*0.5,uBox)-uBox*0.5+e; ${level ? 'c.y = iPos.y*uLevel.x + uLevel.y;' : ''}
   vec3 ed = abs(c-e)/(uBox*0.5); float fade = smoothstep(1.0,0.86,max(ed.x,${level ? 'ed.z' : 'max(ed.y,ed.z)'}));
   gS = iPos.w*fade; gP = avoid(c, iPos.w); gR = axisRot(iSpin.xyz, iLook.x*40.0 + uTime*iSpin.w); objectNormal = gR*normal; }`,
     position: 'vec3 transformed = gR*position*gS + gP;',
   };
 }
 
+/** The boulders of a stream hazard, placed by the same formula as boulder() in hazards.js. on(n) picks the lane, at(age) moves them, kill(i) removes one. */
+export function createConvoy({ shared, h, kind, quality, seed = 71 }) {
+  const t = boulders(h), r = rng(seed), U = { uPos: { value: new THREE.Vector3() }, uDir: { value: new THREE.Vector3(1, 0, 0) }, uU: { value: new THREE.Vector3() }, uW: { value: new THREE.Vector3() }, uHead: { value: -1e6 }, uReach: { value: h.reach } }, group = new THREE.Group(), geos = [], live = [];
+  const mat = rockMaterial(shared, KINDS[kind], { head: `attribute vec4 iPos, iSpin; attribute float iLive; uniform vec3 uPos, uDir, uU, uW; uniform float uHead, uReach, uTime; ${ROT_GLSL} mat3 gR; vec3 gP; float gS;`,
+    normal: `{ float s = uHead-iPos.z; gS = iPos.w*iLive*smoothstep(-uReach-2100.0,-uReach-1500.0,s)*smoothstep(uReach+1500.0,uReach+700.0,s); gP = uPos+uDir*s+uU*iPos.x+uW*iPos.y; gR = axisRot(iSpin.xyz,iLook.x*40.0+uTime*iSpin.w); objectNormal = gR*normal; }
+vLook = iLook; vCav = cavity; vObj = position*iPos.w; vObjN = normal; vO2V = mat3(modelViewMatrix)*gR;`, position: 'vec3 transformed = gR*position*gS + gP;' });
+  const base = mat.onBeforeCompile; mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); base(s); };
+  for (let k = 0; k < 4; k++) {
+    const geo = buildShape(seed * 5 + k * 31, shapeOf(kind, k), [[14, 20, 26][quality]])[0], ids = []; for (let i = k; i < h.count; i += 4) ids.push(i);
+    const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const a of ['position', 'normal', 'cavity']) g.setAttribute(a, geo.attributes[a]); const p = [], s = [], l = [], on = new THREE.InstancedBufferAttribute(new Float32Array(ids.length).fill(1), 1);
+    ids.forEach((i, j) => { p.push(...t.subarray(i * 4, i * 4 + 4)); const z = r.range(-1, 1), a = r.range(0, 6.2832), q = Math.sqrt(1 - z * z); s.push(q * Math.cos(a), z, q * Math.sin(a), r.range(0.3, 1.4)); l.push(r(), r.range(0.8, 1.2), 0, t[i * 4 + 3]); live[i] = [on, j]; });
+    g.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(p), 4)); g.setAttribute('iSpin', new THREE.InstancedBufferAttribute(new Float32Array(s), 4)); g.setAttribute('iLook', new THREE.InstancedBufferAttribute(new Float32Array(l), 4)); g.setAttribute('iLive', on); g.instanceCount = ids.length; geos.push(g);
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
+  }
+  group.visible = false; const u = {}, w = {};
+  return { group, uniforms: U,
+    on(n) { const l = h.lanes[n % h.lanes.length]; U.uPos.value.copy(l.pos); U.uDir.value.copy(l.dir); across(l.dir, u, w); U.uU.value.copy(u); U.uW.value.copy(w); for (const [a, j] of live) { a.setX(j, 1); a.needsUpdate = true; } },
+    at(age) { group.visible = age > -h.warn - 1 && age < h.lasts; U.uHead.value = h.speed * age - h.reach; }, kill(i) { const x = live[i]; if (x) { x[0].setX(x[1], 0); x[0].needsUpdate = true; } },
+    dispose() { mat.dispose(); for (const g of geos) g.dispose(); } };
+}
+
 /** Thousands of small rocks in a box that follows the camera. Position and tumbling are computed in the vertex shader. */
-export function createSmallRocks({ shared, kind, count, box, sizes, seed, glow = 0, detail = [5, 3], level = null, power = 2.4 }) {
+export function createSmallRocks({ shared, kind, count, box, sizes, seed, glow = 0, detail = [5, 3], level = null, power = 2.4, flow = [0, 0, 0] }) {
   const r = rng(seed), group = new THREE.Group(), geos = [];
   const w = wrapMotion(level), mat = rockMaterial(shared, KINDS[kind], { ...w, glow: glow > 0, normal: `${w.normal}
 vLook = iLook; vCav = cavity; vObj = position*iPos.w; vObjN = normal; vO2V = mat3(modelViewMatrix)*gR;` });
-  const base = mat.onBeforeCompile, U = { uBox: { value: new THREE.Vector3(...box) }, uLevel: { value: new THREE.Vector2(...(level || [0, 0])) } };
+  const base = mat.onBeforeCompile, U = { uBox: { value: new THREE.Vector3(...box) }, uLevel: { value: new THREE.Vector2(...(level || [0, 0])) }, uFlow: { value: new THREE.Vector3(...flow) } };
   mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); base(s); };
   const parts = [[0, 1, 0.03, detail[0]], [1, 2, 0.17, detail[1]], [2, 3, 0.80, Math.max(2, detail[1] - 1)]];   // few large ones carry the finer mesh
   parts.forEach(([shape, , share, n], pi) => {
     for (let v = 0; v < 2; v++) {
-      const geo = buildShape(seed * 7 + shape * 3 + v, { cuts: 13, craters: kind === 'ice' ? 0 : 5, rough: 1.2, stretch: 0.6, sharp: 1 }, [n])[0], N = Math.max(1, Math.round(count * share / 2));
+      const geo = buildShape(seed * 7 + shape * 3 + v, kind === 'frost' ? { cuts: 11, craters: 0, rough: 0.5, stretch: 0.7, sharp: 1, edge: 60, near: 0.38 } : { cuts: 13, craters: kind === 'ice' ? 0 : 5, rough: 1.2, stretch: 0.6, sharp: 1 }, [n])[0], N = Math.max(1, Math.round(count * share / 2));
       const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k of ['position', 'normal', 'cavity']) g.setAttribute(k, geo.attributes[k]);
       const p = new Float32Array(N * 4), s = new Float32Array(N * 4), l = new Float32Array(N * 4);
       for (let i = 0; i < N; i++) {

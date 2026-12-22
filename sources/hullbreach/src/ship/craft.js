@@ -1,6 +1,6 @@
 import { add, cross, dot, len, mad, mix, mul, norm, sub, TAU } from '../math.js';
 import { LAYER, MAT } from './builder.js';
-import { frame, hatch, insetEach, Kit, lamp, louvre, middle, move, newell, plates, seams, split, turnY, turnZ } from './turrets.js';
+import { frame, hatch, insetEach, Kit, lamp, louvre, middle, move, newell, planesOf, plates, seams, solid, split, turnY, turnZ } from './turrets.js';
 
 const FWD = [0, 0, -1], BACK = [0, 0, 1], UP = [0, 1, 0], DOWN = [0, -1, 0], RIGHT = [1, 0, 0];
 
@@ -206,8 +206,55 @@ function shortMissile(b, L = 4.5, r = 0.16) {
   fins(b, L, [[0.1, r * 0.9], [0.2, 0.44], [0.42, 0.44], [0.8, r * 0.9]], 4, 0.014, TAU / 8, MAT.PAINT2, 0);
 }
 
-/** 'missile' | 'torpedo' */
+/** Drifting sensor mine: faceted shell in two halves, sensor horns all around, status lamps at both poles. */
+function mine() {
+  const b = new Kit(711, 4), R = 0.7;
+  const shell = [[0.05, 0.95], [0.05, 1], [0.34, 0.93], [0.68, 0.72], [0.9, 0.42], [0.96, 0.2]].map(([t, q]) => [t * R, q * R]);
+  for (const s of [1, -1]) {
+    const d = [0, s, 0];
+    b.part(s > 0 ? MAT.PAINT : MAT.PAINT2).lathe([0, 0, 0], d, shell, 10, { flat: true });
+    b.part(MAT.DARK).lathe([0, 0, 0], d, [[0.96 * R, 0.2 * R], [1.04 * R, 0.19 * R], [1.04 * R, 0.13 * R], [0.98 * R, 0]], 8);
+    b.part(MAT.STRIPE, true).lathe([0, 0, 0], d, [[0.36 * R, 0.929 * R], [0.46 * R, 0.867 * R]], 10, { flat: true });
+    lamp(b, [0, s * R * 1.0, 0], d, 0.085);
+  }
+  b.part(MAT.DARK).lathe([0, 0, 0], UP, [[-0.05 * R, 0.97 * R], [0.05 * R, 0.97 * R]], 20);
+  b.part(MAT.STEEL, true); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; b.put(turnY(a, 0, 0, 0), () => b.box(0, 0, -0.985 * R, 0.07, 0.075, 0.035)); }
+  // Horns: six on the equator, four above, four below.
+  const horns = [...Array(6)].map((_, i) => [(i / 6) * TAU, 0]);
+  for (let i = 0; i < 4; i++) for (const s of [1, -1]) horns.push([((i + 0.5) / 4) * TAU, s * 0.82]);
+  for (const [a, e] of horns) {
+    const d = [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)];
+    b.part(MAT.DARK).lathe([0, 0, 0], d, [[R * 0.88, 0.13], [R * 1.05, 0.115], [R * 1.08, 0.07]], 7);
+    b.part(MAT.STEEL).lathe([0, 0, 0], d, [[R * 1.04, 0.062], [1.05, 0.03], [1.05, 0.05], [1.12, 0.045], [1.2, 0]], 6);
+  }
+  // Seekers between the horns.
+  for (let i = 0; i < 3; i++) { const a = ((i + 0.25) / 3) * TAU, d = norm([Math.sin(a), 0.42, -Math.cos(a)]); b.part(MAT.STEEL, true).lathe([0, 0, 0], d, [[R * 0.9, 0.11], [R * 1.0, 0.1], [R * 1.0, 0.075]], 9); b.lens().lathe([0, 0, 0], d, [[R * 1.0, 0.075], [R * 1.03, 0.045], [R * 1.05, 0]], 9); }
+  return { body: b.finish(1), length: 2.4, nozzle: [0, 0, 1.2] };
+}
+
+/** Decoy: canister with unfolded reflector petals, a heat source at the tail and a bundle of foil. */
+function decoy() {
+  const b = new Kit(721, 5), L = 1.3, r = 0.17, o = [0, 0, L / 2];
+  b.part(MAT.STEEL).lathe(o, FWD, [[0.02, r * 0.62], [0, r * 0.8], [0.09, r]], 10);
+  b.part(MAT.NOZZLE).lathe(o, FWD, [[0.14, 0], [0.02, r * 0.62]], 10);
+  b.part(MAT.PAINT).lathe(o, FWD, [[0.09, r], [0.42, r]], 10); b.part(MAT.HAZARD).lathe(o, FWD, [[0.42, r], [0.52, r]], 10);
+  b.part(MAT.DARK).lathe(o, FWD, [[0.52, r], [0.52, r * 0.7], [0.84, r * 0.7], [0.84, r]], 10);
+  b.part(MAT.PAINT2).lathe(o, FWD, [[0.84, r], [1.12, r], [1.24, r * 0.7]], 10);
+  b.lens().lathe(o, FWD, [[1.24, r * 0.7], [1.29, r * 0.42], [L, 0]], 10);
+  // Foil streaming out of the open bay, petals with corner reflectors.
+  b.part(MAT.STEEL, true);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, d = [Math.cos(a), Math.sin(a), 0], z = -0.02 - (i % 3) * 0.09, l = 0.26 + (i % 4) * 0.05; b.bar(mad([0, 0, z], d, r * 0.6), mad([0, 0, z + 0.1], d, r + l), 0.05, 0.006, BACK); }
+  for (let i = 0; i < 4; i++) b.put(turnZ((i + 0.5) / 4 * TAU), () => {
+    b.part(MAT.PAINT2).brush({ side: [[-0.12, r * 0.95], [-0.16, r * 1.1], [0.3, 0.47], [0.34, 0.45]], x: [-0.085, 0.085] });
+    b.part(MAT.STRIPE, true).box(0, 0.37, 0.165, 0.087, 0.03, 0.05);
+  });
+  return { body: b.finish(1), length: L, nozzle: [0, 0, L / 2] };
+}
+
+/** 'missile' | 'torpedo' | 'mine' | 'decoy' */
 export function buildMissile(type) {
+  if (type === 'mine') return mine();
+  if (type === 'decoy') return decoy();
   if (type === 'torpedo') {
     const b = new Kit(701, 3), L = 8, r = 0.3;
     missile(b, L, r, 1);
@@ -526,6 +573,111 @@ function bomber() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Assault shuttle: armoured box behind a cutting collar, engine pods    */
+/* on both flanks, grapple arms, troop doors                            */
+/* ------------------------------------------------------------------ */
+
+function shuttle() {
+  const b = new Kit(901, 1.9), glass = new Kit(902, 1.9);
+  const hull = [
+    section(-6.3, [[0.95, 1.3], [1.6, 0.85], [1.82, -0.1], [1.6, -1.05], [0.95, -1.45]]),
+    section(-4.7, [[1.15, 1.62], [2.0, 1.1], [2.25, -0.1], [2.0, -1.3], [1.2, -1.75]]),
+    section(3.9, [[1.2, 1.7], [2.1, 1.15], [2.35, -0.1], [2.1, -1.35], [1.3, -1.8]]),
+    section(6.5, [[0.95, 1.25], [1.55, 0.85], [1.75, -0.1], [1.55, -1.05], [0.95, -1.35]]),
+  ];
+  const door = (z) => z > -3.0 && z < -1.05;
+  loft(b, hull, (k, j, m) => {
+    if (k === 1 && m[2] > -4.35 && m[2] < -3.75) return MAT.STRIPE;
+    if (k === 1 && (j === 1 || j === 7) && door(m[2])) return MAT.DARK;
+    return j >= 3 && j <= 5 ? MAT.PAINT2 : k === 0 && (j === 1 || j === 7) ? MAT.PAINT2 : MAT.PAINT;
+  }, { seam: 0.022, cuts: (k, j) => (k === 1 ? [...seams(2, -4.35, -3.75), ...(j === 1 || j === 7 ? seams(2, -3.0, -1.05, 1.2) : seams(2, -1.7, 0.9)), ...(j === 9 ? seams(0, 0) : [])] : k === 2 ? seams(2, 5.2) : []) });
+  b.part(MAT.DARK).lathe([0, -0.08, -6.25], FWD, [[0, 1.42], [0.24, 1.42]], 16);
+  // Docking collar: buffer ring, clamps, cutting crown, hatch at the bottom of the bore.
+  b.part(MAT.PAINT2).lathe([0, -0.08, -6.3], FWD, [[0, 1.2], [0.1, 1.62], [0.62, 1.72], [0.86, 1.72], [0.9, 1.6]], 16);
+  b.part(MAT.HAZARD).lathe([0, -0.08, -7.18], FWD, [[0, 1.6], [0.02, 1.66], [0.24, 1.66], [0.26, 1.6]], 16);
+  b.part(MAT.STEEL).lathe([0, -0.08, -7.44], FWD, [[0, 1.6], [0.06, 1.5], [0.42, 1.44], [0.46, 1.36], [0.42, 1.26], [-0.2, 1.22]], 20);
+  b.part(MAT.DARK).lathe([0, -0.08, -7.24], FWD, [[0, 1.22], [-0.62, 1.2], [-0.62, 0]], 16, { ao: 120 });
+  b.part(MAT.PAINT2, true).lathe([0, -0.08, -6.62], FWD, [[0, 0.98], [0.1, 0.9], [0.1, 0]], 8, { flat: true });
+  b.part(MAT.STEEL, true).lathe([0, -0.08, -6.72], FWD, [[0, 0.34], [0.08, 0.3], [0.08, 0]], 8); b.bar([-0.62, -0.08, -6.76], [0.62, -0.08, -6.76], 0.12, 0.08); b.bar([0, 0.54, -6.76], [0, -0.7, -6.76], 0.12, 0.08, RIGHT);
+  for (let i = 0; i < 18; i++) b.put(turnZ((i / 18) * TAU, 0, -0.08, 0), () => b.part(i % 3 ? MAT.STEEL : MAT.DARK, true).brush({ side: [[-7.8, 1.27], [-7.8, 1.45], [-8.12, 1.36], [-8.12, 1.3]], x: [-0.13, 0.13] }, { skip: (n) => n[2] > 0.9 }));
+  for (let i = 0; i < 4; i++) b.put(turnZ(((i + 0.5) / 4) * TAU, 0, -0.08, 0), () => {
+    // Grapple arm folded along the bow, ram and claw.
+    b.part(MAT.PAINT2).brush({ side: [[-4.6, 1.72], [-4.75, 2.18], [-5.4, 2.32], [-6.9, 2.12], [-6.9, 1.86], [-5.4, 1.82]], x: [-0.26, 0.26] }, { bevel: 0.05 });
+    b.part(MAT.STEEL).lathe([-0.36, 2.02, -5.0], RIGHT, [[0, 0], [0, 0.25], [0.72, 0.25], [0.72, 0]], 9);
+    b.part(MAT.STEEL, true).bar([0, 1.86, -5.3], [0, 1.94, -7.0], 0.14, 0.14, RIGHT);
+    b.part(MAT.DARK).brush({ side: [[-6.8, 1.88], [-6.8, 2.14], [-7.6, 2.06], [-8.05, 1.74], [-7.55, 1.82]], x: [-0.17, 0.17] });
+  });
+
+  // Armoured cupola for two pilots with slit windows.
+  b.tag = 'cockpit';
+  b.part(MAT.DARK).brush({ side: [[-4.4, 1.5], [-3.5, 2.36], [-2.3, 2.42], [-1.6, 1.6]], front: [[-1.15, 1.5], [-0.84, 2.44], [0.84, 2.44], [1.15, 1.5]] }, { skip: (n) => n[1] < -0.9, ao: 150 });
+  const cup = solid(planesOf({ side: [[-4.62, 1.5], [-3.62, 2.44], [-2.25, 2.5], [-1.45, 1.58]], front: [[-1.27, 1.5], [-0.92, 2.52], [0.92, 2.52], [1.27, 1.5]] })).filter((f) => f.n[1] > -0.9);
+  const pane = (m, n) => m[1] > 1.86 && m[1] < 2.2 && (n[2] < -0.4 ? Math.abs(m[0]) < 0.8 && Math.abs(m[0]) > 0.05 : Math.abs(n[0]) > 0.8 && m[2] > -3.75 && m[2] < -2.6);
+  plates(b, cup, [...seams(1, 1.86, 2.2), ...seams(0, -0.8, -0.05, 0.05, 0.8), ...seams(2, -3.75, -2.6)], (m, n) => (pane(m, n) ? undefined : n[1] > 0.95 || n[2] < -0.4 ? MAT.PAINT : MAT.PAINT2), { h: 0.05, gap: 0.004, bevel: 0.02, sink: 0.12, min: 0.002 });
+  for (const f of cup) for (const pts of [f.pts].flatMap((p) => { let l = [p]; for (const c of [...seams(1, 1.86, 2.2), ...seams(0, -0.8, -0.05, 0.05, 0.8), ...seams(2, -3.75, -2.6)]) l = l.flatMap((q) => split(q, c).filter(Boolean)); return l; })) if (pane(middle(pts), f.n)) { b.part(MAT.WINDOW, true).poly(pts.map((q) => mad(q, f.n, -0.1)), 200, f.n); glass.part(MAT.WINDOW).poly(pts.map((q) => mad(q, f.n, 0.01)), 255, f.n); }
+  hatch(b, frame([0, 2.5, -2.75], [0, 1, 0.04]), 0.36);
+  b.part(MAT.STEEL, true).lathe([0.6, 2.4, -2.2], [0, 1, 0.25], [[0, 0.04], [1.25, 0.012]], 4); b.lathe([-0.6, 2.4, -2.2], [0, 1, 0.25], [[0, 0.04], [0.8, 0.012]], 4);
+  lamp(b, [0, 2.52, -2.3], UP, 0.06);
+
+  // Dorsal: bolted armour, radiator bed, roof hatch. Ventral: skids and landing lamp.
+  b.tag = 'body';
+  b.part(MAT.PAINT).panel([[-1.0, 1.7, -1.1], [-1.0, 1.72, 0.7], [1.0, 1.72, 0.7], [1.0, 1.7, -1.1]], 0.12, 0, 0.09);
+  hatch(b, frame([0, 1.83, -0.2], UP), 0.46);
+  b.part(MAT.DARK).panel([[-0.95, 1.72, 1.15], [-0.95, 1.735, 3.6], [0.95, 1.735, 3.6], [0.95, 1.72, 1.15]], 0.1, 0, 0.05);
+  b.part(MAT.RADIATOR, true); for (let i = 0; i < 9; i++) b.box(0, 1.92, 1.35 + i * 0.255, 0.86, 0.12, 0.035, true);
+  b.part(MAT.PAINT2, true); for (const x of [-0.93, 0.93]) b.bar([x, 1.9, 1.15], [x, 1.9, 3.6], 0.09, 0.16);
+  b.both((s) => {
+    const side = s > 0 ? 'R' : 'L';
+    b.tag = 'body';
+    // Troop door with hazard frame, grab bars and a lit tread.
+    const wall = (y, z, o = 0) => [2.27 + (z + 4.7) * 0.0116 - Math.abs(y + 0.1) * (y > -0.1 ? 0.21 : 0.21) + o, y, z];
+    b.part(MAT.PAINT2, true).panel([wall(-0.1, -2.9), wall(-0.1, -1.15), wall(1.0, -1.15), wall(1.0, -2.9)].reverse(), 0.07, 0, 0.05, 0.03);
+    b.part(MAT.HAZARD, true); for (const z of [-3.02, -1.03]) b.bar(wall(-0.08, z, 0.03), wall(1.04, z, 0.03), 0.1, 0.07, FWD);
+    b.part(MAT.STEEL, true).bar(wall(0.45, -2.7, 0.13), wall(0.45, -1.35, 0.13), 0.05, 0.05); b.part(MAT.DARK, true).box(2.42, -0.28, -2.02, 0.16, 0.05, 0.86);
+    b.part(MAT.LAMP, true).bar(wall(1.1, -2.4, 0.04), wall(1.1, -1.65, 0.04), 0.07, 0.05, RIGHT);
+    // Chin autocannon in an armoured blister.
+    b.part(MAT.PAINT2).brush({ side: [[-5.9, -1.3], [-5.5, -0.92], [-4.0, -0.92], [-3.4, -1.3], [-4.0, -1.62], [-5.5, -1.62]], x: [1.5, 2.28] }, { bevel: 0.08, skip: (n) => n[0] < -0.9 });
+    b.part(MAT.STEEL).lathe([1.95, -1.28, -5.65], FWD, [[0, 0.15], [0.42, 0.13], [0.44, 0.075], [1.25, 0.065], [1.27, 0.1], [1.5, 0.1], [1.5, 0.05], [1.3, 0]], 8);
+    // Skid under the belly.
+    b.part(MAT.PAINT2).brush({ side: [[-3.9, -1.7], [-3.6, -2.08], [2.9, -2.08], [3.3, -1.7]], x: [0.72, 1.02] }, { bevel: 0.05, skip: (n) => n[1] > 0.9 });
+    b.part(MAT.STEEL, true).box(0.87, -2.12, -0.35, 0.19, 0.045, 3.05);
+    // Large manoeuvring thrusters at bow and stern: the shuttle has to match a tumbling hull.
+    for (const z of [-5.35, 5.55]) { const w = z < 0 ? 1.62 : 1.5; rcs(b, [w, z < 0 ? 1.12 : 1.02, z], [0.66, 0.75, 0], [[0, 1, 0], [1, 0.25, 0]], 2.1); rcs(b, [w, z < 0 ? -1.3 : -1.2, z], [0.66, -0.75, 0], [[0, 1, 0], [-1, 0.25, 0]], 2.1); }
+    // Small main engine in the tail.
+    bell(b, 0.8, -0.05, 6.45, 7.7, 0.62, 12, 5);
+
+    // Engine pod on a deep pylon with a braking nozzle in its bow.
+    b.tag = `eng${side}`;
+    const ex = 3.42, ey = 0.05;
+    b.part(MAT.PAINT2).brush({ front: [[1.9, -0.75], [1.9, 0.75], [2.7, 0.62], [2.7, -0.6]], plan: [[1.9, -0.6], [2.7, 0.0], [2.7, 4.6], [1.9, 5.2]] }, { skip: (n) => Math.abs(n[0]) > 0.99 });
+    b.part(MAT.PIPE, true).pipe([[2.05, 0.92, 0.4], [2.6, 1.0, 0.7], [2.9, 0.98, 1.2]], 0.1, 6); b.pipe([[2.05, 0.92, 0.8], [2.6, 1.0, 1.1], [2.9, 0.98, 1.6]], 0.1, 6);
+    loft(b, [octagon(ex, ey, 0.78, -1.9, 0.5), octagon(ex, ey, 1.12, -1.0, 0.5), octagon(ex, ey, 1.2, 2.2, 0.5), octagon(ex, ey, 1.2, 5.0, 0.5), octagon(ex, ey, 1.0, 6.0, 0.5)],
+      (k, j, m) => (k === 1 && m[2] > 0.6 && m[2] < 1.1 ? MAT.STRIPE : k === 2 && (j === 1 || j === 5) ? MAT.DARK : j >= 2 && j <= 4 ? MAT.PAINT2 : MAT.PAINT), { seam: 0.02, cuts: (k, j) => (k === 1 ? seams(2, 0.6, 1.1) : k === 2 && j !== 1 && j !== 5 ? seams(2, 3.6) : []) });
+    b.part(MAT.RADIATOR, true); for (let i = 0; i < 6; i++) b.box(ex + 1.21, ey, 2.55 + i * 0.42, 0.09, 0.5, 0.06, true);
+    b.part(MAT.STEEL).lathe([ex, ey, -1.86], FWD, [[0, 0.62], [0.14, 0.6], [0.3, 0.5], [0.3, 0.44]], 12); b.part(MAT.NOZZLE).lathe([ex, ey, -2.16], BACK, [[0, 0.44], [0.4, 0.22], [0.42, 0]], 12);
+    bell(b, ex, ey, 5.85, 7.9, 0.92, 14);
+    for (const y of [1, -1]) rcs(b, [ex, ey + y * 1.2, 4.6], [0, y, 0], [[0, 1, 0], [y, 0.3, 0]], 1.8);
+    lamp(b, [ex + 1.22, ey, 1.6], RIGHT, 0.07); strip(b, [ex + 0.92, ey + 0.95, -0.7], [ex + 0.96, ey + 1.0, 0.2], [0.7, 0.7, 0], 0.06);
+  });
+  b.tag = 'body';
+  b.part(MAT.MACHINE).brush({ side: [[6.3, 0.9], [6.9, 0.72], [7.05, 0.5], [7.05, -0.6], [6.9, -0.85], [6.3, -1.0]], x: [-0.24, 0.24] }, { bevel: 0.05, skip: (n) => n[2] < -0.9 });
+  lamp(b, [0, 0.55, 7.05], BACK, 0.06);
+
+  const zCut = (z, dir, depth) => ({ n: [0, 0, dir], d: z * dir, shape: sectionAt(hull, z), depth });
+  const parts = [
+    { take: ['body', 'cockpit'], cuts: [zCut(-3.4, 1)] },
+    { take: ['body', 'cockpit'], cuts: [zCut(-3.35, -1), zCut(1.3, 1)] },
+    { take: ['body'], cuts: [zCut(1.35, -1)] },
+    ...[1, -1].map((s) => ({ take: [s > 0 ? 'engR' : 'engL'], cuts: [{ n: [-s, 0, 0], d: -2.25, shape: [[2.25, 0.7, -0.3], [2.25, 0.7, 4.8], [2.25, -0.7, 4.8], [2.25, -0.7, -0.3]].map(([x, y, z]) => [x * s, y, z]), thin: true }] })),
+  ].map((p, i) => tear(b, p, 910 + i));
+  return {
+    body: b.finish(1), glass: glass.finish(1), parts,
+    engines: [{ pos: [3.42, 0.05, 7.9], r: 0.92 }, { pos: [-3.42, 0.05, 7.9], r: 0.92 }, { pos: [0.8, -0.05, 7.7], r: 0.62 }, { pos: [-0.8, -0.05, 7.7], r: 0.62 }],
+    guns: [[1.95, -1.28, -7.15], [-1.95, -1.28, -7.15]], length: 16,
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Wreck pieces                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -618,7 +770,7 @@ function tear(src, { take, cuts }, seed) {
       const m = middle(t.map((v) => v.p)), gap = Math.max(...cutsAt.map((c) => dist(m, c)));
       // Soot around the fracture, bare metal on the inside of the skin.
       const soot = PAINTED.has(t.mat) && gap > -REACH && cutsAt.some((c) => dist(m, c) + rag(m, c.seed) * c.k > -0.1 - 0.3 * c.k * hash(Math.floor(m[0] * 5), Math.floor(m[1] * 5), Math.floor(m[2] * 5)));
-      k.mat = soot || DEAD.has(t.mat) ? MAT.DARK : t.mat;
+      k.mat = soot || DEAD.has(t.mat) || (t.mat === MAT.WINDOW && !piece.lens) ? MAT.DARK : t.mat;
       const i = t.map((v) => k.vert(curl(v.p), v.n, v.u, v.v, v.ao));
       k.tri(i[0], i[1], i[2]);
       if (!(piece.skin || (cutOpen && !small)) || gap < -1.25 || (t.mat === MAT.DARK && piece.mat !== MAT.DARK)) continue;
@@ -665,8 +817,11 @@ function guts(k, { n, d, shape, mid, thin, k: size, depth = thin ? 0.55 : 1.15 *
   }
 }
 
-/** 'interceptor' | 'bomber'. Extra to the contract: glass = canopy panes for a transparent material. */
-export function buildCraft(type) { return type === 'bomber' ? bomber() : interceptor(); }
+/** Every type buildCraft and buildMissile know. props.js makes instance sets for each. */
+export const CRAFT_TYPES = ['interceptor', 'bomber', 'shuttle'], MISSILE_TYPES = ['missile', 'torpedo', 'mine', 'decoy'];
+
+/** 'interceptor' | 'bomber' | 'shuttle'. Extra to the contract: glass = canopy panes for a transparent material. */
+export function buildCraft(type) { return { interceptor, bomber, shuttle }[type](); }
 
 /* ------------------------------------------------------------------ */
 /* Door                                                                */

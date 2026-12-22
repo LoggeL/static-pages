@@ -176,7 +176,7 @@ export class AudioSystem {
     if (own) meta.own = now; else meta.far = now;
     meta.turn = (meta.turn + 1 + (set.length > 2 && Math.random() < 0.35 ? 1 : 0)) % set.length;
     const rate = clamp((o.pitch === undefined ? 1 : +o.pitch || 1) * (1 + (Math.random() * 2 - 1) * def.jitter), 0.25, 4);
-    this.launch(v, set[meta.turn], now, Math.min(gain, 2), cut, side * width, rate);
+    this.launch(v, set[meta.turn], now, Math.min(gain, 2), cut, side * width, rate, false, own ? def.lead || 0 : 0);
     v.placed = !!pos; v.width = width; if (pos) { v.x = pos.x; v.y = pos.y; v.z = pos.z; }
     if (def.duck && gain > 0.2 && now - this.lastDuck > 0.12) this.dip(now, def.duck * Math.min(1, gain) * (own ? 1 : 0.6));
   }
@@ -194,7 +194,7 @@ export class AudioSystem {
     if (v) { v.name = name; v.prio = rank; } return v;
   }
 
-  launch(v, buffer, t, gain, cut, pan, rate, loop = false) {
+  launch(v, buffer, t, gain, cut, pan, rate, loop = false, from = 0) {
     const now = this.ctx.currentTime, g = v.gain.gain;
     g.cancelScheduledValues(0);
     if (v.end > now) { // Taking over a sounding chain: let it drop first, then start behind the gap.
@@ -202,10 +202,10 @@ export class AudioSystem {
     } else if (v.src) v.src.disconnect();
     v.filter.frequency.cancelScheduledValues(0); v.filter.frequency.setValueAtTime(Math.min(cut, this.ctx.sampleRate * 0.45), t);
     if (v.pan) { v.pan.pan.cancelScheduledValues(0); v.pan.pan.setValueAtTime(clamp(pan, -1, 1), t); }
-    g.setValueAtTime(gain, t);
+    if (from) { g.setValueAtTime(0, t); g.linearRampToValueAtTime(gain, t + 0.002); } else g.setValueAtTime(gain, t);
     const s = this.ctx.createBufferSource(); s.buffer = buffer; s.playbackRate.value = rate; s.connect(v.filter);
-    if (loop) { s.loop = true; s.start(t, Math.random() * buffer.duration); } else s.start(t);
-    v.src = s; v.start = t; v.len = buffer.duration / rate; v.end = t + v.len + 0.01; v.placed = false;
+    if (loop) { s.loop = true; s.start(t, Math.random() * buffer.duration); } else s.start(t, from);
+    v.src = s; v.start = t; v.len = (buffer.duration - from) / rate; v.end = t + v.len + 0.01; v.placed = false;
   }
 
   dip(now, amount) {

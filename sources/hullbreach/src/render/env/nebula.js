@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { NOISE, blackbody } from './glsl.js';
 import { bakeMilkyWay, createStars, createSun, skyMesh } from './sky.js';
 import { AsteroidField, createRubble, createSmallRocks } from './rocks.js';
-import { scatter } from './placement.js';
+import { LAYOUT, populate } from './placement.js';
+import { createBolts, createClouds } from './forces.js';
+import { HAZARDS } from './hazards.js';
 
 /** Hot young stars inside the cloud: position (nebula units, camera at 0), w = luminosity. */
 const STARS = [[-0.62, 0.30, -1.20, 1.0], [0.98, 0.16, -0.74, 0.42], [0.42, 0.10, 1.30, 0.55], [-1.40, -0.30, 0.60, 0.30]];
@@ -96,18 +98,18 @@ export function nebula(ctx) {
   far.add(clusterStars(quality));
   far.add(createSun({ dir: sunDir, color: sunColor, noise, radius: 0.0021, gain: 120, halo: 1.6 }));
 
-  const field = new AsteroidField({ shared, quality, kinds: ['dark'], seed: 33 });
-  const clumps = [[-1500, -300, -300], [1700, 350, 500], [900, -500, -1500], [-2600, 500, 1700], [3400, -200, -2600], [-3300, -500, -3400], [300, 700, 300]];
-  scatter(field, { count: 74, seed: 19, sizes: [15, 330, 1.05], spawn: ctx.spawn, kind: 'dark', speed: 1.2, place: (r, p, size) => {
-    const c = r.pick(clumps), s = 350 + r() * 1100 + (size > 150 ? 500 : 0), z = r.range(-1, 1), a = r.range(0, 6.2832), q = Math.sqrt(1 - z * z); p.set(c[0] + Math.cos(a) * q * s, c[1] + z * s * 0.7, c[2] + Math.sin(a) * q * s); } });
+  const field = populate('nebula', new AsteroidField({ shared, quality, ...LAYOUT.nebula.rocks }));
   const k = [0.25, 0.6, 1][quality], small = [createSmallRocks({ shared, kind: 'dark', count: 1300 * k, box: [4200, 2600, 4200], sizes: [0.8, 16], seed: 15, detail: [8, 4], power: 1.6 })];
   for (const s of small) group.add(s.group);
   const rubble = createRubble({ shared, kind: 'dark', seed: 4 }); group.add(rubble.mesh);
+  const clouds = createClouds({ shared, clouds: HAZARDS.nebula[0].clouds, quality, lit: [0.50, 0.30, 0.24], shade: [0.040, 0.046, 0.062] }), bolts = createBolts({ shared }); group.add(clouds.mesh, bolts.mesh);
   const site = (n) => { let h = Math.sin(n * 127.1 + 3.7) * 43758.5453; return h - Math.floor(h); };
   return {
     sunDir, sunColor, sunIntensity: 3.6, exposure: 1, envIntensity: 1.25, field, rubble,
     dust: { gain: 0.9, density: 1.3, color: [1, 0.90, 0.82] },
-    update(time) {
+    react(name, e) { if (name === 'lightning') { bolts.strike(e.from, e.to); clouds.strike(e.from); } },
+    update(time, dt) {
+      clouds.update(time, dt); bolts.update(time);
       flash.forEach((f, i) => {
         const T = 5.3 + i * 2.9, n = Math.floor(time / T), t = time - n * T, s = n * 7 + i * 131, on = site(s) < 0.75;
         const y = site(s + 1) * 1.5 - 0.75, a = site(s + 2) * 6.2832, q = Math.sqrt(1 - y * y); f.value.set(Math.cos(a) * q, y, Math.sin(a) * q, 0);
@@ -116,7 +118,7 @@ export function nebula(ctx) {
         f.value.w = e * (0.5 + 0.8 * site(s + 20));
       });
     },
-    dispose() { sky.dispose(); for (const s of small) s.dispose(); },
+    dispose() { sky.dispose(); clouds.dispose(); bolts.dispose(); for (const s of small) s.dispose(); },
   };
 }
 

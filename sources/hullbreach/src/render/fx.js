@@ -41,7 +41,7 @@ function cone(angle, power = .5) {
 export class FX {
   constructor(scene, { quality = 2 } = {}) {
     const q = this.quality = Math.max(0, Math.min(2, quality | 0)), lim = LIMITS[q];
-    this.scene = scene; this.time = 0; this.lod = 1; this.amount = [.45, .7, 1][q];
+    this.scene = scene; this.time = this.shown = 0; this.lod = 1; this.amount = [.45, .7, 1][q];
     this.gas = new THREE.Scene();
     gasOf.set(scene, this.gas);
     this.shard = new Shards(scene, lim.shards, q);
@@ -349,8 +349,8 @@ export class FX {
   createPlume(radius, color) { return this.plume.create(radius, color); }
 
   update(time, dt, camera) {
-    if (time > this.time) { this.plume.settle(); if (this.flames.drawn) { this.flames.begin(); this.flames.commit(); } }
-    this.time = time; frame.time.value = time;
+    if (time > this.shown) { this.plume.settle(); if (this.flames.drawn) { this.flames.begin(); this.flames.commit(); } }
+    this.time = this.shown = time; frame.time.value = time;
     for (let i = this.wakes.length; i-- > 0;) if (time - this.wakes[i].time > .25) { this.wakes[i] = this.wakes[this.wakes.length - 1]; this.wakes.pop(); }
     if (camera) {
       const e = camera.matrixWorld.elements;
@@ -367,7 +367,7 @@ export class FX {
   clear() {
     this.vapour.clear(); this.hot.clear(); this.points.clear(); this.volume.clear(); this.shard.clear(); this.light.clear();
     this.shots.begin(); this.shots.commit(); this.flames.begin(); this.flames.commit(); this.plume.jetCount = 0;
-    this.time = 0; frame.time.value = 0; this.wakes.length = 0;
+    this.time = this.shown = 0; frame.time.value = 0; this.wakes.length = 0;
   }
 
   dispose() { for (const x of [this.vapour, this.hot, this.points, this.volume, this.shard, this.light, this.plume, this.shots, this.flames]) x.dispose(); }

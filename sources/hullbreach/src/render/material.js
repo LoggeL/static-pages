@@ -23,40 +23,63 @@ const VARY = /* glsl */`
 varying vec3 vLoc; varying vec3 vLocN; varying vec2 vUvm; flat varying vec4 vAux; flat varying vec4 vLit; flat varying vec2 vSeedDet;
 `;
 
+/** Hulls read the compact vertices of pack.js: one uvec4 per vertex, everything that a whole piece shares comes from a texture. */
 const VERT_HEAD = /* glsl */`
-attribute vec4 aPiece; attribute vec4 aAux; ${VARY}
+${VARY}
 uniform float uTime;
 #ifdef HULL
-attribute float aCell; uniform sampler2D uCell; uniform vec3 uOrg; uniform vec3 uDim;
-vec4 cellTexel(int c, int j){ int i = c*5+j; return texelFetch(uCell, ivec2(i & 1023, i >> 10), 0); }
+attribute uvec4 aV; uniform highp usampler2D uPiece; uniform sampler2D uLit; uniform highp sampler2D uLoose; uniform vec3 uOrg; uniform vec3 uDim;
 vec3 qrot(vec4 q, vec3 v){ return v + 2.0*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
 vec4 h41(float p){ vec4 a = fract(vec4(p)*vec4(.1031,.1030,.0973,.1099)*733.1); a += dot(a, a.wzxy+33.33); return fract((a.xxyz+a.yzzw)*a.zywx); }
-void cellTransform(inout vec3 p, inout vec3 n){
-  int c = int(aCell + .5);
-  vec4 s0 = cellTexel(c, 0);
-  vLit = cellTexel(c, 4);
-  vSeedDet = vec2(aPiece.w, 0.);
-  if (s0.x < 0.) return;                       // still part of a body
+#ifdef LOOSE
+/** A cell that was torn off: its pieces fly apart without any work on the processor. slot: row of its data in uLoose */
+void looseTransform(int c, vec3 pc, float seed, int slot, inout vec3 p, inout vec3 n){
+  ivec2 at = ivec2((slot & 63)*4, slot >> 6);
+  vec4 s0 = texelFetch(uLoose, at, 0), s1 = texelFetch(uLoose, at + ivec2(1, 0), 0), s2 = texelFetch(uLoose, at + ivec2(2, 0), 0), s3 = texelFetch(uLoose, at + ivec2(3, 0), 0);
   float t = uTime - s0.x, life = s0.y;
-  vSeedDet.y = 1. + t; vLit = vec4(0.);
+  vSeedDet.y = 1. + t;
   if (t > life) { p = vec3(0.); return; }
-  vec4 s1 = cellTexel(c, 1), s2 = cellTexel(c, 2), s3 = cellTexel(c, 3);
-  vec4 h = h41(aPiece.w + float(c)*.0137), k = h41(aPiece.w*3.7 + .31);
+  vec4 h = h41(seed + float(c)*.0137), k = h41(seed*3.7 + .31);
   vec3 ci = vec3(mod(float(c), uDim.x), mod(floor(float(c)/uDim.x), uDim.y), floor(float(c)/(uDim.x*uDim.y)));
   vec3 cc = uOrg + (ci + .5)*vec3(4.,3.2,4.);
-  vec3 pc = aPiece.xyz;
   vec3 ax = normalize(h.xyz - .5 + vec3(1e-3));
   float ang = (h.w - .5)*2.*s3.w*t, sa = sin(ang), ca = cos(ang);
   vec3 r = p - pc; r *= 1. - smoothstep(life - 6., life, t);
   r = r*ca + cross(ax, r)*sa + ax*dot(ax, r)*(1. - ca);
   n = n*ca + cross(ax, n)*sa + ax*dot(ax, n)*(1. - ca);
   vec3 away = normalize(pc - cc + (k.xyz - .5)*1.6)*s0.z*(.15 + k.w*k.w*1.6);
-  vec3 q = pc + r + away*t;
-  vec3 w = s1.xyz + qrot(s2, q) + s3.xyz*t;
-  mat3 R = mat3(modelMatrix);
-  p = transpose(R)*(w - modelMatrix[3].xyz);
-  n = transpose(R)*qrot(s2, n);
+  p = (s1.xyz - modelMatrix[3].xyz) + qrot(s2, pc + r + away*t) + s3.xyz*t;      // the mesh of the loose cells is never rotated
+  n = qrot(s2, n);
 }
+#endif
+#else
+attribute vec4 aPiece; attribute vec4 aAux;
+#endif
+`;
+
+const VERT_SETUP = /* glsl */`
+#ifdef HULL
+  uint pid = aV.w & 0xffffffu; uvec4 PK = texelFetch(uPiece, ivec2(int(pid & 2047u), int(pid >> 11)), 0);
+  ivec3 pcI = ivec3(PK.xyz) >> 11, off = ivec3(int(aV.x << 16) >> 16, int(aV.x) >> 16, int(aV.y << 16) >> 16) << int((PK.z >> 3) & 3u);
+  vec3 cp = vec3(pcI + off)*.001, cn = vec3(float(int(aV.y << 8) >> 24), float(int(aV.y) >> 24), 0.)/127.;
+  cn.z = 1. - abs(cn.x) - abs(cn.y); if (cn.z < 0.) cn.xy = (1. - abs(cn.yx))*vec2(cn.x < 0. ? -1. : 1., cn.y < 0. ? -1. : 1.); cn = normalize(cn);
+  int cell = int(PK.w & 0xffffffu); float seed = float((PK.y & 2047u) << 5 | (PK.w >> 24) & 31u)/65535.;
+  vLoc = cp; vLocN = cn; vUvm = vec2(ivec2(int(aV.z << 16) >> 16, int(aV.z) >> 16))*.0025;
+  vAux = vec4(float(aV.w >> 24), float(PK.z & 1u), float(PK.x & 255u), float((PK.z >> 5) & 63u)); vSeedDet = vec2(seed, 0.);
+  vec4 lit = texelFetch(uLit, ivec2(cell & 1023, cell >> 10), 0);
+#ifdef LOOSE
+  vLit = vec4(0.);
+  if (lit.a < .9) cp = vec3(0.); else { ivec3 sl = ivec3(lit.rgb*255. + .5); looseTransform(cell, vec3(pcI)*.001, seed, sl.x | sl.y << 8 | sl.z << 16, cp, cn); }
+#else
+  vLit = lit*vec4(2., 1., 2., 1.); if (lit.a > .9) cp = vec3(0.);      // torn off: ranges run across such cells, here they vanish
+#endif
+#else
+  vec3 cp = position, cn = normal.xyz; vLoc = position; vLocN = normal; vUvm = uv; vAux = aAux;
+  vSeedDet = vec2(aPiece.w, 0.);
+  vLit = vec4(1., 0., 0., 0.);
+  #ifdef USE_INSTANCING
+  vLit = aState;
+  #endif
 #endif
 `;
 
@@ -78,14 +101,12 @@ vec2 wreck(vec3 p){
 vec3 glow(float t){ return vec3(1., .22 + .6*t*t, .03 + .5*t*t*t)*t*t; }
 `;
 
+/** Only the TORN variant can have holes, the others never discard and keep early depth tests. vLit.w marks cells near damage. */
 const FRAG_CUT = /* glsl */`
-#ifdef HULL
+#ifdef TORN
   vec2 wk = vec2(0.);
-  if (vSeedDet.y == 0.) {
-    if (uCutMode > .5 && dot(vLoc, uCut.xyz) > uCut.w) discard;
-    wk = wreck(vLoc);
-    if (wk.x >= 1.) discard;
-  }
+  if (uCutMode > .5 && dot(vLoc, uCut.xyz) > uCut.w) discard;
+  if (vLit.w > .1) { wk = wreck(vLoc); if (wk.x >= 1.) discard; }
 #endif
 `;
 
@@ -141,6 +162,7 @@ const FRAG_SURFACE = /* glsl */`
   else if (slot == 6) { float bl = step(.86, fract(uTime*.7 + vSeedDet.x)); vec3 col = vLoc.x > 2. ? vec3(.1,1.,.35) : vLoc.x < -2. ? vec3(1.,.08,.05) : vec3(1.); sEmis = col*pb.y*(.12 + bl)*(vSeedDet.y > 0. ? 0. : 1.); }
 #ifdef HULL
   else if (slot == 18) sEmis = vec3(.55,.75,1.)*uThrottle*7.*(vSeedDet.y > 0. ? 0. : 1.) + vec3(1.,.3,.08)*.12;
+#ifdef TORN
   // torn metal: soot, bare edge, glow
   float dv = wk.x;
   float soot = smoothstep(.06, .6, dv);
@@ -148,8 +170,11 @@ const FRAG_SURFACE = /* glsl */`
   float lip = smoothstep(.7, .97, dv);
   sBase = mix(sBase, vec3(.2,.185,.17), lip*.6); sMetal = mix(sMetal, .9, lip*.7);
   sEmis += glow(clamp(wk.y*1.1*(.2 + .8*smoothstep(.55, 1., dv)), 0., 1.))*smoothstep(.62, 1., dv + (tl.a - .3)*.12)*5.;
-  if (vSeedDet.y > 0.) { float ht = exp(-(vSeedDet.y - 1.)*.35)*(.2 + .8*vSeedDet.x); sBase *= .5; sEmis += glow(ht)*smoothstep(.62,1., texture2D(uNoise, vUvm*.09).a + ht*.22)*2.5; }
-  if (inner && vSeedDet.y == 0.) {
+#endif
+#ifdef LOOSE
+  { float ht = exp(-(vSeedDet.y - 1.)*.35)*(.2 + .8*vSeedDet.x); sBase *= .5; sEmis += glow(ht)*smoothstep(.62,1., texture2D(uNoise, vUvm*.09).a + ht*.22)*2.5; }
+#else
+  if (inner) {
     // each cell carries its own ceiling lamp, evaluated analytically
     vec3 f = (fract((vLoc - uOrg)/vec3(4.,3.2,4.)) - .5)*vec3(4.,3.2,4.);
     vec3 L = vec3(-f.x, 1.5 - f.y, -f.z*.75); float d2 = dot(L, L);
@@ -160,6 +185,7 @@ const FRAG_SURFACE = /* glsl */`
     sEmis += sBase*lampCol*power*(dif*3.4 + amb*2.4)*occ*(1. - .6*sMetal*.5);
     if (vLit.z > 0.) sEmis += sBase*vec3(1.,.36,.07)*vLit.z*flick*(1.6 - f.y*.45)*2.2 + vec3(1.,.3,.05)*vLit.z*flick*.03;
   }
+#endif
 #else
   else if (slot == 18) sEmis = vec3(.55,.75,1.)*vLit.y*7. + vec3(1.,.3,.08)*.1;
 #endif
@@ -180,26 +206,13 @@ const FRAG_NORMAL = /* glsl */`
 function patch(shader, uniforms, depth) {
   Object.assign(shader.uniforms, shared, uniforms);
   shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`);
-  const setup = `
-  vec3 cp = position, cn = normal.xyz; vLoc = position; vLocN = normal; vUvm = uv; vAux = aAux;
-#ifdef HULL
-  cellTransform(cp, cn);
-#else
-  vSeedDet = vec2(aPiece.w, 0.);
-  vLit = vec4(1., 0., 0., 0.);
-  #ifdef USE_INSTANCING
-  vLit = aState;
-  #endif
-#endif
-`;
   if (depth) {
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `${setup}\nvec3 transformed = cp;`);
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `${VERT_SETUP}\nvec3 transformed = cp;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_HEAD}`).replace('#include <clipping_planes_fragment>', FRAG_CUT);
     return;
   }
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>')
-    .replace('#include <beginnormal_vertex>', `${setup}\nvec3 objectNormal = cn;`)
+    .replace('#include <beginnormal_vertex>', `${VERT_SETUP}\nvec3 objectNormal = cn;`)
     .replace('#include <begin_vertex>', 'vec3 transformed = cp;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\n${FRAG_HEAD}`)
@@ -214,18 +227,21 @@ function patch(shader, uniforms, depth) {
       reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao*(inner ? .5 : 1.);`);
 }
 
-/** Material pair for one hull. uniforms: uCell uDmg uOrg uDim uCut uCutMode uFaction uThrottle */
+/**
+ * Materials of one hull, each { main, depth }: solid for intact plating, torn for blocks with damage or a cut, loose for cells that fly apart.
+ * All hulls share the programs. uniforms: uPiece uLit uLoose uDmg uOrg uDim uCut uCutMode uFaction uThrottle uBand uMark uMarkTex
+ */
 export function hullMaterials(uniforms) {
-  ensureTextures();
-  const main = new THREE.MeshStandardMaterial({ color: 0xffffff });
-  main.defines = { ...main.defines, HULL: 1 };
-  main.onBeforeCompile = (s) => patch(s, uniforms, false);
-  main.customProgramCacheKey = () => 'hull';
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.defines = { HULL: 1 };
-  depth.onBeforeCompile = (s) => patch(s, uniforms, true);
-  depth.customProgramCacheKey = () => 'hull-depth';
-  return { main, depth };
+  ensureTextures(); const out = {};
+  for (const kind of ['solid', 'torn', 'loose']) {
+    const defines = { HULL: 1, ...(kind === 'solid' ? {} : { [kind.toUpperCase()]: 1 }) };
+    const main = new THREE.MeshStandardMaterial({ color: 0xffffff }); main.defines = { ...main.defines, ...defines };
+    main.onBeforeCompile = (s) => patch(s, uniforms, false); main.customProgramCacheKey = () => `hull-${kind}`;
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.defines = { ...defines, DEPTH: 1 };
+    depth.onBeforeCompile = (s) => patch(s, uniforms, true); depth.customProgramCacheKey = () => `hull-depth-${kind}`;
+    out[kind] = { main, depth };
+  }
+  return out;
 }
 
 /** Craft, turrets, missiles. Instanced meshes carry aState = (power, throttle, side, -). */
@@ -240,18 +256,11 @@ export function createPropMaterial({ instanced = true } = {}) {
   return m;
 }
 
-/** Wrap GeoBuilder output. The arrays stay shared between all geometries made from it. */
-export function attributesOf(data) {
-  if (data.attributes) return data.attributes;
-  const a = {
-    position: new THREE.BufferAttribute(data.position, 3), normal: new THREE.BufferAttribute(data.normal, 4, true), uv: new THREE.BufferAttribute(data.uv, 2),
-    aPiece: new THREE.BufferAttribute(data.piece, 4), aAux: new THREE.BufferAttribute(data.aux, 4), aCell: new THREE.BufferAttribute(data.cell, 1),
-  };
-  data.attributes = a; return a;
-}
+/** Geometry of a small model from GeoBuilder.finish(1). */
 export function geometryOf(data) {
-  const g = new THREE.BufferGeometry(), a = attributesOf(data);
-  for (const k of ['position', 'normal', 'uv', 'aPiece', 'aAux']) g.setAttribute(k, a[k]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(data.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(data.normal, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(data.uv, 2));
+  g.setAttribute('aPiece', new THREE.BufferAttribute(data.piece, 4)); g.setAttribute('aAux', new THREE.BufferAttribute(data.aux, 4));
   g.setIndex(new THREE.BufferAttribute(data.index, 1)); g.computeBoundingSphere();
   return g;
 }

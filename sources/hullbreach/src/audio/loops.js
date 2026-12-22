@@ -81,6 +81,40 @@ export const LOOPS = {
     } },
   ] },
 
+  // Particle lance: coils winding up while it charges (level up to about 0.75), then the burning column itself.
+  beam_hum: { rise: 0.07, fall: 0.22, layers: [
+    { dur: 6, rate: 32000, channels: 2, seed: 171, db: -29, gain: (x) => Math.pow(x, 0.8), speed: (x) => 0.62 + 0.62 * x, cutoff: (x) => 500 + 5200 * x * x, make(s) {
+      const bus = s.drive(1.8);
+      for (const p of [-0.5, 0.5]) for (const [f, g] of [[73.5, 0.42], [110.17, 0.32], [220.5, 0.24], [441, 0.12], [882.17, 0.07]]) { const a = s.gain(g * 0.6, s.pan(p, bus)); s.osc('sawtooth', f + p * 0.34, 0, 0, s.lp(f * 3.2, a)); s.lfo(7.5, g * 0.2, a.gain); }
+      const n = s.gain(0.3, bus); s.noise(0, 0, 'pink', s.bp(1250, 5, n)); s.lfo(15, 0.12, n.gain);
+    } },
+    { dur: 7, rate: 32000, channels: 2, seed: 172, db: -31, gain: (x) => smooth(0.72, 1, x), speed: one, cutoff: open, make(s) {
+      for (const p of [-0.75, 0.75]) { const a = s.gain(0.8, s.pan(p)); s.drift(37, 0.5, a.gain); s.noise(0, 0, 'white', s.bp(2700 + p * 300, 0.8, s.gain(0.8, a))); s.noise(0, 0, 'brown', s.lp(210, s.gain(1.4, a))); s.crackle(0, 0, () => 120, s.bp(4600, 0.8, s.gain(1.2, a)), { hard: 2.2 }); }
+    } },
+  ] },
+
+  // Inside the jump tunnel: a hard deep beat, pressure all around, and waves that climb over each other, so that it rises without ever arriving.
+  hyperspace: { rise: 0.12, fall: 0.07, layers: [
+    { dur: 8, rate: 24000, channels: 2, seed: 181, db: -20, gain: one, speed: one, cutoff: (x) => 500 + 6000 * x, *make(s) {
+      const bus = s.drive(2.4);
+      for (let i = 0; i < 24; i++) s.each(i / 3, (u) => s.thump(u, { f0: i % 3 ? 84 : 108, f1: 37, drop: 0.045, a: 0.006, tau: 0.075, g: i % 3 ? 0.6 : 1, to: bus })); yield;
+      for (const p of [-0.7, 0.7]) { const a = s.gain(0.8, s.pan(p, bus)); s.noise(0, 0, 'brown', s.lp(190, s.gain(1.5, a))); s.lfo(3, 0.28, a.gain); s.drift(1.5, 0.2, a.gain); for (const f of [36.75, 55.125, 73.5]) s.osc('sawtooth', f + p * 0.18, 0, 0, s.lp(240, s.gain(0.24, a))); }
+    } },
+    { dur: 8, rate: 32000, channels: 2, seed: 182, db: -24, gain: one, speed: one, cutoff: open, *make(s) {
+      const bus = s.drive(1.6);
+      for (let i = 0; i < 8; i++) {
+        const p = i % 2 ? 0.6 : -0.6, k = 1 + 0.05 * ((i * 5) % 8 - 3.5) / 3.5;
+        s.each(i, (u) => {
+          const a = s.swell(u, [[0, 0], [1, 0.55], [1.7, 0.8], [2.3, 0]], s.pan(p, bus)), w = s.bp(300, 1.8, a); s.env(w.frequency, u, [[0, 170 * k], [2.3, 2300 * k]], true); s.noise(0, 0, 'pink', s.gain(2.2, w));
+          for (const m of [1, 2.01]) { const o = s.osc('sawtooth', 60 * m, 0, 0, s.lp(900, s.gain(0.22 / m, a))); s.env(o.frequency, u, [[0, 58 * m * k], [2.3, 104 * m * k]], true); }
+        }); yield;
+      }
+    } },
+    { dur: 7, rate: 32000, channels: 2, seed: 183, db: -33, gain: (x) => x, speed: one, cutoff: open, make(s) {
+      for (const p of [-0.9, 0.9]) { const a = s.gain(0.8, s.pan(p)); s.noise(0, 0, 'white', s.hp(2400, s.lp(8000, a))); s.lfo(3, 0.3, a.gain); s.drift(29, 0.4, a.gain); s.crackle(0, 0, () => 60, s.bp(5200, 1, s.gain(1, a)), { hard: 3, width: 0.0003 }); }
+    } },
+  ] },
+
   // Ventilation while walking: fan hum and moving air. Driven by setListener, not by name.
   hvac: { hidden: true, rise: 0.6, fall: 0.6, layers: [
     { dur: 8, rate: 24000, channels: 2, seed: 161, db: -41, gain: (x) => x, speed: one, cutoff: open, make(s) {

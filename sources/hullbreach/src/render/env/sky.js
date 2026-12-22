@@ -41,7 +41,7 @@ export function skyMesh(cube, noise, { grain = 0.25, extra = '', uniforms = {} }
 uniform samplerCube uSky; uniform float uTime, uGrain; varying vec3 vDir;
 void main(){
   vec3 d = normalize(vDir); vec4 s = texture(uSky, d); vec3 col = s.rgb;
-  col *= 1.0 + uGrain*(texture(uNoise, d*9.0).r + 0.5*texture(uNoise, d.zxy*31.0).g);
+  ${grain > 0 ? 'col *= 1.0 + uGrain*(texture(uNoise, d*9.0).r + 0.5*texture(uNoise, d.zxy*31.0).g);' : ''}
   ${extra}
   gl_FragColor = vec4(max(col,0.0), 1.0);
 }` });

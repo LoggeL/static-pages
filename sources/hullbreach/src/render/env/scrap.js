@@ -26,10 +26,11 @@ function plate(seed, nx, ny, bend) {
   return M;
 }
 
-function pieces() {
-  const out = [plate(3, 9, 9, 0.5), plate(8, 12, 7, 0.9), plate(21, 7, 11, -0.6)]; let M = new Mesher();
+/** coarse: for pieces of a few metres, of which there are thousands and which are rarely seen from close up. */
+function pieces(coarse) {
+  const out = coarse ? [plate(3, 5, 5, 0.5), plate(8, 6, 4, 0.9), plate(21, 4, 6, -0.6)] : [plate(3, 9, 9, 0.5), plate(8, 12, 7, 0.9), plate(21, 7, 11, -0.6)]; let M = new Mesher();
   M.at(0, 0.10, 0, [0.13, 0.02, 1], STEEL); M.at(0, -0.10, 0, [0.13, 0.02, 1], STEEL); M.at(0, 0, 0, [0.018, 0.10, 1], STEEL); M.strut([0, 0.1, 0.6], [0.4, 0.45, 0.75], 0.07, PRIMER); out.push(M);
-  M = new Mesher(); M.truss([-1, 0, 0], [1, 0, 0], 0.34, 3, 0.05, STEEL); M.strut([0.9, 0.1, 0.1], [1.25, 0.4, -0.1], 0.05, SOOT); out.push(M);
+  M = new Mesher(); M.truss([-1, 0, 0], [1, 0, 0], 0.34, coarse ? 2 : 3, 0.05, STEEL); M.strut([0.9, 0.1, 0.1], [1.25, 0.4, -0.1], 0.05, SOOT); out.push(M);
   M = new Mesher(); for (const [y, z, q, c] of [[0, 0, 0.14, PAINT], [0.24, 0.05, 0.08, AMBER], [-0.05, 0.25, 0.09, STEEL]]) M.lathe([-0.9, y, z], [0.8 + z, y, z], [[0, q * 0.8], [0, q], [0.3, q], [0.3, q * 1.25], [0.34, q * 1.25], [0.34, q], [1, q], [1, q * 0.8]], 9, c); out.push(M);
   M = new Mesher(); M.at(0, 0, 0, [0.42, 0.34, 0.8], [0.20, 0.17, 0.13], 0, 0.97); M.at(0, 0, 0.82, [0.34, 0.27, 0.03], STEEL); for (const x of [-0.28, 0, 0.28]) for (const y of [-1, 1]) M.at(x, 0.35 * y, 0, [0.035, 0.025, 0.78], SOOT); M.at(0, 0, 0, [0.44, 0.36, 0.05], AMBER); out.push(M);
   M = new Mesher(); M.lathe([0, -0.4, 0], [0, 0.5, 0], [[0, 0.3], [0, 0.55], [0.2, 0.56], [0.22, 0.4], [0.75, 0.34], [0.78, 0.2], [1, 0.17], [1, 0]], 12, STEEL); M.strut([0.3, 0.1, 0], [0.8, 0.5, 0.2], 0.06, SOOT); out.push(M);
@@ -39,7 +40,7 @@ function pieces() {
 /** Drifting wreckage around the camera: plates, beams, pipes. Same wrapping motion as the small rocks. */
 export function createScrap({ shared, count, box, sizes, seed, power = 2 }) {
   const r = rng(seed), group = new THREE.Group(), w = wrapMotion(null), geos = [], mat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.25, roughness: 0.52 });
-  const U = { uNoise: shared.uNoise, uEye: shared.uEye, uTime: shared.uTime, uAvoidA: shared.uAvoidA, uAvoidB: shared.uAvoidB, uAvoidN: shared.uAvoidN, uBox: { value: new THREE.Vector3(...box) }, uLevel: { value: new THREE.Vector2() } };
+  const U = { uNoise: shared.uNoise, uEye: shared.uEye, uTime: shared.uTime, uAvoidA: shared.uAvoidA, uAvoidB: shared.uAvoidB, uAvoidN: shared.uAvoidN, uBox: { value: new THREE.Vector3(...box) }, uLevel: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector3() } };
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iLook; varying vec3 vObj, vObjN; varying vec2 vTint;\n${w.head}`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${w.normal}\nvObj = position*iPos.w+iLook.x*37.0; vTint = iLook.yz; vObjN = normal;`).replace('#include <begin_vertex>', w.position);
@@ -48,12 +49,12 @@ export function createScrap({ shared, count, box, sizes, seed, power = 2 }) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness+0.35*burn-0.3*g2, 0.2, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness*(1.0-0.7*burn);');
   };
   mat.customProgramCacheKey = () => 'hb-scrap';
-  const list = pieces();
-  list.forEach((M, k) => {
-    const src = M.geometry(), g = new THREE.InstancedBufferGeometry(), n = Math.max(1, Math.round(count * [0.2, 0.2, 0.2, 0.12, 0.09, 0.09, 0.03, 0.07][k])); g.index = src.index; for (const a of ['position', 'normal', 'color']) g.setAttribute(a, src.attributes[a]);
+  const share = [0.2, 0.2, 0.2, 0.12, 0.09, 0.09, 0.03, 0.07], FINE = 0.09;   // the largest pieces carry the full mesh
+  for (const coarse of [false, true]) pieces(coarse).forEach((M, k) => {
+    const src = M.geometry(), g = new THREE.InstancedBufferGeometry(), n = Math.round(count * share[k] * (coarse ? 1 - FINE : FINE)); if (!n) return; g.index = src.index; for (const a of ['position', 'normal', 'color']) g.setAttribute(a, src.attributes[a]);
     const p = new Float32Array(n * 4), s = new Float32Array(n * 4), l = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const size = sizes[0] * (1 - r() * (1 - (sizes[0] / sizes[1]) ** power)) ** (-1 / power), z = r.range(-1, 1), a = r.range(0, 6.2832), q = Math.sqrt(1 - z * z);
+      const u = coarse ? r() * (1 - FINE) : 1 - r() * FINE, size = sizes[0] * (1 - u * (1 - (sizes[0] / sizes[1]) ** power)) ** (-1 / power), z = r.range(-1, 1), a = r.range(0, 6.2832), q = Math.sqrt(1 - z * z);
       p.set([r(), r(), r(), size], i * 4); s.set([q * Math.cos(a), z, q * Math.sin(a), r.range(0.05, 1.1) / (0.7 + size * 0.2)], i * 4); l.set([r(), r.range(0.6, 1.2), r.range(-1, 1), 0], i * 4);
     }
     g.setAttribute('iPos', new THREE.InstancedBufferAttribute(p, 4)); g.setAttribute('iSpin', new THREE.InstancedBufferAttribute(s, 4)); g.setAttribute('iLook', new THREE.InstancedBufferAttribute(l, 4)); g.instanceCount = n; geos.push(g);

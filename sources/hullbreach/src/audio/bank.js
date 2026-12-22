@@ -3,7 +3,9 @@ import { IMPULSES, SHOTS } from './shots.js';
 import { LOOPS } from './loops.js';
 import { INSTRUMENTS } from './music.js';
 
-const pause = (ms = 3) => new Promise((r) => setTimeout(r, ms));
+/** Both lanes share one gap after every slice that took time, so a frame of a running battle meets at most one of them. */
+const GAP = 14; let busy = 0;
+const pause = async (ms = 3) => { do await new Promise((r) => setTimeout(r, ms)); while (performance.now() < busy); };
 
 /**
  * Renders every sound once in the background. The graph runs on the browser's own audio thread; what stays on the main thread is cut into
@@ -49,7 +51,7 @@ export class Bank {
   }
 
   slice(name, fn) {
-    const t = performance.now(), r = fn(), d = performance.now() - t;
+    const t = performance.now(), r = fn(), d = performance.now() - t; if (d > 1.5) busy = Math.max(busy, t + d + GAP);
     this.stats.slice = Math.max(this.stats.slice, d); if (d > 5) this.stats.slices.push([name, d]);
     return r;
   }

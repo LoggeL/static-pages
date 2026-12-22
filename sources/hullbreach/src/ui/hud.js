@@ -33,7 +33,7 @@ export function legend() {
 
 const HINTS = [
   [['W', 'S'], 'Schub'], [['A', 'D'], 'Drehen'], [['R', 'F'], 'Nase hoch, runter'], [['1', '4'], 'Waffen', 'bis'], [['T'], 'Ziel im Fadenkreuz'], [['G'], 'Raketensalve'],
-  [['H'], 'Torpedo'], [['←', '↑', '→'], 'Energie verteilen'], [['5', '8'], 'Schild verstärken', 'bis'], [['Tab'], 'Schadensabwehr'], [['V'], 'Jäger fliegen'], [['B'], 'Durchs Schiff gehen'],
+  [['H'], 'Torpedo'], [['L'], 'Entern'], [['←', '↑', '→'], 'Energie verteilen'], [['5', '8'], 'Schild verstärken', 'bis'], [['Tab'], 'Schadensabwehr'], [['V'], 'Jäger fliegen'], [['B'], 'Durchs Schiff gehen'],
 ];
 const HINTS_FIGHTER = [[['W', 'S'], 'Schub'], [['Umschalt'], 'Nachbrenner'], [['A', 'D'], 'Drehen'], [['Q', 'E'], 'Rollen'], [['T'], 'Ziel im Fadenkreuz'], [['G'], 'Raketen'], [['V'], 'Zurück zum Schiff']];
 const HINTS_WALK = [[['W', 'A', 'S', 'D'], 'Gehen'], [['Umschalt'], 'Laufen'], [['Tab'], 'Schadensabwehr'], [['B'], 'Zurück zum Steuer']];
@@ -170,7 +170,7 @@ export class Hud {
     if (s) {
       if (view.mode !== 'spectate') {
         text(this.planName, s.name || ''); text(this.planKind, s.kind || '');
-        this.plan.update(s, performance.now(), view.mode === 'walk' ? this.roomId(view) : -1);
+        this.plan.update(s, performance.now(), view.mode === 'walk' ? this.roomId(view) : s.board?.focus ?? -1);
       }
       if (view.mode === 'ship' || view.mode === 'walk') this.updateShield(s.shield);
       if (view.mode === 'ship' || view.mode === 'fighter') { this.updateOwn(s, view); this.updateWeapons(view.weapons || []); this.updateWing(view.wing); }
@@ -276,11 +276,11 @@ export class Hud {
       const m = n - torps, parts = [];
       if (torps) parts.push(torps === 1 ? '1 Torpedo' : `${torps} Torpedos`);
       if (m) parts.push(m === 1 ? '1 Rakete' : `${m} Raketen`);
-      text(this.missiles, `${parts.join(' und ')} im Anflug, noch ${metres(near)}`);
+      text(this.missiles, `${parts.join(' und ')} im Anflug, noch ${metres(near)}${view.cue || ''}`);
       flag(this.missiles, 'is-close', near < 1500);
     }
     show(this.note, view.mode === 'spectate');
-    if (view.mode === 'spectate') text(this.note, 'Dein Schiff ist zerstört. Du schaust zu.');
+    if (view.mode === 'spectate') text(this.note, view.note || 'Dein Schiff ist zerstört. Du schaust zu.');
     if (view.mode !== 'walk') show(this.prompt, false);
   }
 }

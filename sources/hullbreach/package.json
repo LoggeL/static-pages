@@ -8,7 +8,8 @@
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --serve",
     "start": "node tools/build.mjs --play",
-    "test": "node tools/walk-test.mjs && node tools/sim-test.mjs && node tools/shield-test.mjs"
+    "bench": "node tools/bench.mjs",
+    "test": "node tools/test.mjs"
   },
   "dependencies": { "three": "0.180.0" },
   "devDependencies": { "esbuild": "^0.25.0" }

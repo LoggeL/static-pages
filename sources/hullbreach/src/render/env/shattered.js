@@ -9,7 +9,7 @@ import { cubeSphere, makeNoise } from './rocks.js';
  * Local unit is the planet radius; burst is the direction of the hole.
  */
 export function createShattered({ baker, noise, rock, quality, centre, radius, burst, sunDir, sunColor, gain }) {
-  const n = [44, 72, 96][quality], { dirs, idx } = cubeSphere(n), N = dirs.length / 3, r = rng(88), nz = makeNoise(12), B = burst.clone().normalize();
+  const n = [36, 52, 64][quality], { dirs, idx } = cubeSphere(n), N = dirs.length / 3, r = rng(88), nz = makeNoise(12), B = burst.clone().normalize();
   // Voronoi plates with a warped metric give ragged fracture lines; plates get smaller towards the hole
   const seeds = []; const v = new THREE.Vector3();
   for (let i = 0; i < 210; i++) { const z = r.range(-1, 1), a = r.range(0, 6.2832), s = Math.sqrt(1 - z * z); v.set(Math.cos(a) * s, z, Math.sin(a) * s); if (v.dot(B) < 0.2 && r() < 0.62) continue; seeds.push(v.clone()); }
@@ -50,7 +50,13 @@ export function createShattered({ baker, noise, rock, quality, centre, radius, b
     if (pa === pb) [a, b, c] = [c, a, b]; else if (pa === pc) [a, b, c] = [b, c, a]; // now a stands alone
     const x = cut(a, b), y = cut(c, a), k = plate[a], o = plate[b]; face(k, D[a], x, y); face(o, x, D[b], D[c], y); wall(k, x, y); wall(o, y, x);
   }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('info', new THREE.Float32BufferAttribute(info, 2)); geo.setIndex(new THREE.Uint32BufferAttribute(ind, 1));
+  // The eye never moves relative to the planet, so faces that look away are dropped for good: half the triangles.
+  const seen = [], cx = centre.x / radius, cy = centre.y / radius, cz = centre.z / radius;
+  for (let t = 0; t < ind.length; t += 3) {
+    const a = ind[t] * 3, b = ind[t + 1] * 3, c = ind[t + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    if ((uy * vz - uz * vy) * (pos[a] + cx) + (uz * vx - ux * vz) * (pos[a + 1] + cy) + (ux * vy - uy * vx) * (pos[a + 2] + cz) < 0) seen.push(ind[t], ind[t + 1], ind[t + 2]);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('info', new THREE.Float32BufferAttribute(info, 2)); geo.setIndex(new THREE.Uint32BufferAttribute(seen, 1));
 
   const U = { uNoise: { value: noise }, uRock: { value: rock }, uSun: { value: sunDir }, uSunCol: { value: new THREE.Vector3(sunColor.r, sunColor.g, sunColor.b).multiplyScalar(gain) }, uTime: { value: 0 }, uB: { value: B }, uC: { value: centre.clone().divideScalar(radius) }, uCore: { value: 0.66 } };
   const model = new THREE.Matrix4().makeTranslation(centre.x, centre.y, centre.z).scale(new THREE.Vector3(radius, radius, radius));

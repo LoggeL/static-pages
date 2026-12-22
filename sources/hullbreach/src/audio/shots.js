@@ -4,6 +4,7 @@
  *
  * bus: 'own' through hull and suit, 'far' is chosen at play time for events elsewhere, 'ui' is the cockpit computer.
  * rate: booms and roars are stored at 32 kHz, which saves a third of the memory and loses nothing the hull filter would let through.
+ * lead: seconds before the actual blow; a sound of the own ship starts right there, elsewhere it is heard in full.
  * max: simultaneous voices, gap: shortest time between two starts, jitter: random pitch range, reach: distance scale for far events.
  */
 export const IMPULSES = {
@@ -342,6 +343,257 @@ export const SHOTS = {
       for (const [f, g] of [[293.7, 0.4], [311.1, 0.32], [587.3, 0.12]]) { const o = s.osc('sawtooth', f, t, 0.8, s.gain(g, p)); s.env(o.frequency, t, [[0, f * 0.8], [0.62, f * 1.12], [0.76, f * 1.1]], true); }
       s.thump(t, { f0: 92, f1: 49, drop: 0.05, a: 0.008, tau: 0.16, g: 0.4, to: s.drive(1.8) });
     }
+  } },
+
+  // ---- lances, decoys, mines ----
+
+  // The lance burns for 2.5 s from the first moment; the charging before it is the loop beam_hum. Crack, a snarling column of current, dying coil.
+  beam: { bus: 'own', rate: 32000, n: 2, dur: 3.4, channels: 2, db: -15, prio: 8, max: 3, gap: 0.2, jitter: 0.02, reach: 1.5, duck: 0.25, *make(s, v) {
+    const END = 2.5, bus = s.drive(2.4), hull = s.conv('hull', 0.7); yield;
+    s.burst(0.0008, { type: 'highpass', f: 1500, tau: 0.008, g: 1.1, to: bus }); s.thump(0.0008, { f0: 260, f1: 44, drop: 0.03, tau: 0.16, g: 1.3, to: bus });
+    s.burst(0.001, { color: 'pink', type: 'lowpass', f: 3400, f2: 400, sweep: 0.06, tau: 0.05, g: 1.2, to: s.hp(150, hull) });
+    const body = s.swell(0, [[0, 0], [0.012, 1], [0.22, 0.66], [END - 0.3, 0.6], [END - 0.02, 0.5], [END + 0.05, 0]], bus); yield;
+    for (const [p, k] of [[-0.45, 1], [0.45, 1.0065]]) {
+      const res = s.bank([[196, 0.03, 0.8], [466, 0.02, 0.9], [932, 0.014, 0.8], [2150, 0.008, 0.6]], s.pan(p, body)), snarl = s.gain(1.5, res); s.drift(31, 0.6, snarl.gain, END);
+      for (const m of [1, 1.5, 3.01]) { const o = s.osc('sawtooth', 58.3 * m * k, 0, END + 0.1, s.gain(0.5 / Math.sqrt(m), snarl)); s.env(o.frequency, 0, [[0, 92 * m * k], [0.09, (58.3 + v * 3) * m * k], [END - 0.35, (60 + v * 3) * m * k], [END + 0.05, 40 * m * k]], true); }
+      const air = s.gain(0.3, s.pan(p * 1.5, body)); s.noise(0, END + 0.1, 'white', s.bp(3300 + p * 500, 0.7, air)); s.drift(43, 0.4, air.gain, END); yield;
+    }
+    s.noise(0, END + 0.1, 'brown', s.lp(120, s.gain(0.55, body)));
+    s.crackle(0.03, END - 0.05, () => 150, s.debris(9, 900, 6200, 0.018, 0.9, s.gain(0.8, body)), { hard: 2.2 });
+    // the capacitors are empty: breaker, then hot metal ticking
+    s.thump(END + 0.03, { f0: 150, f1: 52, drop: 0.03, tau: 0.09, g: 0.7, to: bus }); clank(s, END + 0.05, 0.3, { lo: 260, hi: 2600, t0: 0.4, t1: 0.08, n: 12, to: s.pan(0.2) });
+    const down = s.perc(END, 0.01, 0.16, 0.2, s.lp(2400)); const w = s.osc('triangle', 900, END, 0.9, down); w.frequency.setValueAtTime(900, END); w.frequency.setTargetAtTime(110, END, 0.2);
+  } },
+
+  // Where the lance bites: boiling metal, spitting droplets.
+  beam_hit: { bus: 'own', rate: 32000, n: 3, dur: 1.3, db: -21, prio: 5, max: 3, gap: 0.24, jitter: 0.09, reach: 0.9, make(s, v) {
+    const p = s.swell(0, [[0, 0], [0.02, 1], [0.35, 0.6], [1.1, 0]], s.drive(2.4)), boil = s.lp(2600, s.gain(1, p)); boil.frequency.setTargetAtTime(700, 0.05, 0.4);
+    const rough = s.gain(0.8, boil); s.noise(0, 1.2, 'pink', s.gain(1.3, rough)); s.drift(27, 0.7, rough.gain);
+    s.noise(0, 1.2, 'white', s.bp(4200 + v * 400, 1.2, s.gain(0.35, p)));
+    s.crackle(0.005, 1.05, (x) => 520 * (1 - x) + 20, s.debris(9, 700 + v * 90, 6800, 0.03, 1.1, s.gain(0.9)), { hard: 2 });
+    s.thump(0.001, { f0: 190, f1: 70, drop: 0.03, tau: 0.07, g: 0.7, to: s.drive(1.8) });
+  } },
+
+  // Flare cartridge: hollow pop, then magnesium burning away.
+  decoy: { bus: 'own', rate: 32000, n: 3, dur: 1.5, db: -24, prio: 4, max: 4, gap: 0.05, jitter: 0.09, reach: 0.6, make(s, v) {
+    s.thump(0.001, { f0: 310 + v * 25, f1: 105, drop: 0.018, tau: 0.045, g: 1.1, to: s.drive(2) }); s.burst(0.001, { type: 'bandpass', f: 1500, f2: 500, sweep: 0.03, q: 0.9, tau: 0.03, g: 1.1 });
+    const p = s.swell(0.03, [[0, 0], [0.04, 0.55], [0.3, 0.28], [1.35, 0]]); s.noise(0.03, 1.4, 'white', s.hp(2300, s.lp(7500, p))); s.crackle(0.05, 1.3, (x) => 260 * (1 - x) + 8, s.hp(1800, s.gain(0.8, p)), { hard: 2.6, width: 0.0004 });
+    clank(s, 0.055, 0.16, { lo: 520, hi: 3400, t0: 0.14, t1: 0.05, n: 7 });
+  } },
+
+  // Mine leaving its rack: latch, a push of gas, the sled running into its stop.
+  mine_drop: { bus: 'own', rate: 32000, n: 2, dur: 1.3, db: -25, prio: 4, max: 3, gap: 0.06, jitter: 0.06, reach: 0.4, make(s, v) {
+    clank(s, 0.002, 0.45, { lo: 340 + v * 30, hi: 2900, t0: 0.18, t1: 0.06, n: 10 });
+    s.burst(0.07, { type: 'bandpass', f: 1300, f2: 520, sweep: 0.12, q: 0.7, a: 0.015, tau: 0.09, g: 0.9 }); s.thump(0.07, { f0: 140, f1: 58, drop: 0.05, a: 0.008, tau: 0.08, g: 0.8, to: s.drive(1.8) });
+    s.thump(0.27, { f0: 170, f1: 72, drop: 0.015, tau: 0.05, g: 0.6 }); clank(s, 0.27, 0.32, { lo: 230, hi: 2300, t0: 0.34, t1: 0.07, n: 11 });
+  } },
+
+  // A shaped charge: harder and shorter than a warhead, then fragments passing and striking.
+  mine_blast: { bus: 'own', rate: 32000, n: 2, dur: 3.2, channels: 2, db: -13, prio: 7, max: 3, gap: 0.06, jitter: 0.07, reach: 1.7, duck: 0.3, *make(s, v) {
+    const bus = s.drive(3.6), hull = s.conv('hull', 1.1); yield;
+    for (const [t, g] of [[0.001, 1], [0.034 + v * 0.006, 0.7]]) { s.burst(t, { type: 'highpass', f: 1300, tau: 0.006, g: 1.2 * g, to: bus }); s.thump(t, { f0: 250, f1: 38, drop: 0.03, tau: 0.17, g: 1.35 * g, to: bus }); }
+    s.burst(0.001, { color: 'pink', type: 'lowpass', f: 5200, f2: 180, sweep: 0.08, tau: 0.17, g: 1.8, to: bus }); s.burst(0.002, { color: 'pink', type: 'bandpass', f: 900, f2: 260, sweep: 0.1, q: 0.6, tau: 0.12, g: 1.8, to: s.drive(3, s.out, 0.5) });
+    s.burst(0.001, { color: 'pink', type: 'lowpass', f: 2600, f2: 400, sweep: 0.05, tau: 0.04, g: 1, to: s.hp(140, hull) }); yield;
+    for (const p of [-0.7, 0.7]) {
+      s.crackle(0.03, 1.1, (x) => 420 * Math.pow(1 - x, 2) + 4, s.debris(9, 1100, 6400, 0.08, 1, s.pan(p)), { hard: 2.6 });
+      const roll = s.lp(520, s.swell(0.03, [[0, 0], [0.1, 0.7], [0.8, 0.26], [2.9, 0]], s.pan(p))); roll.frequency.setTargetAtTime(100, 0.1, 0.5); s.noise(0.03, 3, 'brown', roll);
+    }
+  } },
+
+  // ---- jump drive ----
+
+  // Space tears for `lead` seconds, then the ship is there: the blow, a cold ring, thunder that rolls off. On the own ship only the blow is played.
+  jump_in: { bus: 'own', rate: 32000, n: 2, lead: 0.9, dur: 5.6, channels: 2, db: -11.5, prio: 9, max: 3, gap: 0.15, jitter: 0.03, reach: 2.6, duck: 0.5, *make(s, v) {
+    const t = 0.9, bus = s.drive(3.2), hull = s.conv('hull', 1.4); yield;
+    for (const p of [-0.6, 0.6]) {
+      const a = s.swell(0, [[0, 0], [0.3, 0.05], [0.7, 0.24], [0.885, 0.8], [0.9, 0]], s.pan(p)), rip = s.bp(300, 2.2, a); s.env(rip.frequency, 0, [[0, 160], [0.9, 3400 + p * 500]], true); s.noise(0, 0.92, 'white', s.gain(1.6, rip));
+      const o = s.osc('sawtooth', 60, 0, 0.92, s.gain(0.10, rip)); s.env(o.frequency, 0, [[0, 41], [0.9, 640 + p * 14]], true);
+    }
+    yield;
+    s.burst(t, { type: 'highpass', f: 900, tau: 0.012, g: 1.2, to: bus }); s.thump(t, { f0: 160, f1: 27, drop: 0.075, tau: 0.42, g: 1.7, to: bus }); s.thump(t + 0.015, { f0: 82, f1: 44, drop: 0.2, a: 0.012, tau: 0.4, g: 0.7, to: bus });
+    s.burst(t, { color: 'pink', type: 'lowpass', f: 6200, f2: 170, sweep: 0.16, a: 0.002, tau: 0.3, g: 1.9, to: bus }); s.burst(t, { color: 'pink', type: 'bandpass', f: 1500, f2: 300, sweep: 0.14, q: 0.6, tau: 0.2, g: 1.7, to: s.drive(3, s.out, 0.5) });
+    s.burst(t, { color: 'pink', type: 'lowpass', f: 2400, f2: 300, sweep: 0.08, tau: 0.07, g: 1.2, to: s.hp(110, hull) }); yield;
+    for (const p of [-0.75, 0.75]) {
+      s.modes(t + 0.01, { n: 14, lo: 510 + v * 40, hi: 4600, t0: 3.4, t1: 0.9, g: 0.62, tilt: 0.35, beat: 0.9, a: 0.02, to: s.pan(p) }); yield;
+      const roll = s.lp(1500, s.swell(t, [[0, 0], [0.06, 1], [0.7, 0.45], [2.2, 0.16], [4.5, 0]], s.pan(p))); roll.frequency.setTargetAtTime(90, t, 0.7); const body = s.gain(0.9, roll); s.noise(t, 4.6, 'brown', body); s.drift(6, 0.6, body.gain);
+      const fall = s.bp(2600, 2, s.perc(t, 0.004, 0.3, 0.5, s.pan(-p))); fall.frequency.setValueAtTime(3600, t); fall.frequency.setTargetAtTime(240, t, 0.3); s.noise(t, 2.6, 'white', fall);
+    }
+  } },
+
+  // The other way round: the drive winds up, the ship is gone with a clap, and the hole falls shut.
+  jump_out: { bus: 'own', rate: 32000, n: 1, lead: 0.9, dur: 3.4, channels: 2, db: -15, prio: 8, max: 3, gap: 0.15, jitter: 0.03, reach: 2.2, duck: 0.3, *make(s, v) {
+    const t = 0.9, bus = s.drive(2.8), hull = s.conv('hull', 0.6); yield;
+    const wind = s.lp(500, s.swell(0, [[0, 0], [0.25, 0.25], [0.8, 0.75], [0.89, 1], [0.905, 0]], bus)); s.env(wind.frequency, 0, [[0, 260], [0.9, 4200]], true);
+    for (const m of [1, 1.498, 2.01]) { const o = s.osc('sawtooth', 55 * m, 0, 0.92, s.gain(0.36 / m, wind)); s.env(o.frequency, 0, [[0, 49 * m], [0.55, 88 * m], [0.9, (330 + v * 20) * m]], true); } s.noise(0, 0.92, 'pink', s.gain(0.6, wind)); yield;
+    s.burst(t, { type: 'highpass', f: 1200, tau: 0.006, g: 1.3, to: bus }); s.thump(t, { f0: 210, f1: 33, drop: 0.04, tau: 0.2, g: 1.4, to: bus }); s.burst(t, { color: 'pink', type: 'lowpass', f: 4200, f2: 260, sweep: 0.05, tau: 0.08, g: 1.4, to: bus });
+    s.burst(t, { color: 'pink', type: 'lowpass', f: 2000, tau: 0.03, g: 0.9, to: s.hp(130, hull) }); yield;
+    for (const p of [-0.6, 0.6]) {
+      const suck = s.bp(1800, 1.6, s.swell(t, [[0, 0], [0.02, 0.9], [0.3, 0.45], [1.1, 0.08], [2.2, 0]], s.pan(p))); suck.frequency.setValueAtTime(5200, t); suck.frequency.setTargetAtTime(130, t, 0.26); s.noise(t, 2.3, 'white', suck);
+      const roll = s.lp(300, s.swell(t, [[0, 0], [0.08, 0.7], [0.7, 0.2], [2.3, 0]], s.pan(p))); s.noise(t, 2.4, 'brown', roll);
+    }
+  } },
+
+  // ---- boarding ----
+
+  // Assault pod leaving its cradle: clamps, a charge behind it, a short hard motor.
+  board_launch: { bus: 'own', rate: 32000, n: 1, dur: 2.3, channels: 2, db: -20, prio: 6, max: 3, gap: 0.08, jitter: 0.05, reach: 0.8, *make(s, v) {
+    const bus = s.drive(2.2), hull = s.conv('hull', 0.5); yield;
+    clank(s, 0.002, 0.4, { lo: 250, hi: 2700, t0: 0.3, t1: 0.07, n: 12, to: s.pan(-0.4) }); clank(s, 0.11, 0.4, { lo: 290, hi: 3000, t0: 0.3, t1: 0.07, n: 12, to: s.pan(0.4) });
+    const t = 0.24; s.thump(t, { f0: 165, f1: 46, drop: 0.035, tau: 0.13, g: 1.3, to: bus }); s.burst(t, { color: 'pink', type: 'lowpass', f: 2800, f2: 300, sweep: 0.06, a: 0.003, tau: 0.08, g: 1.2, to: bus }); s.thump(t, { f0: 130, f1: 60, tau: 0.05, g: 0.7, to: hull }); yield;
+    const jet = s.lp(3600, s.swell(t + 0.05, [[0, 0], [0.05, 0.8], [0.6, 0.4], [1.9, 0]], bus)); jet.frequency.setTargetAtTime(300, t + 0.15, 0.45); const rough = s.gain(1, jet); s.noise(t, 2.05, 'pink', rough); s.drift(24, 0.5, rough.gain);
+    const o = s.osc('sawtooth', 88, t, 2.05, s.lp(320, s.gain(0.6, jet))); o.frequency.setValueAtTime(104 + v * 6, t); o.frequency.setTargetAtTime(58, t, 0.4);
+  } },
+
+  // Heard inside: something slams against the hull and holds, a cutter eats its way round, the plate drops onto the deck.
+  board_breach: { bus: 'own', rate: 32000, n: 1, dur: 5.2, channels: 2, db: -18, prio: 8, max: 2, gap: 0.4, jitter: 0.04, reach: 0.9, duck: 0.2, *make(s, v) {
+    const bus = s.drive(2.4), hull = s.conv('hull', 0.9), room = s.conv('room', 0.5), END = 3.3 + v * 0.25; yield;
+    s.thump(0.002, { f0: 150, f1: 41, drop: 0.035, tau: 0.17, g: 1.3, to: bus }); clank(s, 0.002, 0.7, { lo: 170, hi: 2100, t0: 0.9, t1: 0.1, n: 16 }); s.thump(0.002, { f0: 120, f1: 55, tau: 0.06, g: 0.7, to: hull });
+    for (let i = 0; i < 4; i++) clank(s, 0.24 + i * 0.075, 0.24, { lo: 380 + i * 35, hi: 2900, t0: 0.16, t1: 0.05, n: 7, to: s.pan(i % 2 ? 0.5 : -0.5) }); yield;
+    const cut = s.swell(0.62, [[0, 0], [0.12, 0.7], [1.2, 0.6], [END - 0.8, 0.85], [END - 0.62, 0]]), plate = s.bank([[310, 0.16, 0.7], [742, 0.12, 0.9], [1330, 0.09, 0.9], [2480, 0.06, 0.7]], s.drive(2.6, cut)); sag(s, s.last, 0.62, END - 0.62);
+    const teeth = s.gain(0.55, plate); s.drift(18, 0.5, teeth.gain); s.drift(2.6, 0.3, teeth.gain); const o = s.osc('sawtooth', 96, 0.62, END, teeth); s.curve(o.frequency, 0.62, END - 0.64, [84, 118, 104, 126, 111, 148]); s.drift(17, 14, o.frequency);
+    s.noise(0.62, END, 'white', s.hp(2600, s.gain(0.16, cut))); s.crackle(0.65, END - 0.7, () => 210, s.debris(8, 1400, 6200, 0.03, 0.8, cut), { hard: 2.4 }); yield;
+    s.thump(END, { f0: 135, f1: 48, drop: 0.03, tau: 0.13, g: 1.2, to: bus }); clank(s, END, 0.95, { lo: 150, hi: 2600, t0: 1.2, t1: 0.14, n: 18 }); clank(s, END + 0.004, 0.5, { lo: 200, hi: 2400, t0: 0.4, n: 8, to: room });
+    clank(s, END + 0.23, 0.42, { lo: 190, hi: 2400, t0: 0.7, t1: 0.1, n: 12, to: s.pan(0.3) }); clank(s, END + 0.37, 0.2, { lo: 210, hi: 2300, t0: 0.5, t1: 0.1, n: 9, to: s.pan(0.3) });
+    s.burst(END + 0.02, { type: 'highpass', f: 1500, a: 0.03, tau: 0.22, g: 0.2 });
+  } },
+
+  // Two decks away: bursts of fire, boots, a grenade, all of it through steel.
+  board_fight: { bus: 'own', rate: 32000, n: 2, dur: 3.2, channels: 2, db: -24, prio: 4, max: 2, gap: 0.6, jitter: 0.07, reach: 0.35, *make(s, v) {
+    const R = s.R, wall = s.lp(1000, s.gain(1), 1), far = s.lp(380, s.gain(0.9)), hull = s.conv('hull', 0.35); yield;
+    let t = 0.03; const sides = [s.pan(-0.4, wall), s.pan(0.45, wall)];
+    for (let b = 0; b < 4; b++) {
+      const n = 3 + (b + v) % 4, gap = 0.082 + 0.02 * ((b + v) % 3), to = sides[(b + v) % 2], g = 0.7 + 0.3 * R();
+      for (let i = 0; i < n; i++) { const u = t + i * gap; s.thump(u, { f0: 260, f1: 105, drop: 0.012, tau: 0.03, g: g * R.range(0.8, 1), to }); s.burst(u, { color: 'pink', type: 'bandpass', f: 700, q: 0.7, tau: 0.018, g: 2.6 * g, to }); }
+      t += n * gap + 0.14 + R() * 0.28; yield;
+    }
+    const boom = 0.9 + v * 0.55; s.thump(boom, { f0: 120, f1: 41, drop: 0.05, a: 0.004, tau: 0.16, g: 1.6, to: s.drive(2, far) }); s.burst(boom, { color: 'pink', type: 'lowpass', f: 900, f2: 160, sweep: 0.08, tau: 0.12, g: 1.6, to: far }); s.thump(boom, { f0: 110, f1: 60, tau: 0.05, g: 0.6, to: hull });
+    for (let i = 0; i < 7; i++) s.thump(0.4 + i * 0.29 + R() * 0.06, { f0: 150, f1: 84, drop: 0.01, tau: 0.03, g: 0.3, to: sides[i % 2] });
+    clank(s, 2.2 + R() * 0.3, 0.3, { lo: 260, hi: 1500, t0: 0.5, n: 8, to: wall });
+  } },
+
+  // The ship is ours: hatch bolts, then an open fifth that settles.
+  captured: { bus: 'ui', n: 1, dur: 2.8, channels: 2, db: -25, prio: 9, max: 1, gap: 0.5, jitter: 0, *make(s) {
+    s.thump(0.001, { f0: 125, f1: 49, drop: 0.04, tau: 0.12, g: 0.7 });
+    for (const [t, f, g] of [[0.01, 146.8, 0.34], [0.01, 220, 0.26], [0.17, 293.7, 0.3], [0.34, 440, 0.26], [0.34, 587.3, 0.16]]) {
+      const p = s.swell(t, [[0, 0], [0.05, g], [0.5, g * 0.7], [2.3 - t, 0]]), lp = s.lp(500, p); s.env(lp.frequency, t, [[0, 420], [0.12, 2300], [1.6, 600]], true); for (const d of [-0.0025, 0.0025]) s.osc('sawtooth', f * (1 + d), t, 2.4, s.gain(1.5, s.pan(d * 220, lp)));
+      yield;
+    }
+  } },
+
+  // ---- stations and orders ----
+
+  dock_on: { bus: 'own', rate: 32000, n: 1, dur: 2.6, channels: 2, db: -21, prio: 6, max: 1, gap: 0.5, jitter: 0.04, reach: 0.4, *make(s, v) {
+    const hull = s.conv('hull', 0.6), bus = s.drive(1.8), l = s.pan(-0.5), r = s.pan(0.5); yield;
+    const pull = s.lp(900, s.swell(0.02, [[0, 0], [0.1, 0.4], [0.62, 0.5], [0.7, 0]])); for (const m of [1, 2.01, 3.03]) { const o = s.osc('sawtooth', 70 * m, 0.02, 0.75, s.gain(0.5 / m, pull)); s.env(o.frequency, 0.02, [[0, 58 * m], [0.62, 104 * m], [0.7, 60 * m]], true); }
+    s.thump(0.72, { f0: 118, f1: 40, drop: 0.04, a: 0.004, tau: 0.2, g: 1.2, to: bus }); clank(s, 0.72, 1.1, { lo: 210, hi: 2400, t0: 1.1, t1: 0.12, n: 16 }); s.thump(0.72, { f0: 100, f1: 56, tau: 0.06, g: 0.6, to: hull }); yield;
+    for (const [t, to] of [[0.98, l], [1.08 + v * 0.02, r], [1.2, l]]) clank(s, t, 0.7, { lo: 330, hi: 2800, t0: 0.24, t1: 0.06, n: 9, to });
+    s.burst(1.3, { type: 'bandpass', f: 3600, f2: 1500, sweep: 0.3, q: 0.6, a: 0.04, tau: 0.17, g: 0.5 });
+  } },
+  dock_off: { bus: 'own', rate: 32000, n: 1, dur: 1.9, channels: 2, db: -22, prio: 6, max: 1, gap: 0.5, jitter: 0.04, reach: 0.4, make(s, v) {
+    s.burst(0.002, { type: 'bandpass', f: 2600, f2: 4200, sweep: 0.12, q: 0.6, a: 0.02, tau: 0.09, g: 0.7 });
+    for (const [t, p] of [[0.16, -0.5], [0.25 + v * 0.02, 0.5], [0.35, -0.3]]) clank(s, t, 0.4, { lo: 300, hi: 2700, t0: 0.26, t1: 0.06, n: 10, to: s.pan(p) });
+    s.thump(0.5, { f0: 105, f1: 46, drop: 0.06, a: 0.008, tau: 0.17, g: 1.1, to: s.drive(1.8) }); clank(s, 0.5, 0.7, { lo: 220, hi: 2200, t0: 0.8, t1: 0.1, n: 12 });
+    s.burst(0.5, { color: 'pink', type: 'lowpass', f: 900, f2: 200, sweep: 0.3, a: 0.03, tau: 0.2, g: 0.6 });
+  } },
+
+  objective: { bus: 'ui', n: 1, dur: 1.7, db: -28, prio: 9, max: 1, gap: 0.3, jitter: 0, make(s) {
+    [[0.002, 440, 0.24], [0.11, 659.3, 0.26], [0.22, 880, 0.3]].forEach(([t, f, g]) => { for (const [m, a, d] of [[1, 1, 0.22], [2.003, 0.25, 0.1], [3.99, 0.07, 0.04]]) s.osc('sine', f * m, t, 1.4, s.perc(t, 0.004, d, g * a)); });
+  } },
+  objective_fail: { bus: 'ui', n: 1, dur: 1.7, db: -27, prio: 9, max: 1, gap: 0.3, jitter: 0, make(s) {
+    [[0.002, 440], [0.24, 349.2], [0.24, 261.6]].forEach(([t, f], i) => { const p = s.swell(t, [[0, 0], [0.012, 0.4], [0.16, 0.32], [0.24 + (i ? 0.9 : 0), 0]], s.lp(1900)); s.osc('triangle', f, t, 1.3, p); s.osc('sawtooth', f * 0.5, t, 1.3, s.lp(700, s.gain(0.3, p))); });
+    s.thump(0.24, { f0: 110, f1: 52, drop: 0.05, tau: 0.14, g: 0.6 });
+  } },
+  // Order to the squadron: the transmitter keys up, two short tones, keys off.
+  order: { bus: 'ui', n: 2, dur: 0.42, db: -31, prio: 7, max: 2, gap: 0.08, jitter: 0, make(s, v) {
+    s.burst(0.0005, { type: 'bandpass', f: 2400, q: 1, tau: 0.006, g: 0.6 }); s.noise(0.004, 0.24, 'white', s.bp(1900, 0.9, s.swell(0.004, [[0, 0], [0.01, 0.09], [0.2, 0.07], [0.215, 0]])));
+    [[0.03, 988], [0.105, v ? 1318.5 : 1174.7]].forEach(([t, f]) => { s.osc('triangle', f, t, 0.12, s.swell(t, [[0, 0], [0.004, 0.42], [0.045, 0.34], [0.058, 0]], s.lp(3600))); }); s.burst(0.222, { type: 'bandpass', f: 1700, q: 1.2, tau: 0.005, g: 0.4 });
+  } },
+  // Chart unfolding: a breath of air and a fine scale of ticks.
+  map_open: { bus: 'ui', n: 1, dur: 0.75, channels: 2, db: -32, prio: 6, max: 1, gap: 0.1, jitter: 0.02, make(s) {
+    const a = s.bp(900, 0.8, s.swell(0, [[0, 0], [0.12, 0.6], [0.24, 0.3], [0.55, 0]])); s.env(a.frequency, 0, [[0, 500], [0.26, 3600]], true); s.noise(0, 0.6, 'pink', s.gain(1.4, a)); s.thump(0.001, { f0: 210, f1: 120, drop: 0.03, a: 0.004, tau: 0.05, g: 0.4 });
+    for (let i = 0; i < 6; i++) s.thump(0.03 + i * 0.033, { f0: 1480 * Math.pow(1.122, i), f1: 1400 * Math.pow(1.122, i), drop: 0.01, a: 0.001, tau: 0.012, g: 0.16, to: s.pan(-0.6 + i * 0.24) });
+  } },
+  shutter: { bus: 'ui', n: 1, dur: 0.3, db: -31, prio: 7, max: 1, gap: 0.1, jitter: 0, make(s) {
+    for (const [t, g, f] of [[0.001, 1, 2100], [0.062, 0.7, 2700], [0.088, 0.45, 1800]]) { s.burst(t, { type: 'bandpass', f, q: 0.9, a: 0.0004, tau: 0.006, g }); s.modes(t, { n: 6, lo: 900, hi: 5200, t0: 0.05, t1: 0.02, g: 0.5 * g, tilt: 0.2 }); s.thump(t, { f0: 320, f1: 170, drop: 0.006, tau: 0.012, g: 0.5 * g }); }
+  } },
+
+  // ---- forces of nature ----
+
+  // The star is about to throw off a front: counters start to tick, a slow rising call.
+  flare_warn: { bus: 'ui', n: 1, dur: 3.4, channels: 2, db: -26, prio: 9, max: 1, gap: 1, jitter: 0, *make(s) {
+    for (const [t, g] of [[0.01, 0.7], [1.02, 0.85], [2.03, 1]]) {
+      const p = s.swell(t, [[0, 0], [0.09, 0.4 * g], [0.6, 0.5 * g], [0.78, 0]], s.lp(1900)); for (const [f, a] of [[311.1, 0.6], [466.2, 0.4], [932.3, 0.1]]) { const o = s.osc('triangle', f, t, 0.85, s.gain(a, p)); s.env(o.frequency, t, [[0, f * 0.84], [0.6, f * 1.06], [0.78, f * 1.06]], true); }
+    }
+    yield; for (const p of [-0.5, 0.5]) s.crackle(0.05, 3.1, (x) => 6 + 90 * x * x, s.bp(3000, 0.8, s.pan(p, s.gain(1.1))), { hard: 1.2, width: 0.0005 });
+  } },
+  // The front needs about five seconds to reach the battle and burns for another five: a roar that swells, breaks over the ship and thins out.
+  flare: { bus: 'own', rate: 24000, n: 1, dur: 11, channels: 2, db: -17, prio: 8, max: 1, gap: 2, jitter: 0, reach: 3, *make(s) {
+    const bus = s.drive(2);
+    for (const p of [-0.7, 0.7]) {
+      const a = s.swell(0, [[0, 0], [2, 0.12], [4.2, 0.45], [5.3, 1], [6.4, 0.72], [9, 0.3], [10.8, 0]], s.pan(p, bus)), top = s.lp(200, a); s.env(top.frequency, 0, [[0, 130], [3.5, 420], [5.3, 4600], [7, 2400], [10.8, 260]], true);
+      const roar = s.gain(0.9, top); s.noise(0, 11, 'pink', s.gain(1.2, roar)); s.noise(0, 11, 'brown', s.gain(1.1, roar)); s.drift(9, 0.45, roar.gain); s.drift(1.4, 0.3, roar.gain); yield;
+      s.crackle(3.6, 6.4, (x) => 30 + 520 * Math.exp(-((x - 0.28) ** 2) * 22), s.debris(9, 900, 7000, 0.02, 0.8, s.swell(3.6, [[0, 0], [1.6, 0.8], [6.3, 0]], s.pan(p))), { hard: 2 }); yield;
+    }
+    const sub = s.swell(3, [[0, 0], [2.3, 0.8], [4, 0.4], [7, 0]], bus); for (const f of [41, 61.7]) { const o = s.osc('sine', f, 3, 7.2, s.gain(0.5, sub)); s.drift(3, 2, o.frequency); }
+  } },
+
+  // Discharge into a hull: the channel strikes three times (0, 0.10, 0.24 s, like the picture), then thunder in the gas.
+  lightning: { bus: 'own', rate: 32000, n: 2, dur: 3.4, channels: 2, db: -13, prio: 8, max: 3, gap: 0.08, jitter: 0.05, reach: 1.8, duck: 0.35, *make(s, v) {
+    const bus = s.drive(3.4), hull = s.conv('hull', 0.8), R = s.R; yield;
+    for (const [t, g] of [[0.001, 1], [0.1, 0.7], [0.24, 0.85]]) {
+      s.burst(t, { type: 'highpass', f: 1700, tau: 0.014, g: 1.3 * g, to: bus }); s.burst(t, { type: 'bandpass', f: 4200, f2: 800, sweep: 0.03, q: 0.6, tau: 0.04, g: 1.4 * g, to: bus }); s.thump(t, { f0: 300, f1: 48, drop: 0.02, tau: 0.11, g: 1.2 * g, to: bus });
+      s.crackle(t, 0.3, (x) => 2600 * Math.pow(1 - x, 2) + 10, s.bank([[1300, 0.012, 0.6], [2700, 0.01, 0.7], [5200, 0.006, 0.6]], s.pan(R.range(-0.6, 0.6), s.gain(1.3 * g))), { hard: 1.6 }); s.burst(t, { type: 'lowpass', f: 2400, tau: 0.02, g: 0.8 * g, to: s.hp(160, hull) }); yield;
+    }
+    const buzz = s.swell(0.02, [[0, 0.5], [0.08, 0.2], [0.24, 0.55], [0.4, 0.16], [0.5, 0.26], [0.62, 0.04], [0.72, 0.14], [0.9, 0]], s.bp(1500, 0.7)); const saw = s.osc('sawtooth', 100 + v * 6, 0.02, 1, buzz); s.drift(20, 12, saw.frequency);
+    for (const p of [-0.75, 0.75]) { const roll = s.lp(1100, s.swell(0.05, [[0, 0], [0.12, 0.9], [0.8, 0.45], [1.5, 0.5], [3.2, 0]], s.pan(p))); roll.frequency.setTargetAtTime(120, 0.1, 0.6); const b = s.gain(0.7, roll); s.noise(0.05, 3.3, 'brown', b); s.drift(6, 0.8, b.gain); }
+  } },
+
+  // Ice, grit and cinders on the plating at speed. Called about every 0.7 s while it lasts, so the pieces overlap.
+  pelt: { bus: 'own', rate: 32000, n: 3, dur: 1.5, channels: 2, db: -23, prio: 3, max: 3, gap: 0.3, jitter: 0.1, reach: 0.3, *make(s, v) {
+    for (const p of [-0.6, 0.6]) {
+      const a = s.swell(0, [[0, 0], [0.18, 1], [0.8, 0.8], [1.4, 0]], s.pan(p)); s.crackle(0.002, 1.4, () => 210 + v * 40, s.debris(10, 700 + v * 60, 6800, 0.05, 1, a), { hard: 3 }); yield;
+      s.crackle(0.002, 1.4, () => 1500, s.bp(4200, 0.6, s.gain(0.30, a)), { hard: 1.6, width: 0.0002 }); s.crackle(0.05, 1.2, () => 9, s.bank([[170, 0.08, 0.8], [410, 0.07, 0.8], [930, 0.05, 0.6]], s.gain(1.3, a)), { hard: 1.6, width: 0.002 }); yield;
+    }
+  } },
+
+  // A gust of comet gas takes the ship: a slap, buffeting, plates that answer, slowly letting go.
+  gust: { bus: 'own', rate: 32000, n: 1, dur: 5, channels: 2, db: -17, prio: 6, max: 1, gap: 1.5, jitter: 0.05, reach: 0.6, *make(s, v) {
+    const bus = s.drive(1.9), hull = s.conv('hull', 0.4); yield;
+    for (const p of [-0.65, 0.65]) {
+      const a = s.swell(0, [[0, 0], [0.22 + p * 0.1, 0.9], [0.8, 0.6], [1.5, 0.85], [2.8, 0.4], [4.8, 0]], s.pan(p, bus)), air = s.gain(0.8, a); s.drift(6.5, 0.6, air.gain); s.drift(1.6, 0.35, air.gain);
+      s.noise(0, 4.9, 'brown', s.lp(170, s.gain(1.7, air))); s.noise(0, 4.9, 'pink', s.lp(1300, s.gain(0.8, air))); const w = s.bp(480 + p * 60, 7, s.gain(1.2, air)); s.noise(0, 4.9, 'white', w); s.curve(w.frequency, 0, 4.8, [320, 760 + v * 60, 520, 690, 300]); yield;
+    }
+    s.thump(0.12, { f0: 96, f1: 38, drop: 0.08, a: 0.03, tau: 0.24, g: 1, to: bus }); moan(s, 0.4, 3.6, [54, 66, 49, 41], [1, 1.15, 0.9, 0.8], 0.3, s.gain(0.8)); s.crackle(0.1, 3.4, (x) => 60 * (1 - x) + 4, s.debris(8, 420, 3200, 0.08, 0.7, s.gain(0.5)), { hard: 3 }); s.thump(0.14, { f0: 100, f1: 50, tau: 0.08, g: 0.6, to: hull });
+  } },
+
+  // Boulders on their way: far thunder that does not stop, blocks grinding against each other.
+  stream: { bus: 'own', rate: 24000, n: 1, dur: 8, channels: 2, db: -20, prio: 7, max: 1, gap: 2, jitter: 0, reach: 1, *make(s) {
+    const R = s.R, bus = s.drive(2);
+    for (const p of [-0.7, 0.7]) {
+      const a = s.swell(0, [[0, 0], [1.6, 0.6], [3.6, 1], [5.6, 0.7], [7.8, 0]], s.pan(p, bus)), roll = s.gain(0.8, a); s.drift(4, 0.6, roll.gain); s.drift(13, 0.35, roll.gain); s.noise(0, 8, 'brown', s.lp(150, s.gain(1.1, roll))); s.noise(0, 8, 'pink', s.bp(300, 0.7, s.gain(2, roll)));
+      s.crackle(0.6, 6.4, (x) => 26 * Math.sin(Math.PI * x) + 2, s.debris(9, 180, 1900, 0.07, 1.2, s.gain(2.6, a)), { hard: 2, width: 0.004 }); yield;
+    }
+    for (let i = 0; i < 9; i++) { const t = 0.7 + i * 0.62 + R() * 0.3, g = 0.4 + 0.6 * Math.sin(Math.PI * (i + 1) / 10); s.thump(t, { f0: 85 + R() * 30, f1: 36, drop: 0.05, a: 0.006, tau: 0.12, g, to: bus }); s.burst(t, { color: 'pink', type: 'lowpass', f: 700, f2: 180, sweep: 0.06, a: 0.004, tau: 0.07, g: 0.9 * g, to: bus }); }
+  } },
+
+  // The whole frame under a weight it was not built for: lower than groan, rivets letting go.
+  deep: { bus: 'own', rate: 32000, n: 2, dur: 6.6, channels: 2, db: -20, prio: 5, max: 2, gap: 2, jitter: 0.06, reach: 0.6, *make(s, v) {
+    const base = [31, 27, 35][v], shape = [[1, 0.9, 1.12, 0.86, 0.7], [0.9, 1.1, 0.96, 1.16, 0.8], [1.1, 1, 0.82, 0.92, 0.66]][v], hull = s.conv('hull', 0.6), R = s.R; yield;
+    for (const [p, k, g] of [[-0.3, 0.62, 0.9], [0.35, 0.83, 0.6]]) { const to = s.pan(p); moan(s, 0.02, 5.6, shape.map((x) => x * base * k * 1.5), shape, g, to, k); moan(s, 0.02, 5.6, shape.map((x) => x * base * k * 1.5), shape, g * 0.5, hull, k); yield; }
+    const sub = s.swell(0.05, [[0, 0], [1.4, 0.2], [3.4, 0.24], [5.8, 0]], s.drive(1.6)); const o = s.osc('sine', base * 1.4, 0.05, 6, sub); s.curve(o.frequency, 0.05, 5.8, shape.map((x) => x * base * 1.4));
+    for (let i = 0; i < 4; i++) { const t = 1 + i * 1.05 + R() * 0.5; s.thump(t, { f0: 160, f1: 60, drop: 0.015, tau: 0.05, g: 0.4 }); clank(s, t, 0.5, { lo: 210 + R() * 120, hi: 2500, t0: 0.6, t1: 0.08, n: 10, to: R.chance(0.5) ? s.pan(-0.5) : s.pan(0.5) }); }
+  } },
+
+  // Beyond the horizon, or burnt up: the frame folds, every pitch sinks, and nothing comes back.
+  swallowed: { bus: 'own', rate: 32000, n: 1, dur: 6, channels: 2, db: -13, prio: 10, max: 2, gap: 0.5, jitter: 0.02, reach: 2.6, duck: 0.5, *make(s) {
+    const bus = s.drive(3), hull = s.conv('hull', 0.7), l = s.pan(-0.5), r = s.pan(0.5); yield;
+    s.thump(0.002, { f0: 170, f1: 45, drop: 0.04, tau: 0.16, g: 1.2, to: bus }); s.burst(0.002, { color: 'pink', type: 'lowpass', f: 3200, f2: 240, sweep: 0.08, tau: 0.1, g: 1.4, to: bus });
+    for (const [p, k] of [[l, 1], [r, 1.12]]) {
+      const tear = s.bank([[290 * k, 0.16, 0.9], [560 * k, 0.13, 0.9], [1050 * k, 0.09, 0.8], [2100 * k, 0.05, 0.5]], s.drive(2.6, s.swell(0.05, [[0, 0], [0.2, 0.8], [1.8, 0.7], [3.6, 0.35], [4.8, 0]], p)));
+      for (const f of s.last) { const f0 = f.frequency.value; s.env(f.frequency, 0.05, [[0, f0 * 1.2], [4.8, f0 * 0.16]], true); } s.crackle(0.05, 4.6, (x) => 420 * Math.pow(1 - x, 1.3) + 6, tear, { hard: 1.3, width: 0.0016 }); yield;
+      const a = s.swell(0.1, [[0, 0], [0.6, 0.5], [2.6, 0.6], [5, 0]], p), o = s.osc('sawtooth', 90 * k, 0.1, 5.1, s.lp(700, s.gain(0.8, a))); s.env(o.frequency, 0.1, [[0, 118 * k], [5, 17 * k]], true); s.drift(8, 6, o.frequency); const n = s.bp(2200 * k, 1.4, s.gain(0.9, a)); s.env(n.frequency, 0.1, [[0, 2400 * k], [5, 70]], true); s.noise(0.1, 5.1, 'pink', n);
+    }
+    moan(s, 0.1, 4.6, [70, 61, 44, 31, 20], [1.1, 0.95, 0.7, 0.5, 0.36], 0.6, hull);
   } },
 };
 

@@ -7,15 +7,15 @@ export const PIPS = 6, PIP_MAX = 4;
 export const GAIN = { shield: [0, .5, 1, 1.6, 2.3], engine: [.55, .8, 1, 1.18, 1.35], weapon: [.5, .78, 1, 1.22, 1.45] };
 /** Charge a hit takes out of the side it meets. Missiles are the shield breakers. */
 export const DRAIN = { pdc: 2.5, gun: 5, cannon: 60, heavy: 170, rail: 120, missile: 310, torpedo: 560 };
-const CAP = { corvette: 620, destroyer: 1250, cruiser: 2200, carrier: 2300, battleship: 3500 };
 const DOWN = 9, FOCUS_CAP = 1.4;
 
+const share = new Float64Array(4);
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
 
 /** Four independent shield sides around one ship, fed by the reactor. */
 export class Shield {
   constructor(ship) {
-    this.ship = ship; this.cap = CAP[ship.classId]; this.regen = this.cap / 26; this.q = [1, 1, 1, 1]; this.down = [0, 0, 0, 0]; this.focus = -1;
+    this.ship = ship; this.cap = (ship.cls.spec.shield ?? 1000) * ship.mods.shield; this.regen = this.cap / 26; this.q = this.cap ? [1, 1, 1, 1] : [0, 0, 0, 0]; this.down = [0, 0, 0, 0]; this.focus = -1;
     this.pips = { shield: 2, engine: 2, weapon: 2 };
     // ellipsoid that just encloses the undamaged hull
     const B = ship.body, h = B.half, l = [0, 0, 0]; this.mid = B.mid.clone(); let k = 1;
@@ -41,16 +41,17 @@ export class Shield {
   set(shield, engine, weapon) { this.pips.shield = shield; this.pips.engine = engine; this.pips.weapon = weapon; }
 
   step(dt) {
-    const { ship, q, down } = this, live = ship.dead ? 0 : ship.power * (.3 + .7 * Math.min(1, (ship.crewNow ?? ship.crewMax) / ship.crewMax));   // somebody has to run the generators
+    if (!this.cap) return;   // a class without generators
+    const { ship, q, down } = this, live = ship.dead ? 0 : ship.power * (.3 + .7 * Math.min(1, (ship.crewNow ?? ship.crewMax) / (ship.crewMax || 1)));   // somebody has to run the generators
     if (!live) { for (let i = 0; i < 4; i++) q[i] = Math.max(0, q[i] - dt * .5); return; }
-    const f = this.focus, g = this.gain('shield'), top = (i) => (f < 0 ? 1 : i === f ? FOCUS_CAP : 1);
+    const f = this.focus, g = this.gain('shield'), own = f < 0 ? 1 : FOCUS_CAP;
     for (let i = 0; i < 4; i++) if (down[i] > 0) { if (g > 0) down[i] -= dt * live * (.6 + .4 * g) * (f === i ? 1.35 : 1); if (down[i] <= 0) { down[i] = 0; q[i] = .12; ship.world.emit('shieldUp', { ship, side: i }); } }
     // a chosen side draws charge from the other three
     if (f >= 0 && !down[f]) for (let i = 0; i < 4; i++) if (i !== f && !down[i] && q[i] > .4 && q[f] < FOCUS_CAP) { const m = Math.min(dt * .05, q[i] - .4, FOCUS_CAP - q[f]); q[i] -= m; q[f] += m * .9; }
     if (!g) { for (let i = 0; i < 4; i++) if (q[i] > .35) q[i] -= dt * .025; return; }
-    let need = 0; const w = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) if (!down[i] && q[i] < top(i)) need += (w[i] = f < 0 ? 1 : i === f ? 6 : .7);
-    if (need) for (let i = 0; i < 4; i++) if (w[i]) q[i] = Math.min(top(i), q[i] + dt * this.regen / this.cap * g * live * w[i] / need);
-    for (let i = 0; i < 4; i++) if (q[i] > top(i)) q[i] = Math.max(top(i), q[i] - dt * .03);
+    let need = 0; const w = share; w[0] = w[1] = w[2] = w[3] = 0; for (let i = 0; i < 4; i++) if (!down[i] && q[i] < (i === f ? own : 1)) need += (w[i] = f < 0 ? 1 : i === f ? 6 : .7);
+    if (need) for (let i = 0; i < 4; i++) if (w[i]) q[i] = Math.min(i === f ? own : 1, q[i] + dt * this.regen / this.cap * g * live * w[i] / need);
+    for (let i = 0; i < 4; i++) if (q[i] > (i === f ? own : 1)) q[i] = Math.max(i === f ? own : 1, q[i] - dt * .03);
   }
 
   /** Point where a path enters the shield, or null when it stays outside, starts inside or meets a broken side. */
@@ -62,6 +63,13 @@ export class Shield {
     const side = this.sideOf(-d.x, -d.z); if (!this.up(side)) return null;
     return { side, x: px + dx * t, y: py + dy * t, z: pz + dz * t, t };
   }
+
+  /** The surroundings gnaw at a side. False when there is no shield in the way. */
+  wear(side, amount) {
+    if (!this.cap || !this.up(side)) return false; if ((this.q[side] -= amount) <= 0) { this.q[side] = 0; this.down[side] = DOWN; this.ship.world.emit('shieldDown', { ship: this.ship, side, hit: null }); } return true;
+  }
+  /** Side that looks in a direction of space. */
+  towards(dir) { this.ship.body.dirLocal(a.copy(dir), a); return this.sideOf(a.x, a.z); }
 
   /** Take a hit. Returns true when the side held, false when it broke and lets the shot through. */
   absorb(hit, kind, scale = 1) {

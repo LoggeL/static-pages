@@ -16,27 +16,50 @@ Hard single sun, deep blacks, faceted grey-white plates, warm interior light, am
   (`x = x0 + v*t` in the vertex shader) exact, so use it instead of per-frame CPU updates.
 - No allocation per frame in hot paths. No `Math.random` where a seed matters (maps, models); use `rng(seed)` from `src/math.js`.
 
-## Files and owners
-| Path | Owner |
-| --- | --- |
-| `src/ship/{builder,classes,generate,hull}.js`, `src/render/material.js`, `src/sim/*`, `src/main.js`, `src/walk.js` | lead |
-| `src/maps.js`, `src/render/environment.js`, `dev/env.js` | environment |
-| `src/render/fx.js`, `src/render/pipeline.js`, `dev/fx.js` | effects |
-| `src/ui/*`, `dev/ui.js` | ui |
-| `src/audio.js`, `dev/audio.js` | audio |
-| `src/ship/turrets.js`, `src/ship/craft.js`, `dev/models.js` | models |
+## Files
+`src/game.js` ties everything together: input, simulation step, camera, picture, HUD. What goes beyond ship against ship is a feature (`src/features/index.js`, the hooks are listed there) and touches `game.js` as little as possible.
 
-Edit only your own paths. Helper files next to them are fine. Do not commit; the lead commits.
+| Topic | Files | More |
+| --- | --- | --- |
+| Hulls, rooms, materials | `src/ship/{builder,generate,pack,interior,hull}.js`, `src/render/{hullview,material,textures}.js` | `docs/hulls.md` |
+| Ship classes, turrets, craft, deck plan | `src/ship/{classes,turrets,craft}.js`, `src/ui/deckplan.js` | `docs/ships.md` |
+| Stations | `src/ship/stations.js`, `src/sim/station.js`, `src/features/stations.js`, `src/ui/stations.js` | `docs/stations.md` |
+| Simulation core, forces of nature | `src/sim/{world,body,rooms,ship,shield,grid,hazards}.js` | `docs/simulation.md`, `docs/hazards-design.md` |
+| Weapons, lances, decoys, mines, balance | `src/sim/{weapons,gunnery,beam,gadgets,craft}.js`, `src/features/gadgets.js` | `docs/arsenal.md` |
+| Boarding, walking | `src/sim/boarding.js`, `src/features/boarding.js`, `src/ui/{boarding,damage}.js`, `src/walk.js` | `docs/boarding.md` |
+| Captains, tactical map, command view, photo mode, markers | `src/sim/ai.js`, `src/features/{command,rts,photo}.js`, `src/ui/{command,rts,photo,markers}.js` | `docs/command.md` |
+| Missions, campaign | `src/battle.js`, `src/campaign.js`, `src/missions/*`, `src/features/missions.js`, `src/ui/{missions,campaign}.js` | `docs/missions.md` |
+| Training ground | `src/missions/training.js`, `src/features/training.js`, `src/ui/training.js` | `docs/training-ground.md` |
+| Arrival out of hyperspace, jump home | `src/features/arrival.js`, `src/render/{tunnel,jump}.js` | `docs/arrival.md` |
+| Maps, sky, sounds | `src/maps.js`, `src/render/environment.js`, `src/render/env/*`, `src/audio.js`, `src/audio/*` | `docs/surroundings.md` |
+| Post, shadows, props, quality levels | `src/render/{pipeline,props,fx,shieldview}.js`, `src/render/{post,fx}/*` | `docs/graphics.md` |
+
+Features stand in the order of the list in `src/features/index.js`; the first one that answers a key keeps it. A feature that only wants keys while its view is open must return false otherwise (`tools/keys.mjs` checks every key in the real game).
+
+## Extending
+- **Class:** all numbers live in its entry in `CLASSES` (header of `src/ship/classes.js`). `station: true` holds its place (`ship.fixed`), `noncombat: true` does not count for the outcome, `marines: n` soldiers (default crew / 12).
+  `ORDER` lists what the player can choose. `STATIONS` has the same format plus what the generator needs, and `service: { repair, rearm, radius }` when it helps ships nearby.
+- **Battle:** `game.start({ ship, map, size, difficulty, mode?, mission?, stations?, arrival?, seed?, now? })` calls `planBattle(o, env, r)`; the plan is documented in `src/battle.js`. Later arrivals: `game.spawnShip({ classId, side, pos, quat, name, skill, vel })`,
+  leaving without a trace: `game.removeShip(ship)`. `env.sites` gives places for stations, free of rocks. `plan.rules.check(game)` decides the end. After the result `game.stay()` flies on (`game.free`), `game.conclude()` returns to it.
+- **Upgrades** arrive as `mods` in the ship entry: `{ armor, shield, engine, reload, repair, missiles, torpedoes, marines }`, factors with 1 as default.
+- **Player:** `ship.player` is true while a human steers, `ship.mine` marks the flagship also while its captain steers (command view, autopilot).
+- **Keys** in use: W A S D R F Q E X C T G H J K V B N P L M I O U, Tab, Esc, Shift, Space, Enter (jump home), 1 to 8, arrows. Y and Z swap places on German keyboards. The list for the player is `KEYS` in `src/ui/screens.js`.
+
+## Simulation events
+`world.onEvent(name, data)`; features get them through `event(name, data)`. Beside damage and weapons: `beam` { owner, t, from, to, ship } every 0.1 s, `beamStart` / `beamEnd` { owner, t }, `mine` { owner, mine }, `mineBlast` { mine, pos },
+`decoy` { owner, n }, `decoyed` { m }, `board` { from, to, pod }, `boardBreach` { ship, room, pod }, `boardLost` { pod }, `boardRoom` { ship, room, side }, `captured` { ship, from, to }, `dock` { ship, station, on },
+`jumpIn` / `jumpOut` { ship }, `objective` { id, state: new | done | failed }, `distress`, `orderDone`, `pullBack`. Forces of nature: see `docs/simulation.md`.
 
 ## Testing
-`node tools/shot.mjs dev/x.js '[{"wait":"window.READY"},{"shot":"shots/x.png"}]' --size 1600x900` bundles an entry, opens it headless and muted on the
-real GPU and prints page errors. It queues behind other captures, so several agents can call it. Look at your screenshots with the Read tool
-and iterate until the picture holds up next to the references. Never start a visible browser and never play sound on this machine.
+`npm test` runs every `tools/*-test.mjs` in Node, four at a time. A suite that fails gets a second run alone, because time limits suffer from other programs. In the real game, headless and muted: `tools/keys.mjs` presses every key,
+`tools/smoke.mjs [out.png] ['{"mode":"defend"}']` starts a battle and reports page errors, `tools/shot.mjs` takes pictures of any entry (`node tools/shot.mjs dev/x.js '[{"wait":"window.READY"},{"shot":"shots/x.png"}]' --size 1600x900`).
+At most two captures run at once on a machine, measurements take both places. Speed: `tools/bench.mjs`, `tools/passes.mjs`, `tools/simbench.mjs`. Balance: `tools/survive.mjs`, `tools/duel.mjs`, `tools/mission-test.mjs --play` and `--campaign`.
+Never start a visible browser for a test and never play sound.
 
 ## Environment (`src/maps.js`, `src/render/environment.js`)
 ```js
 export const MAPS = { orbit: { id, name, text /* one German sentence */ }, ... };  // maps.js, no three import
-export const MAP_ORDER = ['orbit', 'rings', 'nebula', 'graveyard', 'blackhole'];
+export const MAP_ORDER = ['orbit', 'rings', 'nebula', 'graveyard', 'blackhole', 'comet', 'binary'];
 export function createEnvironment(renderer, mapId, { quality /* 0 low, 1 medium, 2 high */ }) => ({
   farScene, farCamera,          // sky, planet, sun disc: drawn first; farCamera copies the rotation, fov and aspect of the main camera
   group,                        // THREE.Group for the main scene: asteroids, dust, stations
@@ -49,7 +72,8 @@ export function createEnvironment(renderer, mapId, { quality /* 0 low, 1 medium,
   breakAsteroid(i) => newIndices,   // splits a body into 3 to 6 smaller ones, returns their indices ([] when too small)
   spawn: { friend: { pos, dir }, foe: { pos, dir } },     // fleets start 3 to 4.5 km apart, facing each other, away from asteroids
   wrecks: [{ classId, pos, quat, seed }],  // graveyard: 3 to 5 hulks the simulation will spawn and pre-damage; else []
-  update(time, dt, camera), dispose(),
+  update(time, dt, camera, high /* height in pixels really drawn */), dispose(),
+  sites, hazards, react(name, e),   // places for stations, data of the forces of nature, their visible answer to events
 })
 ```
 

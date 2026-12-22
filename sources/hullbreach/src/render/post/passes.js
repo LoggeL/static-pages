@@ -13,6 +13,11 @@ export function pass(fragmentShader, uniforms, extra = {}) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: extra.vertexShader || VERT, fragmentShader: HEAD + fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, ...extra });
 }
 
+/** Position in a texture of which only a part is in use: share in use, last position that still belongs to the picture. */
+const USE = /* glsl */`
+vec2 inside(vec2 p, vec4 use) { return min(p * use.xy, use.zw); }
+`;
+
 const LINEAR = /* glsl */`
 uniform sampler2D tDepth;
 uniform vec4 uCam;    // near, far, tan half fov x, tan half fov y
@@ -33,10 +38,10 @@ void main() {
  */
 export const AO = LINEAR + /* glsl */`
 uniform sampler2D tHalf;
-uniform vec2 uFull;   // full resolution in pixels
+uniform vec2 uFull, uHalf;   // resolution of the picture in pixels, and half of it
 uniform vec3 uAo;     // radius in metres, largest radius in half-resolution pixels, reach in metres
 vec3 at(ivec2 p) { p = clamp(p, ivec2(0), ivec2(uFull) - 1); float z = lin(texelFetch(tDepth, p, 0).r); return vec3(((vec2(p) + .5) / uFull * 2. - 1.) * uCam.zw * z, -z); }
-vec3 coarse(ivec2 p) { ivec2 m = textureSize(tHalf, 0) - 1; p = clamp(p, ivec2(0), m); float z = texelFetch(tHalf, p, 0).r; return vec3(((vec2(p * 2) + .5) / uFull * 2. - 1.) * uCam.zw * z, -z); }
+vec3 coarse(ivec2 p) { ivec2 m = ivec2(uHalf) - 1; p = clamp(p, ivec2(0), m); float z = texelFetch(tHalf, p, 0).r; return vec3(((vec2(p * 2) + .5) / uFull * 2. - 1.) * uCam.zw * z, -z); }
 vec3 closer(vec3 a, vec3 b) { return abs(a.z) < abs(b.z) ? a : b; }
 void main() {
   ivec2 hp = ivec2(gl_FragCoord.xy), px = hp * 2;
@@ -84,14 +89,14 @@ void main() {
 
 /** One direction of a depth-aware blur. */
 export const AO_BLUR = /* glsl */`
-uniform sampler2D tAo, tHalf; uniform ivec2 uDir;
+uniform sampler2D tAo, tHalf; uniform vec2 uDir, uHalf;
 void main() {
-  ivec2 p = ivec2(gl_FragCoord.xy), m = textureSize(tHalf, 0) - 1;
+  ivec2 p = ivec2(gl_FragCoord.xy), m = ivec2(uHalf) - 1, along = ivec2(uDir);
   float z = texelFetch(tHalf, p, 0).r, sum = texelFetch(tAo, p, 0).r, w = 1., band = 1. / (.012 * z + .05);
-  if (z > 5000.) { o = vec4(1.); return; }
+  if (z > 900.) { o = vec4(1.); return; }
   for (int i = -3; i <= 3; i++) {
     if (i == 0) continue;
-    ivec2 q = clamp(p + uDir * i, ivec2(0), m);
+    ivec2 q = clamp(p + along * i, ivec2(0), m);
     float k = exp(-float(i * i) * .12) * max(0., 1. - abs(texelFetch(tHalf, q, 0).r - z) * band);
     sum += texelFetch(tAo, q, 0).r * k; w += k;
   }
@@ -99,26 +104,26 @@ void main() {
 }`;
 
 /** First bloom step: keep what is brighter than sunlit paint, tame single hot pixels. */
-export const BRIGHT = /* glsl */`
-uniform sampler2D tMap, tGas; uniform vec2 uTexel; uniform float uExposure;
+export const BRIGHT = USE + /* glsl */`
+uniform sampler2D tMap, tGas; uniform vec2 uTexel; uniform vec4 uUse, uUseHalf; uniform float uExposure, uGas;
 vec4 gas;
 vec3 take(vec2 d) {
-  vec3 c = min(texture(tMap, vUv + d * uTexel).rgb * (1. - gas.a) + gas.rgb, vec3(400.)) * uExposure;
+  vec3 c = min(texture(tMap, min(vUv * uUse.xy + d * uTexel, uUse.zw)).rgb * (1. - gas.a) + gas.rgb, vec3(400.)) * uExposure;
   c = max(c, 0.);                                        // also turns NaN into 0
   float l = max(c.r, max(c.g, c.b));
   return c * (l * l / (l * l + 5.));
 }
 float w(vec3 c) { return 1. / (1. + max(c.r, max(c.g, c.b)) * .25); }
 void main() {
-  gas = texture(tGas, vUv);
+  gas = uGas > 0. ? texture(tGas, inside(vUv, uUseHalf)) : vec4(0.);
   vec3 a = take(vec2(-1., -1.)), b = take(vec2(1., -1.)), c = take(vec2(-1., 1.)), d = take(vec2(1., 1.)), e = take(vec2(0.));
   float wa = w(a), wb = w(b), wc = w(c), wd = w(d), we = w(e) * 2.;
   o = vec4((a * wa + b * wb + c * wc + d * wd + e * we) / (wa + wb + wc + wd + we), 1.);
 }`;
 
 export const DOWN = /* glsl */`
-uniform sampler2D tMap; uniform vec2 uTexel;
-vec3 T(float x, float y) { return texture(tMap, vUv + vec2(x, y) * uTexel).rgb; }
+uniform sampler2D tMap; uniform vec2 uTexel; uniform vec4 uUse;
+vec3 T(float x, float y) { return texture(tMap, min(vUv * uUse.xy + vec2(x, y) * uTexel, uUse.zw)).rgb; }
 void main() {
   vec3 c = T(0., 0.) * .125 + (T(-1., -1.) + T(1., -1.) + T(-1., 1.) + T(1., 1.)) * .125;
   c += (T(-2., 0.) + T(2., 0.) + T(0., -2.) + T(0., 2.)) * .0625 + (T(-2., -2.) + T(2., -2.) + T(-2., 2.) + T(2., 2.)) * .03125;
@@ -126,8 +131,8 @@ void main() {
 }`;
 
 export const UP = /* glsl */`
-uniform sampler2D tMap; uniform vec2 uTexel; uniform float uGain;
-vec3 T(float x, float y) { return texture(tMap, vUv + vec2(x, y) * uTexel).rgb; }
+uniform sampler2D tMap; uniform vec2 uTexel; uniform float uGain; uniform vec4 uUse;
+vec3 T(float x, float y) { return texture(tMap, min(vUv * uUse.xy + vec2(x, y) * uTexel, uUse.zw)).rgb; }
 void main() {
   vec3 c = T(0., 0.) * 4. + (T(-1., 0.) + T(1., 0.) + T(0., -1.) + T(0., 1.)) * 2. + T(-1., -1.) + T(1., -1.) + T(-1., 1.) + T(1., 1.);
   o = vec4(c * uGain / 16., 1.);
@@ -137,6 +142,7 @@ void main() {
 export const FINAL_VERT = /* glsl */`
 uniform sampler2D tDepth;
 uniform vec4 uSun;      // screen position 0..1, visibility, aspect
+uniform vec4 uUse;
 out vec2 vUv;
 flat out float vSun;
 void main() {
@@ -147,18 +153,21 @@ void main() {
     for (int i = 0; i < 24; i++) {
       float a = float(i) * 2.39996, r = sqrt((float(i) + .5) / 24.) * .0085;
       vec2 uv = clamp(uSun.xy + vec2(cos(a) / uSun.w, sin(a)) * r, .001, .999);
-      open += step(.9999999, textureLod(tDepth, uv, 0.).r);
+      open += step(.9999999, textureLod(tDepth, uv * uUse.xy, 0.).r);
     }
   }
   vSun = open / 24. * uSun.z;
 }`;
 
-export const FINAL = LINEAR + /* glsl */`
+export const FINAL = LINEAR + USE + /* glsl */`
 uniform sampler2D tScene, tBloom, tAo, tGas, tHalf;
 uniform vec4 uSun;
 uniform vec3 uSunColor;
 uniform vec4 uMix;      // exposure, bloom strength, ambient occlusion strength, time
 uniform float uHurt;
+uniform vec2 uFull, uHalf;       // the scene in pixels, and half of it
+uniform vec4 uUse, uUseHalf;
+uniform float uSharp, uGas;      // 1: the scene is smaller than the screen; 1: there is gas
 flat in float vSun;
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -166,9 +175,10 @@ float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33
 /** Weights for the four half-resolution texels around this pixel, by distance and by likeness of depth. Order 01, 11, 10, 00. */
 vec4 four(sampler2D t, ivec2 q) { return vec4(texelFetch(t, q + ivec2(0, 1), 0).r, texelFetch(t, q + 1, 0).r, texelFetch(t, q + ivec2(1, 0), 0).r, texelFetch(t, q, 0).r); }
 vec4 likeness(out ivec2 at, out float torn) {
-  float z = min(lin(textureLod(tDepth, vUv, 0.).r), 5e4);
-  vec2 p = gl_FragCoord.xy * .5 - .25 + .001, f = fract(p);                          // half texel i holds full pixel 2i
-  at = min(ivec2(p), textureSize(tHalf, 0) - 2);
+  vec2 s = vUv * uFull;
+  float z = min(lin(texelFetch(tDepth, ivec2(s), 0).r), 5e4);
+  vec2 p = s * .5 - .25 + .001, f = fract(p);                                        // half texel i holds full pixel 2i
+  at = min(ivec2(p), ivec2(uHalf) - 2);
   vec4 near = min(four(tHalf, at), 5e4);
   vec4 dz = abs(near - z) / (.012 * z + .04);
   vec4 w = vec4((1. - f.x) * f.y, f.x * f.y, f.x * (1. - f.y), (1. - f.x) * (1. - f.y)) + .003;
@@ -176,6 +186,39 @@ vec4 likeness(out ivec2 at, out float torn) {
   w /= 1. + dz * dz * 6.;
   return w / dot(w, vec4(1.));
 }
+
+float top(vec3 c) { return max(c.r, max(c.g, c.b)); }
+/** Light squeezed into 0..1, so that one glaring pixel does not outweigh its whole neighbourhood when pixels are blended. */
+vec3 squeezed(vec2 p) { vec3 c = clamp(texture(tScene, min(p / uFull * uUse.xy, uUse.zw)).rgb * uMix.x, 0., 2000.); return c / (1. + top(c)); }
+vec3 released(vec3 c) { return c / max(1. - top(c), 4e-4); }
+
+#ifdef SMOOTH
+/** Blends along edges: stands in for multisampling and hides the steps of the smaller picture at the same time. */
+vec3 picture() {
+  vec2 s = vUv * uFull;
+  const vec3 Y = vec3(.35, .5, .15);
+  vec3 m = squeezed(s);
+  float a = sqrt(dot(squeezed(s + vec2(-.75, -.75)), Y)), b = sqrt(dot(squeezed(s + vec2(.75, -.75)), Y)), c = sqrt(dot(squeezed(s + vec2(-.75, .75)), Y)), d = sqrt(dot(squeezed(s + vec2(.75, .75)), Y)), e = sqrt(dot(m, Y));
+  float lo = min(e, min(min(a, b), min(c, d))), hi = max(e, max(max(a, b), max(c, d)));
+  if (hi - lo < max(.03, hi * .10)) return released(m);
+  vec2 dir = vec2(c + d - a - b, a + c - b - d);
+  dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + max((a + b + c + d) * .03, .008)), -7., 7.);
+  vec3 near = .5 * (squeezed(s - dir * .1667) + squeezed(s + dir * .1667)), wide = near * .5 + .25 * (squeezed(s - dir * .5) + squeezed(s + dir * .5));
+  float l = sqrt(dot(wide, Y));
+  return released(l < lo || l > hi ? near : wide);
+}
+#else
+/** The scene at this pixel of the screen; a smaller picture is scaled up with a Catmull-Rom filter that may not overshoot. */
+vec3 picture() {
+  if (uSharp < .5) return clamp(texelFetch(tScene, ivec2(gl_FragCoord.xy), 0).rgb, 0., 2000.) * uMix.x;
+  vec2 s = vUv * uFull, c = floor(s - .5) + .5, f = s - c;
+  vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), wm = w1 + w2, m = c + w2 / wm;
+  vec3 a = squeezed(m), b = squeezed(vec2(m.x, c.y - 1.)), d = squeezed(vec2(c.x - 1., m.y)), e = squeezed(vec2(c.x + 2., m.y)), g = squeezed(vec2(m.x, c.y + 2.));
+  float wa = wm.x * wm.y, wb = wm.x * w0.y, wd = w0.x * wm.y, we = w3.x * wm.y, wg = wm.x * w3.y;
+  vec3 r = (a * wa + b * wb + d * wd + e * we + g * wg) / (wa + wb + wd + we + wg);
+  return released(clamp(r, min(a, min(min(b, d), min(e, g))), max(a, max(max(b, d), max(e, g)))));
+}
+#endif
 
 /** Film-like curve: firm toe, straight middle, long shoulder. */
 vec3 curve(vec3 x) { x *= .74; return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -220,22 +263,28 @@ vec3 glare(vec2 uv) {
 }
 
 void main() {
-  vec3 c = clamp(texelFetch(tScene, ivec2(gl_FragCoord.xy), 0).rgb, 0., 2000.) * uMix.x;
-  ivec2 at; float torn;
-  vec4 w = likeness(at, torn);
-  #ifdef USE_AO
-    float ao = dot(w, four(tAo, at));
-    float l = max(c.r, max(c.g, c.b));
-    c *= mix(1., ao, uMix.z * mix(1., .30, smoothstep(.12, .85, l)));
+  vec3 c = picture();
+  #ifndef USE_AO
+  if (uGas > 0.)
   #endif
-  vec4 gas;
-  if (torn < 3.) {
-    vec2 h = .5 / vec2(textureSize(tGas, 0));
-    gas = .25 * (texture(tGas, vUv - h) + texture(tGas, vUv + h) + texture(tGas, vUv + vec2(h.x, -h.y)) + texture(tGas, vUv + vec2(-h.x, h.y)));
+  {
+    ivec2 at; float torn;
+    vec4 w = likeness(at, torn);
+    #ifdef USE_AO
+      float ao = dot(w, four(tAo, at));
+      c *= mix(1., ao, uMix.z * mix(1., .30, smoothstep(.12, .85, top(c))));
+    #endif
+    if (uGas > 0.) {
+      vec4 gas;
+      if (torn < 3.) {
+        vec2 h = .5 / vec2(textureSize(tGas, 0)), g = vUv * uUseHalf.xy, last = uUseHalf.zw;
+        gas = .25 * (texture(tGas, min(g - h, last)) + texture(tGas, min(g + h, last)) + texture(tGas, min(g + vec2(h.x, -h.y), last)) + texture(tGas, min(g + vec2(-h.x, h.y), last)));
+      }
+      else gas = texelFetch(tGas, at + ivec2(0, 1), 0) * w.x + texelFetch(tGas, at + 1, 0) * w.y + texelFetch(tGas, at + ivec2(1, 0), 0) * w.z + texelFetch(tGas, at, 0) * w.w;
+      c = c * (1. - min(gas.a, 1.)) + max(gas.rgb, 0.) * uMix.x;
+    }
   }
-  else gas = texelFetch(tGas, at + ivec2(0, 1), 0) * w.x + texelFetch(tGas, at + 1, 0) * w.y + texelFetch(tGas, at + ivec2(1, 0), 0) * w.z + texelFetch(tGas, at, 0) * w.w;
-  c = c * (1. - min(gas.a, 1.)) + max(gas.rgb, 0.) * uMix.x;
-  c += texture(tBloom, vUv).rgb * uMix.y;
+  c += texture(tBloom, inside(vUv, uUseHalf)).rgb * uMix.y;
   c += glare(vUv);
   vec2 v = (vUv - .5) * vec2(uSun.w * .62, 1.);
   float vig = dot(v, v);

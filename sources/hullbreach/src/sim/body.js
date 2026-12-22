@@ -13,30 +13,29 @@ export class Body {
     this.com = V(); this.mass = 1; this.inv = V(); this.inertia = V(); this.radius = 1; this.cells = []; this.surface = [];
     this.origin = V(); this.half = V(); this.mid = V();
     this.structDirty = false; this.structTimer = 0; this.dead = false; this.born = 0;
+    this.pending = 0;   // cells waiting in world.torn
+    this.heft = 1;      // station-keeping makes a hull harder to push than its mass alone
     this.refresh(true);
   }
 
   /** Recompute mass, centre, inertia and the list of outer cells. */
   refresh(first = false) {
-    const { hull, slot } = this, { cls } = hull, { n } = cls, nxy = n[0] * n[1];
-    const cells = []; let m = 0, x = 0, y = 0, z = 0;
-    const src = first ? cls.cells : this.cells;
-    for (const c of src) { if (hull.owner[c] !== slot) continue; cells.push(c); hull.localCentre(c, lc); const w = cls.mass[c]; m += w; x += lc[0] * w; y += lc[1] * w; z += lc[2] * w; }
-    this.cells = cells; if (!cells.length) { this.dead = true; return; }
+    const { hull, slot, surface } = this, { mass, nb, px, py, pz } = hull.cls, own = hull.owner;
+    let m = 0, x = 0, y = 0, z = 0, k = 0; const src = first ? hull.cls.cells : this.cells, cells = this.cells;
+    for (let i = 0, l = src.length; i < l; i++) { const c = src[i]; if (own[c] !== slot) continue; cells[k++] = c; const w = mass[c]; m += w; x += px[c] * w; y += py[c] * w; z += pz[c] * w; }
+    cells.length = k; if (!k) { this.dead = true; return; }
     const old = t3.copy(this.com);
-    this.com.set(x / m, y / m, z / m); this.mass = m;
-    let ix = 0, iy = 0, iz = 0, r = 0; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-    this.surface.length = 0;
-    for (const c of cells) {
-      hull.localCentre(c, lc); const w = cls.mass[c], dx = lc[0] - this.com.x, dy = lc[1] - this.com.y, dz = lc[2] - this.com.z;
-      ix += w * (dy * dy + dz * dz + 2.2); iy += w * (dx * dx + dz * dz + 2.7); iz += w * (dx * dx + dy * dy + 2.2);
-      r = Math.max(r, dx * dx + dy * dy + dz * dz);
-      for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], lc[i]); hi[i] = Math.max(hi[i], lc[i]); }
-      const cx = c % n[0], cy = Math.floor(c / n[0]) % n[1], o = hull.owner;
-      if (cx === 0 || cy === 0 || c < nxy || cx === n[0] - 1 || cy === n[1] - 1 || c + nxy >= o.length || o[c - 1] !== slot || o[c + 1] !== slot || o[c - n[0]] !== slot || o[c + n[0]] !== slot || o[c - nxy] !== slot || o[c + nxy] !== slot) this.surface.push(c);
+    this.com.set(x / m, y / m, z / m); this.mass = m * this.heft;
+    let ix = 0, iy = 0, iz = 0, r = 0, x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, out = 0; const { x: gx, y: gy, z: gz } = this.com;
+    for (let i = 0; i < k; i++) {
+      const c = cells[i], X = px[c], Y = py[c], Z = pz[c], w = mass[c], dx = X - gx, dy = Y - gy, dz = Z - gz, d = dx * dx + dy * dy + dz * dz;
+      ix += w * (dy * dy + dz * dz + 2.2); iy += w * (dx * dx + dz * dz + 2.7); iz += w * (dx * dx + dy * dy + 2.2); if (d > r) r = d;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; if (Z < z0) z0 = Z; if (Z > z1) z1 = Z;
+      for (let o = c * 6, e = o + 6; o < e; o++) { const n = nb[o]; if (n < 0 || own[n] !== slot) { surface[out++] = c; break; } }
     }
-    this.inertia.set(ix, iy, iz); this.inv.set(1 / ix, 1 / iy, 1 / iz); this.radius = Math.sqrt(r) + 3.2;
-    this.mid.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); this.half.set((hi[0] - lo[0]) / 2 + 2, (hi[1] - lo[1]) / 2 + 1.6, (hi[2] - lo[2]) / 2 + 2);
+    surface.length = out;
+    this.inertia.set(ix, iy, iz).multiplyScalar(this.heft); this.inv.set(1 / this.inertia.x, 1 / this.inertia.y, 1 / this.inertia.z); this.radius = Math.sqrt(r) + 3.2;
+    this.mid.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); this.half.set((x1 - x0) / 2 + 2, (y1 - y0) / 2 + 1.6, (z1 - z0) / 2 + 2);
     if (first) this.pos.copy(this.com);
     else {  // the frame stays where it is, so the centre of mass moves inside it
       const d = t0.copy(this.com).sub(old).applyQuaternion(this.quat);
@@ -77,6 +76,7 @@ export class Body {
   }
 }
 
+const m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
 const p = V(), lp = V(), N = V(), P = V(), va = V(), vb = V(), J = V(), T = V(), g = V(), cc = V();
 const hits = [];
 
@@ -86,9 +86,12 @@ export function collide(a, b, world) {
   if (a.pos.distanceToSquared(b.pos) > (a.radius + b.radius) ** 2) return;
   b.toLocal(a.pos, lp).sub(b.mid);
   const R = a.radius; if (Math.abs(lp.x) > b.half.x + R || Math.abs(lp.y) > b.half.y + R || Math.abs(lp.z) > b.half.z + R) return;
-  const { cls } = b.hull, { n, org } = cls, own = b.hull.owner; hits.length = 0; N.set(0, 0, 0); P.set(0, 0, 0);
-  for (const c of a.surface) {
-    if (a.hull.owner[c] !== a.slot) continue;
+  const { cls } = b.hull, { n, org } = cls, own = b.hull.owner, { px, py, pz } = a.hull.cls, mine = a.hull.owner, list = a.surface; hits.length = 0; N.set(0, 0, 0); P.set(0, 0, 0);
+  // one matrix from lattice to lattice sorts out the cells that are nowhere near
+  const e = m2.compose(b.origin, b.quat, one).invert().multiply(m1.compose(a.origin, a.quat, one)).elements, x0 = b.mid.x - b.half.x - .1, x1 = b.mid.x + b.half.x + .1, y0 = b.mid.y - b.half.y - .1, y1 = b.mid.y + b.half.y + .1, z0 = b.mid.z - b.half.z - .1, z1 = b.mid.z + b.half.z + .1;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i], qx = px[c], qy = py[c], qz = pz[c], ux = e[0] * qx + e[4] * qy + e[8] * qz + e[12]; if (ux < x0 || ux > x1) continue; const uz = e[2] * qx + e[6] * qy + e[10] * qz + e[14]; if (uz < z0 || uz > z1) continue; const uy = e[1] * qx + e[5] * qy + e[9] * qz + e[13]; if (uy < y0 || uy > y1) continue;
+    if (mine[c] !== a.slot) continue;
     a.hull.localCentre(c, lc); a.toWorld(cc.set(lc[0], lc[1], lc[2]), p); b.toLocal(p, lp);
     const x = Math.floor((lp.x - org[0]) / CELL[0]), y = Math.floor((lp.y - org[1]) / CELL[1]), z = Math.floor((lp.z - org[2]) / CELL[2]);
     if (x < 0 || y < 0 || z < 0 || x >= n[0] || y >= n[1] || z >= n[2]) continue;
@@ -119,22 +122,23 @@ function resolve(a, b, m, world) {
   if (speed > 5) world.crush(a, b, hits, speed, P, N);
 }
 
-/** Sphere (asteroid) against a body. */
+/** Sphere (asteroid) against a body. True when they touch. */
 export function collideRock(a, rock, world) {
-  const d2 = a.pos.distanceToSquared(rock.pos); if (d2 > (a.radius + rock.r) ** 2) return;
+  const d2 = a.pos.distanceToSquared(rock.pos); if (d2 > (a.radius + rock.r) ** 2) return false;
   a.toLocal(rock.pos, lp).sub(a.mid);
-  if (Math.abs(lp.x) > a.half.x + rock.r || Math.abs(lp.y) > a.half.y + rock.r || Math.abs(lp.z) > a.half.z + rock.r) return;
+  if (Math.abs(lp.x) > a.half.x + rock.r || Math.abs(lp.y) > a.half.y + rock.r || Math.abs(lp.z) > a.half.z + rock.r) return false;
   hits.length = 0; P.set(0, 0, 0); const r2 = (rock.r + 1) ** 2;
+  a.toLocal(rock.pos, lp); const { px, py, pz } = a.hull.cls, X = lp.x, Y = lp.y, Z = lp.z, near = (rock.r + 1.1) ** 2;
   for (const c of a.surface) {
-    if (a.hull.owner[c] !== a.slot) continue;
+    const dx = px[c] - X, dy = py[c] - Y, dz = pz[c] - Z; if (dx * dx + dy * dy + dz * dz > near || a.hull.owner[c] !== a.slot) continue;
     a.hull.localCentre(c, lc); a.toWorld(cc.set(lc[0], lc[1], lc[2]), p);
     if (p.distanceToSquared(rock.pos) < r2) { P.add(p); hits.push(c, -1, p.x, p.y, p.z); }
   }
-  if (!hits.length) return;
+  if (!hits.length) return false;
   P.multiplyScalar(5 / hits.length); N.copy(P).sub(rock.pos).normalize();
-  const rm = 9000 * rock.r ** 3, k = 1 / a.mass, l = 1 / rm;
+  const rm = 2600 * rock.r ** 3, k = 1 / a.mass, l = 1 / rm;
   a.pos.addScaledVector(N, .6 * k / (k + l)); rock.pos.addScaledVector(N, -.6 * l / (k + l)); a.sync();
-  a.velAt(P, va).sub(rock.vel); const vn = va.dot(N); if (vn >= 0) return;
+  a.velAt(P, va).sub(rock.vel); const vn = va.dot(N); if (vn >= 0) return true;
   const j = -1.15 * vn / (a.invMassAt(P, N) + l); J.copy(N).multiplyScalar(j); a.impulse(J, P); rock.vel.addScaledVector(J, -l);
-  if (-vn > 4) world.crushRock(a, rock, hits, -vn, P, N);
+  if (-vn > 4) world.crushRock(a, rock, hits, -vn, P, N); return true;
 }

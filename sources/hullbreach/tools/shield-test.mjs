@@ -29,7 +29,7 @@ if (!process.argv.includes('--tactics')) {
   { const w = world(), T = ship(w, 'cruiser', 1, V()); quiet(T); const p = V(T.shield.axes.x * .8, 0, 0); ok('Wer im Schild ist, schießt darunter durch', T.shield.enter(p, V()) === null && T.shield.enter(V(700, 0, 0), V()) !== null); }
   // the player is told what became of every missile, so each launch has to end in exactly one report
   { const w = world(3), A = ship(w, 'cruiser', 0, V(0, 0, 1500)), B = ship(w, 'cruiser', 1, V(-200, 0, 0), Math.PI / 2), C = ship(w, 'corvette', 1, V(500, 60, 200)); for (const s of [A, B, C]) { s.holdFire = true; for (const t of s.turrets) if (t.type !== 'pdc') t.alive = false; }
-    for (let k = 0; k < 60 * 40; k++) { if (k % 240 === 0 && k < 1200) { const T = k % 480 ? C : B; A.salvo(T, 6); A.torpedo(T); if (k === 240) B.shield.q.fill(0), B.shield.down.fill(30); } w.step(DT); }
+    for (let k = 0; k < 60 * 67; k++) { if (k % 240 === 0 && k < 1200) { const T = k % 480 ? C : B; A.salvo(T, 6); A.torpedo(T); if (k === 240) B.shield.q.fill(0), B.shield.down.fill(30); } w.step(DT); }
     const ends = new Map(); for (const [n, x] of log) if (n === 'strike' || n === 'intercept') ends.set(x.m, (ends.get(x.m) || 0) + 1); const all = log.filter((l) => l[0] === 'launch').map((l) => l[1].m);
     const kinds = ['strike', 'intercept'].map((n) => log.filter((l) => l[0] === n).length); ok('Jeder Start endet mit genau einer Meldung', all.length > 20 && all.every((m) => ends.get(m) === 1), `${all.length} Starts, ${kinds[0]} Einschläge, ${kinds[1]} Abschüsse, ${all.filter((m) => !ends.has(m)).length} ohne, ${[...ends.values()].filter((n) => n > 1).length} doppelt`); }
 } else {

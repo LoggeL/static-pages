@@ -30,7 +30,7 @@ const size = new THREE.Vector2();
 /** Size in pixels of whatever is being rendered into. Called from onBeforeRender. */
 export function syncViewport(renderer) {
   const rt = renderer.getRenderTarget();
-  if (rt) frame.viewport.value.set(rt.width, rt.height);
+  if (rt) frame.viewport.value.set(rt.viewport.z, rt.viewport.w);          // only a part of a target may be in use
   else frame.viewport.value.copy(renderer.getDrawingBufferSize(size));
 }
 

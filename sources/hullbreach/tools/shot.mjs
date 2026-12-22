@@ -3,7 +3,7 @@
  *   node tools/shot.mjs dev/x.js steps.json [--size 1600x900]
  * steps: [{ "wait": "js expression" }, { "eval": "js" }, { "sleep": 500 }, { "shot": "shots/a.png" }, { "log": "js expression" },
  *         { "key": "KeyW", "down": true }, { "mouse": [x, y], "type": "mousePressed", "button": "left" }]
- * Captures run one at a time: a lock file keeps parallel callers from starting several GPU browsers.
+ * At most two captures run at once, whoever calls: lock files keep parallel callers from starting more GPU browsers. Measurements take both slots.
  */
 import { spawn } from 'node:child_process';
 import { access, mkdir, mkdtemp, open, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
@@ -25,20 +25,27 @@ async function findBrowser() {
   throw new Error('no Chromium found');
 }
 
-async function lock() {
-  const file = path.join(os.tmpdir(), 'hullbreach-shot.lock');
+const SLOTS = [0, 1].map((i) => path.join(os.tmpdir(), `hullbreach-shot-${i}.lock`));
+async function take(files) {
   for (;;) {
-    try { const h = await open(file, 'wx'); await h.close(); return () => rm(file, { force: true }); } catch {
-      const age = await stat(file).then((s) => Date.now() - s.mtimeMs).catch(() => 0);
-      if (age > 240000) await rm(file, { force: true });
-      await sleep(300);
+    for (const file of files) {
+      try { const h = await open(file, 'wx'); await h.writeFile(String(process.pid)); await h.close(); return () => rm(file, { force: true }); } catch {
+        const age = await stat(file).then((s) => Date.now() - s.mtimeMs).catch(() => 0);
+        const pid = Number(await readFile(file, 'utf8').catch(() => '')); let gone = false; if (pid && age > 1000) try { process.kill(pid, 0); } catch (e) { gone = e.code === 'ESRCH'; }   // the holder was killed: signal 0 only asks
+        if (gone || (!pid && age > 240000)) await rm(file, { force: true });   // a long measurement keeps its slot as long as it lives
+      }
     }
+    await sleep(200 + Math.random() * 200);
   }
 }
+async function lock(exclusive) {
+  if (!exclusive) return take(SLOTS);
+  const a = await take([SLOTS[0]]), b = await take([SLOTS[1]]); return async () => { await b(); await a(); };
+}
 
-export async function capture(entry, steps, { width = 1600, height = 900, timeout = 90000 } = {}) {
+export async function capture(entry, steps, { width = 1600, height = 900, timeout = 90000, exclusive = false } = {}) {
   const html = entry.endsWith('.html') ? await readFile(entry, 'utf8') : await bundle(entry);
-  const release = await lock();
+  const release = await lock(exclusive);
   const dir = await mkdtemp(path.join(os.tmpdir(), 'hullbreach-'));
   const page = path.join(dir, 'page.html');
   await writeFile(page, html);

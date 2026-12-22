@@ -1,7 +1,13 @@
 import { add, clamp, cross, dot, len, lerp, mad, mix, mul, norm, rng, sub, TAU } from '../math.js';
 import { GeoBuilder, LAYER, MAT } from './builder.js';
 import { CLASSES, ROOM_NAMES } from './classes.js';
-import { furnish, person } from './interior.js';
+import { furnish } from './interior.js';
+import { apply, copies, makeShapes } from './shapes.js';
+import { elevation, gateOf, openMouth, openWalls, planRooms, shapePanels, windowsOn } from './station-build.js';
+import { Kit, furnishStation } from './station-parts.js';
+import { STATION_ROOMS } from './stations.js';
+
+Object.assign(ROOM_NAMES, STATION_ROOMS);
 
 export const CELL = [4, 3.2, 4];
 export const SUB = 4;
@@ -49,6 +55,9 @@ const sub4 = (q, u0, u1, v0, v1) => {
   return [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)];
 };
 
+/** Berths of a station: { pos, dir, length } in local coordinates, dir is where the bow of a ship points. */
+const placeDocks = (list = []) => list.flatMap((d) => copies(d).map((m) => ({ ...d, pos: apply(m, d.pos), dir: apply(m, d.dir) })));
+
 export function buildClass(id) {
   if (cache.has(id)) return cache.get(id);
   const spec = CLASSES[id];
@@ -56,12 +65,26 @@ export function buildClass(id) {
   const [nx, ny, nz] = spec.n;
   const count = nx * ny * nz;
   const org = [-nx * CELL[0] / 2, spec.y0, -nz * CELL[2] / 2];
-  const vols = [];
-  for (const v of spec.volumes) {
+  // a station is made of free shapes (shapes.js), a ship of lofts along z
+  const shapes = spec.shapes ? makeShapes(spec.shapes) : null, vols = [];
+  if (shapes) spec.volumes ||= elevation(shapes);
+  else for (const v of spec.volumes) {
     vols.push({ ...v, cx: v.cx || 0 });
     if (v.mirror) vols.push({ ...v, cx: -v.cx, flipped: true });
   }
-  const inside = (x, y, z, m = 0, skip = null) => vols.some((v) => v !== skip && insideVol(v, x, y, z, m));
+  for (const v of vols) { const S = v.stations, w = Math.max(...S.flatMap((s) => [s.W, s.wt, s.wb])); v.lo = [v.cx - w, Math.min(...S.map((s) => s.yB)), S[0].z]; v.hi = [v.cx + w, Math.max(...S.map((s) => s.yT)), S.at(-1).z]; v.inside = (x, y, z, m) => insideVol(v, x, y, z, m); }
+  const solids = shapes || vols, bound = [0, 1, 2].flatMap((i) => [Math.min(...solids.map((v) => v.lo[i])) - 1, Math.max(...solids.map((v) => v.hi[i])) + 1]);
+  // which volumes can reach a cell: every question about a point looks at these only
+  const near = new Array(count).fill(null);
+  for (const v of solids) {
+    const r = [0, 1, 2].map((i) => [Math.max(0, Math.floor((v.lo[i] - 1 - org[i]) / CELL[i])), Math.min(spec.n[i] - 1, Math.floor((v.hi[i] + 1 - org[i]) / CELL[i]))]);
+    for (let z = r[2][0]; z <= r[2][1]; z++) for (let y = r[1][0]; y <= r[1][1]; y++) for (let x = r[0][0]; x <= r[0][1]; x++) (near[x + nx * (y + ny * z)] ||= []).push(v);
+  }
+  const inside = (x, y, z, m = 0, skip = null) => {
+    if (x < bound[0] || x > bound[1] || y < bound[2] || y > bound[3] || z < bound[4] || z > bound[5]) return false;
+    const i = Math.floor((x - org[0]) / CELL[0]), j = Math.floor((y - org[1]) / CELL[1]), k = Math.floor((z - org[2]) / CELL[2]), l = i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? solids : near[i + nx * (j + ny * k)];
+    if (l) for (let v = 0; v < l.length; v++) if (l[v] !== skip && l[v].inside(x, y, z, m)) return true; return false;
+  };
   const at = (x, y, z) => x + nx * (y + ny * z);
   const xyz = (c) => [c % nx, Math.floor(c / nx) % ny, Math.floor(c / (nx * ny))];
   const centre = (c) => { const [x, y, z] = xyz(c); return [org[0] + (x + .5) * CELL[0], org[1] + (y + .5) * CELL[1], org[2] + (z + .5) * CELL[2]]; };
@@ -77,7 +100,7 @@ export function buildClass(id) {
   // --- lattice -------------------------------------------------------------
   const type = new Uint8Array(count), roomable = new Uint8Array(count);
   for (let c = 0; c < count; c++) {
-    const p = centre(c); let all = true, some = 0;
+    if (!near[c]) continue; const p = centre(c); let all = true, some = 0;
     for (let i = 0; i < 8; i++) {
       const s = [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1];
       if (!inside(p[0] + s[0] * 1.9, p[1] + s[1] * 1.52, p[2] + s[2] * 1.96, .12)) all = false;
@@ -87,6 +110,8 @@ export function buildClass(id) {
     if (all || some >= 3 || inside(...p)) type[c] = TYPE.FRAME;
   }
 
+  if (shapes) for (const s of shapes) if (s.sealed) for (let c = 0; c < count; c++) if (roomable[c] && near[c].includes(s)) { const p = centre(c); if (s.inside(...p) && !near[c].some((o) => !o.sealed && o.inside(p[0], p[1], p[2]))) roomable[c] = 0; }
+
   // --- rooms ---------------------------------------------------------------
   const room = new Int16Array(count).fill(-1);
   const rooms = [];
@@ -95,6 +120,8 @@ export function buildClass(id) {
     for (const c of cells) { room[c] = r.id; type[c] = TYPE.ROOM; }
     rooms.push(r); return r;
   };
+  if (shapes) planRooms({ id, spec, rand, count, n: spec.n, org, CELL, at, xyz, centre, neighbour, roomable, room, newRoom, shapes });
+  else {
   for (const s of spec.rooms) {
     const cells = [];
     for (let z = s.z[0]; z <= s.z[1]; z++) for (let y = s.y[0]; y <= s.y[1]; y++) for (let x = s.x[0]; x <= s.x[1]; x++) {
@@ -143,6 +170,7 @@ export function buildClass(id) {
     else t = rand.pick(['crew', 'crew', 'crew', 'mess', 'medbay', 'cargo', 'workshop']);
     newRoom(t, p.cells);
   }
+  }
 
   // --- walls, doors, ladders -------------------------------------------------
   const wall = new Uint8Array(count * 6);
@@ -179,6 +207,8 @@ export function buildClass(id) {
   const taken = (c) => wall[c * 6 + 2] === 2 || wall[c * 6 + 3] === 2;
   for (const f of all) if (f.vertical && find(f.a) !== find(f.b)) addDoor(f, f.list.find(([c, d]) => !taken(c) && !taken(neighbour(c, d))) || f.list[0]);
 
+  if (shapes) for (const r of rooms) if (r.spec?.gate) openWalls({ DIRS, wall, neighbour, room }, r, gateOf(shapes, r, centre(r.cells[0])));
+
   // --- fine voxels: hardness for ballistics, seal for air ----------------------
   const VX = nx * SUB, VY = ny * SUB, VZ = nz * SUB;
   const vs = [CELL[0] / SUB, CELL[1] / SUB, CELL[2] / SUB];
@@ -199,36 +229,31 @@ export function buildClass(id) {
   }
 
   const b = new GeoBuilder(rand), bi = new GeoBuilder(rand);   // outside and inside are separate buffers
-  const stamp = (p, h, s) => {
-    const x = Math.floor((p[0] - org[0]) / vs[0]), y = Math.floor((p[1] - org[1]) / vs[1]), z = Math.floor((p[2] - org[2]) / vs[2]);
-    if (x < 0 || y < 0 || z < 0 || x >= VX || y >= VY || z >= VZ) return;
-    const v = x + VX * (y + VY * z);
-    if (h > hard[v]) hard[v] = h;
-    if (s) seal[v] = 1;
-  };
+  // every armoured triangle leaves its hardness in the voxels it runs through
   for (const src of [b, bi]) src.onTri = (i, j, k, h, layer) => {
-    const P = src.pos.a, A = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], B = [P[j * 3], P[j * 3 + 1], P[j * 3 + 2]], C = [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]];
-    const e = Math.max(len(sub(B, A)), len(sub(C, A)), len(sub(C, B)));
-    const n = Math.min(24, Math.max(1, Math.ceil(e / .55)));
-    for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) {
-      const fu = u / n, fv = v / n;
-      stamp([A[0] + (B[0] - A[0]) * fu + (C[0] - A[0]) * fv, A[1] + (B[1] - A[1]) * fu + (C[1] - A[1]) * fv, A[2] + (B[2] - A[2]) * fu + (C[2] - A[2]) * fv], h, layer === HULL);
-    }
+    const P = src.pos.a, ax = P[i * 3], ay = P[i * 3 + 1], az = P[i * 3 + 2], bx = P[j * 3] - ax, by = P[j * 3 + 1] - ay, bz = P[j * 3 + 2] - az, cx = P[k * 3] - ax, cy = P[k * 3 + 1] - ay, cz = P[k * 3 + 2] - az, dx = P[k * 3] - P[j * 3], dy = P[k * 3 + 1] - P[j * 3 + 1], dz = P[k * 3 + 2] - P[j * 3 + 2];
+    let e = Math.sqrt(Math.max(bx * bx + by * by + bz * bz, cx * cx + cy * cy + cz * cz, dx * dx + dy * dy + dz * dz)) / .55; if (Math.abs(e - Math.round(e)) < 1e-9) e = Math.max(Math.hypot(bx, by, bz), Math.hypot(cx, cy, cz), Math.hypot(dx, dy, dz)) / .55;
+    const n = Math.min(24, Math.max(1, Math.ceil(e))), s = layer === HULL, ox = org[0], oy = org[1], oz = org[2], sx = vs[0], sy = vs[1], sz = vs[2];
+    for (let u = 0; u <= n; u++) { const fu = u / n, qx = ax + bx * fu, qy = ay + by * fu, qz = az + bz * fu; for (let v = 0; v <= n - u; v++) {
+      const fv = v / n, x = Math.floor((qx + cx * fv - ox) / sx), y = Math.floor((qy + cy * fv - oy) / sy), z = Math.floor((qz + cz * fv - oz) / sz);
+      if (x < 0 || y < 0 || z < 0 || x >= VX || y >= VY || z >= VZ) continue; const w = x + VX * (y + VY * z); if (h > hard[w]) hard[w] = h; if (s) seal[w] = 1;
+    } }
   };
 
   // --- hull panels: enumerate first so every touched cell exists ----------------
-  const zMin = Math.min(...vols.map((v) => v.stations[0].z)), zMax = Math.max(...vols.map((v) => v.stations.at(-1).z));
-  const L = zMax - zMin;
+  const zMin = shapes ? bound[4] + 1 : Math.min(...vols.map((v) => v.stations[0].z)), zMax = shapes ? bound[5] - 1 : Math.max(...vols.map((v) => v.stations.at(-1).z));
+  const L = shapes ? Math.max(zMax - zMin, bound[1] - bound[0] - 2) : zMax - zMin;
   const panels = [];
   const touch = (p) => { const c = cellAt(p); if (c >= 0 && type[c] === TYPE.NONE) type[c] = TYPE.FRAME; };
   const pushPanel = (vol, q, ref, info) => {
     const o = outward(q, ref); if (!o) return;
     const area = len(cross(sub(o.q[2], o.q[0]), sub(o.q[3], o.q[1]))) / 2;
-    if (area < .15) return;
+    if (area < (shapes ? .05 : .15)) return;
     const c0 = mad(o.m, o.n, .25);
-    if (inside(c0[0], c0[1], c0[2], .05, vol)) return;
+    if (!shapes && inside(c0[0], c0[1], c0[2], .05, vol)) return;
     panels.push({ ...o, vol, ...info });
   };
+  if (shapes) shapePanels({ rand, shapes, inside }, pushPanel);
   for (const vol of vols) {
     const S = vol.stations;
     const main = !!vol.trench;
@@ -281,17 +306,32 @@ export function buildClass(id) {
     return best;
   };
 
-  const surfaceY = (x, z, s) => { for (let y = s > 0 ? 40 : -40; Math.abs(y) < 41; y -= s * .1) if (inside(x, y, z)) return y; return null; };
-  const surfaceX = (y, z, s) => { for (let x = s * 48; x * s > -1; x -= s * .1) if (inside(x, y, z)) return x; return null; };
-  const surfaceZ = (x, y, s) => { for (let z = s * 160; Math.abs(z) < 161; z -= s * .1) if (inside(x, y, z)) return z; return null; };
+  // structure outside the hull: its cells have to exist before anything looks for the nearest one
+  const thin = new Uint8Array(count), bare = new Uint8Array(count), kit = shapes && new Kit({ b, rand, org, CELL, at, n: spec.n, type, thin, cellAt, nearestCell });
+  if (shapes) kit.run(spec.parts || []);
+
+  const march = (p, i, s) => { const e = bound[i * 2 + (s > 0 ? 1 : 0)]; let x = (p[i] - e) * s > 0 ? e : p[i]; for (; (x - bound[i * 2 + (s > 0 ? 0 : 1)]) * s > 0; x -= s * .25) { p[i] = x; if (inside(p[0], p[1], p[2])) { for (let k = 0; k < 5; k++) { p[i] = x + s * .05; if (!inside(p[0], p[1], p[2])) break; x += s * .05; } return x; } } return null; };
+  const surfaceY = shapes ? (x, z, s, from) => march([x, from ?? s * 1e3, z], 1, s) : (x, z, s) => { for (let y = s > 0 ? 40 : -40; Math.abs(y) < 41; y -= s * .1) if (inside(x, y, z)) return y; return null; };
+  const surfaceX = shapes ? (y, z, s) => march([s * 1e3, y, z], 0, s) : (y, z, s) => { for (let x = s * 48; x * s > -1; x -= s * .1) if (inside(x, y, z)) return x; return null; };
+  const surfaceZ = shapes ? (x, y, s) => march([x, y, s * 1e3], 2, s) : (x, y, s) => { for (let z = s * 160; Math.abs(z) < 161; z -= s * .1) if (inside(x, y, z)) return z; return null; };
 
   // --- hull geometry -------------------------------------------------------------
-  const A = spec.armor, stripeAt = zMin + L * .3;
+  const stripeAt = zMin + L * .3;
   const mountsFlat = [];
-  for (const t of spec.turrets) { mountsFlat.push([t.x, t.z, t.side]); if (t.m) mountsFlat.push([-t.x, t.z, t.side]); }
+  /** All copies of a turret or launcher entry: [x, z, up, height to look from]. */
+  const placesOf = (t) => (shapes ? copies(t).map((m) => { const p = apply(m, [t.x, t.y ?? 0, t.z]), up = (t.side === 'top' ? 1 : -1) * m[4]; return [p[0], p[2], up, t.y === undefined ? undefined : p[1]]; }) : (t.m ? [1, -1] : [1]).map((s) => [t.x * s, t.z, t.side === 'top' ? 1 : -1]));
+  for (const t of spec.turrets) for (const [x, z, up] of placesOf(t)) mountsFlat.push([x, z, up > 0 ? 'top' : 'bottom']);
   const clearOf = (p, n) => Math.abs(n[1]) < .5 || !mountsFlat.some(([x, z, side]) => (side === 'top') === (n[1] > 0) && Math.hypot(p[0] - x, p[2] - z) < 8);
+  const windowAt = (p, n, w, h) => {
+    const c = nearestCell(mad(p, n, -.4)); if (c < 0) return;
+    const U = Math.abs(n[2]) > .8 ? [1, 0, 0] : norm(cross([0, 1, 0], n)), V = cross(n, U);
+    b.begin(c, GREEBLE, MAT.DARK); b.obox(mad(p, n, .08), U, V, n, w + .1, h + .1, .1);
+    b.begin(c, GREEBLE, MAT.WINDOW); const o = mad(p, n, .19);
+    b.quad(mad(mad(o, U, -w), V, -h), mad(mad(o, U, w), V, -h), mad(mad(o, U, w), V, h), mad(mad(o, U, -w), V, h));
+  };
+  const look = shapes && { rand, org, CELL, cellAt, room, rooms, xyz };
   for (const p of panels) {
-    const { q, n, m } = p, c = nearestCell(mad(m, n, -.3));
+    const { q, n, m } = p, c = nearestCell(mad(m, n, -.3)), sh = p.shape, A = spec.armor * ((sh || p.vol).armor || 1), wins = sh ? windowsOn(look, p) : null;
     const U = norm(sub(q[1], q[0])), V = cross(n, U);
     const lu = len(sub(q[1], q[0])), lv = len(sub(q[3], q[0]));
     if (p.bay) {
@@ -299,7 +339,7 @@ export function buildClass(id) {
       b.begin(c, HULL, MAT.DARK, A * .7); b.quad(...back);
       b.begin(c, HULL, MAT.DARK, 0);
       for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; b.quad(q[j], q[i], back[i], back[j], 160); }
-      const zd = [0, 0, 1], up = norm(cross(zd, n)), mid = mad(m, n, -.85), half = Math.max(lu, lv) * .5;
+      const zd = sh ? U : [0, 0, 1], up = norm(cross(zd, n)), mid = mad(m, n, -.85), half = Math.max(lu, lv) * .5;
       const w = Math.min(lu, lv);
       for (let i = 0; i < 3; i++) {
         const o = mad(mid, up, (i - 1) * w * .28), r = rand.pick([.22, .34, .5]);
@@ -310,12 +350,17 @@ export function buildClass(id) {
       b.begin(c, GREEBLE, MAT.MACHINE, 12);
       for (let i = 0; i < 3; i++) b.obox(mad(mad(mad(m, n, -1.2), zd, rand.range(-1.7, 1.7)), up, rand.range(-.4, .4) * w), up, n, zd, rand.range(.15, .4), rand.range(.15, .5), rand.range(.2, .6));
       if (rand.chance(.6)) { b.begin(c, GREEBLE, MAT.HAZARD); const o = mad(mad(m, n, -.15), up, -w * .3); b.obox(o, up, n, zd, .035, .035, 2); b.obox(mad(o, up, .5), up, n, zd, .035, .035, 2); for (const e of [-1.6, 0, 1.6]) b.obox(mad(mad(o, up, .25), zd, e), up, n, zd, .28, .03, .03); }
+    } else if (sh?.glass?.includes(sh.r ? p.row : p.face)) {   // panes in a steel frame
+      b.begin(c, HULL, MAT.DARK, A * .35); b.quad(...q.map((v) => mad(v, n, -.1))); const gu = Math.max(1, Math.round(lu / 2)), gv = Math.max(1, Math.round(lv / 2)), draw = b.rand; b.rand = () => { let r; do r = draw(); while (r < .34 || (r * 37 % 1) * (r * 91 % 1) < .3); return r; };   // the shader lights windows by seed, a greenhouse is lit all over
+      for (let i = 0; i < gu; i++) for (let j = 0; j < gv; j++) { b.begin(c, GREEBLE, MAT.WINDOW); b.quad(...sub4(q, (i + .05) / gu, (i + .95) / gu, (j + .05) / gv, (j + .95) / gv).map((v) => mad(v, n, .02))); }
+      b.end(); b.rand = draw;
+      b.begin(c, GREEBLE, MAT.PAINT2, 6); for (const [e, f] of [[q[0], q[1]], [q[1], q[2]]]) { const D = norm(sub(f, e)); b.obox(mix(e, f, .5), D, n, cross(D, n), len(sub(f, e)) / 2, .12, .1, true); }
     } else {
       b.begin(c, HULL, MAT.DARK, A); b.quad(...q.map((v) => mad(v, n, -.1)));
-      const mat = () => (p.end ? rand.pick([MAT.DARK, MAT.PAINT2, MAT.STEEL]) : rand.chance(.13) ? MAT.PAINT2 : MAT.PAINT);
+      const own = p.vol.mat, mat = () => (own ? own[rand.chance(.14) ? 1 : 0] : p.end ? rand.pick([MAT.DARK, MAT.PAINT2, MAT.STEEL]) : p.stripe ? MAT.STRIPE : rand.chance(sh?.dark ?? .13) ? MAT.PAINT2 : MAT.PAINT);
       const pl = (u0, u1, v0, v1, h = rand.range(.02, .16)) => { b.begin(c, HULL, mat(), A); return b.plate(...sub4(q, u0, u1, v0, v1), n, h, .045, .07); };
       const k = rand();
-      if (lu < 2 || lv < 1.6 || k < .5) pl(0, 1, 0, 1);
+      if (lu < 2 || lv < 1.6 || k < .5 || wins || sh?.smooth) pl(0, 1, 0, 1);
       else if (k < .68) { const t = rand.range(.3, .7); pl(0, 1, 0, t); pl(0, 1, t, 1); }
       else if (k < .84) { const t = rand.range(.25, .75); pl(0, t, 0, 1); pl(t, 1, 0, 1); }
       else if (k < .93) { const t = rand.range(.3, .7), s = rand.range(.3, .7); pl(0, t, 0, s); pl(t, 1, 0, s); pl(0, 1, s, 1); }
@@ -325,7 +370,7 @@ export function buildClass(id) {
         for (let i = 0; i < 5; i++) { const o = sub4(q, .5, .5, .27 + i * .115, .27 + i * .115)[0]; b.obox(mad(o, n, -.02), U, norm(add(n, mul(V, .7))), cross(U, norm(add(n, mul(V, .7)))), lu * .28, .02, .14); }
       }
       // surface equipment
-      const flat = clearOf(m, n) && lu > 2.5 && lv > 2;
+      const flat = clearOf(m, n) && lu > 2.5 && lv > 2 && !wins && !sh?.smooth;
       for (let rep = flat ? rand.pick(p.end ? [1, 2, 2] : [0, 0, 1, 1, 2]) : 0; rep > 0; rep--) {
         const o = mad(mad(mad(m, n, .1), U, rand.range(-.25, .25) * lu), V, rand.range(-.25, .25) * lv);
         const kind = rand();
@@ -336,6 +381,7 @@ export function buildClass(id) {
         else { b.begin(c, GREEBLE, MAT.STEEL, 3); b.cyl(o, mad(o, n, .5), .3, .3, 8); b.begin(c, GREEBLE, MAT.PAINT2); b.cyl(mad(o, n, .5), mad(o, n, .95), .5, .22, 10); }
       }
       if (p.vol.bridge && n[1] > .9 && rand.chance(.5)) { const h = rand.range(1.5, 5); b.begin(c, GREEBLE, MAT.STEEL); b.cyl(m, mad(m, n, h), .07, .025, 5); }
+      if (wins) for (const [v, vn, w, h] of wins) windowAt(v, vn, w, h);
       if (rand.chance(.05)) { b.begin(c, GREEBLE, MAT.NAV); b.obox(mad(m, n, .16), U, n, V, .1, .06, .1); }
     }
     // inner skin and ribs, only drawn once the hull is open
@@ -351,14 +397,7 @@ export function buildClass(id) {
 
   // --- windows ---------------------------------------------------------------------
   const HAB = new Set(['crew', 'mess', 'medbay', 'corridor', 'bridge', 'workshop', 'cic', 'life']);
-  const windowAt = (p, n, w, h) => {
-    const c = nearestCell(mad(p, n, -.4)); if (c < 0) return;
-    const U = Math.abs(n[2]) > .8 ? [1, 0, 0] : norm(cross([0, 1, 0], n)), V = cross(n, U);
-    b.begin(c, GREEBLE, MAT.DARK); b.obox(mad(p, n, .08), U, V, n, w + .1, h + .1, .1);
-    b.begin(c, GREEBLE, MAT.WINDOW); const o = mad(p, n, .19);
-    b.quad(mad(mad(o, U, -w), V, -h), mad(mad(o, U, w), V, -h), mad(mad(o, U, w), V, h), mad(mad(o, U, -w), V, h));
-  };
-  for (let c = 0; c < count; c++) {
+  for (let c = 0; c < count && !shapes; c++) {
     if (room[c] < 0 || !HAB.has(rooms[room[c]].type)) continue;
     const p = centre(c), y = p[1] + .35;
     for (const s of [-1, 1]) {
@@ -390,17 +429,22 @@ export function buildClass(id) {
   }
 
   // --- mounts, launchers, engines, thrusters, hangar mouths ------------------------------
-  const RAD = { pdc: 1.05, cannon: 2.5, rail: 3, heavy: 5.2 };
+  const RAD = { pdc: 1.05, cannon: 2.5, rail: 3, heavy: 5.2, beam: 5.6 }, A = spec.armor;
   const mounts = [], missiles = [], tubes = [], rcs = [], hangars = [];
-  for (const t of spec.turrets) for (const s of t.m ? [1, -1] : [1]) {
-    const up = t.side === 'top' ? 1 : -1, x = t.x * s;
-    const y = surfaceY(x, t.z, up); if (y === null) { console.warn(`${id}: turret off hull`, t); continue; }
-    const c = nearestCell([x, y - up * .5, t.z]), r = RAD[t.t], lift = t.t === 'pdc' ? .5 : .7;
-    b.begin(c, GREEBLE, MAT.PAINT2, A * .8); b.cyl([x, y - up * 1.4, t.z], [x, y + up * lift, t.z], r * 1.12, r, 20, false);
-    b.begin(c, GREEBLE, MAT.DARK); b.cyl([x, y + up * lift * .4, t.z], [x, y + up * (lift * .4 + .16), t.z], r * 1.15, r * 1.15, 20);
-    mounts.push({ type: t.t, pos: [x, y + up * lift, t.z], up, cell: c });
+  for (const t of spec.turrets) for (const [x, tz, up, from] of placesOf(t)) {
+    const y = surfaceY(x, tz, up, from); if (y === null) { console.warn(`${id}: turret off hull`, t); continue; }
+    const c = nearestCell([x, y - up * .5, tz]), r = RAD[t.t], lift = t.t === 'pdc' ? .5 : .7;
+    b.begin(c, GREEBLE, MAT.PAINT2, A * .8); b.cyl([x, y - up * 1.4, tz], [x, y + up * lift, tz], r * 1.12, r, 20, false);
+    b.begin(c, GREEBLE, MAT.DARK); b.cyl([x, y + up * lift * .4, tz], [x, y + up * (lift * .4 + .16), tz], r * 1.15, r * 1.15, 20);
+    mounts.push({ type: t.t, pos: [x, y + up * lift, tz], up, cell: c, arc: t.arc });
   }
-  for (const g of spec.vls || []) {
+  if (shapes) for (const g of spec.vls || []) for (const m of copies(g)) for (let i = 0; i < g.cols; i++) for (let j = 0; j < g.rows; j++) {
+    const u = (g.side === 'top' ? 1 : -1) * m[4], [x, y0, z] = apply(m, [g.x + (i - (g.cols - 1) / 2) * 1.7, g.y ?? 0, g.z + (j - (g.rows - 1) / 2) * 1.8]), y = surfaceY(x, z, u, g.y === undefined ? undefined : y0); if (y === null) continue;
+    const c = nearestCell([x, y - u * .4, z]), X = apply(m, [1, 0, 0]), Z = apply(m, [0, 0, 1]), Y = [0, u, 0];
+    b.begin(c, GREEBLE, MAT.DARK, 10); b.obox([x, y + u * .12, z], X, Y, Z, .78, .12, .82); b.begin(c, GREEBLE, (i + j) % 5 === 0 ? MAT.HAZARD : MAT.PAINT2, 10); b.obox([x, y + u * .26, z], X, Y, Z, .62, .05, .66);
+    missiles.push({ pos: [x, y + u * .5, z], dir: [0, u, 0], cell: c });
+  }
+  else for (const g of spec.vls || []) {
     const up = g.side === 'top' ? 1 : -1;
     for (let i = 0; i < g.cols; i++) for (let j = 0; j < g.rows; j++) {
       const x = (i - (g.cols - 1) / 2) * 1.7, z = g.z + (g.dz || 0) + (j - (g.rows - 1) / 2) * 1.8;
@@ -430,8 +474,8 @@ export function buildClass(id) {
     for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * TAU, d = [Math.cos(a), Math.sin(a), 0]; b.begin(c, GREEBLE, MAT.PIPE, 6); b.cyl(mad(P(-.8), d, r * 1.05), mad(P(r * .9), d, r * 1.0), .11 * r / 3 + .05, .08, 6); }
     return { pos: [e.x, e.y, e.z + r * 1.25], r, cell: c };
   });
-  const midY = (vols[0].stations[2].s1 + vols[0].stations[2].s2) / 2;
-  for (const f of [.12, .9]) for (const s of [-1, 1]) {
+  const midY = shapes ? 0 : (vols[0].stations[2].s1 + vols[0].stations[2].s2) / 2;
+  if (!shapes) for (const f of [.12, .9]) for (const s of [-1, 1]) {
     const z = zMin + L * f, x = surfaceX(midY, z, s); if (x === null) continue;
     const c = nearestCell([x - s * .4, midY, z]);
     b.begin(c, GREEBLE, MAT.PAINT2, 6); b.taper([x - s * .1, midY, z], [0, 1, 0], [s, 0, 0], [0, 0, 1], 1.1, 1.1, .7, .75, .75);
@@ -442,7 +486,8 @@ export function buildClass(id) {
     let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (const c of r.cells) { const p = centre(c); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i] - CELL[i] / 2); hi[i] = Math.max(hi[i], p[i] + CELL[i] / 2); } }
     r.lo = lo; r.hi = hi;
-    if (r.spec.mouth === 'front') {
+    if (shapes) { const h = openMouth({ b, nearestCell, clear: (p) => { const c = cellAt(p); if (c >= 0 && room[c] < 0) bare[c] = 1; } }, r, gateOf(shapes, r, centre(r.cells[0])), A); if (r.spec.launch) hangars.push(h); }
+    else if (r.spec.mouth === 'front') {
       const vol = vols.find((v) => v.frontMouth && Math.sign(v.cx) === Math.sign(lo[0] + hi[0])), s = vol.stations[0], P = ring(vol, s), z = s.z;
       const x0 = lo[0] + .1, x1 = hi[0] - .1, y0 = lo[1] + .1, y1 = hi[1] - .15;
       const TR = [x1, y1, z], BR = [x1, y0, z], BL = [x0, y0, z], TL = [x0, y1, z];
@@ -465,8 +510,8 @@ export function buildClass(id) {
   }
 
   // --- interior -----------------------------------------------------------------------------
-  const ctx = { b: bi, rand, rooms, room, type, wall, centre, xyz, at, neighbour, org, spec, MAT, INTERIOR, inside };
-  for (let c = 0; c < count; c++) if (type[c]) furnish(ctx, c);
+  const ctx = { b: bi, rand, rooms, room, type, wall, centre, xyz, at, neighbour, cellAt, org, spec, MAT, INTERIOR, inside };
+  for (let c = 0; c < count; c++) if (type[c] && !thin[c] && !bare[c]) { if (shapes && furnishStation(ctx, c)) continue; furnish(ctx, c); }
 
   const geo = b.finish(count), geoIn = bi.finish(count);
 
@@ -478,8 +523,8 @@ export function buildClass(id) {
   let total = 0;
   for (let c = 0; c < count; c++) if (type[c]) {
     const t = room[c] >= 0 ? rooms[room[c]].type : null;
-    mass[c] = (t === 'reactor' || t === 'engine' ? 38e3 : t === 'magazine' ? 30e3 : t === 'hangar' ? 5e3 : 11e3) + cellHard[c] * 6; total += mass[c];
-    if (cellHard[c] < 40) cellHard[c] = 40;
+    mass[c] = (t === 'reactor' || t === 'engine' ? 38e3 : t === 'magazine' ? 30e3 : t === 'hangar' ? 5e3 : 11e3) + cellHard[c] * 6; if (thin[c]) mass[c] = 700 + cellHard[c] * 4; total += mass[c];
+    if (cellHard[c] < 40) cellHard[c] = thin[c] ? 24 : 40;
   }
   // every frame cell shows the lights of the nearest room
   const litBy = room.slice(); let front = [];
@@ -508,7 +553,8 @@ export function buildClass(id) {
   }
   const cls = {
     id, spec, name: spec.name, kind: spec.kind, n: [nx, ny, nz], org, count, cells, type, room, rooms, doors, wall, litBy, mass, totalMass: total, cellHard,
-    hard, seal, vdim: [VX, VY, VZ], vs, geo, geoIn, mounts, missiles, tubes, engines, rcs, hangars, radius, length: L, zMin, zMax, band: [stripeAt - 3, stripeAt + 3, stripeAt + 4.2, stripeAt + 5], mark: markRect(),
+    hard, seal, vdim: [VX, VY, VZ], vs, geo, geoIn, mounts, missiles, tubes, engines, rcs, hangars, radius, length: L, zMin, zMax, band: shapes ? spec.band || [1, 0, 1, 0] : [stripeAt - 3, stripeAt + 3, stripeAt + 4.2, stripeAt + 5], mark: shapes ? spec.mark || [1, 0, 1, 0] : markRect(),
+    docks: shapes ? placeDocks(spec.docks) : [], thin: shapes ? thin : null, flares: kit?.flares || [],
     at, xyz, centre, cellAt, neighbour, surfaceX, surfaceY, surfaceZ, inside,
   };
   cache.set(id, cls);

@@ -1,5 +1,5 @@
 import css from './style.css';
-import { h, show, reducedMotion } from './dom.js';
+import { h, show, text, reducedMotion } from './dom.js';
 import { Menu } from './menu.js';
 import { Hud } from './hud.js';
 import { Damage } from './damage.js';
@@ -8,12 +8,14 @@ import { Loading, Pause, End, settingsPanel, controlsPanel } from './screens.js'
 import { tacticsPanel } from './tips.js';
 
 const STORE = 'hullbreach.settings';
-const LIMITS = { quality: [0, 2], volume: [0, 1], sensitivity: [0.2, 3], shake: [0, 1] };
+const LIMITS = { quality: [0, 2], auto: [0, 2], dynamic: [0, 1], volume: [0, 1], sensitivity: [0.2, 3], shake: [0, 1] };
 
 function loadSettings() {
-  const s = { quality: 2, volume: 0.7, sensitivity: 1, shake: reducedMotion() ? 0 : 1 };
+  const s = { quality: 2, auto: 1, dynamic: 1,        // auto: 0 the player chose the quality, 1 still to be measured, 2 measured
+    volume: 0.7, sensitivity: 1, shake: reducedMotion() ? 0 : 1 };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    if ('quality' in saved && !('auto' in saved)) s.auto = 0;
     for (const k in LIMITS) { const v = saved[k]; if (typeof v === 'number' && v >= LIMITS[k][0] && v <= LIMITS[k][1]) s[k] = v; }
   } catch { /* storage may be blocked in a sandboxed frame */ }
   s.quality = Math.round(s.quality);
@@ -38,7 +40,9 @@ export class UI {
     this.hud.node.prepend(this.markerCanvas); this.hud.node.insertBefore(this.hud.node.querySelector('.hb-scrim'), this.markerCanvas);
     this.loading = new Loading(classes, this.on); this.pause = new Pause(this.on, settings, controls, tactics); this.end = new End(this.on, classes);
     this.sub = h('div', { class: 'hb-veil hb-sub' });
-    this.node = h('div', { class: 'hb' }, this.menu.node, this.hud.node, this.damage.node, this.loading.node, this.end.node, this.pause.node, this.sub);
+    /** Features append their own HUD parts to `layer` (hidden with the HUD) and full screens to `stage`. Parts listed in `panels` keep marker labels away. */
+    this.panels = []; this.layer = h('div', { class: 'hb-layer' }); this.hud.node.append(this.layer); this.stage = h('div', { class: 'hb-stage' });
+    this.node = h('div', { class: 'hb' }, this.menu.node, this.hud.node, this.damage.node, this.loading.node, this.stage, this.end.node, this.pause.node, this.sub);
     for (const n of [this.menu.node, this.hud.node, this.loading.node, this.end.node, this.pause.node, this.sub]) show(n, false);
     root.append(this.node); this.root = root;
 
@@ -48,6 +52,11 @@ export class UI {
     document.fonts?.ready?.then(() => { this.dirty = true; this.layout(); });
     addEventListener('keydown', (e) => this.key(e), true);
   }
+
+  /** Styles of a feature, added once. */
+  addStyle(id, text) { if (!document.getElementById(`hb-style-${id}`)) document.head.append(h('style', { id: `hb-style-${id}` }, text)); }
+  /** A feature shows a full screen of its own; the markers of the battle step back. */
+  setOverlay(name) { this.overlay = name; this.node.classList.toggle('has-overlay', !!name); if (name) this.markers.clear(); }
 
   // --- screens ---------------------------------------------------------------
 
@@ -63,14 +72,14 @@ export class UI {
   }
 
   showMenu() {
-    this.fresh = true; this.menu.labels.clear(); this.go('menu');
+    this.fresh = true; this.brief = null; this.menu.labels.clear(); this.go('menu');
     this.on.selectShip?.(this.choice.ship); this.on.cutaway?.(this.choice.cutaway);
   }
 
   showLoading(progress, what) {
     this.fresh = true;
     if (this.screen !== 'loading') this.go('loading');
-    this.loading.set(progress, what, this.choice.ship, `${this.classes[this.choice.ship].name}, ${this.maps[this.choice.map]?.name || ''}`);
+    const b = this.brief || {}, ship = b.ship || this.choice.ship; this.loading.set(progress, what, ship, b.head || `${this.classes[ship].name}, ${this.maps[this.choice.map]?.name || ''}`, b);
   }
 
   /** Loading is done; the player reads as long as they like and starts the battle themselves. */
@@ -81,7 +90,8 @@ export class UI {
     this.go('battle'); document.activeElement?.blur?.();
   }
 
-  showPause() { this.go('pause'); this.focus(this.pause.first); }
+  /** free: the battle is decided and the player flies on. */
+  showPause(free) { text(this.pause.leave, free ? 'Zum Ergebnis' : 'Gefecht verlassen'); this.go('pause'); this.focus(this.pause.first); }
 
   showEnd(stats) { this.fresh = true; this.go('end'); this.end.set(stats || {}, this.lastShip); this.focus(this.end.first); }
 
@@ -90,7 +100,7 @@ export class UI {
   panel(kind) {
     this.returnTo = document.activeElement;
     const back = () => this.closePanel();
-    this.sub.replaceChildren(kind === 'settings' ? settingsPanel(this.settings, (k, v) => this.setting(k, v), back) : kind === 'tactics' ? tacticsPanel(this.classes[this.choice.ship].kind, this.choice.ship, back) : controlsPanel(back));
+    this.sub.replaceChildren(kind === 'settings' ? settingsPanel(this.settings, (k, v) => this.setting(k, v), back) : kind === 'tactics' ? tacticsPanel(this.classes[this.brief?.ship || this.choice.ship].kind, this.brief?.ship || this.choice.ship, back) : controlsPanel(back));
     show(this.sub, true); this.node.classList.add('has-sub');
     this.focus(this.sub.querySelector('.hb-panel > button:last-child'));
   }
@@ -113,7 +123,7 @@ export class UI {
     if (this.screen !== 'battle') return;
     if (e.code === 'Escape' && this.damageOpen) { e.preventDefault(); e.stopImmediatePropagation(); this.setDamage(false); return; }
     // While damage control is open Tab closes it again; the buttons inside stay reachable with Shift+Tab and the arrow keys.
-    if (e.code === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) { this.setDamage(!this.damageOpen); this.tabAt = performance.now(); } }
+    if (e.code === 'Tab' && !this.overlay && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) { this.setDamage(!this.damageOpen); this.tabAt = performance.now(); } }
     else if (this.damageOpen && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) {
       const list = [...this.damage.node.querySelectorAll('button')].filter((b) => b.offsetParent), i = list.indexOf(document.activeElement);
       if (list.length) { e.preventDefault(); this.focus(list[(i + (e.code === 'ArrowDown' ? 1 : -1) + list.length) % list.length]); }
@@ -149,7 +159,7 @@ export class UI {
     this.hud.update(view, dt);
     if (this.dirty) this.layout();
     if (view.mode === 'spectate' && this.damageOpen) this.setDamage(false);
-    if (this.damageOpen) this.damage.update(view, dt); else this.markers.draw(view, dt);
+    if (this.damageOpen) this.damage.update(view, dt); else if (!this.overlay) this.markers.draw(view, dt);
   }
 
   // --- layout ----------------------------------------------------------------
@@ -171,6 +181,7 @@ export class UI {
     let floor = hgt;
     for (const n of [u.planBox, u.shieldBox, u.own, u.walk, u.weapons]) if (!n.hidden) { const b = box(n); floor = Math.min(floor, b[1]); }
     for (const n of [u.planBox, u.shieldBox, u.own, u.walk, u.weapons, u.target, u.fleet, u.alerts, u.hintAge < u.hintTime ? u.hints : u.weapons]) if (!n.hidden) { const b = box(n); zones.push([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]); }
+    for (const n of this.panels || []) if (!n.hidden) { const b = box(n); if (b[2] > b[0]) zones.push([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]); }   // parts that features added to the layer
     const s = box(u.sphere), r = Math.min(s[2] - s[0], s[3] - s[1]) / 2 - 2;
     const cw = Math.min(fs * 38, w - 2 * Math.max(box(u.target)[2], w - box(u.fleet)[0]) - fs * 2, w * 0.42);
     zones.push([w / 2 - cw / 2, 0, w / 2 + cw / 2, fs * 3.6]);

@@ -12,7 +12,7 @@ import { capture } from './shot.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), quiet = process.argv.includes('--quiet');
 const steps = [{ wait: 'window.READY', timeout: 150000 }];
-if (!quiet) for (let i = 0; i < 8; i++) steps.push({ eval: `window.show(${i})` }, { shot: `shots/audio-${i}.png` });
+if (!quiet) for (let i = 0; i < 12; i++) steps.push({ eval: `window.show(${i})` }, { shot: `shots/audio-${i}.png` });
 if (process.argv.includes('--page')) { await mkdir(path.join(root, 'shots'), { recursive: true }); await writeFile(path.join(root, 'shots/audio.html'), await bundle('dev/audio.js', { title: 'Hullbreach audio' })); }
 steps.push({ mouse: [1598, 898], type: 'mousePressed', button: 'left' }, { mouse: [1598, 898], type: 'mouseReleased', button: 'left' }, { eval: 'console.log("LIVE " + JSON.stringify(await window.LIVE()))' });
 const { errors, logs } = await capture('dev/audio.js', steps, { width: 1600, height: 900 });

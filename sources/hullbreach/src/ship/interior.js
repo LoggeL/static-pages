@@ -194,6 +194,21 @@ export function furnish(g, c) {
       }
       break;
     }
+    case 'capacitor': {
+      // the bank of the lance: columns of plates through all decks of the room, glowing gaps, bus bars along the ceiling
+      const lo = W(3) ? y0 + .1 : y0, hi = W(2) ? y1 - .85 : y1;
+      for (const s of [-1, 1]) for (const e of [-1, 1]) {
+        const x = cx + s, z = cz + e;
+        b.begin(c, I, MAT.PAINT2, 6); b.cyl([x, lo, z], [x, hi, z], .5, .5, 8, false, !!W(2));
+        b.begin(c, I, MAT.DARK, 4); for (const y of [.62, 1.7]) b.cyl([x, y0 + y - .22, z], [x, y0 + y + .22, z], .78, .78, 8);
+        b.begin(c, I, MAT.REACTOR); b.cyl([x, y0 + 1.11, z], [x, y0 + 1.21, z], .56, .56, 8, false, false);
+        if (W(2)) { b.begin(c, I, MAT.STEEL, 2); b.cyl([x, hi, z], [x, hi + .42, z], .2, .14, 6, false, false); }
+      }
+      if (W(2)) for (const s of [-1, 1]) { b.begin(c, I, MAT.PIPE, 4); b.box(cx + s, y1 - .4, cz, .2, .07, 2); }
+      if (W(3)) { b.begin(c, I, MAT.HAZARD); b.box(cx, y0 + .095, cz, .1, .012, 2); }
+      const w = free(); if (w && W(3)) { wallBox(w, MAT.MACHINE, 0, 1.2, .2, .5, .7, .12); b.begin(c, I, MAT.SCREEN); b.obox(w.P(0, y0 + 1.5, .34), w.T, [0, 1, 0], w.N, .36, .2, .02); }
+      break;
+    }
     case 'hangar': {
       if (W(3)) {
         b.begin(c, I, MAT.HAZARD); b.box(cx, y0 + .09, z0 + .1, 2, .012, .06);

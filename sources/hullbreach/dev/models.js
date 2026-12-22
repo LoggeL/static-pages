@@ -2,15 +2,15 @@
  * Model viewer for turrets, craft, missiles and doors.
  *   window.show(name, yaw, pitch, dist, elevation?)   one view, angles in degrees
  *   window.sheet([[name, yaw, pitch, dist, elevation?], ...], columns)   several views in one picture
- * Names: pdc cannon rail heavy interceptor bomber interceptor-parts bomber-parts missile torpedo door.
+ * Names: everything in TURRET_TYPES, CRAFT_TYPES (also with -parts, e.g. bomber-parts) and MISSILE_TYPES, and door.
  * Add "@part" to a craft name for a single wreck piece, e.g. bomber@2.
  *     a leading "!" paints back faces red
  *   window.holes(name, elevation?)   over 26 views, worst first: [pixels that show the back of a surface, of these with nothing behind, yaw, pitch]
  */
 import * as THREE from 'three';
 import { createPropMaterial, geometryOf, shared } from '../src/render/material.js';
-import { buildTurret } from '../src/ship/turrets.js';
-import { buildCraft, buildDoor, buildMissile } from '../src/ship/craft.js';
+import { TURRET_TYPES, buildTurret } from '../src/ship/turrets.js';
+import { CRAFT_TYPES, buildCraft, buildDoor, buildMissile } from '../src/ship/craft.js';
 
 const material = createPropMaterial({ instanced: false });
 const glassMaterial = new THREE.MeshPhysicalMaterial({ color: '#8fa3a8', transparent: true, opacity: 0.22, metalness: 0, roughness: 0.05, depthWrite: false });
@@ -45,10 +45,10 @@ function model(name) {
   const root = new THREE.Group(); let gun = null, tris = 0;
   const put = (d, parent = root, mat = material) => { tris += d.tris; const m = mesh(d, mat); parent.add(m); return m; };
   const [base, piece] = name.split('@');
-  if (['pdc', 'cannon', 'rail', 'heavy'].includes(base)) {
+  if (TURRET_TYPES.includes(base)) {
     const t = buildTurret(base); put(t.yaw);
     gun = new THREE.Group(); gun.position.fromArray(t.pivot); root.add(gun); put(t.gun, gun);
-  } else if (/^(interceptor|bomber)/.test(base)) {
+  } else if (CRAFT_TYPES.includes(base.replace('-parts', ''))) {
     const c = buildCraft(base.replace('-parts', ''));
     if (piece !== undefined) put(c.parts[Number(piece)]);
     else if (base.endsWith('-parts')) {

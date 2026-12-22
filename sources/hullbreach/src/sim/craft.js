@@ -7,6 +7,7 @@ const a = V(), b = V(), c = V(), d = V(), e = V(), up = V(), q = new THREE.Quate
 export const CRAFT = {
   interceptor: { name: 'Abfangjäger', accel: 78, top: 330, turn: 1.9, hp: 60, missiles: 4, torpedoes: 0, r: 6, len: 14 },
   bomber: { name: 'Bomber', accel: 46, top: 230, turn: 1.05, hp: 130, missiles: 2, torpedoes: 2, r: 8, len: 19 },
+  shuttle: { name: 'Enterfähre', accel: 40, top: 130, turn: .8, hp: 90, missiles: 0, torpedoes: 0, r: 8, len: 16 },
 };
 
 /** Interceptor or bomber. Point mass with a steerable body, good enough for the scale of a fleet action. */
