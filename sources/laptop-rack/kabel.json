@@ -2,8 +2,8 @@
  "stand": "2026-12-23",
  "status": "Plan. Alle Längen sind gerechnet, nichts davon ist gebaut oder ausprobiert.",
  "grundlage": {
-  "modell": "model/manifest.json, Stand 2026-12-23T16:08:49",
-  "geometrie": "Gerechnet mit dem fertigen Modell: Rahmen 300 x 236 mm, Fuß 14 mm, Etagen 48 mm (hoch) und 36 mm (flach).",
+  "modell": "model/manifest.json, Stand 2026-12-23T20:55:21",
+  "geometrie": "Gerechnet mit dem fertigen Modell: Rahmen 300 x 236 mm, Fuß 14 mm, Etagen 52 mm (hoch) und 40 mm (flach).",
   "netzteil": "Annahme: Netzteile stehen auf dem Tisch hinter dem Turm, zwischen 15 und 23 cm hinter dem Rahmen. Stehen sie weiter weg, kommt diese Strecke dazu.",
   "ports": "Portabstände aus geraete.json, meist aus Bildern geschätzt (±5 bis ±10 mm).",
   "formel": "Weg vom Netzteil über den hinteren Kabelhalter und außen an der Wand bis zum Port, dazu die Reserve. Für den Weg gibt es zwei Rechnungen: eine eigene Streckenrechnung und die Mittellinie aus dem Modell (dort sind 300 mm Reserve enthalten und hier abgezogen). Es zählt der größere Wert.",
@@ -44,22 +44,22 @@
     ],
     [
      "Kabelhalter bis zur Buchse",
-     106
+     110
     ],
     [
      "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
      74
     ]
    ],
-   "summe_mm": 716,
-   "mit_mindestreserve_mm": 836,
+   "summe_mm": 720,
+   "mit_mindestreserve_mm": 840,
    "reserve_mm": 300,
    "auszug_mm": 344,
-   "mit_auszugreserve_mm": 1016,
+   "mit_auszugreserve_mm": 1020,
    "kaufen_m": "Originalkabel, Länge nachmessen",
    "dock_regel": "Kein USB-C. Das Dock-Kabel passt nicht, Bild nur über DisplayPort.",
    "hinweis": "Vor dem Herausziehen immer zuerst abstecken: Der Stecker steckt seitlich und würde beim Ziehen quer belastet. Einen Ferritkern am Kabel hinten auf dem Tisch lassen.",
-   "modell_mm": 1016,
+   "modell_mm": 1018,
    "weg_aus": "Modell"
   },
   {
@@ -78,7 +78,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     56
+     60
     ],
     [
      "außen an der Wand bis zur Netzbuchse",
@@ -86,18 +86,18 @@
     ],
     [
      "durch die Wandöffnung in die Buchse",
-     85
+     89
     ]
    ],
-   "summe_mm": 632,
-   "mit_mindestreserve_mm": 752,
+   "summe_mm": 640,
+   "mit_mindestreserve_mm": 760,
    "reserve_mm": 300,
    "auszug_mm": 290,
-   "mit_auszugreserve_mm": 932,
+   "mit_auszugreserve_mm": 940,
    "kaufen_m": 1.5,
    "dock_regel": "Kein USB-C. Das Dock-Kabel passt nicht, Bild nur über Mini-DisplayPort.",
    "hinweis": "Vor dem Herausziehen immer zuerst abstecken: Der Stecker steckt von außen durch die Wandöffnung hinter dem vorderen Pfosten.",
-   "modell_mm": 886,
+   "modell_mm": 892,
    "weg_aus": "eigene Streckenrechnung"
   },
   {
@@ -116,7 +116,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     97
+     105
     ],
     [
      "außen an der Wand nach vorn",
@@ -124,21 +124,21 @@
     ],
     [
      "Kabelhalter bis zum Port",
-     175
+     179
     ],
     [
      "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
      17
     ]
    ],
-   "summe_mm": 816,
-   "mit_mindestreserve_mm": 936,
+   "summe_mm": 828,
+   "mit_mindestreserve_mm": 948,
    "reserve_mm": 350,
    "auszug_mm": 335,
-   "mit_auszugreserve_mm": 1166,
+   "mit_auszugreserve_mm": 1178,
    "kaufen_m": 1.5,
    "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken. Das Dock muss mitladen.",
-   "modell_mm": 1116,
+   "modell_mm": 1124,
    "weg_aus": "Modell"
   },
   {
@@ -157,7 +157,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     131
+     143
     ],
     [
      "außen an der Wand nach vorn",
@@ -165,21 +165,21 @@
     ],
     [
      "Kabelhalter bis zum Port",
-     212
+     216
     ],
     [
      "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
      41
     ]
    ],
-   "summe_mm": 911,
-   "mit_mindestreserve_mm": 1031,
+   "summe_mm": 927,
+   "mit_mindestreserve_mm": 1047,
    "reserve_mm": 300,
    "auszug_mm": 265,
-   "mit_auszugreserve_mm": 1211,
+   "mit_auszugreserve_mm": 1227,
    "kaufen_m": 1.5,
    "dock_regel": "Nur ein USB-C-Port. Soll er frei bleiben, über Surface Connect laden (Original-Netzteil, hält von Haus aus magnetisch).",
-   "modell_mm": 1211,
+   "modell_mm": 1224,
    "weg_aus": "Modell"
   },
   {
@@ -198,7 +198,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     163
+     179
     ],
     [
      "außen an der Wand nach vorn",
@@ -206,22 +206,22 @@
     ],
     [
      "Kabelhalter bis zum Port",
-     263
+     267
     ],
     [
      "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
      34
     ]
    ],
-   "summe_mm": 987,
-   "mit_mindestreserve_mm": 1107,
+   "summe_mm": 1007,
+   "mit_mindestreserve_mm": 1127,
    "reserve_mm": 300,
    "auszug_mm": 251,
-   "mit_auszugreserve_mm": 1287,
+   "mit_auszugreserve_mm": 1307,
    "kaufen_m": 1.5,
    "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken.",
    "hinweis": "Der Port liegt mittig, das Kabel darf links oder rechts laufen. Geplant ist rechts.",
-   "modell_mm": 1287,
+   "modell_mm": 1303,
    "weg_aus": "Modell"
   },
   {
@@ -240,7 +240,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     206
+     226
     ],
     [
      "außen an der Wand nach vorn",
@@ -248,22 +248,22 @@
     ],
     [
      "Kabelhalter bis zum Port",
-     189
+     193
     ],
     [
      "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
      18
     ]
    ],
-   "summe_mm": 940,
-   "mit_mindestreserve_mm": 1060,
+   "summe_mm": 964,
+   "mit_mindestreserve_mm": 1084,
    "reserve_mm": 300,
    "auszug_mm": 292,
-   "mit_auszugreserve_mm": 1240,
+   "mit_auszugreserve_mm": 1264,
    "kaufen_m": 1.5,
    "dock_regel": "440 G10 und G11 haben zwei USB-C-Ports: Laden und Dock gleichzeitig. G8 und G9 haben nur einen: am besten über die runde HP-Buchse laden, dann bleibt USB-C für das Dock frei.",
    "hinweis": "Beim G11 liegen die Ports links: Gerät um 180 Grad drehen und zwei Kabelhalter für das Ladekabel auf die linke Seite stecken. Der vordere rechte bleibt für das Dock-Kabel.",
-   "modell_mm": 1240,
+   "modell_mm": 1261,
    "weg_aus": "Modell"
   },
   {
@@ -282,7 +282,7 @@
     ],
     [
      "hinten hoch bis zur Etage",
-     243
+     267
     ],
     [
      "außen an der Wand nach vorn",
@@ -290,51 +290,79 @@
     ],
     [
      "Kabelhalter bis zum Port",
-     198
+     202
     ]
    ],
-   "summe_mm": 968,
-   "mit_mindestreserve_mm": 1088,
+   "summe_mm": 996,
+   "mit_mindestreserve_mm": 1116,
    "reserve_mm": 350,
    "auszug_mm": 326,
-   "mit_auszugreserve_mm": 1318,
+   "mit_auszugreserve_mm": 1346,
    "kaufen_m": 1.5,
    "dock_regel": "Zwei USB-C-Ports: Laden und Dock gleichzeitig. Ladekabel in den Port näher an der Wand, Dock-Kabel in den zweiten. Beide liegen nur rund 15 mm auseinander, deshalb schmale gerade Stecker.",
-   "modell_mm": 1267,
+   "modell_mm": 1292,
    "weg_aus": "eigene Streckenrechnung"
   }
  ],
  "weitere_etagen": {
-  "hinweis": "Frei stehend höchstens 8 Etagen. Gerechnet ist der ungünstigste Fall: hohes Modul, 350 mm Reserve am Ladekabel.",
+  "hinweis": "Frei stehend sind höchstens 12 Etagen gerechnet. Kabelwege für den ungünstigsten Fall: nur hohe Module, 350 mm Reserve am Ladekabel.",
   "liste": [
    {
     "etage": 8,
-    "ladekabel_mit_reserve_mm": 1483,
+    "ladekabel_mit_reserve_mm": 1515,
     "ladekabel_m": 2.0,
-    "dock_mm": 885,
-    "dock_mit_reserve_mm": 1005
+    "dock_mm": 917,
+    "dock_mit_reserve_mm": 1037
+   },
+   {
+    "etage": 9,
+    "ladekabel_mit_reserve_mm": 1567,
+    "ladekabel_m": 2.0,
+    "dock_mm": 969,
+    "dock_mit_reserve_mm": 1089
+   },
+   {
+    "etage": 10,
+    "ladekabel_mit_reserve_mm": 1619,
+    "ladekabel_m": 2.0,
+    "dock_mm": 1021,
+    "dock_mit_reserve_mm": 1141
+   },
+   {
+    "etage": 11,
+    "ladekabel_mit_reserve_mm": 1671,
+    "ladekabel_m": 2.0,
+    "dock_mm": 1073,
+    "dock_mit_reserve_mm": 1193
+   },
+   {
+    "etage": 12,
+    "ladekabel_mit_reserve_mm": 1723,
+    "ladekabel_m": 2.0,
+    "dock_mm": 1125,
+    "dock_mit_reserve_mm": 1245
    }
   ],
-  "ab_etage_9": "Nur mit Befestigung oben an der Wand. Ein Teil dafür gibt es nicht. Grund ist das seitliche Nachgeben, nicht das Kippen: Mit neun Etagen gibt der Turm oben bei 10 N rechnerisch 10,5 mm nach, die selbst gesetzte Grenze sind 10 mm.",
-  "leistung": "Netzteil A und B haben mit der heutigen Belegung keinen Port mehr frei. Ein weiteres Gerät braucht ein eigenes Netzteil oder von Anfang an ein Modell mit einem vierten Port. Dann muss die Leistungstabelle für vier belegte Ports stimmen."
+  "leistung": "Netzteil A und B haben mit der heutigen Belegung keinen Port mehr frei. Ein weiteres Gerät braucht ein eigenes Netzteil oder von Anfang an ein Modell mit einem vierten Port. Dann muss die Leistungstabelle für vier belegte Ports stimmen.",
+  "ab_etage_13": "Nicht gerechnet. Nur mit Befestigung oben an der Wand, ein Teil dafür gibt es nicht."
  },
  "dock": {
   "annahme": "USB-C-Dock mit Stromversorgung zum Laptop. Steht rechts neben dem Turm auf dem Tisch, höchstens 150 mm entfernt.",
   "strecke_mm": [
    [
     "Dock bis E16 in Etage 7 (heute oberste)",
-    779
+    807
    ],
    [
     "Zuschlag bis Etage 8, Port weit links",
-    106
+    110
    ]
   ],
-  "summe_mm": 885,
-  "mit_auszugreserve_mm": 1005,
+  "summe_mm": 917,
+  "mit_auszugreserve_mm": 1037,
   "kaufen_m": 1.5,
   "kabel": "USB-C-Vollausstattung: Bild über DP Alt Mode, mindestens 10 Gbit/s, 100 W (5 A mit E-Marker). Für ein Thunderbolt- oder USB4-Dock ein zertifiziertes Kabel mit 40 Gbit/s. Ein reines Ladekabel überträgt kein Bild.",
-  "laenge_regel": "1,5 m reicht rechnerisch für alle sieben Etagen und eine achte. Für die heutigen sieben genügt auch 1 m (höchstens 899 mm mit 120 mm Reserve), wenn das Dock höchstens 150 mm neben dem Turm steht. Über 1 m schaffen viele Kabel die schnelle Übertragung nicht mehr: Die Datenrate muss für genau diese Länge angegeben sein. Hat das Dock ein festes Kabel, zählt dessen Länge. USB-C-Verlängerungen vermeiden.",
+  "laenge_regel": "1,5 m reicht rechnerisch für alle sieben Etagen und weiter bis Etage 12. Für die heutigen sieben genügt auch 1 m (höchstens 927 mm mit 120 mm Reserve), wenn das Dock höchstens 150 mm neben dem Turm steht. Über 1 m schaffen viele Kabel die schnelle Übertragung nicht mehr: Die Datenrate muss für genau diese Länge angegeben sein. Hat das Dock ein festes Kabel, zählt dessen Länge. USB-C-Verlängerungen vermeiden.",
   "laden": "Das Dock sollte mindestens 65 W zum Laptop liefern. Solange E15, Surface, iPad oder ProBook G8/G9 am Dock hängen, ist es dort die einzige Stromquelle über USB-C.",
   "halter": "Das Kabel läuft vom Dock vorn rechts außen am Turm hoch und klipst nur in die obere Öse des vorderen rechten Kabelhalters der Etage. Von dort geht es vor dem Gerät zum Port. Beim Wechsel wird nur dort umgeclipst. Das eigene Gerät ist damit versperrt, bis das Kabel ab ist. Die Etage darunter bleibt rechnerisch frei.",
   "geraete": [
@@ -360,36 +388,36 @@
     "id": "e15",
     "etage": 3,
     "wand": "rechts",
-    "mm": 669,
-    "modell_mm": 607
+    "mm": 681,
+    "modell_mm": 615
    },
    {
     "id": "surface",
     "etage": 4,
     "wand": "rechts",
-    "mm": 569,
-    "modell_mm": 507
+    "mm": 585,
+    "modell_mm": 519
    },
    {
     "id": "ipad",
     "etage": 5,
     "wand": "rechts",
-    "mm": 655,
-    "modell_mm": 593
+    "mm": 675,
+    "modell_mm": 609
    },
    {
     "id": "probook",
     "etage": 6,
     "wand": "rechts",
-    "mm": 618,
-    "modell_mm": 555
+    "mm": 642,
+    "modell_mm": 576
    },
    {
     "id": "e16",
     "etage": 7,
     "wand": "rechts",
-    "mm": 779,
-    "modell_mm": 717
+    "mm": 807,
+    "modell_mm": 742
    }
   ]
  },
@@ -549,10 +577,10 @@
   },
   {
    "was": "USB-C-Ladekabel 2 m",
-   "anzahl": "1, nur für eine achte Etage",
+   "anzahl": "1 je weiterer Etage, erst bei Bedarf",
    "wofuer": "weiteres Gerät ganz oben",
    "worauf": [
-    "rechnerisch bis 1483 mm nötig, 1,5 m wären zu knapp",
+    "rechnerisch 1515 mm (Etage 8) bis 1723 mm (Etage 12) nötig, 1,5 m wären zu knapp",
     "sonst wie die 1,5-m-Kabel"
    ]
   },
@@ -644,8 +672,8 @@
   },
   {
    "was": "PETG-Filament",
-   "anzahl": "2 kg",
-   "wofuer": "Alle Teile zusammen geschätzt 1740 g, ohne Brim und Fehldrucke",
+   "anzahl": "3 kg",
+   "wofuer": "Alle Teile zusammen geschätzt 2478 g, ohne Brim und Fehldrucke",
    "worauf": [
     "trocken gelagert oder vorher getrocknet"
    ]

@@ -92,6 +92,20 @@ button:disabled{opacity:.45;cursor:default}
 .schnitt text{font:600 14px "Avenir Next","Segoe UI",sans-serif;fill:var(--tinte)}
 .schnitt .pfeil{stroke:var(--orangetext);stroke-width:2;fill:none}.schnitt .spitze{fill:var(--orangetext)}
 
+/* Statik */
+#statik{--vorher:light-dark(#d9541e,#e8622c);--jetzt:light-dark(#0086a0,#1f9fbd);--gut:light-dark(#1c6b34,#7fd598);--schlecht:light-dark(#a32310,#ff9d86);--knapp:light-dark(#7a5200,#f0c060)}
+.fazit{font-size:clamp(28px,3.6vw,42px);margin:14px 0 8px}
+.befund{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 44px;margin:28px 0 8px}.befund>div{border-top:3px solid var(--tinte);padding-top:12px}.befund .zahl{font-size:40px}.befund p{margin-top:2px}.befund p+p{color:var(--leise)}
+.statikbild{margin:26px 0 0}.statikbild a{display:block;background:#fff;border-radius:8px;overflow:hidden}.statikbild img{display:block;width:100%;height:auto}.statikbild figcaption{padding-top:8px;font-size:15px;color:var(--leise);max-width:80ch}
+.urteile td.r{white-space:nowrap}.urteile small{font-weight:400}.urteile b{display:block;font-size:14px}.ja b{color:var(--gut)}.nein b{color:var(--schlecht)}.knapp b{color:var(--knapp)}
+.kurven{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px;margin-top:40px}.kurven figure{margin:0;position:relative}.kurven figcaption p{color:var(--leise);font-size:15px;margin-top:4px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:14px}.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kurven svg{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}.kurven text{font:14px "Avenir Next","Segoe UI",sans-serif;fill:var(--tinte)}.kurven .achse{fill:var(--leise);font-size:13px}.kurven .gitter{stroke:var(--linie);stroke-width:1}.kurven .treffer{fill:transparent}.kurven .treffer:focus{outline:none;stroke:var(--orange);stroke-width:2}
+.tipp{position:absolute;pointer-events:none;background:var(--tinte);color:var(--grund);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:6px;transform:translate(-50%,calc(-100% - 10px));white-space:nowrap;z-index:2}.tipp[hidden]{display:none}
+.vorschlag{margin-top:34px;padding:18px 20px;border-radius:8px;background:color-mix(in srgb,var(--jetzt) 13%,transparent)}.vorschlag p{margin-top:6px}
+#statikmehr{margin-top:26px}#statikmehr ul{margin:0;padding-left:20px;max-width:80ch}#statikmehr li{margin:6px 0}#statikmehr details>div{padding-bottom:20px}#statikmehr table{margin-top:4px}
+@media(max-width:760px){.befund,.kurven{grid-template-columns:minmax(0,1fr)}.befund{gap:14px}}
+
 /* Tabellen und Listen */
 table{border-collapse:collapse;width:100%;margin-top:22px}
 th{text-align:left;font-size:14px;font-weight:600;color:var(--leise);padding:6px 12px 6px 0;border-bottom:2px solid var(--tinte)}
@@ -168,6 +182,17 @@ details{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}sum
 <main>
 <section id="bilder" hidden><div class="innen"><h2>Render</h2><div class="bilder" id="bilderliste"></div></div></section>
 
+<section id="statik" hidden><div class="innen"><h2>Hält das? Die Statik</h2>
+  <p class="zahl fazit" id="fazit"></p><p id="fazittext"></p>
+  <div class="befund" id="befund"></div>
+  <figure class="statikbild" id="statikbild"></figure>
+  <table class="stapel urteile"><thead><tr><th>Nachweis</th><th class="r">Ziel</th><th class="r" id="kopfvorher"></th><th class="r" id="kopfjetzt"></th></tr></thead><tbody id="nachweise"></tbody></table>
+  <p class="klein">Die Ziele sind selbst gesetzt, eine Norm für so einen Turm gibt es nicht. Alles ist gerechnet, nichts gedruckt oder belastet.</p>
+  <div class="kurven" id="kurven"></div>
+  <div class="vorschlag" id="vorschlag"></div>
+  <div id="statikmehr"></div>
+</div></section>
+
 <section class="band" id="rechner"><div class="innen">
   <h2>Passt dein Laptop hinein?</h2>
   <div class="rechner">
@@ -196,7 +221,7 @@ details{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}sum
   </div>
 </div></section>
 
-<section class="band" id="hoehe"><div class="innen"><h2>Wie hoch darf er werden?</h2><p>So viel Zug an der Oberkante bringt den Turm rechnerisch zum Kippen. 10 N entsprechen etwa dem Gewicht von 1 kg. Am Ende jeder Zeile steht, wie weit die Oberkante bei 10 N von der Seite nachgibt. Daran hängt die Grenze für freies Stehen. Gedruckt oder belastet ist noch nichts.</p>
+<section class="band" id="hoehe"><div class="innen"><h2>Wie hoch darf er werden?</h2><p>So viel Zug an der Oberkante bringt den Turm rechnerisch zum Kippen. 10 N entsprechen etwa dem Gewicht von 1 kg. Am Ende jeder Zeile steht, wie weit die Oberkante bei 10 N von der Seite nachgibt. Für freies Stehen zählen außerdem das Kippen und die Reserve gegen Bruch beim Anstoßen. Gedruckt oder belastet ist noch nichts.</p>
   <table class="stapel kipp"><thead><tr><th>Turm</th><th class="r">Höhe</th><th class="r">Voll beladen</th><th class="r">Nur oben beladen</th><th class="r">Gibt oben nach</th></tr></thead><tbody id="kipptabelle"></tbody></table>
   <p class="klein"><b>Grenze für freies Stehen:</b> <span id="kippkriterium"></span></p></div></section>
 

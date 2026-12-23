@@ -5,6 +5,8 @@ Kabel, Netzteile und Einkauf stehen in `kabel.json`.
 
 **Den Turm nie nur oben beladen und nie beladen tragen.** Liegt nur oben ein Gerät, kann der Turm schon beim Herausziehen kippen. Immer von unten füllen und die untersten zwei Etagen belegt lassen. Geht das nicht, den Turm beim Herausziehen mit der anderen Hand festhalten.
 
+**Halbschalen aus dem ersten Entwurf nicht mitverwenden.** Der Boden ist jetzt 10 statt 6 mm dick, weil der erste Entwurf laut Statik zu weich war. Halbschalen und Seitenführungen passen deshalb nicht mit den alten zusammen. Füße, Riegel, Kabelhalter, Kappen und Anschläge sind gleich geblieben. Die Rechnung steht auf der Webseite im Abschnitt „Die Statik“ und in `statik/statik.md`.
+
 ## 1. Erst messen
 
 Miss mit dem Messschieber, bevor du druckst. Gemeint ist immer die dickste Stelle samt Gummifüßen.
@@ -44,7 +46,7 @@ Die Werte stehen in `model/turm.py`. Immer nur einen ändern, neu exportieren un
 3. Den Latitude E6510 mittig auflegen und sofort noch einmal messen.
 4. Über Nacht liegen lassen, morgens wieder messen.
 
-Rechnerisch hängt der Boden dabei ungünstig bis 5,7 mm durch. Kriechen (langsames Nachgeben unter Dauerlast) und Wärme sind darin **nicht** gerechnet. Hängt er deutlich weiter durch oder ist er bis zum Morgen merklich gesunken, nicht weiterdrucken und zuerst den Boden im Modell verstärken.
+Am einzelnen Modul sind sofort **2 bis 4 mm** zu erwarten, je nachdem, ob das Gerät nur an seinen Rändern oder auf ganzer Fläche aufliegt. Im fertigen Turm ist es weniger, weil die Etage darüber die Pfosten festhält. Das ist zugleich die beste Probe für die Statik: Liegt der Wert in diesem Bereich, stimmt die Rechnung. Hängt der Boden weiter durch oder ist er bis zum Morgen um mehr als 1 mm gesunken, nicht weiterdrucken: Dann ist dein PETG weicher als angenommen, oder Wände und Infill sind anders gedruckt als in Abschnitt 3.
 
 ## 3. Drucken auf dem P1S mit generischem PETG
 
@@ -73,7 +75,7 @@ Die Dateien in `model/teile/` liegen schon in Drucklage, also nicht drehen.
 | Anschlag, je Gerät ein eigener | 7 | 4 | flach |
 | Seitenführung, überall gleich | 11 | 4 | auf der Seite |
 
-- Zusammen sind es geschätzt 1740 g PETG ohne Brim und Fehldrucke. Die Druckzeit zeigt dir der Slicer.
+- Zusammen sind es geschätzt 2478 g PETG ohne Brim und Fehldrucke, also drei Rollen mit je 1 kg. Die Druckzeit zeigt dir der Slicer.
 - Die Halbschalen sind 236 mm lang. Mittig auflegen und einzeln drucken. Heben sich Ecken, einen Rand (Brim) von 5 mm einschalten und prüfen, ob der Slicer die Platte noch annimmt.
 - Linke und rechte Halbschale sind dasselbe Teil. Nichts spiegeln.
 - Zuerst einen einzelnen Kabelhalter drucken. Das Ladekabel muss in der unteren Öse frei gleiten, der Stecker muss hängen bleiben. Sonst `OESE_LADE` und `MAUL_LADE` in `turm.py` anpassen.
@@ -136,7 +138,7 @@ Am einfachsten geht es, solange der Turm leer ist. **Untere Öse: Ladekabel. Obe
 
 ## 6. Geräte einschieben
 
-**Kippgefahr.** Liegt nur oben ein Gerät, hält der Turm beim Herausziehen rechnerisch nur rund 10 N aus, die Reibung des Geräts kann aber rund 13 N erreichen. Er kann also kippen. Sind die untersten zwei Etagen belegt, sind es rund 39 N, das ist fast das Dreifache der Reibung.
+**Kippgefahr.** Liegt nur oben ein Gerät, hält der Turm beim Herausziehen rechnerisch nur rund 13 N aus, die Reibung des Geräts kann aber ebenfalls rund 13 N erreichen. Er kann also kippen. Sind die untersten zwei Etagen belegt, sind es rund 39 N, das ist fast das Dreifache der Reibung.
 
 1. **Von unten füllen**, beim Ausräumen oben anfangen. E6510 und X230 bleiben unten liegen: Sie sind schwer, werden selten bewegt und halten den Turm.
 2. Fehlt eines der beiden, den Turm bei jedem Herausziehen mit der anderen Hand festhalten.
@@ -146,11 +148,11 @@ Am einfachsten geht es, solange der Turm leer ist. **Untere Öse: Ladekabel. Obe
 
 | Waagerechte Kraft an der Oberkante, ab der er kippt | 7 Etagen | 8 Etagen |
 |---|---|---|
-| voll beladen | 52,8 N | 53,5 N |
-| nur oben ein Gerät | 11,1 N | 10,8 N |
-| leer | 8 N | 8,1 N |
+| voll beladen | 51,4 N | 52,1 N |
+| nur oben ein Gerät | 13,4 N | 13,2 N |
+| leer | 10,6 N | 10,7 N |
 
-Zum Vergleich: 10 N entsprechen dem Gewicht von rund 1 kg. Voll beladen wiegt der Turm mit sieben Etagen rund 12,6 kg.
+Zum Vergleich: 10 N entsprechen dem Gewicht von rund 1 kg. Voll beladen wiegt der Turm mit sieben Etagen rund 13,3 kg.
 
 **Ein vergessenes Kabel:** Bei den Geräten mit USB-C vorn ist die Reserve so gerechnet, dass das Gerät ganz herauskommt. Bei X230 und E6510 steckt der Stecker seitlich. Diese beiden **vor dem Herausziehen immer abstecken**.
 
@@ -178,20 +180,20 @@ E15, Surface und iPad haben nur einen USB-C-Port. Dort gilt immer: Ladekabel ab,
 
 ## 8. Weitere Etage aufsetzen
 
-**Frei stehend sind höchstens 8 Etagen vorgesehen, also eine mehr als jetzt.** Grund ist laut Rechnung nicht das Kippen, sondern das seitliche Nachgeben: Bei 10 N gibt der Turm oben mit 8 Etagen rund 9,4 mm nach, mit 9 Etagen 10,5 mm. Die selbst gesetzte Grenze sind 10 mm. Ab Etage 9 muss der Turm oben an der Wand befestigt werden. Ein Teil dafür gibt es nicht.
+**Frei stehend sind höchstens 12 Etagen gerechnet, also fünf mehr als jetzt.** Mit 12 Etagen gibt der Turm oben bei 10 N von der Seite rund 2,4 mm nach (Grenze 4 mm) und kippt voll beladen ab 53,7 N. Stößt jemand mit 30 N dagegen, bleibt rund vierfache Reserve gegen Bruch. Höher ist nicht gerechnet, dann muss der Turm oben an die Wand. Ein Teil dafür gibt es nicht. Erprobt ist noch keine dieser Höhen.
 
 **Modulhöhe wählen**
 
 | Dicke des neuen Geräts samt Füßen | Modul | Turm wächst um |
 |---|---|---|
-| bis 25 mm | flach | 36 mm |
-| bis 37 mm | hoch | 48 mm |
+| bis 25 mm | flach | 40 mm |
+| bis 37 mm | hoch | 52 mm |
 | mehr | passt in keines der beiden Module | – |
 
 Zwischen den Pfosten sind 278 mm Platz. Die kurze Seite des Geräts muss etwas schmaler sein.
 
 **Drucken**
-- 2 Halbschalen in der gewählten Höhe: flach zusammen rund 220 g, hoch rund 226 g
+- 2 Halbschalen in der gewählten Höhe: flach zusammen rund 325 g, hoch rund 331 g
 - 4 Riegel, und je nach Kabel 2 oder 3 Kabelhalter, die einen Riegel ersetzen: zwei auf der Seite des Ladekabels, vorn rechts einer für das Dock-Kabel
 - 2 Seitenführungen
 - 1 Anschlag für das neue Gerät. Dafür Maße in `geraete.json` und in `model/turm.py` (`VORGABE` und `ETAGEN`) eintragen und `python model/turm.py` ausführen. Das braucht build123d, shapely und trimesh und überschreibt die Dateien in `model/`.
@@ -204,7 +206,7 @@ Zwischen den Pfosten sind 278 mm Platz. Die kurze Seite des Geräts muss etwas s
 5. Kappen auf die neuen Zapfen stecken, Anschlag von hinten einschieben.
 6. Kabel legen, Geräte wieder einschieben.
 
-**Kabel dazu:** Für Etage 8 ein Ladekabel mit 2 m nehmen, 1,5 m wären zu knapp. Das 1,5-m-Dock-Kabel reicht rechnerisch. Netzteil A und B haben keinen Port mehr frei, das neue Gerät braucht also ein eigenes Netzteil.
+**Kabel dazu:** Für jede weitere Etage ein Ladekabel mit 2 m nehmen, 1,5 m wären zu knapp. Das 1,5-m-Dock-Kabel reicht rechnerisch bis Etage 12. Netzteil A und B haben keinen Port mehr frei, das neue Gerät braucht also ein eigenes Netzteil.
 
 **Schweres Gerät dazu?** Nicht nach oben legen. Riegel ziehen, Module neu sortieren, das schwere Gerät nach unten. Hohe und flache Module lassen sich beliebig mischen.
 
@@ -221,7 +223,7 @@ E15 und Surface laufen zugeklappt durch. Im Turm steigt warme Luft nach oben: E6
    - E6510 und X230 ausschalten, aber liegen lassen
    - das warme Gerät ganz nach oben legen, dort staut sich am wenigsten
 5. **Kunststoff anfassen:** Boden und Pfosten sollten höchstens handwarm sein. Ist es zu heiß zum Anfassen, das Gerät herausnehmen.
-6. **Böden ansehen:** Nach einer Woche und dann monatlich prüfen, ob ein Boden weiter durchhängt als am Anfang. Zwischen dem E6510 und dem Boden darüber bleiben rechnerisch in der Mitte nur 2,7 mm.
+6. **Böden ansehen:** Nach einer Woche und dann monatlich prüfen, ob ein Boden weiter durchhängt als am Anfang. Nach Monaten bleiben rechnerisch im ungünstigsten Fall über dem ProBook noch 4,0 mm Luft bis zum Boden darüber, über dem E6510 4,3 mm. Wird es deutlich weniger, den Boden im Modell weiter verstärken oder die Etage entlasten.
 7. Nach einem Tag noch einmal ablesen, im Sommer und nach jeder neuen Etage wiederholen.
 
 **Akkus im Dauerbetrieb**

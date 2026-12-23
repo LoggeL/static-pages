@@ -9,7 +9,8 @@ Quellen
   aufbau.md                  Druckwerte und Anleitung, abschnittsweise übernommen
   model/manifest.json        Etagen, Module, Druckteile, Lage aller Teile, Kabelwege, Kipptabelle
   model/szene, teile, step   Geometrie für die Ansicht und zum Herunterladen
-  model/pruefung.txt         Prüfprotokoll, daraus die Durchbiegung des Bodens für „Was noch offen ist“
+  model/pruefung.txt         Prüfprotokoll
+  statik/statik.json         Tragfähigkeit: Nachweise, Kurven, Vergleich mit dem ersten Entwurf
   render/web/<id>.webp       Render, fehlende fallen auf der Seite weg
   web/basis.json             Texte und Aussehen der Geräte, von Hand gepflegt
 
@@ -267,15 +268,25 @@ def offenes_lesen(b, m, warnung):
     """Zahlen für „Was noch offen ist“ aus dem Prüfprotokoll des Modells."""
     pfad = MODEL / "pruefung.txt"
     text = pfad.read_text("utf8") if pfad.is_file() else ""
-    biegung = [float(v) for v in re.findall(r"^\s*E6510.*= ([\d.]+) mm in der Mitte", text, flags=re.M)]
-    if not biegung:
-        sys.exit("model/pruefung.txt: Die Durchbiegung unter dem E6510 fehlt, nichts geschrieben.")
     if m["stand"] not in text:
         warnung.append("model/pruefung.txt gehört nicht zum Stand von manifest.json")
-    zahl = {"{boden}": max(biegung), "{luft_unten}": m["turm"]["fuss_hoehe"]}
+    zahl = {"{boden}": round(b["statik"]["jetzt"]["durchhang"], 1), "{luft}": b["statik"]["jetzt"]["luft"]} if b["statik"] else {}
     for o in b["offen"]:
         for marke, wert in zahl.items():
             o["text"] = o["text"].replace(marke, f"{wert:g}".replace(".", ","))
+
+
+def statik_lesen(b, m, warnung):
+    """Ergebnisse aus statik/. Passt der Modellstand nicht, muss die Rechnung vor einer Freigabe neu laufen."""
+    pfad = TURM / "statik" / "statik.json"
+    b["statik"] = json.loads(pfad.read_text("utf8")) if pfad.is_file() else None
+    if b["statik"] is None or b["statik"]["modell_stand"] != m["stand"]:
+        meldung = "statik/statik.json fehlt oder gehört zu einem anderen Modellstand, erst statik/ neu rechnen"
+        if b["modell_freigegeben"]:
+            sys.exit(meldung + ". Nichts geschrieben.")
+        warnung.append(meldung)
+    if b["statik"] and (RENDER / "statik.webp").is_file():
+        b["statik"]["bild"] = "../render/web/statik.webp"
 
 
 def stapeln_lesen(b, m, warnung):
@@ -289,10 +300,12 @@ def stapeln_lesen(b, m, warnung):
         return
     feld = lambda z, *n: next((z[k] for k in n if k in z), None)
     b["stapeln"] = {"max": s["max_etagen_frei"], "kriterium": s["kriterium"], "annahmen": s.get("annahmen"), "tabelle": [
-        {"etagen": feld(z, "etagen", "n"), "hoehe": feld(z, "hoehe", "hoehe_mm"), "voll": feld(z, "voll_n", "voll"), "oben": feld(z, "oben_n", "nur_oben_n", "nur_oben", "oben"), "nachgeben": feld(z, "nachgeben_seitlich_mm")} for z in s["tabelle"]]}
-    # Ab wann die Grenze gilt, bestimmt das seitliche Nachgeben. Der Grenzwert steht nur im Satz des Kriteriums.
+        {"etagen": feld(z, "etagen", "n"), "hoehe": feld(z, "hoehe", "hoehe_mm"), "voll": feld(z, "voll_n", "voll"), "oben": feld(z, "oben_n", "nur_oben_n", "nur_oben", "oben"), "nachgeben": feld(z, "nachgeben_seitlich_mm")} | ({"reserve": z["reserve_stoss"]} if z.get("reserve_stoss") else {}) for z in s["tabelle"]]}
+    # Grenzwerte für seitliches Nachgeben und Bruchreserve stehen nur im Satz des Kriteriums.
     grenze = re.search(r"höchstens ([\d,]+) mm nach", s["kriterium"])
     b["stapeln"]["nachgeben_grenze"] = float(grenze[1].replace(",", ".")) if grenze else None
+    fest = re.search(r"mindestens (\d+)-fache Reserve gegen Bruch", s["kriterium"])
+    b["stapeln"]["reserve_grenze"] = int(fest[1]) if fest else None
     # Ist nur oben etwas belegt, kippt der Turm nach dieser Rechnung schon beim Herausziehen. Das muss neben dem Knopf stehen.
     b["stapeln"]["unten_zuerst"] = any(z.get("auszug_nur_oben", {}).get("sicherheit", 0) < 1 for z in s["tabelle"])
     if any(None in z.values() for z in b["stapeln"]["tabelle"]):
@@ -408,7 +421,7 @@ def einzeldatei(daten):
     for name in re.findall(r'<script src="([^"]+)"></script>', text):
         code = (WEB / name).read_text("utf8")
         if name == "daten.js":
-            for r in daten["render"]:
+            for r in daten["render"] + ([{"datei": daten["statik"]["bild"]}] if (daten["statik"] or {}).get("bild") else []):
                 bild = base64.b64encode((RENDER / Path(r["datei"]).name).read_bytes()).decode()
                 code = code.replace(json.dumps(r["datei"]), json.dumps("data:image/webp;base64," + bild))
         text = text.replace(f'<script src="{name}"></script>', "<script>" + re.sub(r"</(script)", r"<\\/\1", code, flags=re.I) + "</script>")
@@ -455,6 +468,7 @@ def main():
     oesen_finden(b, m, netze, aus, warnung)
     stapeln_lesen(b, m, warnung)
     laengen_pruefen(b, m, warnung)
+    statik_lesen(b, m, warnung)
     offenes_lesen(b, m, warnung)
     for l in b["kabel"]["ladekabel"]:
         g = next(g for g in b["geraete"] if g["id"] == l["id"])

@@ -1,0 +1,659 @@
+{
+ "gramm": 1740,
+ "hoehe": 290.0,
+ "spiel": {
+  "e6510": 6.7,
+  "x230": 11.0,
+  "e15": 9.1,
+  "surface": 16.5,
+  "ipad": 24.1,
+  "probook": 8.1,
+  "e16": 6.05
+ },
+ "tabelle": [
+  {
+   "etagen": 1,
+   "hoehe": 62,
+   "masse_voll_kg": 3.0,
+   "voll_n": 51.3,
+   "voll_grad": 71,
+   "voll_richtungen_n": {
+    "ziehen": 84.9,
+    "schieben": 51.3,
+    "seitlich": 63.1
+   },
+   "oben_n": 20.6,
+   "oben_grad": 80,
+   "oben_richtungen_n": {
+    "ziehen": 20.6,
+    "schieben": 21.7,
+    "seitlich": 20.8
+   },
+   "leer_n": 6.3,
+   "leer_grad": 78,
+   "leer_richtungen_n": {
+    "ziehen": 6.3,
+    "schieben": 6.3,
+    "seitlich": 6.3
+   },
+   "auszug_nur_oben": {
+    "geraet": "surface",
+    "haelt_n": 13.5,
+    "reibung_n": 8.6,
+    "sicherheit": 1.6,
+    "kippt_ab_reibwert": 1.26
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "surface",
+    "haelt_n": 13.5,
+    "reibung_n": 8.6,
+    "sicherheit": 1.6,
+    "kippt_ab_reibwert": 1.26
+   },
+   "rutscht_ab_n": {
+    "voll": 17.4,
+    "leer": 1.6
+   },
+   "nachgeben_seitlich_mm": 2.1,
+   "ok": true
+  },
+  {
+   "etagen": 2,
+   "hoehe": 110,
+   "masse_voll_kg": 4.9,
+   "voll_n": 50.5,
+   "voll_grad": 65,
+   "voll_richtungen_n": {
+    "ziehen": 75.5,
+    "schieben": 50.5,
+    "seitlich": 62.0
+   },
+   "oben_n": 14.6,
+   "oben_grad": 66,
+   "oben_richtungen_n": {
+    "ziehen": 14.6,
+    "schieben": 15.2,
+    "seitlich": 14.7
+   },
+   "leer_n": 6.5,
+   "leer_grad": 70,
+   "leer_richtungen_n": {
+    "ziehen": 6.6,
+    "schieben": 6.6,
+    "seitlich": 6.5
+   },
+   "auszug_nur_oben": {
+    "geraet": "x230",
+    "haelt_n": 12.3,
+    "reibung_n": 12.9,
+    "sicherheit": 1.0,
+    "kippt_ab_reibwert": 0.76
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e6510",
+    "haelt_n": 92.3,
+    "reibung_n": 21.0,
+    "sicherheit": 4.4,
+    "kippt_ab_reibwert": 3.52
+   },
+   "rutscht_ab_n": {
+    "voll": 28.6,
+    "leer": 3.0
+   },
+   "nachgeben_seitlich_mm": 1.7,
+   "ok": true
+  },
+  {
+   "etagen": 3,
+   "hoehe": 146,
+   "masse_voll_kg": 6.8,
+   "voll_n": 53.0,
+   "voll_grad": 57,
+   "voll_richtungen_n": {
+    "ziehen": 79.9,
+    "schieben": 53.0,
+    "seitlich": 65.6
+   },
+   "oben_n": 13.2,
+   "oben_grad": 56,
+   "oben_richtungen_n": {
+    "ziehen": 13.2,
+    "schieben": 13.7,
+    "seitlich": 13.3
+   },
+   "leer_n": 7.1,
+   "leer_grad": 63,
+   "leer_richtungen_n": {
+    "ziehen": 7.2,
+    "schieben": 7.2,
+    "seitlich": 7.1
+   },
+   "auszug_nur_oben": {
+    "geraet": "probook",
+    "haelt_n": 9.2,
+    "reibung_n": 11.0,
+    "sicherheit": 0.8,
+    "kippt_ab_reibwert": 0.67
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 76.9,
+    "reibung_n": 13.4,
+    "sicherheit": 5.7,
+    "kippt_ab_reibwert": 4.59
+   },
+   "rutscht_ab_n": {
+    "voll": 40.0,
+    "leer": 4.3
+   },
+   "nachgeben_seitlich_mm": 2.0,
+   "ok": true
+  },
+  {
+   "etagen": 4,
+   "hoehe": 182,
+   "masse_voll_kg": 8.1,
+   "voll_n": 52.8,
+   "voll_grad": 54,
+   "voll_richtungen_n": {
+    "ziehen": 74.6,
+    "schieben": 52.8,
+    "seitlich": 62.8
+   },
+   "oben_n": 12.4,
+   "oben_grad": 50,
+   "oben_richtungen_n": {
+    "ziehen": 12.4,
+    "schieben": 12.7,
+    "seitlich": 12.4
+   },
+   "leer_n": 7.5,
+   "leer_grad": 57,
+   "leer_richtungen_n": {
+    "ziehen": 7.5,
+    "schieben": 7.5,
+    "seitlich": 7.5
+   },
+   "auszug_nur_oben": {
+    "geraet": "probook",
+    "haelt_n": 9.1,
+    "reibung_n": 11.0,
+    "sicherheit": 0.8,
+    "kippt_ab_reibwert": 0.66
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 60.8,
+    "reibung_n": 13.4,
+    "sicherheit": 4.5,
+    "kippt_ab_reibwert": 3.63
+   },
+   "rutscht_ab_n": {
+    "voll": 47.8,
+    "leer": 5.6
+   },
+   "nachgeben_seitlich_mm": 2.4,
+   "ok": true
+  },
+  {
+   "etagen": 5,
+   "hoehe": 218,
+   "masse_voll_kg": 9.0,
+   "voll_n": 50.0,
+   "voll_grad": 51,
+   "voll_richtungen_n": {
+    "ziehen": 67.8,
+    "schieben": 50.0,
+    "seitlich": 58.0
+   },
+   "oben_n": 11.8,
+   "oben_grad": 45,
+   "oben_richtungen_n": {
+    "ziehen": 11.8,
+    "schieben": 12.1,
+    "seitlich": 11.8
+   },
+   "leer_n": 7.7,
+   "leer_grad": 52,
+   "leer_richtungen_n": {
+    "ziehen": 7.7,
+    "schieben": 7.7,
+    "seitlich": 7.7
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 10.6,
+    "reibung_n": 13.4,
+    "sicherheit": 0.8,
+    "kippt_ab_reibwert": 0.63
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 50.9,
+    "reibung_n": 13.4,
+    "sicherheit": 3.8,
+    "kippt_ab_reibwert": 3.03
+   },
+   "rutscht_ab_n": {
+    "voll": 52.9,
+    "leer": 7.0
+   },
+   "nachgeben_seitlich_mm": 2.7,
+   "ok": true
+  },
+  {
+   "etagen": 6,
+   "hoehe": 254,
+   "masse_voll_kg": 10.6,
+   "voll_n": 51.3,
+   "voll_grad": 46,
+   "voll_richtungen_n": {
+    "ziehen": 68.2,
+    "schieben": 51.3,
+    "seitlich": 58.8
+   },
+   "oben_n": 11.4,
+   "oben_grad": 41,
+   "oben_richtungen_n": {
+    "ziehen": 11.4,
+    "schieben": 11.7,
+    "seitlich": 11.4
+   },
+   "leer_n": 7.9,
+   "leer_grad": 47,
+   "leer_richtungen_n": {
+    "ziehen": 7.9,
+    "schieben": 7.9,
+    "seitlich": 7.9
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 10.3,
+    "reibung_n": 13.4,
+    "sicherheit": 0.8,
+    "kippt_ab_reibwert": 0.62
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 44.2,
+    "reibung_n": 13.4,
+    "sicherheit": 3.3,
+    "kippt_ab_reibwert": 2.63
+   },
+   "rutscht_ab_n": {
+    "voll": 62.6,
+    "leer": 8.3
+   },
+   "nachgeben_seitlich_mm": 3.1,
+   "ok": true
+  },
+  {
+   "etagen": 7,
+   "hoehe": 290,
+   "masse_voll_kg": 12.6,
+   "voll_n": 52.8,
+   "voll_grad": 41,
+   "voll_richtungen_n": {
+    "ziehen": 71.2,
+    "schieben": 52.8,
+    "seitlich": 60.7
+   },
+   "oben_n": 11.1,
+   "oben_grad": 38,
+   "oben_richtungen_n": {
+    "ziehen": 11.1,
+    "schieben": 11.3,
+    "seitlich": 11.1
+   },
+   "leer_n": 8.0,
+   "leer_grad": 44,
+   "leer_richtungen_n": {
+    "ziehen": 8.0,
+    "schieben": 8.0,
+    "seitlich": 8.0
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 10.1,
+    "reibung_n": 13.4,
+    "sicherheit": 0.8,
+    "kippt_ab_reibwert": 0.6
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 39.3,
+    "reibung_n": 13.4,
+    "sicherheit": 2.9,
+    "kippt_ab_reibwert": 2.34
+   },
+   "rutscht_ab_n": {
+    "voll": 74.1,
+    "leer": 9.6
+   },
+   "nachgeben_seitlich_mm": 3.5,
+   "ok": true
+  },
+  {
+   "etagen": 8,
+   "hoehe": 326,
+   "masse_voll_kg": 14.2,
+   "voll_n": 53.5,
+   "voll_grad": 38,
+   "voll_richtungen_n": {
+    "ziehen": 71.1,
+    "schieben": 53.5,
+    "seitlich": 61.0
+   },
+   "oben_n": 10.8,
+   "oben_grad": 35,
+   "oben_richtungen_n": {
+    "ziehen": 10.9,
+    "schieben": 11.1,
+    "seitlich": 10.8
+   },
+   "leer_n": 8.1,
+   "leer_grad": 40,
+   "leer_richtungen_n": {
+    "ziehen": 8.1,
+    "schieben": 8.1,
+    "seitlich": 8.1
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 10.0,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.6
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 35.6,
+    "reibung_n": 13.4,
+    "sicherheit": 2.7,
+    "kippt_ab_reibwert": 2.12
+   },
+   "rutscht_ab_n": {
+    "voll": 83.7,
+    "leer": 10.9
+   },
+   "nachgeben_seitlich_mm": 4.0,
+   "ok": true
+  },
+  {
+   "etagen": 9,
+   "hoehe": 362,
+   "masse_voll_kg": 15.9,
+   "voll_n": 54.1,
+   "voll_grad": 35,
+   "voll_richtungen_n": {
+    "ziehen": 71.0,
+    "schieben": 54.1,
+    "seitlich": 61.3
+   },
+   "oben_n": 10.6,
+   "oben_grad": 33,
+   "oben_richtungen_n": {
+    "ziehen": 10.7,
+    "schieben": 10.8,
+    "seitlich": 10.6
+   },
+   "leer_n": 8.2,
+   "leer_grad": 37,
+   "leer_richtungen_n": {
+    "ziehen": 8.2,
+    "schieben": 8.2,
+    "seitlich": 8.2
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.9,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.59
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 32.7,
+    "reibung_n": 13.4,
+    "sicherheit": 2.4,
+    "kippt_ab_reibwert": 1.95
+   },
+   "rutscht_ab_n": {
+    "voll": 93.4,
+    "leer": 12.3
+   },
+   "nachgeben_seitlich_mm": 4.4,
+   "ok": false
+  },
+  {
+   "etagen": 10,
+   "hoehe": 398,
+   "masse_voll_kg": 17.5,
+   "voll_n": 54.6,
+   "voll_grad": 32,
+   "voll_richtungen_n": {
+    "ziehen": 71.0,
+    "schieben": 54.6,
+    "seitlich": 61.5
+   },
+   "oben_n": 10.5,
+   "oben_grad": 31,
+   "oben_richtungen_n": {
+    "ziehen": 10.5,
+    "schieben": 10.7,
+    "seitlich": 10.5
+   },
+   "leer_n": 8.2,
+   "leer_grad": 35,
+   "leer_richtungen_n": {
+    "ziehen": 8.3,
+    "schieben": 8.3,
+    "seitlich": 8.2
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.8,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.58
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 30.4,
+    "reibung_n": 13.4,
+    "sicherheit": 2.3,
+    "kippt_ab_reibwert": 1.81
+   },
+   "rutscht_ab_n": {
+    "voll": 103.1,
+    "leer": 13.6
+   },
+   "nachgeben_seitlich_mm": 4.8,
+   "ok": false
+  },
+  {
+   "etagen": 11,
+   "hoehe": 434,
+   "masse_voll_kg": 19.2,
+   "voll_n": 55.0,
+   "voll_grad": 30,
+   "voll_richtungen_n": {
+    "ziehen": 70.9,
+    "schieben": 55.0,
+    "seitlich": 61.7
+   },
+   "oben_n": 10.3,
+   "oben_grad": 29,
+   "oben_richtungen_n": {
+    "ziehen": 10.4,
+    "schieben": 10.5,
+    "seitlich": 10.3
+   },
+   "leer_n": 8.3,
+   "leer_grad": 33,
+   "leer_richtungen_n": {
+    "ziehen": 8.3,
+    "schieben": 8.3,
+    "seitlich": 8.3
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.7,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.58
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 28.5,
+    "reibung_n": 13.4,
+    "sicherheit": 2.1,
+    "kippt_ab_reibwert": 1.7
+   },
+   "rutscht_ab_n": {
+    "voll": 112.7,
+    "leer": 14.9
+   },
+   "nachgeben_seitlich_mm": 5.2,
+   "ok": false
+  },
+  {
+   "etagen": 12,
+   "hoehe": 470,
+   "masse_voll_kg": 20.8,
+   "voll_n": 55.4,
+   "voll_grad": 28,
+   "voll_richtungen_n": {
+    "ziehen": 70.9,
+    "schieben": 55.4,
+    "seitlich": 61.8
+   },
+   "oben_n": 10.2,
+   "oben_grad": 27,
+   "oben_richtungen_n": {
+    "ziehen": 10.3,
+    "schieben": 10.4,
+    "seitlich": 10.2
+   },
+   "leer_n": 8.3,
+   "leer_grad": 31,
+   "leer_richtungen_n": {
+    "ziehen": 8.4,
+    "schieben": 8.4,
+    "seitlich": 8.3
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.6,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.58
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 26.9,
+    "reibung_n": 13.4,
+    "sicherheit": 2.0,
+    "kippt_ab_reibwert": 1.6
+   },
+   "rutscht_ab_n": {
+    "voll": 122.4,
+    "leer": 16.3
+   },
+   "nachgeben_seitlich_mm": 5.6,
+   "ok": false
+  },
+  {
+   "etagen": 13,
+   "hoehe": 506,
+   "masse_voll_kg": 22.4,
+   "voll_n": 55.7,
+   "voll_grad": 27,
+   "voll_richtungen_n": {
+    "ziehen": 70.9,
+    "schieben": 55.7,
+    "seitlich": 61.9
+   },
+   "oben_n": 10.1,
+   "oben_grad": 26,
+   "oben_richtungen_n": {
+    "ziehen": 10.2,
+    "schieben": 10.3,
+    "seitlich": 10.1
+   },
+   "leer_n": 8.4,
+   "leer_grad": 29,
+   "leer_richtungen_n": {
+    "ziehen": 8.4,
+    "schieben": 8.4,
+    "seitlich": 8.4
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.6,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.57
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 25.5,
+    "reibung_n": 13.4,
+    "sicherheit": 1.9,
+    "kippt_ab_reibwert": 1.52
+   },
+   "rutscht_ab_n": {
+    "voll": 132.0,
+    "leer": 17.6
+   },
+   "nachgeben_seitlich_mm": 6.0,
+   "ok": false
+  },
+  {
+   "etagen": 14,
+   "hoehe": 542,
+   "masse_voll_kg": 24.1,
+   "voll_n": 55.9,
+   "voll_grad": 25,
+   "voll_richtungen_n": {
+    "ziehen": 70.9,
+    "schieben": 55.9,
+    "seitlich": 62.0
+   },
+   "oben_n": 10.1,
+   "oben_grad": 24,
+   "oben_richtungen_n": {
+    "ziehen": 10.1,
+    "schieben": 10.2,
+    "seitlich": 10.1
+   },
+   "leer_n": 8.4,
+   "leer_grad": 27,
+   "leer_richtungen_n": {
+    "ziehen": 8.5,
+    "schieben": 8.5,
+    "seitlich": 8.4
+   },
+   "auszug_nur_oben": {
+    "geraet": "e16",
+    "haelt_n": 9.5,
+    "reibung_n": 13.4,
+    "sicherheit": 0.7,
+    "kippt_ab_reibwert": 0.57
+   },
+   "auszug_unten_zwei_belegt": {
+    "geraet": "e16",
+    "haelt_n": 24.3,
+    "reibung_n": 13.4,
+    "sicherheit": 1.8,
+    "kippt_ab_reibwert": 1.45
+   },
+   "rutscht_ab_n": {
+    "voll": 141.7,
+    "leer": 18.9
+   },
+   "nachgeben_seitlich_mm": 6.5,
+   "ok": false
+  }
+ ]
+}

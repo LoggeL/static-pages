@@ -1,0 +1,756 @@
+{
+ "modell_stand": "2026-12-23T20:55:21",
+ "jetzt": {
+  "gramm": 2478,
+  "hoehe": 318.0,
+  "reserve_ruhe": 8.1,
+  "reserve_stoss": 4.0,
+  "spannung_max": {
+   "xy": 4.2,
+   "z": 2.6
+  },
+  "spannung_stoss": {
+   "xy": 8.4,
+   "z": 5.1
+  },
+  "knicken": 14.0,
+  "hz": 6.01,
+  "kipp_voll": 51.4,
+  "kipp_oben": 13.4,
+  "kipp_leer": 10.6,
+  "auszug_oben": 1.0,
+  "auszug_unten": 2.9,
+  "luft": 4.0,
+  "luft_wo": [
+   "probook",
+   "e16"
+  ],
+  "luft_je": [
+   [
+    "e6510",
+    "x230",
+    4.3
+   ],
+   [
+    "x230",
+    "e15",
+    8.6
+   ],
+   [
+    "e15",
+    "surface",
+    7.2
+   ],
+   [
+    "surface",
+    "ipad",
+    15.2
+   ],
+   [
+    "ipad",
+    "probook",
+    21.7
+   ],
+   [
+    "probook",
+    "e16",
+    4.0
+   ]
+  ],
+  "durchhang": 4.14,
+  "seite10": 1.59,
+  "tiefe10": 1.13,
+  "seite": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    0.31
+   ],
+   [
+    5,
+    0.77
+   ],
+   [
+    10,
+    1.59
+   ],
+   [
+    15,
+    2.4
+   ],
+   [
+    20,
+    3.14
+   ],
+   [
+    30,
+    4.83
+   ],
+   [
+    40,
+    6.73
+   ]
+  ],
+  "tiefe": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    0.16
+   ],
+   [
+    5,
+    0.58
+   ],
+   [
+    10,
+    1.13
+   ],
+   [
+    15,
+    1.67
+   ],
+   [
+    20,
+    2.06
+   ],
+   [
+    30,
+    2.75
+   ],
+   [
+    40,
+    4.23
+   ]
+  ],
+  "pfosten_n": 39.2,
+  "aufstuetzen": {
+   "senkung": 0.93,
+   "pfosten_max_n": 169.0,
+   "rest": 2.0833253525773202e-05,
+   "spannung": {
+    "xy": 4.3,
+    "z": 1.9,
+    "druck": 6.1,
+    "schub": 1.8
+   }
+  },
+  "herausziehen": {
+   "kraft": 13.4,
+   "weg": 1.46
+  },
+  "etagen": [
+   {
+    "etage": 1,
+    "geraet": "e6510",
+    "frisch": 2.19,
+    "dauer": 3.34,
+    "steif_frisch": 0.98,
+    "steif_dauer": 1.48
+   },
+   {
+    "etage": 2,
+    "geraet": "x230",
+    "frisch": 1.64,
+    "dauer": 2.4,
+    "steif_frisch": 0.93,
+    "steif_dauer": 1.29
+   },
+   {
+    "etage": 3,
+    "geraet": "e15",
+    "frisch": 1.65,
+    "dauer": 2.45,
+    "steif_frisch": 0.94,
+    "steif_dauer": 1.22
+   },
+   {
+    "etage": 4,
+    "geraet": "surface",
+    "frisch": 1.33,
+    "dauer": 1.85,
+    "steif_frisch": 0.96,
+    "steif_dauer": 1.26
+   },
+   {
+    "etage": 5,
+    "geraet": "ipad",
+    "frisch": 1.05,
+    "dauer": 1.3,
+    "steif_frisch": 0.71,
+    "steif_dauer": 0.91
+   },
+   {
+    "etage": 6,
+    "geraet": "probook",
+    "frisch": 1.59,
+    "dauer": 2.37,
+    "steif_frisch": 1.14,
+    "steif_dauer": 1.4
+   },
+   {
+    "etage": 7,
+    "geraet": "e16",
+    "frisch": 2.7,
+    "dauer": 4.14,
+    "steif_frisch": 1.51,
+    "steif_dauer": 2.18
+   }
+  ]
+ },
+ "vorher": {
+  "gramm": 1740,
+  "hoehe": 290.0,
+  "reserve_ruhe": 3.9,
+  "reserve_stoss": 2.0,
+  "spannung_max": {
+   "xy": 8.8,
+   "z": 4.6
+  },
+  "spannung_stoss": {
+   "xy": 17.0,
+   "z": 9.0
+  },
+  "knicken": 6.0,
+  "hz": 4.1,
+  "kipp_voll": 52.8,
+  "kipp_oben": 11.1,
+  "kipp_leer": 8.0,
+  "auszug_oben": 0.8,
+  "auszug_unten": 2.9,
+  "luft": 0.3,
+  "luft_wo": [
+   "probook",
+   "e16"
+  ],
+  "luft_je": [
+   [
+    "e6510",
+    "x230",
+    1.8
+   ],
+   [
+    "x230",
+    "e15",
+    6.0
+   ],
+   [
+    "e15",
+    "surface",
+    5.6
+   ],
+   [
+    "surface",
+    "ipad",
+    14.2
+   ],
+   [
+    "ipad",
+    "probook",
+    19.2
+   ],
+   [
+    "probook",
+    "e16",
+    0.3
+   ]
+  ],
+  "durchhang": 7.78,
+  "seite10": 3.53,
+  "tiefe10": 1.22,
+  "seite": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    0.69
+   ],
+   [
+    5,
+    1.76
+   ],
+   [
+    10,
+    3.53
+   ],
+   [
+    15,
+    5.42
+   ],
+   [
+    20,
+    7.27
+   ],
+   [
+    30,
+    11.26
+   ],
+   [
+    40,
+    15.65
+   ]
+  ],
+  "tiefe": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    0.19
+   ],
+   [
+    5,
+    0.6
+   ],
+   [
+    10,
+    1.22
+   ],
+   [
+    15,
+    1.72
+   ],
+   [
+    20,
+    2.1
+   ],
+   [
+    30,
+    2.85
+   ],
+   [
+    40,
+    3.97
+   ]
+  ],
+  "pfosten_n": 37.0,
+  "aufstuetzen": {
+   "senkung": 1.01,
+   "pfosten_max_n": 169.0,
+   "spannung": {
+    "xy": 5.5,
+    "z": 3.2,
+    "druck": 6.2,
+    "schub": 2.4
+   },
+   "rest": 4.989951087591025e-05
+  },
+  "herausziehen": {
+   "kraft": 13.4,
+   "weg": 1.55
+  },
+  "etagen": [
+   {
+    "etage": 1,
+    "geraet": "e6510",
+    "frisch": 4.36,
+    "dauer": 7.54,
+    "steif_frisch": 1.78,
+    "steif_dauer": 2.75
+   },
+   {
+    "etage": 2,
+    "geraet": "x230",
+    "frisch": 3.05,
+    "dauer": 4.88,
+    "steif_frisch": 1.62,
+    "steif_dauer": 2.46
+   },
+   {
+    "etage": 3,
+    "geraet": "e15",
+    "frisch": 3.06,
+    "dauer": 4.96,
+    "steif_frisch": 1.47,
+    "steif_dauer": 2.17
+   },
+   {
+    "etage": 4,
+    "geraet": "surface",
+    "frisch": 2.23,
+    "dauer": 3.51,
+    "steif_frisch": 1.5,
+    "steif_dauer": 2.19
+   },
+   {
+    "etage": 5,
+    "geraet": "ipad",
+    "frisch": 1.51,
+    "dauer": 2.29,
+    "steif_frisch": 1.16,
+    "steif_dauer": 1.46
+   },
+   {
+    "etage": 6,
+    "geraet": "probook",
+    "frisch": 3.11,
+    "dauer": 4.86,
+    "steif_frisch": 1.67,
+    "steif_dauer": 2.6
+   },
+   {
+    "etage": 7,
+    "geraet": "e16",
+    "frisch": 5.36,
+    "dauer": 7.78,
+    "steif_frisch": 2.98,
+    "steif_dauer": 4.21
+   }
+  ]
+ },
+ "boden_jetzt": 10.0,
+ "boden_vorher": 6.0,
+ "hoeher": [
+  {
+   "etagen": 7,
+   "x10": 1.6,
+   "x30": {
+    "xy": 8.4,
+    "z": 5.1
+   },
+   "y30": {
+    "xy": 4.4,
+    "z": 3.0
+   },
+   "reserve_stoss": 4.05,
+   "knick": 13.5,
+   "rest": [
+    4.9596819701763386e-05,
+    6.346458837100936e-05
+   ]
+  },
+  {
+   "etagen": 8,
+   "x10": 1.77,
+   "x30": {
+    "xy": 8.3,
+    "z": 5.0
+   },
+   "y30": {
+    "xy": 4.4,
+    "z": 3.0
+   },
+   "reserve_stoss": 4.1,
+   "knick": 11.8,
+   "rest": [
+    4.981819220202649e-05,
+    4.6147296762663126e-05
+   ]
+  },
+  {
+   "etagen": 9,
+   "x10": 1.9,
+   "x30": {
+    "xy": 8.3,
+    "z": 5.0
+   },
+   "y30": {
+    "xy": 4.4,
+    "z": 3.0
+   },
+   "reserve_stoss": 4.1,
+   "knick": 10.5,
+   "rest": [
+    4.997671679647224e-05,
+    4.933388645000968e-05
+   ]
+  },
+  {
+   "etagen": 10,
+   "x10": 2.07,
+   "x30": {
+    "xy": 8.4,
+    "z": 5.1
+   },
+   "y30": {
+    "xy": 4.5,
+    "z": 3.1
+   },
+   "reserve_stoss": 4.05,
+   "knick": 9.5,
+   "rest": [
+    4.9643873080084485e-05,
+    4.968541899409229e-05
+   ]
+  },
+  {
+   "etagen": 11,
+   "x10": 2.18,
+   "x30": {
+    "xy": 8.5,
+    "z": 5.2
+   },
+   "y30": {
+    "xy": 4.5,
+    "z": 3.1
+   },
+   "reserve_stoss": 4.0,
+   "knick": 8.6,
+   "rest": [
+    4.939180383438869e-05,
+    4.9577819307196173e-05
+   ]
+  },
+  {
+   "etagen": 12,
+   "x10": 2.38,
+   "x30": {
+    "xy": 8.5,
+    "z": 5.2
+   },
+   "y30": {
+    "xy": 4.5,
+    "z": 3.1
+   },
+   "reserve_stoss": 4.0,
+   "knick": 7.8,
+   "rest": [
+    4.9321198031317504e-05,
+    4.9725186435468005e-05
+   ]
+  }
+ ],
+ "nachweise": [
+  {
+   "id": "bruch",
+   "name": "Bruch in Ruhe",
+   "dazu": "Voll beladen, an der Ecke zwischen Pfosten und Boden",
+   "einheit": "fach",
+   "grenze": 3,
+   "art": "min",
+   "n": 1,
+   "vorher": 3.9,
+   "vorher_status": "ja",
+   "jetzt": 8.1,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "stoss",
+   "name": "Bruch beim Anstoßen",
+   "dazu": "30 N (rund 3 kg) seitlich an der Oberkante",
+   "einheit": "fach",
+   "grenze": 3,
+   "art": "min",
+   "n": 1,
+   "vorher": 2.0,
+   "vorher_status": "nein",
+   "jetzt": 4.0,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "knick",
+   "name": "Ausknicken",
+   "dazu": "Vielfaches der geplanten Last, nach Monaten",
+   "einheit": "fach",
+   "grenze": 3,
+   "art": "min",
+   "n": 0,
+   "vorher": 6.0,
+   "vorher_status": "ja",
+   "jetzt": 14.0,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "kippvoll",
+   "name": "Kippen, voll beladen",
+   "dazu": "Mit gesteckten Riegeln. Ab rund 40 N nach hinten hebt er vorn schon vom Fuß ab",
+   "einheit": "N",
+   "grenze": 25,
+   "art": "min",
+   "n": 1,
+   "vorher": 52.8,
+   "vorher_status": "ja",
+   "jetzt": 51.4,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "kippoben",
+   "name": "Kippen, nur oberste Etage belegt",
+   "dazu": "Waagerechte Kraft an der Oberkante",
+   "einheit": "N",
+   "grenze": 10,
+   "art": "min",
+   "n": 1,
+   "vorher": 11.1,
+   "vorher_status": "knapp",
+   "jetzt": 13.4,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "auszugunten",
+   "name": "Oberstes Gerät herausziehen",
+   "dazu": "Die zwei untersten Etagen sind belegt",
+   "einheit": "fach",
+   "grenze": 1.5,
+   "art": "min",
+   "n": 1,
+   "vorher": 2.9,
+   "vorher_status": "ja",
+   "jetzt": 2.9,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "auszugoben",
+   "name": "Oberstes Gerät herausziehen",
+   "dazu": "Der Turm ist sonst leer",
+   "einheit": "fach",
+   "grenze": 1.5,
+   "art": "min",
+   "n": 1,
+   "vorher": 0.8,
+   "vorher_status": "nein",
+   "jetzt": 1.0,
+   "jetzt_status": "nein"
+  },
+  {
+   "id": "luft",
+   "name": "Luft zum Gerät darunter",
+   "dazu": "Nach Monaten Durchhang, engste Stelle",
+   "einheit": "mm",
+   "grenze": 2,
+   "art": "min",
+   "n": 1,
+   "vorher": 0.3,
+   "vorher_status": "nein",
+   "jetzt": 4.0,
+   "jetzt_status": "ja"
+  },
+  {
+   "id": "seite",
+   "name": "Seitliches Nachgeben",
+   "dazu": "Oberkante bei 10 N (rund 1 kg) von der Seite",
+   "einheit": "mm",
+   "grenze": 4,
+   "art": "max",
+   "n": 1,
+   "vorher": 3.53,
+   "vorher_status": "knapp",
+   "jetzt": 1.59,
+   "jetzt_status": "ja"
+  }
+ ],
+ "varianten": [
+  {
+   "name": "Erster Entwurf: 6 mm Boden, 15 % Füllung",
+   "gramm": 1740,
+   "durchhang": 7.78,
+   "seite10": 3.53
+  },
+  {
+   "name": "6 mm Boden, 100 % Füllung",
+   "gramm": null,
+   "durchhang": 6.48,
+   "seite10": 2.75
+  },
+  {
+   "name": "6 mm Boden, Pfosten 14 statt 11 mm",
+   "gramm": 1783,
+   "durchhang": 7.88,
+   "seite10": 3.32
+  },
+  {
+   "name": "8 mm Boden",
+   "gramm": 2071,
+   "durchhang": 5.39,
+   "seite10": 2.18
+  },
+  {
+   "name": "Jetzt: 10 mm Boden, 15 % Füllung",
+   "gramm": 2478,
+   "durchhang": 4.14,
+   "seite10": 1.59
+  },
+  {
+   "name": "10 mm Boden, 5 Wandlinien",
+   "gramm": 2509,
+   "durchhang": 3.56,
+   "seite10": 1.31
+  }
+ ],
+ "empfindlichkeit": {
+  "grund": {
+   "etage1": 2.19,
+   "oben": 2.7,
+   "x10": 1.59,
+   "rest": 4.961697471598606e-05
+  },
+  "ring_weich": {
+   "etage1": 2.19,
+   "oben": 2.71,
+   "x10": 1.6,
+   "rest": 4.9655413413226244e-05
+  },
+  "ring_hart": {
+   "etage1": 2.19,
+   "oben": 2.7,
+   "x10": 1.59,
+   "rest": 4.992673639978473e-05
+  },
+  "finger_weich": {
+   "etage1": 2.2,
+   "oben": 2.71,
+   "x10": 1.59,
+   "rest": 4.9637488016500663e-05
+  },
+  "reibung_015": {
+   "etage1": 2.29,
+   "oben": 2.7,
+   "x10": 1.52,
+   "rest": 4.7908041943175945e-05
+  },
+  "reibung_040": {
+   "etage1": 2.11,
+   "oben": 2.69,
+   "x10": 1.53,
+   "rest": 4.886139449333513e-05
+  },
+  "gummi_weich": {
+   "etage1": 2.29,
+   "oben": 2.72,
+   "x10": 1.69,
+   "rest": 4.961204646836656e-05
+  },
+  "zapfen_weich": {
+   "etage1": 2.19,
+   "oben": 2.7,
+   "x10": 1.61,
+   "rest": 4.984753387845537e-05
+  },
+  "e_minus20": {
+   "etage1": 2.5,
+   "oben": 3.07,
+   "x10": 1.92,
+   "rest": 4.9463256493833176e-05
+  },
+  "e_plus20": {
+   "etage1": 1.99,
+   "oben": 2.44,
+   "x10": 1.35,
+   "rest": 4.976719536470084e-05
+  },
+  "ohne_spiel": {
+   "etage1": 1.27,
+   "oben": 1.13,
+   "x10": 1.32,
+   "rest": 2.2090737840906242e-05
+  }
+ },
+ "netzprobe": {
+  "v0": [
+   5.36,
+   3.53
+  ],
+  "v0fein": [
+   5.39,
+   3.61
+  ]
+ }
+}

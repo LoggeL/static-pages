@@ -80,13 +80,13 @@ for art in R.MODULHOEHE:
 
 sagt('== 4 Mittelstoß')
 a = K['halbschale_flach']; b = an(a, (R.BREITE,2*R.YM,0), 180); xe = R.XM+R.FINGER_L; e1 = R.EIGENE[1]
-haken = quader(xe-12, xe-3, e1-R.FINGER_B-3, e1-R.FINGER_B+0.05, -1, 9)
+haken = quader(xe-12, xe-3, e1-R.FINGER_B-3, e1-R.FINGER_B+0.05, -1, R.BODEN+1)
 ohne = a - haken; bo = an(ohne, (R.BREITE,2*R.YM,0), 180)
 w = max((ueb(ohne, bo.translate((d,0,0))), d) for d in np.arange(0, 60, 1.0)); urteil(w[0] < 0.02, f"waagerecht zusammenschieben über 60 mm Weg, ohne die federnden Haken: größte Überschneidung {w[0]:.3f} mm³")
 for d in (0.25,0.6,1,2,3): sagt(f"     auseinandergezogen {d} mm: Haken überdecken die Rasttaschen mit {ueb(a, b.translate((d,0,0))):.1f} mm³")
 urteil(ueb(a,b.translate((1,0,0))) > 5, 'Raste sperrt spätestens nach 1 mm')
 for nme, d in (('nach vorn',(0,-0.8,0)),('nach hinten',(0,0.8,0)),('auf',(0,0,0.8)),('ab',(0,0,-0.8)),('zusammen',(-0.6,0,0))): urteil(ueb(a,b.translate(d)) > 1, f"eine Hälfte 0,8 mm {nme}: gehalten, {ueb(a,b.translate(d)):.0f} mm³")
-t, br = 2.4, 6.0; ex = t/2+R.HAKEN-R.HAKEN_TIEF/2; W = br*t*t/6; fz = 40/(1/(t*br)+ex/W); fl = 25*R.HAKEN_TIEF*br
+t, br = 2.4, R.BODEN; ex = t/2+R.HAKEN-R.HAKEN_TIEF/2; W = br*t*t/6; fz = 40/(1/(t*br)+ex/W); fl = 25*R.HAKEN_TIEF*br
 arm = 30.0; sagt(f"     SCHÄTZUNG Haltekraft je Haken: Federarm {fz:.0f} N (40 N/mm², Zug mit {ex:.1f} mm Hebel, ohne Abstützung), Hakenflanke {fl:.0f} N (25 N/mm²). Zwei Haken je Modul: rund {2*min(fz,fl):.0f} N, mit Sicherheit 2 rund {min(fz,fl):.0f} N. Dehnung beim Einrasten {1.5*t*R.HAKEN_TIEF/arm**2*100:.1f} %")
 
 sagt('== 5 Geräte herausziehen (gerade nach vorn, Kabelhalter bestückt)')
@@ -137,14 +137,14 @@ for u in ('Fuß','hoch','flach'):
         w = senkrecht(k, modul(o), h); auf = ueb(k, modul(o,h-0.05)); urteil(w < 0.02 and auf > 10, f"{o} auf {u}: senkrecht auf und ab ohne Überschneidung ({w:.3f} mm³), sitzt auf {auf/0.05:.0f} mm² Pfostenfläche auf")
     if u != 'Fuß':
         zunge = ueb(k, ka.translate((0,0,h))); zieh = ueb(k, ka.translate((0,0,h+1.2))); urteil(zunge < 0.02 and zieh > 1, f"Kappe auf {u}: Überschneidung {zunge:.3f} mm³, Rastnasen greifen nach 1,2 mm Abziehen mit {zieh:.1f} mm³")
-turm2 = modul('flach') + modul('flach',36)
+HF = R.MODULHOEHE['flach']; turm2 = modul('flach') + modul('flach',HF)
 for teil in ('riegel','kabelhalter'):
     kk = K[teil]; nase = quader(R.POST_X/2+R.ZAPFEN_X/2+0.15, 12, 30, 56, 0, R.SLOT_Z[0]+0.26); starr = kk - nase
-    w = [round(max(ueb(turm2, an(starr,(l['position'][0]+s*d,l['position'][1],36),l['rotation'][2])) for d in np.arange(0,16,0.5)),3) for c in ('vl','hl','vr','hr') for l,s in ((R.ecke(c,0), -1 if c[1] == 'l' else 1),)]
+    w = [round(max(ueb(turm2, an(starr,(l['position'][0]+s*d,l['position'][1],HF),l['rotation'][2])) for d in np.arange(0,16,0.5)),3) for c in ('vl','hl','vr','hr') for l,s in ((R.ecke(c,0), -1 if c[1] == 'l' else 1),)]
     urteil(max(w) < 0.02, f"{teil}: an allen vier Ecken waagerecht einstecken, ohne federnde Rastnase, Überschneidung {w}")
-    l = R.ecke('vl',36); p = an(kk,l['position']); halt = {n: round(ueb(turm2,p.translate(d)),1) for n,d in (('heraus',(-1,0,0)),('hinein',(1,0,0)),('auf',(0,0,.6)),('ab',(0,0,-.6)),('vor',(0,-.6,0)),('zurück',(0,.6,0)))}; urteil(min(halt.values()) > 0.2, f"{teil} sitzt fest in allen Richtungen, Überdeckung in mm³: {halt}")
-sperre = m3.Manifold.batch_boolean([an(K['riegel'],R.ecke(c,36)['position'],R.ecke(c,36)['rotation'][2]) for c in ('vl','hl','vr','hr')], m3.OpType.Add)
-o_, u_ = modul('flach',36)+sperre, modul('flach'); hoch = next(d for d in np.arange(0,3,0.05) if ueb(o_.translate((0,0,d)),u_) > 0.05)
+    l = R.ecke('vl',HF); p = an(kk,l['position']); halt = {n: round(ueb(turm2,p.translate(d)),1) for n,d in (('heraus',(-1,0,0)),('hinein',(1,0,0)),('auf',(0,0,.6)),('ab',(0,0,-.6)),('vor',(0,-.6,0)),('zurück',(0,.6,0)))}; urteil(min(halt.values()) > 0.2, f"{teil} sitzt fest in allen Richtungen, Überdeckung in mm³: {halt}")
+sperre = m3.Manifold.batch_boolean([an(K['riegel'],R.ecke(c,HF)['position'],R.ecke(c,HF)['rotation'][2]) for c in ('vl','hl','vr','hr')], m3.OpType.Add)
+o_, u_ = modul('flach',HF)+sperre, modul('flach'); hoch = next(d for d in np.arange(0,3,0.05) if ueb(o_.translate((0,0,d)),u_) > 0.05)
 halt = {n: round(ueb(o_.translate(d),u_),1) for n,d in (('auf',(0,0,1)),('links',(-.6,0,0)),('rechts',(.6,0,0)),('vor',(0,-.6,0)),('zurück',(0,.6,0)))}
 urteil(min(halt.values()) > 1, f"verriegeltes Modul in allen Richtungen gehalten: {halt}; Luft beim Anheben {hoch:.2f} mm")
 A = (R.SLOT_Y*2*0+4*2*(R.ZAPFEN_Y-R.SLOT_Y)/2*R.ZAPFEN_X); steg = R.ZAPFEN_H-R.SLOT_Z[1]-0.75; W = R.ZAPFEN_X*steg**2/6
@@ -155,7 +155,7 @@ sagt('== 8 Anschlag und Seitenführung')
 unten = modul('flach')
 for gid in ('ipad','e6510'):
     k = K['anschlag_'+gid]; yb = R.FINGER_Y[-1]-R.BALKEN_B
-    nasen = m3.Manifold.batch_boolean([quader(xm+(2.65 if s>0 else -5), xm+(5 if s>0 else -2.65), yb-12, yb, 0, 6) for xm in (R.X_ARM,R.BREITE-R.X_ARM) for s in (1,-1)], m3.OpType.Add); starr = k-nasen
+    nasen = m3.Manifold.batch_boolean([quader(xm+(2.65 if s>0 else -5), xm+(5 if s>0 else -2.65), yb-12, yb, 0, R.BODEN) for xm in (R.X_ARM,R.BREITE-R.X_ARM) for s in (1,-1)], m3.OpType.Add); starr = k-nasen
     w = max(ueb(unten, starr.translate((0,d,0))) for d in np.arange(0,42,1.0)); urteil(w < 0.02, f"anschlag_{gid}: von hinten einschieben, ohne federnde Nasen: {w:.3f} mm³; hält gegen Zug nach hinten {ueb(unten,k.translate((0,1.2,0))):.1f} mm³, nach vorn {ueb(unten,k.translate((0,-1.5,0))):.1f}, auf {ueb(unten,k.translate((0,0,.8))):.1f}, ab {ueb(unten,k.translate((0,0,-.8))):.1f}"); urteil(ueb(unten,k.translate((0,1.2,0))) > 5, f"anschlag_{gid}: Nasen sperren mit voller Flanke")
 fz = 40/(1/(1.8*2.4)+1.65/(2.4*1.8**2/6)); sagt(f"     SCHÄTZUNG Anschlag: {fz:.0f} N je Zunge (40 N/mm², Zug mit 1,65 mm Hebel), vier Zungen {4*fz:.0f} N, mit Sicherheit 2 rund {2*fz:.0f} N gegen ein eingeschobenes Gerät")
 kr = 3*E_PETG*11.4*1.5**3/12/8.8**3*0.75*(1+0.3)/(1-0.3); sagt(f"     SCHÄTZUNG Riegel und Kabelhalter: rund {kr:.0f} N zum Herausziehen (45-Grad-Nase, Reibwert 0,3)")
@@ -172,16 +172,15 @@ for i, k in WEGE.items():
     d = np.diff(P_[i],axis=0); L = np.linalg.norm(d,axis=1); w = np.arccos(np.clip((d[1:]*d[:-1]).sum(1)/(L[1:]*L[:-1]+1e-9),-1,1)); rmin = float(np.min(((L[1:]+L[:-1])/2/np.maximum(w,1e-6))[2:-2]))
     urteil(not (v or gg or eig or kk) and rmin >= 9, f"{i}: Länge {L.sum():.0f} mm, engster Bogen {rmin:.0f} mm | Teile {v or 'frei'}, Geräte {gg or ('eigenes' if eig else 'frei')}, Kabel {kk or 'frei'}")
 
-sagt('== 10 Durchbiegung und Lasten (Balkenrechnung, SCHÄTZUNG)')
-E, L = 1900.0, R.BREITE-R.POST_X; b_ = 2*R.BALKEN_B; I = 6*b_*R.BALKEN_H**3/12; g = R.GERAETE['e6510']; F = g['kg_max']*9.81
-spiel_z = R.GLEIT; knick = 2*spiel_z/R.FINGER_L; dspiel = knick*L/4
-for name, a in (('Füße 20 mm vom Geräterand',G['e6510']['position'][0]+20-R.POST_X/2),('gleichmäßig verteilt',None)):
-    d = F/2*a*(3*L*L-4*a*a)/(24*E*I) if a else 5*F*L**3/(384*E*I); mm = F/2*a if a else F*L/8
-    sagt(f"  E6510 {g['kg_max']} kg, {name}: Biegung {d:.1f} mm (Wände gelenkig, ungünstig) + Spiel im Mittelstoß {dspiel:.1f} mm = {d+dspiel:.1f} mm in der Mitte; Spannung {mm/(I/(R.BALKEN_H/2)):.1f} N/mm² längs der Bahnen")
-stufe = sorted(G.values(), key=lambda g: g['etage'])
-for g, o in zip(stufe, stufe[1:]):
-    d = 5*o['kg']*9.81*L**3/(384*E*I)+dspiel; rest = g['spiel_oben']-d; urteil(rest >= 1.5, f"{g['id']}: Boden darüber hängt unter {o['id']} höchstens {d:.1f} mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben {rest:.1f} von {g['spiel_oben']:.1f} mm Luft")
-sagt(f"  Kraft je Finger im Mittelstoß {F*L/8/(2*R.FINGER_L)/3:.1f} N auf die 45-Grad-Federn; Luft unter dem Boden der 1. Etage bis zum Tisch {R.FUSS_H:.0f} mm")
+sagt('== 10 Durchhang und Festigkeit (FEM, ../statik)')
+SJ = Path(__file__).resolve().parent.parent/'statik/statik.json'; ST = json.loads(SJ.read_text()) if SJ.exists() else None
+if ST and ST['modell_stand'] == M['stand']:
+    h_ = ST['jetzt']
+    for e in h_['etagen']: sagt(f"  Etage {e['etage']} {e['geraet']}: Boden hängt {e['frisch']:.1f} mm durch, nach Monaten {e['dauer']:.1f} mm (Last gleichmäßig); steifes Gerät, nur an den Rändern aufliegend: {e['steif_frisch']:.1f} und {e['steif_dauer']:.1f} mm")
+    for u, o, l_ in h_['luft_je']: urteil(l_ >= 2, f"{u}: unter dem Boden von {o} bleiben nach Monaten {l_:.1f} mm Luft (Ziel 2 mm)")
+    for n in ST['nachweise']:
+        if n['id'] != 'luft': urteil(n['jetzt_status'] != 'nein', f"{n['name']} ({n['dazu']}): {n['jetzt']:g} {n['einheit']}, Ziel {'mindestens' if n['art'] == 'min' else 'höchstens'} {n['grenze']:g}; mit 6 mm Boden waren es {n['vorher']:g}")
+else: urteil(False, 'statik/statik.json fehlt oder gehört zu einem anderen Modellstand: statik neu rechnen')
 ges = gew-0.03; A = R.POST_X*R.POST_Y-(R.ZAPFEN_X+.6)*(R.ZAPFEN_Y+.6); q = ges*9.81/4
 sagt(f"  unterste Steckung: {ges:.1f} kg, {q:.0f} N je Pfosten auf {A:.0f} mm² = {q/A:.2f} N/mm²; bei 50 N an der Oberkante zusätzlich {50*(M['turm']['hoehe']-14)/(R.POST_M[1]-R.POST_M[0])/2:.0f} N je Pfosten: {(q+50*(M['turm']['hoehe']-14)/(R.POST_M[1]-R.POST_M[0])/2)/A:.2f} N/mm²")
 

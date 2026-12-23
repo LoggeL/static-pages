@@ -6,7 +6,10 @@ G = 9.81
 AUSZUG = 160.0            # so weit steht ein Geraet beim Wechseln vor
 REIB = 0.8                # Gummifuss des Geraets auf PETG, ungünstig hoch angesetzt (SCHAETZUNG)
 STOSS_VOLL, STOSS_OBEN, SICHER = 25.0, 10.0, 1.5      # N an der Oberkante voll / nur oben belegt; Sicherheit beim Herausziehen
-NACHGEBEN = 10.0          # mm seitlich an der Oberkante bei 10 N (SCHAETZUNG mit Steckspiel)
+NACHGEBEN = 4.0           # mm seitlich an der Oberkante bei 10 N, selbst gesetzt. Werte aus der FEM in ../statik, ersatzweise Schaetzung
+FEM = Path(__file__).resolve().parent.parent/'statik/ergebnisse/boden10_hoehe.json'
+BRUCH = 3.0               # Reserve gegen Bruch bei 30 N seitlich an der Oberkante, selbst gesetzt
+FEST = FEM.with_name('boden10_hoeher.json')
 def rechne(m, nmax=14):
     import turm as R
     gr = {t['id']: t['gramm']/1000 for t in m['teile']}
@@ -30,7 +33,10 @@ def rechne(m, nmax=14):
         arm = dict(ziehen=Y-yv, schieben=yh-Y, seitlich=min(X-xl, xr-X))
         return {k: (M*G*a/oben, math.degrees(math.atan2(a, H))) for k, a in arm.items()}, M, oben
     def voll(n): return {i: (R.ETAGEN[i-1][1] or 'probook') if i <= len(R.ETAGEN) else 'probook' for i in range(1, n+1)}
+    fem = {z['etagen']: z['x'] for z in json.loads(FEM.read_text())} if FEM.exists() else {}
+    fest = {z['etagen']: z['reserve_stoss'] for z in json.loads(FEST.read_text())} if FEST.exists() else {}
     def nachgeben(n, F=10.0):
+        if n in fem: return fem[n]
         """Seitliches Ausweichen oben im leeren Turm: Steckspiel jeder Pfostensteckung voll ausgenutzt + Biegung der Boeden + Hoehenspiel im Mittelstoss."""
         spiel = 2*(R.PASS-R.RIPPCHEN)/9.0; L = R.BREITE-R.POST_X; EI = 1900*6*2*R.BALKEN_B*R.BALKEN_H**3/12; s = 0
         for i in range(1, n+1):
@@ -54,7 +60,8 @@ def rechne(m, nmax=14):
         z['auszug_nur_oben'] = schlecht(0); z['auszug_unten_zwei_belegt'] = schlecht(2)
         z['rutscht_ab_n'] = dict(voll=round(0.6*M*G, 1), leer=round(0.6*werte(n, {})[1]*G, 1))
         z['nachgeben_seitlich_mm'] = round(nachgeben(n), 1)
-        z['ok'] = bool(z['nachgeben_seitlich_mm'] <= NACHGEBEN and z['voll_n'] >= STOSS_VOLL and z['oben_n'] >= STOSS_OBEN and (n < 3 or z['auszug_unten_zwei_belegt']['sicherheit'] >= SICHER))
+        z['reserve_stoss'] = fest.get(n)                    # ab dem geplanten Turm gerechnet, niedrigere sind fester
+        z['ok'] = bool(z['nachgeben_seitlich_mm'] <= NACHGEBEN and (n < min(fest, default=99) or fest.get(n, 0) >= BRUCH) and z['voll_n'] >= STOSS_VOLL and z['oben_n'] >= STOSS_OBEN and (n < 3 or z['auszug_unten_zwei_belegt']['sicherheit'] >= SICHER))
         zeilen.append(z)
     frei = 0
     for z in zeilen:
@@ -62,7 +69,7 @@ def rechne(m, nmax=14):
         frei = z['etagen']
     return dict(max_etagen_frei=frei, tabelle=zeilen, gerechnet_bis=nmax,
         kriterium=f"Gerechnet, frei stehend: Voll beladen kippt der Turm erst ab {STOSS_VOLL:.0f} N waagerecht an der Oberkante, mit nur einem Gerät ganz oben erst ab {STOSS_OBEN:.0f} N. Sind die zwei untersten Etagen belegt, "
-                  f"kippt er auch beim Herausziehen des obersten Geräts nicht ({AUSZUG:.0f} mm draußen, Reibwert {str(REIB).replace('.',',')}, Sicherheit {str(SICHER).replace('.',',')}). Oben gibt er bei 10 N seitlich höchstens {NACHGEBEN:.0f} mm nach (geschätzt, mit Steckspiel). Höhere Türme oben an der Wand sichern.",
+                  f"kippt er auch beim Herausziehen des obersten Geräts nicht ({AUSZUG:.0f} mm draußen, Reibwert {str(REIB).replace('.',',')}, Sicherheit {str(SICHER).replace('.',',')}). Oben gibt er bei 10 N seitlich höchstens {NACHGEBEN:.0f} mm nach{' (FEM mit Steckspiel und Reibung)' if fem else ' (geschätzt, mit Steckspiel)'}.{f' Stößt jemand mit 30 N von der Seite dagegen, bleibt mindestens {BRUCH:.0f}-fache Reserve gegen Bruch.' if fest else ''} Höhere Türme oben an der Wand sichern.",
         annahmen='Kippen als starrer Körper, Kippkante durch die Mitten der äußeren Gummifüße. Etagen über der siebten sind flach und voll beladen mit 1,4 kg gerechnet. Kein Versuch.')
 if __name__ == '__main__':
     o = Path(sys.argv[1]); sys.path.insert(0, str(o)); r = rechne(json.loads((o/'manifest.json').read_text()))

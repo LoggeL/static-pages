@@ -69,8 +69,8 @@
       "text": "Passungen, Kippkräfte und Wärme sind gerechnet oder geschätzt, erprobt ist nichts. Erst den Probedruck machen, dann die großen Teile."
     },
     {
-      "titel": "Der Boden biegt sich durch",
-      "text": "Unter dem Latitude E6510 hängt der Boden ungünstig gerechnet bis {boden} mm durch, bis zum Tisch sind {luft_unten} mm Platz. Ob er über Monate weiter nachgibt, das Kriechen, ist nicht gerechnet."
+      "titel": "Kriechen ist angenommen, nicht gemessen",
+      "text": "PETG gibt unter Dauerlast langsam nach. Nach Monaten hängt der weichste Boden ungünstig gerechnet {boden} mm durch, zum Gerät darunter bleiben mindestens {luft} mm. Miss deshalb einmal im Monat nach."
     },
     {
       "titel": "Der Fuß passt nur auf eine ebene Fläche",

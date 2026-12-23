@@ -20,17 +20,17 @@ ETAGEN = [                     # Modulart, Geraet (oder None fuer eine leere Eta
     ('flach', 'probook'),
     ('flach', 'e16'),
 ]
-MODULHOEHE = dict(hoch=48.0, flach=36.0)
+MODULHOEHE = dict(hoch=52.0, flach=40.0)
 
 # ---------------------------------------------------------------- Hauptmasse
 BREITE    = 300.0
 Y0, Y1    = 30.0, 266.0        # Rahmen vorn / hinten
 XM, YM    = BREITE/2, (Y0+Y1)/2   # Drehachse der beiden Halbschalen
-BODEN     = 6.0                # Bodendicke = Oberkante der Gleitrippen
+BODEN     = 10.0               # Bodendicke = Oberkante der Gleitrippen
 POST_X, POST_Y = 11.0, 26.0    # Pfosten
 WAND      = 3.0                # duenne Seitenwand zwischen den Pfosten
 RIPPE, SCHLITZ = 2.4, 8.0      # Gleitrippen und die Schlitze dazwischen
-BALKEN_H  = 5.8                # Querbalken liegen 0,2 mm tiefer als die Gleitrippen
+BALKEN_H  = 9.8                # Querbalken liegen 0,2 mm tiefer als die Gleitrippen
 BALKEN_B  = 5.0                # halbe Breite der Querbalken
 RAND      = 3.4                # Randsteg vorn und hinten
 MULDE     = 8.0                # Tiefe der Griffmulde
@@ -58,7 +58,7 @@ LADE_XZ, DOCK_XZ = (-5.4, 5.0), (-6.1, 13.5)      # Mitte der Oesen: X, Z ueber 
 KABELRESERVE = 300.0
 DOCK_XY   = (430.0, 60.0)     # Dock steht rechts neben dem Turm auf dem Tisch
 # Anschlag und Seitenfuehrung
-TUNNEL_B, TUNNEL_Z = 6.0, (1.2, 4.2)
+TUNNEL_B, TUNNEL_Z = 6.0, (BODEN-4.8, BODEN-1.8)     # knapp unter der Bodenoberseite, damit man die Zungen von oben erreicht
 LEISTE_T, LEISTE_H = 2.4, 8.0
 
 # ---------------------------------------------------------------- Geraete (Masse aus geraete.json)
@@ -160,7 +160,7 @@ def halbschale(art):
         b = FINGER_B+FEDER+0.5
         f = f & poly_xy([(XI-6,y-b),(xe-7,y-b),(xe,y-FINGER_B+1.2),(xe,y+FINGER_B-1.2),(xe-7,y+b),(XI-6,y+b)], 0, BODEN)
         if rast:                                            # Federarm mit Haken auf der Seite y-
-            f -= [quader(XM+8, xe+1, y-FINGER_B+2.4, y-FINGER_B+4.4, -1, 9), quader(xe-3.5, xe+1, y-9, y-FINGER_B+4.4, -1, 9)]
+            f -= [quader(XM+8, xe+1, y-FINGER_B+2.4, y-FINGER_B+4.4, -1, BODEN+1), quader(xe-3.5, xe+1, y-9, y-FINGER_B+4.4, -1, BODEN+1)]
             # Haken mit 10 Grad Hinterschnitt: Zug zieht ihn tiefer in die Tasche statt heraus
             f += poly_xy([(xe-11,y-FINGER_B+1),(xe-11,y-FINGER_B),(xe-11.35,y-FINGER_B-HAKEN),(xe-9.4,y-FINGER_B-HAKEN),(xe-3.5,y-FINGER_B+0.8),(xe-3.5,y-FINGER_B+1)], 0, BODEN)
         k += f
@@ -169,7 +169,7 @@ def halbschale(art):
         for s in (1,-1): k -= feder(y, s, 102.9, XI+1, GLEIT)
     yr = 2*YM-EIGENE[1]
     xr = BREITE-(xe-11)+0.25
-    k -= poly_xy([(BREITE-(xe-3.0),yr+FINGER_B+0.3),(xr,yr+FINGER_B+0.3),(xr,yr+FINGER_B+GLEIT),(xr+0.5,yr+FINGER_B+3.2),(BREITE-(xe-3.0),yr+FINGER_B+3.2)], -1, 9)
+    k -= poly_xy([(BREITE-(xe-3.0),yr+FINGER_B+0.3),(xr,yr+FINGER_B+0.3),(xr,yr+FINGER_B+GLEIT),(xr+0.5,yr+FINGER_B+3.2),(BREITE-(xe-3.0),yr+FINGER_B+3.2)], -1, BODEN+1)
     # Pfosten, Zapfen, Taschen
     for y in POST_M:
         p = quader(0, POST_X, y-POST_Y/2, y+POST_Y/2, 0, H)
@@ -235,7 +235,7 @@ def kappe():
         nase = sg.Polygon([(x(hx+0.4),5.2),(x(hx),5.2),(x(hx-0.8),6.8),(x(hx-0.8),8.2),(x(hx),8.9),(x(hx+0.4),8.9)])
         k += geo_xz(nase, y-4, y+4)
     return k
-ANSCHLAG_H = 16.0
+ANSCHLAG_H = BODEN+10.0
 def anschlag(tief):
     """Hinterer Anschlag in Rackachsen, Unterkante des Moduls = 0. Steckt von hinten in zwei Tunneln, die Nasen haben eine steile Flanke:
     zum Loesen beide Zungen von oben im Schlitz zusammendruecken. tief = Rueckkante des Geraets."""
