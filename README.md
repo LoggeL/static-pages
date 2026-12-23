@@ -4,7 +4,7 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
-- **[Laptop-Rack](https://loggel.github.io/static-pages/laptop-rack/)** is a German design page for a 3D-printable vertical rack that holds seven laptops and tablets. Pull devices out of the 3D model, move the dock cable between slots, check whether another laptop fits and download every part as STL or STEP. Calculated only, not printed yet. Parametric model, Blender scene and page: `sources/laptop-rack/`.
+- **[Laptop-Turm](https://loggel.github.io/static-pages/laptop-rack/)** is a German design page for a 3D-printable, stackable tower that holds seven laptops and tablets, one module per device. Add storeys in the 3D view, pull devices out, move the dock cable, check whether another laptop fits and download every part as STL or STEP. Calculated only, not printed yet. Parametric model, Blender scene and page: `sources/laptop-rack/`.
 
 - **[Claude Opus 5.6 · Selbstporträt in fünf Räumen](https://loggel.github.io/static-pages/opus-5-6-selbstportraet/)** is an unofficial five-slide German presentation in which Claude Opus 5.6 introduces itself. A single printed paper ribbon runs through five rooms and becomes a number, a hand, a mountain, a shadow and finally a blank page. Every scene is modelled in code, rendered in Blender and loops as a video. Move with the arrow keys, press `F` for full screen and `N` for speaker notes with sources. Built by Claude, not published by Anthropic. Scene scripts, player and build: `sources/opus-5-6-selbstportraet/`.
 

@@ -1,8 +1,6 @@
 {
   "modell_freigegeben": true,
-  "aufbau": {
-    "breite_heute": 320
-  },
+  "luft_richtwert": 5,
   "geraete": [
     {
       "id": "x230",
@@ -17,13 +15,11 @@
     {
       "id": "e15",
       "farbe": "#2b2c30",
-      "rolle": "künftiger Server",
       "usbc": 1
     },
     {
       "id": "surface",
       "farbe": "#a9adb2",
-      "rolle": "Server",
       "tablet": true,
       "usbc": 1,
       "tipp": "Soll der USB-C-Port frei bleiben, über Surface Connect laden."
@@ -37,7 +33,6 @@
     {
       "id": "probook",
       "farbe": "#b9bdc1",
-      "rolle": "Arbeit",
       "varianten": [
         {
           "id": "g8",
@@ -58,35 +53,38 @@
           "name": "G11",
           "vorn": "linke Seite",
           "usbc": 2,
-          "tipp": ""
+          "tipp": "Braucht vorn rechts einen zusätzlichen Kabelhalter für das Dock-Kabel, statt des Riegels."
         }
       ]
     },
     {
       "id": "e16",
       "farbe": "#2b2c30",
-      "rolle": "privat",
       "usbc": 2
     }
   ],
   "offen": [
     {
-      "titel": "Maße deiner vorhandenen Schiene",
-      "text": "Der Schienenfuß ist ein eigenes Teil. Mit Breite, Höhe und Profil deiner Schiene muss nur er neu gezeichnet werden. Bis dahin ist das Rack nur für die Schiene aus der Teileliste gezeichnet."
+      "titel": "Nichts ist gedruckt",
+      "text": "Passungen, Kippkräfte und Wärme sind gerechnet oder geschätzt, erprobt ist nichts. Erst den Probedruck machen, dann die großen Teile."
     },
     {
-      "titel": "Noch nichts gedruckt",
-      "text": "Alle Passungen sind gerechnet, nicht erprobt. Erst die Passprobe drucken, dann die großen Teile."
+      "titel": "Der Boden biegt sich durch",
+      "text": "Unter dem Latitude E6510 hängt der Boden ungünstig gerechnet bis {boden} mm durch, bis zum Tisch sind {luft_unten} mm Platz. Ob er über Monate weiter nachgibt, das Kriechen, ist nicht gerechnet."
     },
     {
-      "titel": "Wärme bei Dauerbetrieb",
-      "text": "Surface und E15 laufen zugeklappt als Server. Unter den Geräten bleibt Luft, aber wo E15, E16 und ProBook ausblasen, ist nicht belegt. Die Temperatur ist nicht gemessen."
+      "titel": "Der Fuß passt nur auf eine ebene Fläche",
+      "text": "An eine vorhandene Schiene ist er nicht angepasst. Mit ihrer Breite, Höhe und ihrem Profil müsste nur der Fuß neu gezeichnet werden."
+    },
+    {
+      "titel": "Die Höhe der Ports ist geschätzt",
+      "text": "Sie stammt aus Produktbildern. Liegt ein Port höher oder tiefer, stimmt der Kabelweg im Bild nicht genau."
     }
   ],
   "render": [
     {
       "id": "hero",
-      "titel": "Das Rack auf dem Schreibtisch"
+      "titel": "Der Turm auf dem Schreibtisch"
     },
     {
       "id": "front",
@@ -94,15 +92,19 @@
     },
     {
       "id": "explosion",
-      "titel": "Alle Teile auseinandergezogen"
+      "titel": "Eine Etage zerlegt"
     },
     {
       "id": "detail",
-      "titel": "Mast mit Kabelreitern, Lade- und Dock-Kabel"
+      "titel": "Kabelhalter mit Lade- und Dock-Kabel"
     },
     {
       "id": "wechsel",
       "titel": "Ein Gerät wird herausgezogen"
+    },
+    {
+      "id": "stapeln",
+      "titel": "Eine weitere Etage wird aufgesetzt"
     }
   ]
 }

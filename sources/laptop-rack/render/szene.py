@@ -1,29 +1,31 @@
-"""Laptop-Rack: fotorealistische Szene, komplett aus Daten aufgebaut.
+"""Laptop-Turm: fotorealistische Szene, komplett aus Daten aufgebaut.
 
 Aufruf:
-  nice -n 15 blender -b --factory-startup -P szene.py -- --preset hero --breite 960 --samples 48 --out test.png
+  nice -n 15 blender -b --factory-startup -P szene.py -- --preset hero --breite 640 --samples 16 --out tests/hero.png
 
-Daten: ../model/manifest.json, sonst platzhalter.json (gleiches Format, mm, Matrizen zeilenweise).
-  teile[]   name, gruppe (traeger|wange|fuss|schiene|halter|klemme|wanne|dock), fach, matrix[16],
-            druckachse x|y|z, optional farbe "#rrggbb" und stl "datei.stl" (oder boxen/prismen im Platzhalter)
-  geraete[] id, fach, box [x0,y0,z0,x1,y1,z1], scharnier unten|oben, deckel links|rechts, laden, dock (mm ab Scharnierkante)
-  kabel[]   typ laden|dock, geraet, fach, radius, stecker usb-c|rund, punkte [[x,y,z],...] letzter Punkt = Port
+Daten: ../model/manifest.json, sonst platzhalter.json (gleiches Schema, siehe ../konzept.md; mm, Tisch = 0, Etage 1 = unten).
+  teile[] + szene[]  Bauteile und ihre Instanzen (position, rotation in Grad); STL in Einbaulage
+  geraete[]          etage, position, groesse, scharnier links|rechts, port: liegen flach, Deckel oben, Portseite vorn (-Y)
+  kabel[]            typ laden|dock, Mittellinie, letzter Punkt = Port
 """
 import bpy, bmesh, json, math, os, sys, time, argparse
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ap = argparse.ArgumentParser()
-ap.add_argument("--preset", default="hero", choices=["hero", "front", "explosion", "detail", "wechsel"])
+ap.add_argument("--preset", default="hero", choices=["hero", "front", "explosion", "detail", "wechsel", "stapeln"])
 ap.add_argument("--daten", default="")
 ap.add_argument("--breite", type=int, default=960)
 ap.add_argument("--hoehe", type=int, default=0)
 ap.add_argument("--samples", type=int, default=48)
 ap.add_argument("--rechner", default="gpu", choices=["gpu", "cpu"])
 ap.add_argument("--threads", type=int, default=4)
-ap.add_argument("--fach", type=int, default=0, help="Fach fuer explosion/wechsel")
+ap.add_argument("--etage", type=int, default=0, help="Etage fuer explosion/wechsel")
 ap.add_argument("--out", default="")
+ap.add_argument("--kam", default="", help="Kamera zum Ausprobieren: x,y,z,zx,zy,zz,Brennweite")
+ap.add_argument("--luft", type=float, default=64, help="stapeln: Abstand des schwebenden Moduls")
+ap.add_argument("--kipp", type=float, default=0, help="stapeln: Vorderkante des Moduls um so viele Grad angehoben")
 ap.add_argument("--pruefen", action="store_true", help="nur Kabel und Geraete auf Durchdringung pruefen, nicht rendern")
 ap.add_argument("--blend", default="", help="Szene zusaetzlich als .blend speichern")
 A = ap.parse_args(argv)
@@ -319,55 +321,55 @@ def lade_daten():
     return d, os.path.dirname(os.path.abspath(pfad))
 
 
-GRUPPEN = [("traeger", "traeger"), ("schiene", "schiene"), ("schluessel", "schiene"), ("endkappe", "schiene"), ("fuss", "fuss"),
-           ("adapter", "wange"), ("wange", "wange"), ("kabelhalter", "halter"), ("kabelmast", "halter"), ("mast", "halter"),
-           ("halter", "halter"), ("dock", "dock"), ("kabelwanne", "wanne"), ("wanne", "wanne")]
+GRUPPEN = [("halbschale", "modul"), ("modul", "modul"), ("schale", "modul"), ("riegel", "riegel"), ("kabelhalter", "halter"), ("halter", "halter"),
+           ("adapter", "adapter"), ("anschlag", "adapter"), ("fuehrung", "adapter"), ("fuss", "fuss"), ("kappe", "kappe")]
 
 
-def deckelseite(scharnier, vorn):
-    links = "linke" in vorn and "rechte" not in vorn.split(",")[0]
-    return "rechts" if links == (scharnier == "oben") else "links"
+def matrix_aus(pos, rot):
+    m = Matrix.Translation(pos) @ Euler([math.radians(w) for w in rot], "XYZ").to_matrix().to_4x4()
+    return [list(z) for z in m]
 
 
 def normalisiere(d, basis):
     """Bringt Varianten des Manifests auf ein Format: eine Zeile je Instanz, Geraete mit box."""
-    ra = d.get("raster", 49)
-    aus = []
-    for t in d["teile"]:
-        n = t.get("name_id") or t.get("id") or t["name"]
-        g = t.get("gruppe") or next((b for a, b in GRUPPEN if n.startswith(a)), "")
-        stl = t.get("szene") or t.get("stl") or t.get("datei")
-        if not stl and not (t.get("boxen") or t.get("prismen")):
-            stl = next((q for q in (f"szene/{n}.stl", f"teile/{n}.stl", f"{n}.stl") if os.path.exists(os.path.join(basis, q))), None)
-        ms = t.get("inst") or t.get("instanzen") or [t.get("matrix", [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])]
-        for i, m in enumerate(ms):
-            m = m.get("matrix") if isinstance(m, dict) else m
-            x = m[0][3] if len(m) == 4 else m[3]
-            f = t.get("fach") or (int((x + 0.5) // ra) + 1 if g in ("traeger", "wange", "fuss", "halter") else 0)
-            aus.append(dict(t, name=f"{n}_{i}", gruppe=g, stl=stl, matrix=m, fach=f))
+    tn = {t.get("id") or t["name"]: t for t in d["teile"]}
+    zahl, aus = {}, []
+    if not d.get("szene"):
+        d["szene"] = [dict(teil=n, **i) if isinstance(i, dict) else dict(teil=n, matrix=i) for n, t in tn.items() for i in t.get("instanzen", [])]
+    for e in d["szene"]:
+        n = e["teil"]; t = tn.get(n, {}); i = zahl.get(n, 0); zahl[n] = i + 1
+        inst = t.get("instanzen") or []
+        m = e.get("matrix") or (inst[i] if i < len(inst) and isinstance(inst[i], list) else matrix_aus(e["position"], e.get("rotation", (0, 0, 0))))
+        g = next((b for a, b in GRUPPEN if n.startswith(a)), e.get("gruppe") or t.get("gruppe", ""))
+        aus.append(dict(t, id=n, name=f"{n}_{i}", gruppe=g, stl=e.get("stl") or t.get("szene"), matrix=m, etage=e.get("etage") or 0, farbe=e.get("farbe") or t.get("farbe")))
     d["teile"] = aus
     recherche = {}
     q = os.path.join(HIER, "..", "geraete.json")
     if os.path.exists(q):
         recherche = {g["id"]: g for g in json.load(open(q, encoding="utf-8"))["geraete"]}
+    dockkabel = {k["geraet"]: k for k in d.get("dock_ziele", []) + d.get("kabel", []) if k.get("typ", "dock") == "dock"}
     for g in d["geraete"]:
-        z = recherche.get(g["id"], {})
-        if "box" not in g:
-            y = g.get("y", d.get("geraet_y", -4)); t = g.get("dick_max", g.get("dick", g.get("dicke"))); h = g.get("hoch", g.get("kurz"))
-            g["box"] = [g["x"] - t / 2, y, g["z"], g["x"] + t / 2, y + g["lang"], g["z"] + h]
-        g.setdefault("deckel", deckelseite(g["scharnier"], z.get("vorn", "linke Seite")))
-        la = z.get("laden", {})
-        if "laden_ort" not in g:
-            g["laden_ort"] = "scharnier" if "ab_vorn" in la else "port"
-            g["laden"] = la.get("ab_vorn", la.get("ab_scharnier", g.get("port", 30))); g["dock"] = la.get("zweiter")
-        if g["id"] == "x230":
-            g.setdefault("akku", 23)
+        z = recherche.get(g["id"], {}); la = z.get("laden", {})
+        (x, y, zz), (bx, by, bz) = g["position"], g["groesse"]
+        g["box"] = [x, y, zz, x + bx, y + by, zz + bz]
+        g["links"] = g.get("scharnier") != "rechts"
+        g["am_scharnier"] = "ab_vorn" in la
+        g["akku"] = 23 if g["id"] == "x230" else 0
+        g["fuss"] = max(0, min(6, bz - z.get("dicke", bz)))      # Geraetefuesse, falls im Manifest mitgerechnet
+        ab = (lambda px: px - x if g["links"] else x + bx - px)
+        po = g.get("port")
+        g["laden"] = (po[1] - y if g["am_scharnier"] else ab(po[0])) if po else la.get("ab_vorn", la.get("ab_scharnier", 30))
+        k = dockkabel.get(g["id"])
+        g["dockport"] = None
+        if k and not g["am_scharnier"]:
+            w = ab(k["punkte"][-1][0])
+            g["dockport"] = w if abs(w - g["laden"]) > 9 else None
     return d
 
 
 D, BASIS = lade_daten()
 D = normalisiere(D, BASIS)
-AKZENTGRUPPEN = {"wange", "dock", "klemme"}
+AKZENTGRUPPEN = {"halter", "riegel", "kappe"}
 
 
 def matrix_mm(m):
@@ -419,26 +421,29 @@ def baue_teil(t):
     for o in objs:
         o.parent = leer
     leer.matrix_world = matrix_mm(t.get("matrix", [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]))
-    leer["gruppe"] = t.get("gruppe", ""); leer["fach"] = t.get("fach") or 0; leer["seite"] = t.get("seite", ""); leer["teil"] = t.get("id") or t["name"]
+    leer["gruppe"] = t.get("gruppe", ""); leer["etage"] = t["etage"]; leer["teil"] = t.get("id") or t["name"]
     return leer
 
 
 # ------------------------------------------------------------------ Geraete
 class Geraet:
-    """Lokales System: u = Dicke (0 Geraeteboden .. t Deckel), v = Tiefe ab Portseite, w = Hoehe ab Scharnierkante."""
+    """Lokales System: u = Dicke (0 Geraeteboden .. t Deckel), v = Tiefe ab Portseite, w = Abstand ab Scharnierkante.
+    Gebaut wird hochkant (u in X, w in Z), ende() legt das Geraet per reiner Drehung flach an seinen Platz."""
     def __init__(s, g):
         s.g = g
-        s.x0, s.y0, s.z0, s.x1, s.y1, s.z1 = g["box"]
-        a = g.get("akku", 0)
-        if g.get("scharnier") == "oben":
-            s.z1 -= a
-        else:
-            s.z0 += a
+        x0, s.y0, z0, x1, s.y1, z1 = g["box"]
+        s.akku = g["akku"]
+        s.x0, s.x1, s.z0, s.z1 = 0, z1 - z0 - g["fuss"], s.akku, x1 - x0
         s.t, s.L, s.H = s.x1 - s.x0, s.y1 - s.y0, s.z1 - s.z0
-        s.rechts = g.get("deckel", "links") == "rechts"
-        s.unten = g.get("scharnier", "unten") == "unten"
+        s.rechts = not g["links"]; s.unten = True
+        zb = z0 + g["fuss"]
+        if g["links"]:      # Scharnier bei kleinem X: x = w, z = u
+            s.lage = Matrix(((0, 0, 1, x0), (0, 1, 0, 0), (-1, 0, 0, zb + s.t), (0, 0, 0, 1)))
+        else:               # Scharnier bei grossem X
+            s.lage = Matrix(((0, 0, -1, x1), (0, 1, 0, 0), (1, 0, 0, zb), (0, 0, 0, 1)))
         s.vorher = set(bpy.data.objects)
 
+    def welt(s, x, y, z): return tuple(s.lage @ Vector((x, y, z)))
     def X(s, u): return s.x0 + u if s.rechts else s.x1 - u
     def Z(s, w): return s.z0 + w if s.unten else s.z1 - w
 
@@ -473,7 +478,7 @@ class Geraet:
         """Details auf der Geraeteunterseite (u = 0)."""
         for v in (20, s.L - 60):
             for w in (14, s.H - 20):
-                s.kasten("fuss", -1.2, 0.2, v, v + 40, w, w + 6, mat_fuss, 0.5)
+                s.kasten("fuss", -max(1.2, s.g["fuss"]) + .05, 0.2, v, v + 40, w, w + 6, mat_fuss, 0.5)
         for v0, br in luefter:
             for i in range(9):
                 s.kasten("luft", -0.06, 0.2, v0, v0 + br, 42 + i * 4.2, 43.8 + i * 4.2, M["loch"], 0)
@@ -509,7 +514,9 @@ class Geraet:
         for o in set(bpy.data.objects) - s.vorher - {leer}:
             if o.parent is None:
                 o.parent = leer
-        leer["fach"] = s.g["fach"]; leer["geraet"] = s.g["id"]
+        m = s.lage.copy(); m.translation = m.translation * S
+        leer.matrix_world = m
+        leer["etage"] = s.g["etage"]; leer["geraet"] = s.g["id"]
         return leer
 
 
@@ -517,7 +524,7 @@ PORTS = {}
 
 
 def baue_geraet(g):
-    d = Geraet(g); i = g["id"].lower(); L = g.get("laden"); K = g.get("dock")
+    d = Geraet(g); i = g["id"].lower(); L = g.get("laden"); K = g["dockport"]
     if "x230" in i:
         # linke Seite vorn: Luftauslass, zwei USB, Bildausgang. Netzbuchse (gelb) oben in der Scharnierkante.
         ub = d.klapp(M["schwarz2"], M["schwarz"], 0.62, 1.0, 5, 1.0, scharniere=((d.L - 46, d.L - 14), (18, 46)))
@@ -547,7 +554,6 @@ def baue_geraet(g):
         d.kasten("fuge", -0.08, 0.4, 2, d.L - 2, d.H * .56, d.H * .56 + .7, M["loch"], 0)
         d.usbc(L or 62, dick * .5); d.usba((L or 62) + 18, dick * .5)
         d.port((L or 62) + 72, dick * .5, 27, 3.4, M["metall"], .5)
-        d.kasten("notiz", dick, dick + 0.15, 6, 62, d.H * .28, d.H * .28 + 76, M["notiz"], 0)
     elif "ipad" in i:
         d.slab("rumpf", 0, d.t - .8, 0, d.L, 0, d.H, 18, M["grau"], 0.8)
         d.slab("glas", d.t - .9, d.t, .5, d.L - .5, .5, d.H - .5, 17.5, M["glas"], 0.4)
@@ -576,11 +582,14 @@ def baue_geraet(g):
         d.hdmi(b + 20, u); d.usba(b + 42, u); d.port(b + 62, u, 5, 5, M["gummi"], .5)
         d.boden(M["gummi"], ((50, 86), (210, 86)), True)
         d.kasten("led", u - .5, u + .5, -0.12, .3, max(8, w - 10), max(8, w - 10) + 1.4, M["led"], 0)
-    if d.unten:      # USB-C sitzt in der Gehaeusehaelfte, nicht in der Dickenmitte
+    if not g["am_scharnier"]:      # USB-C sitzt in der Gehaeusehaelfte, nicht in der Dickenmitte
         u = dick * .5 if "surface" in i else d.t * .5 if "ipad" in i else (ub * .48 if "probook" in i else ub * .5)
-        PORTS[g["id"]] = dict(laden=(d.X(u), d.y0, d.Z(d.H / 2 if "ipad" in i else (L or 30))), dock=(d.X(u), d.y0, d.Z(K)) if K else None)
+        la = d.welt(d.X(u), d.y0, d.Z(L))
+        PORTS[g["id"]] = dict(laden=la, dock=d.welt(d.X(u), d.y0, d.Z(K)) if K else la)
     else:
-        PORTS[g["id"]] = dict(laden=(d.X(ub * .5), d.y0 + (L or 10), d.Z(0)), dock=None)
+        PORTS[g["id"]] = dict(laden=d.welt(d.X(ub * .5), d.y0 + L, d.Z(0)), dock=None)
+    if g.get("port"):
+        print("PORT", g["id"], "Manifest", [round(q, 1) for q in g["port"]], "Modell", [round(q, 1) for q in PORTS[g["id"]]["laden"]])
     return d.ende()
 
 
@@ -625,8 +634,8 @@ def baue_kabel(k, name):
         q.co = (p.x * S, p.y * S, p.z * S, 1)
     objs = [add(cu, name, m_k)]
     R = ri.to_track_quat("Z", "Y").to_matrix().to_4x4()
-    # lokale Achsen des Steckers: Z = Steckrichtung, lange Seite des USB-C soll in Welt-Z liegen
-    hoch = Vector((0, 0, 1)) if abs(ri.z) < 0.9 else Vector((0, 1, 0)); q = hoch.cross(ri).normalized(); hoch = ri.cross(q)
+    # lokale Achsen des Steckers: Z = Steckrichtung, lange Seite des USB-C soll waagerecht liegen
+    hoch = Vector((1, 0, 0)) if abs(ri.x) < 0.9 else Vector((0, 1, 0)); q = hoch.cross(ri).normalized(); hoch = ri.cross(q)
     R = Matrix((q, hoch, ri)).transposed().to_4x4()
     def stueck(n, bx, by, z0, z1, mat, r):
         p2 = rundeck(-bx / 2, -by / 2, bx / 2, by / 2, r, 6); c = len(p2)
@@ -646,7 +655,7 @@ def baue_kabel(k, name):
     leer = bpy.data.objects.new("kabel_" + name, None); sc.collection.objects.link(leer)
     for o in objs:
         mw = o.matrix_world.copy(); o.parent = leer; o.matrix_world = mw
-    leer["fach"] = k.get("fach") or 0; leer["geraet"] = k.get("geraet", ""); leer["typ"] = k.get("typ", "")
+    leer["etage"] = k.get("etage") or 0; leer["geraet"] = k.get("geraet", ""); leer["typ"] = k.get("typ", "")
     return leer
 
 
@@ -700,54 +709,27 @@ def welt(farbe, st):
 M["filz"] = mat_einfach("filz", "#2c2d30", 0.95, korn=0.6, korn_groesse=1800)
 M["lader"] = mat_einfach("lader", "#2a2c30", 0.45)
 AUSZUG = 160
-
-
-def baue_filz(g):
-    """Selbstklebender Filz zwischen Geraet und Adapter bzw. Fuehrung (steht nicht als Teil im Manifest)."""
-    if not g.get("filz"):
-        return
-    vorher = set(bpy.data.objects)
-    x0, _, z0, x1, _, _ = g["box"]; f = g["filz"]; direkt = g["id"] in ("x230", "e6510")
-    xk = (g["fach"] - 1) * D["raster"]
-    if direkt:       # an den Fuehrungen der Traegerwand, 38,4 mm lichte Weite
-        i0, i1, hb = xk + 5.8, xk + 44.2, 10
-    else:
-        zu = 0 if g["id"] in ("surface", "ipad") else 2.0
-        i0, i1, hb = (x0 + x1) / 2 - ((x1 - x0) + zu + 2 * f + 1.5) / 2, (x0 + x1) / 2 + ((x1 - x0) + zu + 2 * f + 1.5) / 2, 12.5
-    for yc in (30, 214):
-        box("filz", i0, yc - hb, z0 + 3, i0 + f - .05, yc + hb, 100, M["filz"], .3)
-        box("filz", i1 - f + .05, yc - hb, z0 + 3, i1, yc + hb, 100, M["filz"], .3)
-        box("filz", max(x0, i0 + f), yc - hb, z0 - 1.45, min(x1, i1 - f, xk + 34 if direkt else 1e9), yc + hb, z0 - .02, M["filz"], .3)
-    leer = bpy.data.objects.new("filz_" + g["id"], None); sc.collection.objects.link(leer)
-    for o in set(bpy.data.objects) - vorher - {leer}:
-        o.parent = leer
-    leer["fach"] = g["fach"]
-    return leer
-
-
-ECHT = "aufbau" in D
-WF = A.fach or 5
-if ECHT:
-    for n, k in enumerate(D["kabel"]):
-        if k["typ"] == "dock":
-            k["punkte"] = [[1100, -60, 3], [760, -110, 3], [560, -104, 3]] + k["punkte"]
-        else:
-            k["punkte"] = [[106 + n * 14, 397, 34], [106 + n * 14, 372, 30]] + k["punkte"][1:]
+T = D["turm"]; TB, TT, HT = T["breite"], T["tiefe"], T["hoehe"]
+ETAGEN = {e["nr"]: e for e in T["etagen"]}
+OBEN = max(ETAGEN)
+ENR = {g["id"]: g["etage"] for g in D["geraete"]}
+WE = A.etage or ENR.get("probook", OBEN)      # Wechsel-Etage
+XE = A.etage or OBEN                          # Explosions-Etage
 teile = [baue_teil(t) for t in D["teile"]]
 geraete = [baue_geraet(g) for g in D["geraete"]]
-filze = [q for q in (baue_filz(g) for g in D["geraete"]) if q] if ECHT else []
-if A.preset == "wechsel" and ECHT:
+if A.preset == "wechsel":
     for g in D["geraete"]:
         for k in D["kabel"]:
-            if g["fach"] == WF and k["geraet"] == g["id"] and k["typ"] == "laden":
+            if g["etage"] == WE and k["geraet"] == g["id"] and k.get("typ") == "laden":
                 # Geraet kommt nach vorn, das Kabel gleitet durch die Oese mit und legt sich in einem Bogen vor den Port
                 px, py, pz = PORTS[g["id"]]["laden"]; py -= AUSZUG
-                i = max(n for n, q in enumerate(k["punkte"][:-4]) if abs(q[1] + 38) < .1)
-                ox, oy, oz = k["punkte"][i]
+                i = max(n for n, q in enumerate(k["punkte"]) if q[1] > 28)
+                ox, oy, oz = k["punkte"][i]; a = -1 if g["links"] else 1
                 PORTS[g["id"]]["laden"] = (px, py, pz)
-                k["punkte"] = k["punkte"][:i + 1] + [[ox + 3, oy - 42, oz + 10], [ox + 6, py + 26, pz - 1], [ox + 3, py - 22, pz], [ox - 6, py - 50, pz], [px + 8, py - 62, pz], [px, py - 48, pz], [px, py - 30, pz], [px, py, pz]]
+                k["punkte"] = k["punkte"][:i + 1] + [[ox, oy - 30, oz], [ox + a * 5, oy - 80, oz + 2], [ox + a * 6, py + 30, pz], [ox + a * 2, py - 22, pz], [(ox * 2 + px) / 3, py - 58, pz],
+                                                     [px + a * 6, py - 64, pz], [px, py - 50, pz], [px, py - 34, pz], [px, py, pz]]
 kabel = [baue_kabel(k, f"{k.get('typ','k')}_{k.get('geraet', i)}") for i, k in enumerate(D.get("kabel", []))]
-GB = max([g["box"][3] for g in D["geraete"]] + [D.get("raster", 46) * 6])
+GB = TB
 bpy.context.view_layer.update()
 
 
@@ -760,30 +742,54 @@ def verstecke(o):
         c.hide_render = True
 
 
+def mitte(o):
+    bpy.context.view_layer.update()
+    e = [(c.matrix_world @ Vector(q)) / S for c in o.children for q in c.bound_box]
+    return [(min(p[a] for p in e) + max(p[a] for p in e)) / 2 for a in range(3)]
+
+
 STUDIO = A.preset == "explosion"
+ZE = ETAGEN[XE]["z"]; HE = ETAGEN[XE]["hoehe"]
 if STUDIO:
-    f = A.fach or 6
-    XG = (f - 1) * D.get("raster", 49)
-    ver = dict(traeger=(0, 0, 0), adapter=(0, 0, 122), fuss=(0, 0, -42), schiene=(0, 0, -92), endkappe=(32, 0, -92), schluessel=(-34, 0, -92),
-               mast=(0, -60, 0), reiter=(0, -60, 98), kabelwanne=(0, 105, -92))
+    # eine Etage zerlegt: Fuesse und Kappen des Turms ruecken an diese Etage heran
     for o in teile:
-        n = next((q for q in ver if o["teil"].startswith(q)), None)
-        xm = [(c.matrix_world @ Vector(e)).x / S for c in o.children for e in c.bound_box]
-        mitte = (min(xm) + max(xm)) / 2
-        einzeln = o["gruppe"] in ("traeger", "wange", "fuss", "halter")
-        if n is None or (einzeln and o["fach"] != f) or (not einzeln and mitte < XG - 105):
-            verstecke(o); continue
-        verschiebe(o, *ver[n])
-    for o in kabel + geraete + filze:
+        g = o["gruppe"]; x, y, z = mitte(o); a = -1 if x < TB / 2 else 1; vorn = y < 148
+        if g == "fuss":
+            verschiebe(o, a * 50, 0, ZE - T["fuss_hoehe"] - 82)
+        elif g == "kappe":
+            verschiebe(o, a * 50, 0, ZE + HE - HT + 76)
+        elif o["etage"] != XE:
+            verstecke(o)
+        elif g == "modul":
+            verschiebe(o, a * 50, 0, 0)
+        elif g in ("riegel", "halter"):
+            verschiebe(o, a * (165 if g == "riegel" else 80), 0, 0)      # Riegel weiter heraus, sonst verdeckt ihn die Wand
+        elif g == "adapter":
+            verschiebe(o, *((0, -40, 185) if o["teil"].startswith("anschlag") else (a * 14, 0, 128)))
+    for o in kabel + geraete:
         verstecke(o)
 if A.preset == "wechsel":
     for o in geraete:
-        if o["fach"] == WF:
+        if o["etage"] == WE:
             verschiebe(o, 0, -AUSZUG, 0)
+if A.preset == "stapeln":
+    # leeres Modul schwebt ueber der obersten Etage; die Kappen sind abgezogen und sitzen schon auf dem neuen Modul
+    neu = max((e for e in T["etagen"] if e["modul"] == "flach"), key=lambda e: e["nr"])
+    dz = HT - neu["z"] + A.luft
+    dreh = Vector((0, 266 * S, (HT + A.luft) * S))      # Kippachse: hintere Unterkante
+    KP = Matrix.Translation(dreh) @ Matrix.Rotation(math.radians(-A.kipp), 4, "X") @ Matrix.Translation(-dreh)
+    for o in list(teile):
+        if o["gruppe"] == "modul" and o["etage"] == neu["nr"]:
+            c = o.copy(); sc.collection.objects.link(c)
+            for q in o.children:
+                qc = q.copy(); sc.collection.objects.link(qc); qc.parent = c
+            verschiebe(c, 0, 0, dz); c.matrix_world = KP @ c.matrix_world
+        elif o["gruppe"] == "kappe":
+            verschiebe(o, 0, 0, neu["hoehe"] + A.luft); o.matrix_world = KP @ o.matrix_world
 
 if STUDIO:
     m = mat_einfach("studio", "#7f8a92", 0.8)
-    n, r, y1, zb = 16, 500, 900, -260
+    n, r, y1, zb = 16, 500, 900, ZE - 150
     prof = [(-3000, zb)] + [(y1 + r * math.sin(math.radians(90 * i / n)), zb + r - r * math.cos(math.radians(90 * i / n))) for i in range(n + 1)] + [(y1 + r, 4000)]
     v = [(x * S, a * S, b * S) for a, b in prof for x in (-4000, 4000)]
     me = bpy.data.meshes.new("hohlkehle"); me.from_pydata(v, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(prof) - 1)])
@@ -791,36 +797,55 @@ if STUDIO:
     for p in me.polygons:
         p.use_smooth = True
     welt((0.9, 0.95, 1.0), 0.35)
-    licht("haupt", "AREA", (900, -700, 1300), (140, 100, 100), 34, (1, 0.93, 0.84), (700, 700))
-    licht("kante", "AREA", (-900, 500, 900), (140, 100, 100), 22, (0.82, 0.9, 1), (500, 900))
-    licht("front", "AREA", (-300, -1300, 500), (140, 100, 100), 9, (1, 1, 1), (900, 700))
+    zi = (150, 140, ZE)
+    licht("haupt", "AREA", (900, -700, ZE + 1100), zi, 34, (1, 0.93, 0.84), (700, 700))
+    licht("kante", "AREA", (-900, 500, ZE + 700), zi, 22, (0.82, 0.9, 1), (500, 900))
+    licht("front", "AREA", (-300, -1300, ZE + 300), zi, 11, (1, 1, 1), (900, 700))
 else:
-    TV, TH, WY = -620, 452, 455
-    o = box("tisch", -1100, TV, -32, 1500, TH, 0, mat_holz(), 2.0, 3)
+    TV, TH, WY = -620, 577, 580
+    box("tisch", -1100, TV, -32, 1500, TH, 0, mat_holz(), 2.0, 3)
     flaeche("wand", [(-3000, WY, -1200), (3500, WY, -1200), (3500, WY, 2600), (-3000, WY, 2600)], mat_wand())
     flaeche("boden", [(-3000, -4000, -720), (3500, -4000, -720), (3500, WY, -720), (-3000, WY, -720)], mat_einfach("boden", "#5b5148", 0.6))
-    konsole(GB + 62, 70)
-    # Steckdosenleiste hinten, wie auf dem Foto
-    box("leiste", GB - 40, 385, 0, GB + 190, 430, 40, mat_einfach("leiste", "#dedbd4", 0.45), 5, 4)
-    if ECHT:         # Mehrfach-Ladegeraet als Requisite, damit die Kabel hinten nicht in der Luft enden
-        box("lader", 92, 396, 0, 212, 430, 66, M["lader"], 3, 3)
+    konsole(TB + 124, 152)
+    M["lader"] = mat_einfach("lader", "#2a2c30", 0.45)
+    box("leiste", -180, 498, 0, 470, 548, 36, M["lader"], 5, 4)      # Steckdosenleiste hinten, dort enden die Ladekabel
+    ro = mat_einfach("dose", "#4a4d52", 0.4)
+    for i in range(10):
+        zyl("dose", (-146 + i * 64, 523, 36), (-146 + i * 64, 523, 36.4), 20, M["gummi"], 32); zyl("dose_rand", (-146 + i * 64, 523, 35), (-146 + i * 64, 523, 36.2), 22, ro, 32)
+    dk = next((k for k in D["kabel"] if k["typ"] == "dock"), None)
+    if dk and D.get("dock"):      # schlichter Quader als Dock, die Buchse liegt am Kabelanfang
+        dx, dy, dz = dk["punkte"][0]
+        qx, qy, _ = D["dock"]["position"]
+        box("dock", dx + 1, qy - 36, 1.5, 2 * qx - dx, qy + 36, 25, mat_einfach("dock_quader", "#33363b", 0.42, korn=0.2), 4, 4)
+        box("dock_fuss", dx + 7, qy - 30, 0, 2 * qx - dx - 6, qy + 30, 2, M["gummi"], .4)
+        box("dock_led", 2 * qx - dx - 9, qy - 36.1, 12, 2 * qx - dx - 7, qy - 35, 13.5, M["led"], 0)
+        box("dock_stecker", dx - 20, dy - 5.8, dz - 3.3, dx + 1.5, dy + 5.8, dz + 3.3, M["dockstecker"], 2, 3)
     welt((0.80, 0.88, 1.0), 0.30)
-    # warmes Seitenlicht von rechts hinten zeichnet Kanten, kuehles Fensterlicht von links vorn fuellt
-    licht("lampe", "AREA", (980, 60, 900), (170, 120, 100), 17.0, (1.0, 0.78, 0.55), (240, 240))
-    licht("fenster", "AREA", (-1000, -1100, 1150), (160, 80, 110), 34, (0.86, 0.92, 1.0), (900, 1200))
-    licht("wandlicht", "AREA", (GB + 30, 330, 420), (GB - 40, 455, 120), 0.45, (1.0, 0.74, 0.50), (420, 160))
-    licht("front", "AREA", (420, -1500, 620), (170, 0, 110), 15, (1.0, 0.95, 0.9), (1000, 500))
-    licht("kante", "AREA", (-150, 300, 1250), (150, 120, 180), 9, (1.0, 0.97, 0.93), (700, 250))
+    # warmes Seitenlicht von rechts zeichnet Kanten, kuehles Fensterlicht von links vorn fuellt
+    zi = (150, 120, 150)
+    licht("lampe", "AREA", (1040, 60, 900), zi, 17.0, (1.0, 0.78, 0.55), (240, 240))
+    licht("fenster", "AREA", (-1000, -1100, 1150), zi, 36, (0.86, 0.92, 1.0), (900, 1200))
+    licht("wandlicht", "AREA", (TB + 30, 400, 480), (TB - 40, 523, 120), 0.5, (1.0, 0.74, 0.50), (420, 160))
+    licht("front", "AREA", (420, -1500, 620), (170, 0, 150), 16, (1.0, 0.95, 0.9), (1000, 500))
+    licht("kante", "AREA", (-150, 300, 1350), (150, 120, 280), 9, (1.0, 0.97, 0.93), (700, 250))
+    if A.preset == "front":        # weiches Licht auf Kamerahoehe, sonst sind die Anschlaege tief in den Faechern schwarz
+        licht("kameralicht", "AREA", (300, -1420, 262), (150, 200, 190), 2.6, (1.0, 0.97, 0.94), (420, 260))
+    if A.preset == "stapeln":      # hellt die Unterseite des schwebenden Moduls auf, damit die Taschen lesbar sind
+        licht("unten", "AREA", (520, -520, 120), (230, 60, HT + A.luft), 1.1, (1.0, 0.96, 0.92), (260, 260))
 
 # ------------------------------------------------------------------ Kameras
+VO = next((mitte(o) for o in teile if o["gruppe"] == "halter" and o["etage"] == OBEN and mitte(o)[1] < 148 and mitte(o)[0] > TB / 2), (TB + 5, 43, HT - 30))   # Kabelhalter vorn rechts, oberste Etage
 KAM = dict(  # Position, Ziel, Brennweite, Blende, Schaerfepunkt, Seitenverhaeltnis
-    hero=((GB + 60, -810, 525), (GB / 2 + 46, 60, 143), 52, 9, (GB / 2 + 60, 0, 130), 10 / 16),
-    front=((GB / 2 + 48, -1200, 235), (GB / 2 + 58, 0, 170), 70, 11, (GB / 2, 0, 120), 10 / 16),
-    explosion=((GB + 700, -880, 600), (GB - 40, 92, 62), 82, 16, (GB - 25, 60, 90), 5 / 4),
-    detail=((GB + 62, -262, 196), (GB - 20, -36, 82), 52, 8, (GB - 4, -46, 80), 10 / 16),
-    wechsel=((GB + 230, -820, 480), (GB / 2 + 62, -30, 146), 46, 9, (GB - 60, -100, 120), 10 / 16),
+    hero=((700, -960, 470), (266, 70, 134), 56, 9, (260, 0, 200), 10 / 16),
+    front=((TB / 2 + 105, -1300, 250), (TB / 2 + 116, 0, 148), 73, 11, (TB / 2, 0, 150), 10 / 16),
+    explosion=((-560, -860, ZE + 560), (136, 126, ZE + 24), 65, 16, (60, 40, ZE), 5 / 4),
+    detail=((500, -225, 338), (280, 6, 253), 55, 11, (300, 36, 262), 10 / 16),
+    wechsel=((720, -1040, 500), (270, 0, 138), 55, 9, (220, -120, 220), 10 / 16),
+    stapeln=((505, -470, HT - 142), (188, 80, HT + 2), 50, 14, (296, 40, HT + 30), 5 / 4),
 )
 pos, ziel, brenn, bl, scharf, sv = KAM[A.preset]
+if A.kam:
+    q = [float(c) for c in A.kam.split(",")]; pos, ziel, brenn = q[:3], q[3:6], q[6]
 cam = bpy.data.cameras.new("kamera"); cam.lens = brenn; cam.clip_start = 0.01
 cam.dof.use_dof = True; cam.dof.aperture_fstop = bl
 v = Vector(ziel) - Vector(pos)
@@ -836,7 +861,7 @@ def pruefe():
     def baum(o):
         e = o.evaluated_get(dg); me = e.to_mesh(); mw = o.matrix_world
         t = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons]); e.to_mesh_clear(); return t
-    rack = [(o["teil"] + f"/{o['fach']}", baum(c)) for o in teile for c in o.children if not c.hide_render]
+    rack = [(o["teil"] + f"/{o['etage']}", baum(c)) for o in teile for c in o.children if not c.hide_render]
     kern = ("gehaeuse", "deckel", "akku", "rumpf", "glas")
     ger = [(o["geraet"], c.name, baum(c)) for o in geraete for c in o.children if any((c.name.split("_", 1) + [""])[1].startswith(q) for q in kern)]
     schlecht = 0
@@ -847,7 +872,7 @@ def pruefe():
         eng = {}
         for n, b in rack + [(f"{g}:{c}", b) for g, c, b in ger]:
             m = min((b.find_nearest(p, 0.03)[3] if b.find_nearest(p, 0.03)[0] else 9, i) for i, p in enumerate(P_))
-            if m[0] < 1:
+            if m[0] < 1 and (n not in eng or (m[0] - r_) / S < eng[n][0]):      # gleiche Namen: der engste Wert zaehlt
                 eng[n] = ((m[0] - r_) / S, P_[m[1]] / S)
         for n, (a, p) in sorted(eng.items(), key=lambda q: q[1][0])[:3]:
             z = "  DURCHDRINGUNG" if a < -0.15 else ""; schlecht += bool(z)
@@ -855,11 +880,18 @@ def pruefe():
         tisch = min(p.z for p in P_) - r_
         if tisch < -0.0003:
             schlecht += 1; print(f"PRUEF {o.name} {tisch / S:.1f} mm im Tisch")
+    for o in geraete:       # 0,1 mm anheben: aufliegen ist kein Schneiden
+        verschiebe(o, 0, 0, 0.1)
+    bpy.context.view_layer.update()
+    ger = [(o["geraet"], c.name, baum(c)) for o in geraete for c in o.children if any((c.name.split("_", 1) + [""])[1].startswith(q) for q in kern)]
     for g, c, b in ger:
         for n, t in rack:
             u = b.overlap(t)
             if u:
                 schlecht += 1; print(f"PRUEF Geraet {g} ({c}) schneidet {n}: {len(u)} Flaechenpaare")
+    e = [(c.matrix_world @ Vector(q)) / S for o in teile for c in o.children for q in c.bound_box]
+    ma = [(min(p[a] for p in e), max(p[a] for p in e)) for a in range(3)]
+    print("MASS Teile x {:.1f}..{:.1f}  y {:.1f}..{:.1f}  z {:.1f}..{:.1f}".format(*[q for a in ma for q in a]), f"| Manifest: {TB} x {TT} x {HT}")
     print("PRUEF Ergebnis:", "ok" if not schlecht else f"{schlecht} Stellen")
 
 

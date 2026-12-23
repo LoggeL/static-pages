@@ -1,17 +1,19 @@
 {
  "stand": "2026-12-23",
- "status": "Plan. Nichts davon ist gebaut oder ausprobiert.",
+ "status": "Plan. Alle Längen sind gerechnet, nichts davon ist gebaut oder ausprobiert.",
  "grundlage": {
-  "geometrie": "Weglängen aus dem Prüfbericht des Modells: Raster 50 mm, Breite 300 mm (312 mm mit Endkappen), Träger 236 mm tief.",
-  "netzteil": "Annahme: Netzteile und Steckdosenleiste stehen hinten rechts, 150 mm neben dem Rack. Das linke Fach hat deshalb den längsten Weg.",
-  "ports": "Porthöhen aus geraete.json, meist aus Bildern geschätzt (±5 bis ±10 mm).",
-  "formel": "Netzteil bis Rackkante + Rackkante bis zur Kerbe in der Kabelwanne + Weg von dort bis zum Port + Reserve"
+  "modell": "model/manifest.json, Stand 2026-12-23T16:08:49",
+  "geometrie": "Gerechnet mit dem fertigen Modell: Rahmen 300 x 236 mm, Fuß 14 mm, Etagen 48 mm (hoch) und 36 mm (flach).",
+  "netzteil": "Annahme: Netzteile stehen auf dem Tisch hinter dem Turm, zwischen 15 und 23 cm hinter dem Rahmen. Stehen sie weiter weg, kommt diese Strecke dazu.",
+  "ports": "Portabstände aus geraete.json, meist aus Bildern geschätzt (±5 bis ±10 mm).",
+  "formel": "Weg vom Netzteil über den hinteren Kabelhalter und außen an der Wand bis zum Port, dazu die Reserve. Für den Weg gibt es zwei Rechnungen: eine eigene Streckenrechnung und die Mittellinie aus dem Modell (dort sind 300 mm Reserve enthalten und hier abgezogen). Es zählt der größere Wert.",
+  "biegung": "Eigene Rechnung: 30 mm Stecker und 20 mm Biegeradius vor dem Port. Im Modell hat der engste Bogen 11 mm Radius."
  },
  "reserve": {
   "minimum_mm": 120,
   "empfohlen_mm": 300,
-  "warum": "Mit 120 mm Reserve lässt sich ein vergessenes Kabel bemerken. Um das Gerät ganz aus dem Träger zu ziehen, braucht es rund 240 mm. Mit 300 mm Reserve soll das Gerät auch mit angestecktem Kabel herauskommen, ohne dass das Kabel spannt.",
-  "voraussetzung": "Das Kabel muss lose durch Rinne und Reiteröse gleiten, der Stecker bleibt an der Öse hängen. Die Reserve liegt als lockere Schlaufe in der Kabelwanne, nicht festgebunden.",
+  "warum": "Um ganz herauszukommen, muss ein Gerät um seine Länge minus 30 mm nach vorn. ProBook, Surface und iPad schaffen das rechnerisch mit 300 mm Reserve und angestecktem Kabel. E15 und E16 brauchen 335 und 326 mm, dort sind 350 mm eingeplant.",
+  "voraussetzung": "Die Reserve liegt als loser Ring hinter dem Turm auf dem Tisch, 300 mm ergeben rund 10 cm Durchmesser. Der hintere Kabelhalter führt das Kabel nur. Es muss frei durch die unteren Ösen gleiten, der Stecker bleibt vorn hängen. Ring nicht festbinden.",
   "gilt_nicht_fuer": [
    "x230",
    "e6510"
@@ -19,223 +21,322 @@
  },
  "ladekabel": [
   {
-   "id": "x230",
-   "name": "ThinkPad X230",
-   "fach": 1,
-   "watt": 65,
-   "stecker": "USB-C-PD-Adapterkabel auf Rundstecker 7,9 x 5,5 mm, fest 20 V",
-   "form": "gerade",
-   "anschluss": "Scharnierkante oben, rund 64 mm hinter der Vorderkante",
-   "strecke_mm": [
-    [
-     "Netzteil bis Rackkante",
-     150
-    ],
-    [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     261
-    ],
-    [
-     "Kerbe bis Port",
-     877
-    ]
-   ],
-   "summe_mm": 1288,
-   "mit_mindestreserve_mm": 1408,
-   "mit_auszugreserve_mm": 1588,
-   "kaufen_m": 2.0,
-   "dock_regel": "Kein USB-C. Das Dock-Kabel passt nicht, Bild nur über Mini-DisplayPort.",
-   "hinweis": "Vor dem Herausziehen immer zuerst abstecken: Der Stecker steckt von oben und würde seitlich belastet."
-  },
-  {
    "id": "e6510",
    "name": "Latitude E6510",
-   "fach": 2,
+   "etage": 1,
    "watt": 90,
    "stecker": "Original-Netzteil, Rundstecker 7,4 x 5,0 mm mit ID-Stift, 19,5 V",
    "form": "wie vorhanden",
-   "anschluss": "Scharnierkante oben, etwa 10 mm hinter der Vorderkante",
+   "wand": "links",
+   "anschluss": "Rundbuchse in der linken Scharnierkante, etwa 10 mm hinter der Vorderkante, zeigt nach links",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     208
+     "hinten hoch bis zur Etage",
+     9
     ],
     [
-     "Kerbe bis Port",
-     834
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zur Buchse",
+     106
+    ],
+    [
+     "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
+     74
     ]
    ],
-   "summe_mm": 1192,
-   "mit_mindestreserve_mm": 1312,
-   "mit_auszugreserve_mm": 1492,
+   "summe_mm": 716,
+   "mit_mindestreserve_mm": 836,
+   "reserve_mm": 300,
+   "auszug_mm": 344,
+   "mit_auszugreserve_mm": 1016,
    "kaufen_m": "Originalkabel, Länge nachmessen",
    "dock_regel": "Kein USB-C. Das Dock-Kabel passt nicht, Bild nur über DisplayPort.",
-   "hinweis": "Vor dem Herausziehen immer zuerst abstecken. Falls das Kabel einen Ferritkern hat, bleibt er hinten in der Wanne. Passt der Stecker nicht durch die Rinne, das Kabel von oben einlegen, solange das Fach leer ist."
+   "hinweis": "Vor dem Herausziehen immer zuerst abstecken: Der Stecker steckt seitlich und würde beim Ziehen quer belastet. Einen Ferritkern am Kabel hinten auf dem Tisch lassen.",
+   "modell_mm": 1016,
+   "weg_aus": "Modell"
+  },
+  {
+   "id": "x230",
+   "name": "ThinkPad X230",
+   "etage": 2,
+   "watt": 65,
+   "stecker": "USB-C-PD-Adapterkabel auf Rundstecker 7,9 x 5,5 mm, fest 20 V",
+   "form": "gerade",
+   "wand": "links",
+   "anschluss": "Rundbuchse in der linken Scharnierkante, etwa 64 mm hinter der Vorderkante, von außen durch die Wandöffnung erreichbar",
+   "strecke_mm": [
+    [
+     "Netzteil bis zur hinteren Ecke",
+     317
+    ],
+    [
+     "hinten hoch bis zur Etage",
+     56
+    ],
+    [
+     "außen an der Wand bis zur Netzbuchse",
+     174
+    ],
+    [
+     "durch die Wandöffnung in die Buchse",
+     85
+    ]
+   ],
+   "summe_mm": 632,
+   "mit_mindestreserve_mm": 752,
+   "reserve_mm": 300,
+   "auszug_mm": 290,
+   "mit_auszugreserve_mm": 932,
+   "kaufen_m": 1.5,
+   "dock_regel": "Kein USB-C. Das Dock-Kabel passt nicht, Bild nur über Mini-DisplayPort.",
+   "hinweis": "Vor dem Herausziehen immer zuerst abstecken: Der Stecker steckt von außen durch die Wandöffnung hinter dem vorderen Pfosten.",
+   "modell_mm": 886,
+   "weg_aus": "eigene Streckenrechnung"
   },
   {
    "id": "e15",
    "name": "ThinkPad E15 Gen 3",
-   "fach": 3,
+   "etage": 3,
    "watt": 65,
    "stecker": "USB-C auf USB-C, gerader Stecker, 5 A mit E-Marker, glatter Mantel, höchstens 4,5 mm dick",
    "form": "gerade",
-   "anschluss": "USB-C, etwa 32 mm über der Auflage",
+   "wand": "links",
+   "anschluss": "USB-C vorn, etwa 32 mm von der linken Gerätekante",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     213
+     "hinten hoch bis zur Etage",
+     97
     ],
     [
-     "Kerbe bis Port",
-     514
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zum Port",
+     175
+    ],
+    [
+     "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
+     17
     ]
    ],
-   "summe_mm": 877,
-   "mit_mindestreserve_mm": 997,
-   "mit_auszugreserve_mm": 1177,
+   "summe_mm": 816,
+   "mit_mindestreserve_mm": 936,
+   "reserve_mm": 350,
+   "auszug_mm": 335,
+   "mit_auszugreserve_mm": 1166,
    "kaufen_m": 1.5,
-   "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken. Das Dock muss mitladen."
+   "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken. Das Dock muss mitladen.",
+   "modell_mm": 1116,
+   "weg_aus": "Modell"
   },
   {
    "id": "surface",
    "name": "Surface Pro 7",
-   "fach": 4,
+   "etage": 4,
    "watt": 60,
    "stecker": "USB-C auf USB-C, gerader Stecker, 5 A mit E-Marker, glatter Mantel, höchstens 4,5 mm dick",
    "form": "gerade",
-   "anschluss": "USB-C, etwa 52 mm über der Auflage",
+   "wand": "rechts",
+   "anschluss": "USB-C vorn, etwa 52 mm von der rechten Gerätekante",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     161
+     "hinten hoch bis zur Etage",
+     131
     ],
     [
-     "Kerbe bis Port",
-     527
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zum Port",
+     212
+    ],
+    [
+     "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
+     41
     ]
    ],
-   "summe_mm": 838,
-   "mit_mindestreserve_mm": 958,
-   "mit_auszugreserve_mm": 1138,
+   "summe_mm": 911,
+   "mit_mindestreserve_mm": 1031,
+   "reserve_mm": 300,
+   "auszug_mm": 265,
+   "mit_auszugreserve_mm": 1211,
    "kaufen_m": 1.5,
-   "dock_regel": "Nur ein USB-C-Port. Soll er frei bleiben, über Surface Connect laden (Original-Netzteil, hält von Haus aus magnetisch)."
+   "dock_regel": "Nur ein USB-C-Port. Soll er frei bleiben, über Surface Connect laden (Original-Netzteil, hält von Haus aus magnetisch).",
+   "modell_mm": 1211,
+   "weg_aus": "Modell"
   },
   {
    "id": "ipad",
    "name": "iPad Pro 12,9 (2018)",
-   "fach": 4,
+   "etage": 5,
    "watt": 18,
    "stecker": "USB-C auf USB-C, gerader Stecker, 5 A mit E-Marker, glatter Mantel, höchstens 4,5 mm dick",
    "form": "gerade",
-   "anschluss": "USB-C, etwa 107 mm über der Auflage",
+   "wand": "rechts",
+   "anschluss": "USB-C vorn, in der Mitte",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     111
+     "hinten hoch bis zur Etage",
+     163
     ],
     [
-     "Kerbe bis Port",
-     581
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zum Port",
+     263
+    ],
+    [
+     "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
+     34
     ]
    ],
-   "summe_mm": 842,
-   "mit_mindestreserve_mm": 962,
-   "mit_auszugreserve_mm": 1142,
+   "summe_mm": 987,
+   "mit_mindestreserve_mm": 1107,
+   "reserve_mm": 300,
+   "auszug_mm": 251,
+   "mit_auszugreserve_mm": 1287,
    "kaufen_m": 1.5,
-   "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken."
+   "dock_regel": "Nur ein USB-C-Port: Ladekabel abstecken und parken, dann Dock-Kabel anstecken.",
+   "hinweis": "Der Port liegt mittig, das Kabel darf links oder rechts laufen. Geplant ist rechts.",
+   "modell_mm": 1287,
+   "weg_aus": "Modell"
   },
   {
    "id": "probook",
    "name": "ProBook 14 Zoll",
-   "fach": 5,
+   "etage": 6,
    "watt": 65,
    "stecker": "USB-C auf USB-C, gerader Stecker, 5 A mit E-Marker, glatter Mantel, höchstens 4,5 mm dick",
    "form": "gerade",
-   "anschluss": "USB-C, je nach Generation 30 bis 74 mm über der Auflage",
+   "wand": "rechts",
+   "anschluss": "USB-C vorn, 30 bis 60 mm von der rechten Gerätekante (G8 bis G10), beim G11 links",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     61
+     "hinten hoch bis zur Etage",
+     206
     ],
     [
-     "Kerbe bis Port",
-     512
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zum Port",
+     189
+    ],
+    [
+     "Zuschlag nach dem Modell (Bögen, Weg um die Halter)",
+     18
     ]
    ],
-   "summe_mm": 723,
-   "mit_mindestreserve_mm": 843,
-   "mit_auszugreserve_mm": 1023,
+   "summe_mm": 940,
+   "mit_mindestreserve_mm": 1060,
+   "reserve_mm": 300,
+   "auszug_mm": 292,
+   "mit_auszugreserve_mm": 1240,
    "kaufen_m": 1.5,
-   "dock_regel": "440 G10 und G11 haben zwei USB-C-Ports: Laden und Dock gleichzeitig. G8 und G9 haben nur einen: am besten über die runde HP-Buchse laden, dann bleibt USB-C für das Dock frei."
+   "dock_regel": "440 G10 und G11 haben zwei USB-C-Ports: Laden und Dock gleichzeitig. G8 und G9 haben nur einen: am besten über die runde HP-Buchse laden, dann bleibt USB-C für das Dock frei.",
+   "hinweis": "Beim G11 liegen die Ports links: Gerät um 180 Grad drehen und zwei Kabelhalter für das Ladekabel auf die linke Seite stecken. Der vordere rechte bleibt für das Dock-Kabel.",
+   "modell_mm": 1240,
+   "weg_aus": "Modell"
   },
   {
    "id": "e16",
    "name": "ThinkPad E16 Gen 3",
-   "fach": 6,
+   "etage": 7,
    "watt": 65,
    "stecker": "USB-C auf USB-C, gerader Stecker, 5 A mit E-Marker, glatter Mantel, höchstens 4,5 mm dick",
    "form": "gerade",
-   "anschluss": "USB-C, etwa 59 und 75 mm über der Auflage",
+   "wand": "links",
+   "anschluss": "USB-C vorn, etwa 59 und 75 mm von der linken Gerätekante",
    "strecke_mm": [
     [
-     "Netzteil bis Rackkante",
-     150
+     "Netzteil bis zur hinteren Ecke",
+     317
     ],
     [
-     "Rackkante bis zur Kerbe in der Kabelwanne",
-     11
+     "hinten hoch bis zur Etage",
+     243
     ],
     [
-     "Kerbe bis Port",
-     533
+     "außen an der Wand nach vorn",
+     210
+    ],
+    [
+     "Kabelhalter bis zum Port",
+     198
     ]
    ],
-   "summe_mm": 694,
-   "mit_mindestreserve_mm": 814,
-   "mit_auszugreserve_mm": 994,
+   "summe_mm": 968,
+   "mit_mindestreserve_mm": 1088,
+   "reserve_mm": 350,
+   "auszug_mm": 326,
+   "mit_auszugreserve_mm": 1318,
    "kaufen_m": 1.5,
-   "dock_regel": "Zwei USB-C-Ports: Laden und Dock gleichzeitig. Ladekabel in den unteren, Dock-Kabel in den oberen Port. Beide liegen nur rund 15 mm auseinander, deshalb schmale gerade Stecker."
+   "dock_regel": "Zwei USB-C-Ports: Laden und Dock gleichzeitig. Ladekabel in den Port näher an der Wand, Dock-Kabel in den zweiten. Beide liegen nur rund 15 mm auseinander, deshalb schmale gerade Stecker.",
+   "modell_mm": 1267,
+   "weg_aus": "eigene Streckenrechnung"
   }
  ],
+ "weitere_etagen": {
+  "hinweis": "Frei stehend höchstens 8 Etagen. Gerechnet ist der ungünstigste Fall: hohes Modul, 350 mm Reserve am Ladekabel.",
+  "liste": [
+   {
+    "etage": 8,
+    "ladekabel_mit_reserve_mm": 1483,
+    "ladekabel_m": 2.0,
+    "dock_mm": 885,
+    "dock_mit_reserve_mm": 1005
+   }
+  ],
+  "ab_etage_9": "Nur mit Befestigung oben an der Wand. Ein Teil dafür gibt es nicht. Grund ist das seitliche Nachgeben, nicht das Kippen: Mit neun Etagen gibt der Turm oben bei 10 N rechnerisch 10,5 mm nach, die selbst gesetzte Grenze sind 10 mm.",
+  "leistung": "Netzteil A und B haben mit der heutigen Belegung keinen Port mehr frei. Ein weiteres Gerät braucht ein eigenes Netzteil oder von Anfang an ein Modell mit einem vierten Port. Dann muss die Leistungstabelle für vier belegte Ports stimmen."
+ },
  "dock": {
-  "annahme": "Modell der Dockingstation unbekannt. Annahme: USB-C-Dock mit Stromversorgung zum Laptop, steht rechts neben dem Rack, höchstens rund 330 mm entfernt.",
+  "annahme": "USB-C-Dock mit Stromversorgung zum Laptop. Steht rechts neben dem Turm auf dem Tisch, höchstens 150 mm entfernt.",
   "strecke_mm": [
    [
-    "Dock-Seite: ab 150 mm rechts neben dem Rack bis zum E16",
-    313
+    "Dock bis E16 in Etage 7 (heute oberste)",
+    779
    ],
    [
-    "weiter bis zum linken Ende (Mast vor dem E15)",
-    200
+    "Zuschlag bis Etage 8, Port weit links",
+    106
    ]
   ],
-  "summe_mm": 513,
-  "mit_auszugreserve_mm": 813,
-  "kaufen_m": 1.0,
+  "summe_mm": 885,
+  "mit_auszugreserve_mm": 1005,
+  "kaufen_m": 1.5,
   "kabel": "USB-C-Vollausstattung: Bild über DP Alt Mode, mindestens 10 Gbit/s, 100 W (5 A mit E-Marker). Für ein Thunderbolt- oder USB4-Dock ein zertifiziertes Kabel mit 40 Gbit/s. Ein reines Ladekabel überträgt kein Bild.",
-  "laenge_regel": "So kurz wie möglich, Richtwert 1 m. Schnelle Kabel vertragen wenig Länge. Mit 1 m und 300 mm Reserve darf das Dock rund 330 mm rechts vom Rack stehen. Hat das Dock ein festes Kabel, zählt dessen Länge. USB-C-Verlängerungen vermeiden.",
-  "laden": "Das Dock sollte mindestens 65 W zum Laptop liefern. Bei E15, Surface, iPad und ProBook G8/G9 ist es während der Arbeit die einzige Stromquelle über USB-C.",
-  "halter": "Kein eigener Halter: Das Dock-Kabel wird in die äußere Öse des Kabelreiters am gewünschten Fach geklipst.",
+  "laenge_regel": "1,5 m reicht rechnerisch für alle sieben Etagen und eine achte. Für die heutigen sieben genügt auch 1 m (höchstens 899 mm mit 120 mm Reserve), wenn das Dock höchstens 150 mm neben dem Turm steht. Über 1 m schaffen viele Kabel die schnelle Übertragung nicht mehr: Die Datenrate muss für genau diese Länge angegeben sein. Hat das Dock ein festes Kabel, zählt dessen Länge. USB-C-Verlängerungen vermeiden.",
+  "laden": "Das Dock sollte mindestens 65 W zum Laptop liefern. Solange E15, Surface, iPad oder ProBook G8/G9 am Dock hängen, ist es dort die einzige Stromquelle über USB-C.",
+  "halter": "Das Kabel läuft vom Dock vorn rechts außen am Turm hoch und klipst nur in die obere Öse des vorderen rechten Kabelhalters der Etage. Von dort geht es vor dem Gerät zum Port. Beim Wechsel wird nur dort umgeclipst. Das eigene Gerät ist damit versperrt, bis das Kabel ab ist. Die Etage darunter bleibt rechnerisch frei.",
   "geraete": [
    "e16",
    "probook",
@@ -252,11 +353,49 @@
    "Modellbezeichnung des Docks",
    "Watt zum Laptop",
    "festes oder steckbares Kabel und dessen Länge"
+  ],
+  "reserve_hinweis": "Hier genügen 120 mm Reserve, weil das Dock-Kabel vor dem Herausziehen immer abgesteckt wird.",
+  "ziele": [
+   {
+    "id": "e15",
+    "etage": 3,
+    "wand": "rechts",
+    "mm": 669,
+    "modell_mm": 607
+   },
+   {
+    "id": "surface",
+    "etage": 4,
+    "wand": "rechts",
+    "mm": 569,
+    "modell_mm": 507
+   },
+   {
+    "id": "ipad",
+    "etage": 5,
+    "wand": "rechts",
+    "mm": 655,
+    "modell_mm": 593
+   },
+   {
+    "id": "probook",
+    "etage": 6,
+    "wand": "rechts",
+    "mm": 618,
+    "modell_mm": 555
+   },
+   {
+    "id": "e16",
+    "etage": 7,
+    "wand": "rechts",
+    "mm": 779,
+    "modell_mm": 717
+   }
   ]
  },
  "netzteile": {
   "konzept": "Zwei getrennte USB-C-Netzteile statt eines großen, dazu das Original-Netzteil für den E6510.",
-  "warum_getrennt": "Viele Mehrfach-Netzteile verteilen die Leistung neu, sobald ein Gerät dazukommt oder geht. Dabei kann die Spannung an den anderen Ports kurz wegfallen. Server und häufig gewechselte Laptops gehören deshalb an verschiedene Netzteile.",
+  "warum_getrennt": "Viele Mehrfach-Netzteile verteilen die Leistung neu, sobald ein Gerät dazukommt oder geht. Dabei kann die Spannung an den anderen Ports kurz wegfallen. Geräte, die zugeklappt durchlaufen, und häufig gewechselte Laptops gehören deshalb an verschiedene Netzteile.",
   "liste": [
    {
     "id": "A",
@@ -307,7 +446,7 @@
    }
   ],
   "beim_kauf": "Entscheidend ist die Tabelle im Datenblatt, welche Leistung jeder Port liefert, wenn alle belegt sind. Die große Zahl auf der Packung reicht nicht.",
-  "platz": "Neben dem Rack, frei an der Luft. Nicht in die Kabelwanne und nicht unter die Geräte: Netzteile werden heiß, und PETG wird ab ungefähr 80 °C weich."
+  "platz": "Hinter dem Turm, frei an der Luft. Nicht in eine Etage und nicht unter den Turm legen: Netzteile werden heiß, und PETG wird ab ungefähr 80 °C weich."
  },
  "leistung": {
   "hinweis": "Höchstwerte sind die ausgehandelte Ladeleistung. Alltagswerte sind Schätzungen, nicht gemessen.",
@@ -351,7 +490,7 @@
   "usb_c_hoechstens_w": 338,
   "gesamt_hoechstens_w": 428,
   "alltag_w": 138,
-  "alltag_annahme": "E16 lädt und arbeitet, alle anderen sind voll geladen und zugeklappt, die Server laufen im Leerlauf."
+  "alltag_annahme": "Das E16 lädt unter Last, alle anderen sind voll geladen und zugeklappt, E15 und Surface laufen dabei im Leerlauf."
  },
  "alte_geraete": [
   {
@@ -377,8 +516,8 @@
     "Kein Kauf, keine offene Frage."
    ],
    "dagegen": [
-    "Ein zusätzliches Netzteil am Rack.",
-    "Kein USB-C-Anschluss, wie du ihn dir für jeden Rechner wünschst."
+    "Ein zusätzliches Netzteil am Turm.",
+    "Kein USB-C an diesem Platz."
    ],
    "adapterkabel": "UNBESTÄTIGT: Ob ein USB-C-Adapterkabel dem E6510 die Dell-Kennung richtig meldet, konnte ich nicht belegen. Das gefundene Kabel nennt das E6500, nicht das E6510. Ohne lesbare Kennung lädt laut Dell der Akku unter Umständen nicht und der Prozessor wird gedrosselt.",
    "probe": "Wenn du es trotzdem versuchst: Adapterkabel mit nachgebildeter 90-W-Kennung, 100-W-Port, 5-A-Kabel. Brauchbar ist es nur, wenn das BIOS das Netzteil mit 90 W erkennt und der Akku im Betrieb lädt."
@@ -392,7 +531,7 @@
    "Die offenen Kontaktstifte können durch Schmutz kurzgeschlossen werden.",
    "Viele Aufsätze übertragen Bild und schnelle Daten nicht oder nur unzuverlässig, für das Dock-Kabel sind sie damit ungeeignet."
   ],
-  "stattdessen": "300 mm Kabelreserve, die durch die Öse des Kabelreiters nachläuft. Sie erfüllt den Zweck ohne zusätzliche Kontaktstelle.",
+  "stattdessen": "Mindestens 300 mm Kabelreserve, die hinter dem Turm als loser Ring liegt und durch die Ösen nachläuft. Sie erfüllt den Zweck ohne zusätzliche Kontaktstelle.",
   "ausnahme": "Surface Connect ist ein magnetischer Anschluss des Herstellers und davon nicht betroffen.",
   "belegt": "Die ersten drei Punkte nennt PCWorld (2024). Eine eigene Aussage der USB-IF dazu habe ich nicht gefunden. Der vierte Punkt ist Erfahrungswissen."
  },
@@ -409,13 +548,23 @@
    ]
   },
   {
-   "was": "Dock-Kabel 1 m",
+   "was": "USB-C-Ladekabel 2 m",
+   "anzahl": "1, nur für eine achte Etage",
+   "wofuer": "weiteres Gerät ganz oben",
+   "worauf": [
+    "rechnerisch bis 1483 mm nötig, 1,5 m wären zu knapp",
+    "sonst wie die 1,5-m-Kabel"
+   ]
+  },
+  {
+   "was": "Dock-Kabel 1,5 m",
    "anzahl": "1, falls das Dock kein festes Kabel hat",
    "wofuer": "wandert zwischen den Geräten",
    "worauf": [
-    "Bild, mindestens 10 Gbit/s und 100 W",
+    "Bild, mindestens 10 Gbit/s und 100 W, ausdrücklich bei 1,5 m Länge",
     "bei Thunderbolt oder USB4 zertifiziert mit 40 Gbit/s",
-    "andere Farbe als die Ladekabel"
+    "andere Farbe als die Ladekabel",
+    "nicht zu dick: Die obere Öse hat innen 7,4 mm und ist mit einem 5,2 mm dicken Kabel gerechnet"
    ]
   },
   {
@@ -437,7 +586,7 @@
    ]
   },
   {
-   "was": "USB-C-PD-Adapterkabel auf 7,9 x 5,5 mm, 1,8 bis 2 m",
+   "was": "USB-C-PD-Adapterkabel auf 7,9 x 5,5 mm, mindestens 1,5 m",
    "anzahl": "1",
    "wofuer": "ThinkPad X230",
    "worauf": [
@@ -451,7 +600,7 @@
    "anzahl": "1, vorhanden?",
    "wofuer": "Latitude E6510",
    "worauf": [
-    "Kabel vom Netzteil zum Stecker mindestens 1,5 m, sonst Netzteil näher ans linke Ende stellen"
+    "Kabel vom Netzteil zum Stecker mindestens 0,9 m, mit voller Reserve 1,1 m. Sonst das Netzteil näher an die linke hintere Ecke stellen"
    ]
   },
   {
@@ -459,15 +608,15 @@
    "anzahl": "1, vorhanden?",
    "wofuer": "drei Netzteile und das Dock",
    "worauf": [
-    "Schalter so legen, dass die Server nicht versehentlich ausgehen"
+    "Schalter so legen, dass E15 und Surface nicht versehentlich ausgehen"
    ]
   },
   {
    "was": "Klettband, 10 bis 15 mm breit",
    "anzahl": "1 Rolle",
-   "wofuer": "Kabel in der Wanne ordnen",
+   "wofuer": "Kabelbündel hinter dem Turm",
    "worauf": [
-    "nur das feste Stück zum Netzteil binden, die Reserveschlaufe bleibt lose"
+    "nur das Stück zwischen Netzteil und Kabelring binden, Ring und Aufstieg bleiben lose"
    ]
   },
   {
@@ -477,42 +626,26 @@
    "worauf": []
   },
   {
-   "was": "Filz selbstklebend, 1,5 mm",
-   "anzahl": "2 Bogen A4 (rund 500 cm² nötig)",
-   "wofuer": "alle Adapter innen und die Auflagen unter X230 und E6510",
-   "worauf": [
-    "dichter Filz, der nicht fusselt",
-    "Kleber für Kunststoff"
-   ]
-  },
-  {
-   "was": "Filz selbstklebend, 3 mm",
-   "anzahl": "4 Streifen 22 x 65 mm",
-   "wofuer": "X230, auf die vier Führungsrippen",
-   "worauf": [
-    "erst kaufen, wenn die Dicke mit Akku nachgemessen ist"
-   ]
-  },
-  {
    "was": "Filz selbstklebend, 1 mm",
-   "anzahl": "4 Streifen 22 x 65 mm",
-   "wofuer": "E6510, auf die vier Führungsrippen",
+   "anzahl": "1 Bogen, optional",
+   "wofuer": "Streifen auf die Bodenrippen bei iPad und Surface",
    "worauf": [
-    "nicht dicker, hier ist am wenigsten Platz"
+    "beide haben keine Gummifüße und gleiten sonst direkt auf dem PETG"
    ]
   },
   {
    "was": "Gummifüße selbstklebend, 10 mm Durchmesser",
-   "anzahl": "16",
-   "wofuer": "je 4 unter jedem Schienensegment",
+   "anzahl": "8",
+   "wofuer": "je 2 unter jedem Fuß",
    "worauf": [
-    "mindestens 2 mm hoch, alle gleich"
+    "rutschfest und alle gleich hoch",
+    "deutlich höher als 1 mm, so tief sind die Mulden"
    ]
   },
   {
    "was": "PETG-Filament",
    "anzahl": "2 kg",
-   "wofuer": "Teile rund 1.7 kg geschätzt, dazu Passprobe und Verschnitt",
+   "wofuer": "Alle Teile zusammen geschätzt 1740 g, ohne Brim und Fehldrucke",
    "worauf": [
     "trocken gelagert oder vorher getrocknet"
    ]
@@ -520,11 +653,10 @@
  ],
  "offen": [
   "Dock-Modell, Ladeleistung und Kabel",
-  "ProBook-Generation: entscheidet über einen oder zwei USB-C-Ports",
+  "ProBook-Generation: entscheidet über Portseite und Zahl der USB-C-Ports",
   "Lage von Steckdose und Netzteilen",
   "Länge des Kabels am Dell-Netzteil",
-  "Alle Porthöhen vor dem Kauf nachmessen",
-  "Fußhöhe des E15 messen, bevor sein Adapter gedruckt wird"
+  "Alle Portabstände vor dem Kauf nachmessen"
  ],
  "quellen": [
   {

@@ -1,63 +1,130 @@
-== 1 Ueberschneidungen zwischen Teilen
- geprueft 91 Paare; Ueberschneidung >0,02 mm3: keine
-== 2 Geraete: Spiel und Auszug nach vorn (Quader inkl. Fusszuschlag und 9-Zellen-Hoehe)
- x230     Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.4 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(2.9, 'reiter#0'), (5.6, 'mast_lang#0')]
- e6510    Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.1 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(0.75, 'reiter#1'), (0.75, 'reiter#2')]
- e15      Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(7.95, 'reiter#3'), (8.75, 'reiter#1')]
- surface  Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(4.55, 'reiter#3'), (7.25, 'mast_kurz#0')]
- ipad     Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(3.75, 'reiter#4'), (6.45, 'mast_kurz#1')]
- probook  Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(7.45, 'reiter#5'), (8.25, 'reiter#4')]
- e16      Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(6.43, 'reiter#6'), (7.22, 'reiter#5')]
-== 3 Kippen
-  ein Traeger ohne Schiene, E6510: Masse 2.82 kg, Schwerpunkt X 75 Y 180 Z 161
-    links 8 Grad / 1.9 N oben; rechts 7 Grad / 1.9 N oben; vorn 48 Grad / 16.2 N oben; hinten 21 Grad / 5.7 N oben
-  Rack, nur E6510 in Fach 2: Masse 4.33 kg, Schwerpunkt X 106 Y 158 Z 122
-    links 41 Grad / 14.9 N oben; rechts 58 Grad / 27.0 N oben; vorn 52 Grad / 21.8 N oben; hinten 35 Grad / 11.8 N oben
-  Rack, nur E6510 in Fach 1: Masse 4.33 kg, Schwerpunkt X 76 Y 158 Z 122
-    links 32 Grad / 10.6 N oben; rechts 62 Grad / 31.3 N oben; vorn 52 Grad / 21.8 N oben; hinten 35 Grad / 11.8 N oben
-  Rack voll: Masse 12.51 kg, Schwerpunkt X 144 Y 159 Z 138
-    links 46 Grad / 58.0 N oben; rechts 49 Grad / 62.9 N oben; vorn 49 Grad / 63.5 N oben; hinten 31 Grad / 33.6 N oben
-   x230     Schwerpunkt Y 148: 132 mm hinter der vorderen, 80 mm vor der hinteren Auflagekante
-   e6510    Schwerpunkt Y 183: 167 mm hinter der vorderen, 45 mm vor der hinteren Auflagekante
-   e15      Schwerpunkt Y 178: 162 mm hinter der vorderen, 50 mm vor der hinteren Auflagekante
-   surface  Schwerpunkt Y 144: 128 mm hinter der vorderen, 84 mm vor der hinteren Auflagekante
-   ipad     Schwerpunkt Y 136: 120 mm hinter der vorderen, 92 mm vor der hinteren Auflagekante
-   probook  Schwerpunkt Y 157: 141 mm hinter der vorderen, 71 mm vor der hinteren Auflagekante
-   e16      Schwerpunkt Y 174: 158 mm hinter der vorderen, 54 mm vor der hinteren Auflagekante
-== 4 Traegerwand (Kragbalken, SCHAETZUNG)
-  Querschnitt je Station: I=410 mm4, W=127 mm3
-   5 N quer an der E16-Oberkante, aeussere Wand allein: 4.8 N/mm2, Sicherheit 5.2 gegen 25 N/mm2, Auslenkung 1.4 mm am Adapterkopf
-  10 N quer an der E16-Oberkante, aeussere Wand allein: 9.7 N/mm2, Sicherheit 2.6 gegen 25 N/mm2, Auslenkung 2.7 mm am Adapterkopf
-  20 N quer an der E16-Oberkante, aeussere Wand allein: 19.3 N/mm2, Sicherheit 1.3 gegen 25 N/mm2, Auslenkung 5.5 mm am Adapterkopf
-== 5 Druckbarkeit
-  traeger          55x233x103 dicht=True Koerper=1 passt250=True Auflage 33.0 cm2 | flache Unterseiten (kurz, lang, Z): [(22.0, 26.8, 10.5), (3.2, 18.3, 91.7), (3.2, 18.3, 90.6), (3.2, 18.3, 89.5), (3.2, 18.3, 88.5), (3.2, 18.3, 87.4)]
-  schiene          150x52x10 dicht=True Koerper=1 passt250=True Auflage 74.4 cm2 | flache Unterseiten (kurz, lang, Z): [(10.6, 10.6, 0.8)]
-  schluessel       22x12x8 dicht=True Koerper=1 passt250=True Auflage 2.1 cm2 | flache Unterseiten (kurz, lang, Z): []
-  endkappe         12x40x17 dicht=True Koerper=1 passt250=True Auflage 4.9 cm2 | flache Unterseiten (kurz, lang, Z): []
-  fuss             21x39x42 dicht=True Koerper=1 passt250=True Auflage 2.5 cm2 | flache Unterseiten (kurz, lang, Z): []
-  adapter_e15      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
-  adapter_probook  43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
-  adapter_e16      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
-  adapter_duo      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
-  mast_lang        235x24x7 dicht=True Koerper=1 passt250=True Auflage 29.9 cm2 | flache Unterseiten (kurz, lang, Z): [(3.2, 228.8, 1.2), (2.7, 70.8, 0.0)]
-  mast_kurz        114x24x7 dicht=True Koerper=1 passt250=True Auflage 18.3 cm2 | flache Unterseiten (kurz, lang, Z): [(3.2, 107.8, 1.2), (2.7, 70.8, 0.0)]
-  reiter           12x50x8 dicht=True Koerper=1 passt250=True Auflage 3.5 cm2 | flache Unterseiten (kurz, lang, Z): []
-  kabelwanne       149x64x26 dicht=True Koerper=1 passt250=True Auflage 92.1 cm2 | flache Unterseiten (kurz, lang, Z): []
-== 6 Wanne
-  innen 300 x 56.4 x 21.6 mm; 7 Kabel x (300 Reserve + 150 Weg), 4,5 mm: 50 cm3 = 14 % des Raums; Schlaufenradius bis 26 mm; Luft zum tiefsten Geraet 3.5 mm
-== 7 Kabelwege (Mittellinie, Abstand minus Radius)
-  laden_x230     Laenge ab Wanne 877 mm | engste Teile [(0.5, 'kabelwanne#0'), (0.6, 'traeger#0'), (0.8, 'reiter#0')] | Geraete [(6.4, 'x230'), (17.6, 'e6510')] | Kabel [(31.0, 'laden_e6510'), (41.0, 'laden_e15')]
-  laden_e6510    Laenge ab Wanne 834 mm | engste Teile [(0.3, 'traeger#1'), (0.5, 'kabelwanne#0'), (0.7, 'reiter#1')] | Geraete [(3.4, 'e6510'), (22.9, 'e15')] | Kabel [(0.4, 'laden_e15'), (31.0, 'laden_x230')]
-  laden_e15      Laenge ab Wanne 514 mm | engste Teile [(0.3, 'reiter#2'), (0.3, 'traeger#1'), (0.5, 'kabelwanne#0')] | Geraete [(3.4, 'e6510'), (27.5, 'e15')] | Kabel [(0.4, 'laden_e6510'), (19.3, 'laden_surface')]
-  laden_surface  Laenge ab Wanne 527 mm | engste Teile [(0.3, 'reiter#3'), (0.5, 'kabelwanne#0'), (0.6, 'traeger#2')] | Geraete [(7.2, 'e15'), (14.6, 'ipad')] | Kabel [(19.3, 'laden_e15'), (28.3, 'laden_ipad')]
-  laden_ipad     Laenge ab Wanne 581 mm | engste Teile [(0.3, 'reiter#4'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#3')] | Geraete [(8.8, 'ipad'), (10.7, 'surface')] | Kabel [(22.1, 'laden_probook'), (28.3, 'laden_surface')]
-  laden_probook  Laenge ab Wanne 512 mm | engste Teile [(0.3, 'reiter#5'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#4')] | Geraete [(9.7, 'probook'), (23.8, 'e16')] | Kabel [(22.1, 'laden_ipad'), (37.4, 'laden_e16')]
-  laden_e16      Laenge ab Wanne 533 mm | engste Teile [(0.3, 'reiter#6'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#5')] | Geraete [(6.5, 'e16'), (38.0, 'probook')] | Kabel [(8.3, 'dock'), (37.4, 'laden_probook')]
-  dock           Laenge ab Wanne 313 mm | engste Teile [(0.5, 'reiter#6')] | Geraete [(37.5, 'probook'), (42.8, 'e16')] | Kabel [(8.3, 'laden_e16'), (47.2, 'laden_probook')]
-== 8 Steckverbindungen (kleinster Abstand der Flaechen, Eingriff)
-  Fuss: Rasteingriff 0,6 mm, Dehnung beim Einrasten 2.3 % (Biegebalken 8 mm lang, 1,6 mm dick)
-  Fuss in Schiene (Heben 1 mm): gehalten=ja
-  Fuss in Traeger (Ziehen 1,5 mm): gehalten=ja
-  Mast in Pfosten (nach vorn 1 mm): gehalten=ja
-  Reiter auf Mast (nach vorn 1,5 mm): gehalten=ja
-  Adapter quer am Traeger (0,6 mm nach vorn): gehalten=ja
+Modellstand 2026-12-23T16:08:49, geprüft an den exportierten STL-Netzen. Es ist nichts gedruckt.
+== 1 Teile einzeln (Drucklage)
+  [ok] halbschale_hoch: 195 x 236 x 61 mm, dicht True, Körper 1, Bettecke frei True, Auflage 176.9 cm², flache Unterseiten (Spannweite, Länge, Höhe): [(6.2, 21.2, 13.4), (6.0, 10.0, 4.2), (5.6, 12.0, 57.0), (3.2, 6.0, 4.2), (3.0, 20.0, 43.5)]
+  [ok] halbschale_flach: 195 x 236 x 49 mm, dicht True, Körper 1, Bettecke frei True, Auflage 176.9 cm², flache Unterseiten (Spannweite, Länge, Höhe): [(6.2, 21.2, 13.4), (6.0, 10.0, 4.2), (5.6, 12.0, 45.0), (3.2, 6.0, 4.2), (3.0, 16.0, 31.5)]
+  [ok] riegel: 13 x 10 x 11 mm, dicht True, Körper 1, Bettecke frei True, Auflage 0.7 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] kabelhalter: 22 x 19 x 11 mm, dicht True, Körper 1, Bettecke frei True, Auflage 1.4 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_e6510: 124 x 156 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 21.0 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_x230: 124 x 102 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 14.5 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_e15: 124 x 146 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 19.9 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_surface: 124 x 76 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 11.5 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_ipad: 124 x 62 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 9.8 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_probook: 124 x 103 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 14.7 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] anschlag_e16: 124 x 138 x 14 mm, dicht True, Körper 1, Bettecke frei True, Auflage 18.8 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] adapter_fuehrung: 16 x 100 x 7 mm, dicht True, Körper 1, Bettecke frei True, Auflage 7.9 cm², flache Unterseiten (Spannweite, Länge, Höhe): keine
+  [ok] fuss: 18 x 61 x 27 mm, dicht True, Körper 1, Bettecke frei True, Auflage 9.0 cm², flache Unterseiten (Spannweite, Länge, Höhe): [(10.6, 10.6, 1.0), (5.6, 12.0, 23.0)]
+  [ok] kappe: 11 x 26 x 16 mm, dicht True, Körper 1, Bettecke frei True, Auflage 2.0 cm², flache Unterseiten (Spannweite, Länge, Höhe): [(0.8, 8.0, 6.7)]
+== 2 Überschneidungen in Einbaulage
+  [ok] 143 benachbarte Paare von 68 Teilen, größer 0,02 mm³: keine
+  [ok] jeder Riegel, Kabelhalter, Fuß und jede Kappe steckt in einem Pfosten, Riegel und Halter sperren gegen Abheben. Ausnahmen: keine
+  [ok] Geräte (Quader mit Fußzuschlag) gegen alle Teile: keine Überschneidung
+== 3 Halbschale: zwei identische Exemplare, eines um 180 Grad gedreht
+  [ok] hoch: Überschneidung im Mittelstoß 0.000 mm³
+  [ok] hoch, Ecke vl: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] hoch, Ecke hl: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] hoch, Ecke vr: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] hoch, Ecke hr: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] flach: Überschneidung im Mittelstoß 0.000 mm³
+  [ok] flach, Ecke vl: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] flach, Ecke hl: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] flach, Ecke vr: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+  [ok] flach, Ecke hr: Querschlitz nimmt Riegel und Kabelhalter auf (Überschneidung 0.000), führt sie in Höhe und Tiefe
+== 4 Mittelstoß
+  [ok] waagerecht zusammenschieben über 60 mm Weg, ohne die federnden Haken: größte Überschneidung 0.000 mm³
+     auseinandergezogen 0.25 mm: Haken überdecken die Rasttaschen mit 0.7 mm³
+     auseinandergezogen 0.6 mm: Haken überdecken die Rasttaschen mit 4.3 mm³
+     auseinandergezogen 1 mm: Haken überdecken die Rasttaschen mit 8.4 mm³
+     auseinandergezogen 2 mm: Haken überdecken die Rasttaschen mit 18.6 mm³
+     auseinandergezogen 3 mm: Haken überdecken die Rasttaschen mit 27.1 mm³
+  [ok] Raste sperrt spätestens nach 1 mm
+  [ok] eine Hälfte 0,8 mm nach vorn: gehalten, 591 mm³
+  [ok] eine Hälfte 0,8 mm nach hinten: gehalten, 467 mm³
+  [ok] eine Hälfte 0,8 mm auf: gehalten, 277 mm³
+  [ok] eine Hälfte 0,8 mm ab: gehalten, 277 mm³
+  [ok] eine Hälfte 0,8 mm zusammen: gehalten, 319 mm³
+     SCHÄTZUNG Haltekraft je Haken: Federarm 82 N (40 N/mm², Zug mit 2.4 mm Hebel, ohne Abstützung), Hakenflanke 240 N (25 N/mm²). Zwei Haken je Modul: rund 165 N, mit Sicherheit 2 rund 82 N. Dehnung beim Einrasten 0.6 %
+== 5 Geräte herausziehen (gerade nach vorn, Kabelhalter bestückt)
+  [ok] e6510: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 23.2, rechts 1.5, oben 4.8 mm
+  [ok] e6510, mit 9-Zellen-Akku 275 mm: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 1.5, rechts 1.5, oben 4.8 mm
+  [ok] x230: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 2.7, rechts 2.7, oben 9.1 mm
+  [ok] e15: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 2.1, rechts 2.1, oben 7.2 mm
+  [ok] surface: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 1.6, rechts 1.6, oben 16.5 mm
+  [ok] ipad: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 1.8, rechts 1.8, oben 24.1 mm
+  [ok] probook: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 2.3, rechts 2.3, oben 8.1 mm
+  [ok] e16: Weg frei ja, geparkte Stecker frei, Nachbargeräte frei, fremde Kabel frei | Restspiel links 2.8, rechts 2.8, oben 40.0 mm
+  [ok] Dock an e15 (Etage 3): Etage darunter (x230) lässt sich herausziehen, Abstand Kabel zum Auszugsweg 22.4 mm; Kabel reicht bis X 391, Y -57
+  [ok] Dock an surface (Etage 4): Etage darunter (e15) lässt sich herausziehen, Abstand Kabel zum Auszugsweg 16.8 mm; Kabel reicht bis X 391, Y -57
+  [ok] Dock an ipad (Etage 5): Etage darunter (surface) lässt sich herausziehen, Abstand Kabel zum Auszugsweg 22.8 mm; Kabel reicht bis X 391, Y -57
+  [ok] Dock an probook (Etage 6): Etage darunter (ipad) lässt sich herausziehen, Abstand Kabel zum Auszugsweg 36.2 mm; Kabel reicht bis X 391, Y -57
+  [ok] Dock an e16 (Etage 7): Etage darunter (probook) lässt sich herausziehen, Abstand Kabel zum Auszugsweg 19.6 mm; Kabel reicht bis X 391, Y -57
+== 6 Netzbuchsen an der Scharnierkante (Stecker 13 mm dick, 45 mm lang, von links)
+  [ok] e6510: Port Y 0 bis 20, Z 39: in ganzer Y-Toleranz erreichbar; bei ±5 mm Höhenfehler auch; Steckerende bei X -11
+  [ok] x230: Port Y 71 bis 87, Z 82: in ganzer Y-Toleranz erreichbar; bei ±5 mm Höhenfehler auch; Steckerende bei X -31
+== 7 Module aufsetzen, abheben, verriegeln, in jeder Reihenfolge
+  [ok] hoch auf Fuß: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 809 mm² Pfostenfläche auf
+  [ok] flach auf Fuß: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 809 mm² Pfostenfläche auf
+  [ok] hoch auf hoch: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 516 mm² Pfostenfläche auf
+  [ok] flach auf hoch: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 516 mm² Pfostenfläche auf
+  [ok] Kappe auf hoch: Überschneidung 0.000 mm³, Rastnasen greifen nach 1,2 mm Abziehen mit 19.8 mm³
+  [ok] hoch auf flach: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 516 mm² Pfostenfläche auf
+  [ok] flach auf flach: senkrecht auf und ab ohne Überschneidung (0.000 mm³), sitzt auf 516 mm² Pfostenfläche auf
+  [ok] Kappe auf flach: Überschneidung 0.000 mm³, Rastnasen greifen nach 1,2 mm Abziehen mit 19.8 mm³
+  [ok] riegel: an allen vier Ecken waagerecht einstecken, ohne federnde Rastnase, Überschneidung [0.0, 0.0, 0.0, 0.0]
+  [ok] riegel sitzt fest in allen Richtungen, Überdeckung in mm³: {'heraus': 1.9, 'hinein': 39.8, 'auf': 36.6, 'ab': 32.1, 'vor': 11.6, 'zurück': 11.6}
+  [ok] kabelhalter: an allen vier Ecken waagerecht einstecken, ohne federnde Rastnase, Überschneidung [0.0, 0.0, 0.0, 0.0]
+  [ok] kabelhalter sitzt fest in allen Richtungen, Überdeckung in mm³: {'heraus': 1.9, 'hinein': 143.9, 'auf': 36.6, 'ab': 32.1, 'vor': 11.6, 'zurück': 11.6}
+  [ok] verriegeltes Modul in allen Richtungen gehalten: {'auf': 191.5, 'links': 219.9, 'rechts': 219.9, 'vor': 102.8, 'zurück': 102.8}; Luft beim Anheben 0.30 mm
+     SCHÄTZUNG Tragen am obersten Modul: 12.4 kg, je Pfosten 30 N: Zug in den Zapfenflanken 0.6 N/mm² (Schichthaftung rund 25), Biegung im Steg über dem Schlitz 5 N/mm² (Bahnrichtung rund 40)
+== 8 Anschlag und Seitenführung
+  [ok] anschlag_ipad: von hinten einschieben, ohne federnde Nasen: 0.000 mm³; hält gegen Zug nach hinten 5.8 mm³, nach vorn 2.9, auf 54.5, ab 56.9
+  [ok] anschlag_ipad: Nasen sperren mit voller Flanke
+  [ok] anschlag_e6510: von hinten einschieben, ohne federnde Nasen: 0.000 mm³; hält gegen Zug nach hinten 5.8 mm³, nach vorn 2.9, auf 54.5, ab 56.9
+  [ok] anschlag_e6510: Nasen sperren mit voller Flanke
+     SCHÄTZUNG Anschlag: 27 N je Zunge (40 N/mm², Zug mit 1,65 mm Hebel), vier Zungen 106 N, mit Sicherheit 2 rund 53 N gegen ein eingeschobenes Gerät
+     SCHÄTZUNG Riegel und Kabelhalter: rund 37 N zum Herausziehen (45-Grad-Nase, Reibwert 0,3)
+  [ok] Seitenführung sitzt fest in allen Richtungen: [14.3, 15.4, 57.1, 57.1, 4.6, 26.9]
+== 9 Kabelwege (Schläuche mit Kabelradius gegen Netze; Geräte mit nur einem USB-C-Port: Ladekabel geparkt, wenn das Dock steckt)
+  [ok] laden_e6510: Länge 1015 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_x230: Länge 886 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_e15: Länge 1115 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_surface: Länge 1211 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_ipad: Länge 1286 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_probook: Länge 1239 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] laden_e16: Länge 1267 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] dock: Länge 717 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] dock_e15: Länge 606 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] dock_surface: Länge 507 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] dock_ipad: Länge 592 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+  [ok] dock_probook: Länge 555 mm, engster Bogen 11 mm | Teile frei, Geräte frei, Kabel frei
+== 10 Durchbiegung und Lasten (Balkenrechnung, SCHÄTZUNG)
+  E6510 2.67 kg, Füße 20 mm vom Geräterand: Biegung 3.5 mm (Wände gelenkig, ungünstig) + Spiel im Mittelstoß 1.3 mm = 4.7 mm in der Mitte; Spannung 1.9 N/mm² längs der Bahnen
+  E6510 2.67 kg, gleichmäßig verteilt: Biegung 4.4 mm (Wände gelenkig, ungünstig) + Spiel im Mittelstoß 1.3 mm = 5.7 mm in der Mitte; Spannung 2.8 N/mm² längs der Bahnen
+  [ok] e6510: Boden darüber hängt unter x230 höchstens 4.0 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 2.7 von 6.7 mm Luft
+  [ok] x230: Boden darüber hängt unter e15 höchstens 4.1 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 6.9 von 11.0 mm Luft
+  [ok] e15: Boden darüber hängt unter surface höchstens 3.1 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 6.0 von 9.1 mm Luft
+  [ok] surface: Boden darüber hängt unter ipad höchstens 2.3 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 14.2 von 16.5 mm Luft
+  [ok] ipad: Boden darüber hängt unter probook höchstens 3.6 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 20.5 von 24.1 mm Luft
+  [ok] probook: Boden darüber hängt unter e16 höchstens 4.1 mm durch (gleichmäßig verteilt, ungünstig), in der Mitte bleiben 4.0 von 8.1 mm Luft
+  Kraft je Finger im Mittelstoß 3.5 N auf die 45-Grad-Federn; Luft unter dem Boden der 1. Etage bis zum Tisch 14 mm
+  unterste Steckung: 12.4 kg, 30 N je Pfosten auf 155 mm² = 0.20 N/mm²; bei 50 N an der Oberkante zusätzlich 33 N je Pfosten: 0.41 N/mm²
+== 11 Kippen und Stapelhöhe (kippen.py)
+  Etagen  Höhe | N an der Oberkante: voll / nur oben / leer | Kippwinkel voll/oben/leer | Gerät oben 160 mm heraus: kippt ab Reibwert (nur oben / zwei untere belegt) | gibt bei 10 N seitlich nach
+     1     62 |  51.3 / 20.6 /  6.3 | 71 / 80 / 78 | 1.26 / 1.26 | 1.5 mm 
+     2    110 |  50.5 / 14.6 /  6.5 | 65 / 66 / 70 | 0.76 / 3.52 | 3.0 mm 
+     3    146 |  53.0 / 13.2 /  7.1 | 57 / 56 / 63 | 0.67 / 4.59 | 4.1 mm 
+     4    182 |  52.8 / 12.4 /  7.5 | 54 / 50 / 57 | 0.66 / 3.63 | 5.1 mm 
+     5    218 |  50.0 / 11.8 /  7.7 | 51 / 45 / 52 | 0.63 / 3.03 | 6.2 mm 
+     6    254 |  51.3 / 11.4 /  7.9 | 46 / 41 / 47 | 0.62 / 2.63 | 7.3 mm 
+     7    290 |  52.8 / 11.1 /  8.0 | 41 / 38 / 44 | 0.60 / 2.34 | 8.3 mm 
+     8    326 |  53.5 / 10.8 /  8.1 | 38 / 35 / 40 | 0.60 / 2.12 | 9.4 mm 
+     9    362 |  54.1 / 10.6 /  8.2 | 35 / 33 / 37 | 0.59 / 1.95 | 10.5 mm   > Grenze
+    10    398 |  54.6 / 10.5 /  8.2 | 32 / 31 / 35 | 0.58 / 1.81 | 11.5 mm   > Grenze
+    11    434 |  55.0 / 10.3 /  8.3 | 30 / 29 / 33 | 0.58 / 1.70 | 12.6 mm   > Grenze
+    12    470 |  55.4 / 10.2 /  8.3 | 28 / 27 / 31 | 0.58 / 1.60 | 13.7 mm   > Grenze
+    13    506 |  55.7 / 10.1 /  8.4 | 27 / 26 / 29 | 0.57 / 1.52 | 14.7 mm   > Grenze
+    14    542 |  55.9 / 10.1 /  8.4 | 25 / 24 / 27 | 0.57 / 1.45 | 15.8 mm   > Grenze
+  heutiger Turm nach Richtung: voll {'ziehen': 71.2, 'schieben': 52.8, 'seitlich': 60.7}, nur oben {'ziehen': 11.1, 'schieben': 11.3, 'seitlich': 11.1}, leer {'ziehen': 8.0, 'schieben': 8.0, 'seitlich': 8.0}
+  frei stehend bis 8 Etagen. Gerechnet, frei stehend: Voll beladen kippt der Turm erst ab 25 N waagerecht an der Oberkante, mit nur einem Gerät ganz oben erst ab 10 N. Sind die zwei untersten Etagen belegt, kippt er auch beim Herausziehen des obersten Geräts nicht (160 mm draußen, Reibwert 0,8, Sicherheit 1,5). Oben gibt er bei 10 N seitlich höchstens 10 mm nach (geschätzt, mit Steckspiel). Höhere Türme oben an der Wand sichern.
+  [ok] Manifest: fehlende Dateien keine
+
+ERGEBNIS: alle Prüfungen bestanden
