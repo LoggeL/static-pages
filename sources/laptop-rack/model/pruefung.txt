@@ -1,0 +1,63 @@
+== 1 Ueberschneidungen zwischen Teilen
+ geprueft 91 Paare; Ueberschneidung >0,02 mm3: keine
+== 2 Geraete: Spiel und Auszug nach vorn (Quader inkl. Fusszuschlag und 9-Zellen-Hoehe)
+ x230     Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.4 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(2.9, 'reiter#0'), (5.6, 'mast_lang#0')]
+ e6510    Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.1 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(0.75, 'reiter#1'), (0.75, 'reiter#2')]
+ e15      Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(7.95, 'reiter#3'), (8.75, 'reiter#1')]
+ surface  Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(4.55, 'reiter#3'), (7.25, 'mast_kurz#0')]
+ ipad     Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 0 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(3.75, 'reiter#4'), (6.45, 'mast_kurz#1')]
+ probook  Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(7.45, 'reiter#5'), (8.25, 'reiter#4')]
+ e16      Kollision stehend - / Auszug - / Nachbargeraete - | Restspiel nach Filz 1.5 mm + 2 mm Fusszuschlag | Mast/Reiter am Auszugsweg [(6.43, 'reiter#6'), (7.22, 'reiter#5')]
+== 3 Kippen
+  ein Traeger ohne Schiene, E6510: Masse 2.82 kg, Schwerpunkt X 75 Y 180 Z 161
+    links 8 Grad / 1.9 N oben; rechts 7 Grad / 1.9 N oben; vorn 48 Grad / 16.2 N oben; hinten 21 Grad / 5.7 N oben
+  Rack, nur E6510 in Fach 2: Masse 4.33 kg, Schwerpunkt X 106 Y 158 Z 122
+    links 41 Grad / 14.9 N oben; rechts 58 Grad / 27.0 N oben; vorn 52 Grad / 21.8 N oben; hinten 35 Grad / 11.8 N oben
+  Rack, nur E6510 in Fach 1: Masse 4.33 kg, Schwerpunkt X 76 Y 158 Z 122
+    links 32 Grad / 10.6 N oben; rechts 62 Grad / 31.3 N oben; vorn 52 Grad / 21.8 N oben; hinten 35 Grad / 11.8 N oben
+  Rack voll: Masse 12.51 kg, Schwerpunkt X 144 Y 159 Z 138
+    links 46 Grad / 58.0 N oben; rechts 49 Grad / 62.9 N oben; vorn 49 Grad / 63.5 N oben; hinten 31 Grad / 33.6 N oben
+   x230     Schwerpunkt Y 148: 132 mm hinter der vorderen, 80 mm vor der hinteren Auflagekante
+   e6510    Schwerpunkt Y 183: 167 mm hinter der vorderen, 45 mm vor der hinteren Auflagekante
+   e15      Schwerpunkt Y 178: 162 mm hinter der vorderen, 50 mm vor der hinteren Auflagekante
+   surface  Schwerpunkt Y 144: 128 mm hinter der vorderen, 84 mm vor der hinteren Auflagekante
+   ipad     Schwerpunkt Y 136: 120 mm hinter der vorderen, 92 mm vor der hinteren Auflagekante
+   probook  Schwerpunkt Y 157: 141 mm hinter der vorderen, 71 mm vor der hinteren Auflagekante
+   e16      Schwerpunkt Y 174: 158 mm hinter der vorderen, 54 mm vor der hinteren Auflagekante
+== 4 Traegerwand (Kragbalken, SCHAETZUNG)
+  Querschnitt je Station: I=410 mm4, W=127 mm3
+   5 N quer an der E16-Oberkante, aeussere Wand allein: 4.8 N/mm2, Sicherheit 5.2 gegen 25 N/mm2, Auslenkung 1.4 mm am Adapterkopf
+  10 N quer an der E16-Oberkante, aeussere Wand allein: 9.7 N/mm2, Sicherheit 2.6 gegen 25 N/mm2, Auslenkung 2.7 mm am Adapterkopf
+  20 N quer an der E16-Oberkante, aeussere Wand allein: 19.3 N/mm2, Sicherheit 1.3 gegen 25 N/mm2, Auslenkung 5.5 mm am Adapterkopf
+== 5 Druckbarkeit
+  traeger          55x233x103 dicht=True Koerper=1 passt250=True Auflage 33.0 cm2 | flache Unterseiten (kurz, lang, Z): [(22.0, 26.8, 10.5), (3.2, 18.3, 91.7), (3.2, 18.3, 90.6), (3.2, 18.3, 89.5), (3.2, 18.3, 88.5), (3.2, 18.3, 87.4)]
+  schiene          150x52x10 dicht=True Koerper=1 passt250=True Auflage 74.4 cm2 | flache Unterseiten (kurz, lang, Z): [(10.6, 10.6, 0.8)]
+  schluessel       22x12x8 dicht=True Koerper=1 passt250=True Auflage 2.1 cm2 | flache Unterseiten (kurz, lang, Z): []
+  endkappe         12x40x17 dicht=True Koerper=1 passt250=True Auflage 4.9 cm2 | flache Unterseiten (kurz, lang, Z): []
+  fuss             21x39x42 dicht=True Koerper=1 passt250=True Auflage 2.5 cm2 | flache Unterseiten (kurz, lang, Z): []
+  adapter_e15      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
+  adapter_probook  43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
+  adapter_e16      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
+  adapter_duo      43x28x78 dicht=True Koerper=1 passt250=True Auflage 10.9 cm2 | flache Unterseiten (kurz, lang, Z): [(0.1, 13.0, 71.4)]
+  mast_lang        235x24x7 dicht=True Koerper=1 passt250=True Auflage 29.9 cm2 | flache Unterseiten (kurz, lang, Z): [(3.2, 228.8, 1.2), (2.7, 70.8, 0.0)]
+  mast_kurz        114x24x7 dicht=True Koerper=1 passt250=True Auflage 18.3 cm2 | flache Unterseiten (kurz, lang, Z): [(3.2, 107.8, 1.2), (2.7, 70.8, 0.0)]
+  reiter           12x50x8 dicht=True Koerper=1 passt250=True Auflage 3.5 cm2 | flache Unterseiten (kurz, lang, Z): []
+  kabelwanne       149x64x26 dicht=True Koerper=1 passt250=True Auflage 92.1 cm2 | flache Unterseiten (kurz, lang, Z): []
+== 6 Wanne
+  innen 300 x 56.4 x 21.6 mm; 7 Kabel x (300 Reserve + 150 Weg), 4,5 mm: 50 cm3 = 14 % des Raums; Schlaufenradius bis 26 mm; Luft zum tiefsten Geraet 3.5 mm
+== 7 Kabelwege (Mittellinie, Abstand minus Radius)
+  laden_x230     Laenge ab Wanne 877 mm | engste Teile [(0.5, 'kabelwanne#0'), (0.6, 'traeger#0'), (0.8, 'reiter#0')] | Geraete [(6.4, 'x230'), (17.6, 'e6510')] | Kabel [(31.0, 'laden_e6510'), (41.0, 'laden_e15')]
+  laden_e6510    Laenge ab Wanne 834 mm | engste Teile [(0.3, 'traeger#1'), (0.5, 'kabelwanne#0'), (0.7, 'reiter#1')] | Geraete [(3.4, 'e6510'), (22.9, 'e15')] | Kabel [(0.4, 'laden_e15'), (31.0, 'laden_x230')]
+  laden_e15      Laenge ab Wanne 514 mm | engste Teile [(0.3, 'reiter#2'), (0.3, 'traeger#1'), (0.5, 'kabelwanne#0')] | Geraete [(3.4, 'e6510'), (27.5, 'e15')] | Kabel [(0.4, 'laden_e6510'), (19.3, 'laden_surface')]
+  laden_surface  Laenge ab Wanne 527 mm | engste Teile [(0.3, 'reiter#3'), (0.5, 'kabelwanne#0'), (0.6, 'traeger#2')] | Geraete [(7.2, 'e15'), (14.6, 'ipad')] | Kabel [(19.3, 'laden_e15'), (28.3, 'laden_ipad')]
+  laden_ipad     Laenge ab Wanne 581 mm | engste Teile [(0.3, 'reiter#4'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#3')] | Geraete [(8.8, 'ipad'), (10.7, 'surface')] | Kabel [(22.1, 'laden_probook'), (28.3, 'laden_surface')]
+  laden_probook  Laenge ab Wanne 512 mm | engste Teile [(0.3, 'reiter#5'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#4')] | Geraete [(9.7, 'probook'), (23.8, 'e16')] | Kabel [(22.1, 'laden_ipad'), (37.4, 'laden_e16')]
+  laden_e16      Laenge ab Wanne 533 mm | engste Teile [(0.3, 'reiter#6'), (0.5, 'kabelwanne#1'), (0.6, 'traeger#5')] | Geraete [(6.5, 'e16'), (38.0, 'probook')] | Kabel [(8.3, 'dock'), (37.4, 'laden_probook')]
+  dock           Laenge ab Wanne 313 mm | engste Teile [(0.5, 'reiter#6')] | Geraete [(37.5, 'probook'), (42.8, 'e16')] | Kabel [(8.3, 'laden_e16'), (47.2, 'laden_probook')]
+== 8 Steckverbindungen (kleinster Abstand der Flaechen, Eingriff)
+  Fuss: Rasteingriff 0,6 mm, Dehnung beim Einrasten 2.3 % (Biegebalken 8 mm lang, 1,6 mm dick)
+  Fuss in Schiene (Heben 1 mm): gehalten=ja
+  Fuss in Traeger (Ziehen 1,5 mm): gehalten=ja
+  Mast in Pfosten (nach vorn 1 mm): gehalten=ja
+  Reiter auf Mast (nach vorn 1,5 mm): gehalten=ja
+  Adapter quer am Traeger (0,6 mm nach vorn): gehalten=ja

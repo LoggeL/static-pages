@@ -1,0 +1,28 @@
+{
+ "einheit": "mm",
+ "hinweis": "h = Hersteller, t = Test/Dritte, s = Schätzung. Portabstände sind fast alle aus Produktbildern geschätzt (±5 bis ±10 mm).",
+ "geraete": [
+  {"id":"x230","name":"ThinkPad X230","fach":1,"lang":305,"kurz":230,"dicke":31,"kg":1.65,"guete":"s","scharnier":"oben","vorn":"linke Seite",
+   "laden":{"art":"Rundstecker 7,9 x 5,5 mm, 20 V, 65 W","ort":"Scharnierkante, zeigt nach oben","ab_vorn":64,"tol":8},"dock":false,
+   "luft":"Auslass hinten und links, bei Scharnier oben frei","messen":"Tiefe und Dicke mit 9-Zellen-Akku"},
+  {"id":"e6510","name":"Latitude E6510","fach":2,"lang":374.3,"kurz":253.3,"kurz_9zellen":275,"dicke":33.3,"kg":2.51,"kg_9zellen":2.67,"guete":"h","scharnier":"oben","vorn":"linke Seite",
+   "laden":{"art":"Rundstecker 7,4 x 5,0 mm mit Dell-ID-Stift, 19,5 V, 90 W","ort":"Scharnierkante, zeigt nach oben","ab_vorn":10,"tol":10},"dock":false,
+   "luft":"Auslass Mitte linke Seite, zeigt nach vorn, frei halten","messen":"Akkutyp, Tiefe, dickste Stelle"},
+  {"id":"e15","name":"ThinkPad E15 Gen 3","fach":3,"lang":365,"kurz":240,"dicke":18.9,"kg":1.7,"guete":"h","scharnier":"unten","vorn":"linke Seite",
+   "laden":{"art":"USB-C PD, 65 W","ort":"Portseite","ab_scharnier":32,"tol":5},"dock":true,
+   "luft":"vermutlich Auslass am Scharnier, unten freihalten","messen":"Dicke über dem hinteren Fuß, evtl. 4 bis 6 mm mehr"},
+  {"id":"surface","name":"Surface Pro 7","fach":4,"lang":295,"kurz":205,"dicke":13.5,"kg":1.09,"guete":"s","scharnier":"unten","vorn":"rechte Seite",
+   "laden":{"art":"USB-C PD, 60 W","ort":"Portseite","ab_scharnier":52,"tol":10},"dock":true,
+   "luft":"i3/i5 lüfterlos","messen":"mit oder ohne Type Cover (ohne: 292 x 201 x 8,5)"},
+  {"id":"ipad","name":"iPad Pro 12,9 (2018)","fach":4,"lang":280.6,"kurz":214.9,"dicke":5.9,"kg":0.63,"guete":"h","scharnier":"unten","vorn":"Seite mit USB-C",
+   "laden":{"art":"USB-C, 18 W","ort":"Mitte der kurzen Seite","ab_scharnier":107,"tol":3},"dock":true,
+   "luft":"lüfterlos","messen":"Hülle ja oder nein, Kamerabuckel"},
+  {"id":"probook","name":"ProBook 14 Zoll","fach":5,"lang":321.9,"kurz":224.4,"dicke":19.9,"kg":1.4,"guete":"h","scharnier":"unten","vorn":"G8 bis G10 rechte Seite, G11 linke Seite",
+   "laden":{"art":"USB-C PD, 65 W","ort":"Portseite","ab_scharnier":38,"bereich":[30,74],"tol":10},"dock":true,
+   "luft":"nicht belegt, unten freihalten","messen":"Generation: Rundbuchse vorhanden = G8 bis G10, keine = G11"},
+  {"id":"e16","name":"ThinkPad E16 Gen 3","fach":6,"lang":356,"kurz":249,"dicke":21.95,"kg":1.71,"guete":"h","scharnier":"unten","vorn":"linke Seite",
+   "laden":{"art":"USB-C PD, 65 W","ort":"Portseite","ab_scharnier":59,"zweiter":75,"tol":6},"dock":true,
+   "luft":"vermutlich Auslass am Scharnier, unten freihalten","messen":"Bodenmaterial: Alu 21,15, Kunststoff 21,95"}
+ ],
+ "kabel":{"durchmesser":[3.8,4.5],"stecker_gerade_max":[12.35,6.5,30],"stecker_winkel":[11.1,25.8,24.2],"portabstand_paar":15}
+}

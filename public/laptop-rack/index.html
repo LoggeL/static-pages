@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop-Rack</title>
+<meta name="description" content="Druckbarer Vertikalhalter für sieben Laptops und Tablets: 3D-Modell zum Ausprobieren, Passungsrechner, Kabelplan und alle Druckdateien.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Laptop-Rack zum Selberdrucken">
+<meta property="og:description" content="Sechs gleiche Fächer, ein Adapter je Gerät, Kabel von vorn erreichbar.">
+<meta property="og:url" content="https://loggel.github.io/static-pages/laptop-rack/">
+<meta property="og:image" content="https://loggel.github.io/static-pages/laptop-rack/og.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317606d'/%3E%3Cpath d='M6 8h4v16H6zM14 6h4v18h-4zM22 9h4v15h-4z' fill='%23fff'/%3E%3Cpath d='M4 25h24v2H4z' fill='%23ff6a2b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;
+ --grund:light-dark(#fff,#0f1a1c);--tinte:light-dark(#14201f,#edf2f1);--leise:light-dark(#52615f,#a5b4b2);--linie:light-dark(#cfd8d6,#2d3f42);
+ --petrol:light-dark(#17606d,#0d3a43);--petrolhell:light-dark(#2b7f8d,#17525d);--aufpetrol:#fff;
+ --holz:light-dark(#f0c994,#4b331b);--orange:#ff6a2b;--orangetext:light-dark(#b83c06,#ff9a6b);--link:light-dark(#0f5a67,#7fd3de)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--grund);color:var(--tinte);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.zahl,.nr{font-family:"Avenir Next Condensed",Bahnschrift,"Arial Narrow","Segoe UI",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.2vw,38px)}h3{font-size:20px}
+p{margin:0;max-width:66ch}a{color:var(--link)}
+.innen{max-width:1240px;margin:auto;padding:56px 20px}
+.band{background:var(--holz)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:44px;padding:8px 14px;background:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Kopf mit 3D-Ansicht */
+.kopf{background:var(--petrol);color:var(--aufpetrol)}
+.kopf .innen{padding-block:26px 24px}
+.titel{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.eckdaten{display:flex;flex-wrap:wrap;gap:8px 30px;margin:0}
+.eckdaten div{display:flex;flex-direction:column-reverse}.eckdaten dt{font-size:14px;opacity:.86}.eckdaten dd{margin:0;font-size:28px}
+.buehne{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start}
+.szene{position:relative;height:clamp(520px,80vh,760px);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,var(--petrolhell),var(--petrol) 78%)}
+.szene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.schild{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#14201f;font-weight:600;font-size:14px;padding:4px 10px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.schild[hidden]{display:none}
+.leiste{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.leiste>div{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+.leiste button{background:rgba(6,32,38,.72);color:#fff;font-size:15px}
+.leiste button[aria-pressed=true]{background:#fff;color:#14201f}
+.leiste .rund{width:44px;padding:0;font-size:20px;line-height:1}
+.meldung{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
+.meldung[hidden]{display:none}
+.feld{display:flex;flex-direction:column;gap:14px}
+.feld p{font-size:15px}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid rgba(255,255,255,.24);padding:4px 0}
+.liste li.an{background:rgba(255,255,255,.12)}
+.liste .nr{font-size:22px;text-align:center}
+.liste .wer{text-align:left;padding:6px 4px;line-height:1.2}.liste .wer small{display:block;font-size:13px;opacity:.86}
+.liste .tat{border:1px solid rgba(255,255,255,.55);font-size:14px;padding:6px 10px}
+.liste .tat[aria-pressed=true]{background:#fff;color:#14201f;border-color:#fff}
+.liste .dock[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1b0a02;font-weight:600}
+.liste .ohne{font-size:13px;line-height:1.15;width:56px;text-align:center;opacity:.86}
+.messen{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}.warn{color:var(--orangetext);font-weight:600}.zweite{margin-top:52px}
+.karte{background:rgba(6,32,38,.42);border-radius:8px;padding:14px 16px}
+.karte h3{margin-bottom:8px}
+dl.werte{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+dl.werte dt{opacity:.84}dl.werte dd{margin:0;font-weight:500}
+
+/* Render */
+.bilder{display:flex;flex-wrap:wrap;gap:18px 14px;margin-top:22px}
+.bilder figure{margin:0;flex:1 1 260px}#bild-hero{flex-basis:100%}
+.bilder .rahmen{display:block;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:var(--petrol)}
+.bilder img{width:100%;height:100%;object-fit:cover;display:block}
+.bilder figcaption{padding-top:6px;font-size:15px;color:var(--leise)}
+
+/* Rechner */
+.rechner{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px 48px;margin-top:22px;align-items:start}
+.eingaben{display:grid;gap:12px}
+.eingaben label{display:grid;grid-template-columns:1fr 128px;align-items:center;gap:10px}
+.eingaben span.mit{position:relative}
+.eingaben input{width:100%;height:44px;border:1.5px solid color-mix(in srgb,var(--tinte) 45%,transparent);border-radius:6px;background:var(--grund);padding:0 42px 0 12px;font-size:17px}
+.eingaben .haken{display:flex;gap:10px;min-height:44px;cursor:pointer}.eingaben .haken input{width:22px;height:22px;margin:0;padding:0;accent-color:var(--petrol)}
+.eingaben i{position:absolute;right:12px;top:10px;font-style:normal;color:var(--leise)}
+.urteil{font-size:clamp(30px,4vw,46px)}
+.ergebnis p{margin-top:6px}
+.schnitt{width:100%;height:190px;display:block;margin:16px 0 8px}
+.schnitt text{font:600 14px "Avenir Next","Segoe UI",sans-serif;fill:var(--tinte)}
+.balken{display:grid;gap:8px;margin-top:20px}
+.balken div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.balken b{display:block;height:28px;border-radius:4px;background:var(--petrol);color:#fff;padding:3px 10px;font-weight:600;white-space:nowrap}
+.balken .alt b{background:#c9b59c;color:#14201f}
+
+/* Tabellen und Listen */
+table{border-collapse:collapse;width:100%;margin-top:22px}
+th{text-align:left;font-size:14px;font-weight:600;color:var(--leise);padding:6px 12px 6px 0;border-bottom:2px solid var(--tinte)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--linie);vertical-align:top}
+.r{text-align:right}td.r{font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0}
+td small{display:block;color:var(--leise);font-size:14px}
+.zwei{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 56px}
+.zwei h3{margin-top:22px}
+dl.einst{margin:10px 0 0}dl.einst dt{font-size:14px;color:var(--leise);padding-top:10px}dl.einst dd{margin:0;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--linie)}
+.dunkel{background:var(--petrol);color:#fff}.dunkel p{margin-top:10px}
+.dunkel .kauf{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 48px}
+.dunkel li{border-top:1px solid rgba(255,255,255,.34);padding:12px 0}
+.dunkel li b{display:block}.dunkel li small{display:block;font-size:14px;opacity:.88;margin-top:4px}.dunkel th{color:#fff;border-color:#fff}.dunkel td{border-color:rgba(255,255,255,.3)}.dunkel .stapel td[data-l]::before{color:#d5e6e8}
+.absatz{margin-top:22px}.klein{font-size:14px;margin-top:12px;opacity:.9}#kabelplan .r{white-space:nowrap}#kabelplan .r:last-child{white-space:normal}.strom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 44px;margin:26px 0 8px}.strom>div{border-top:3px solid var(--orange);padding-top:12px}.strom .zahl{font-size:40px}.strom p{margin-top:4px}
+.dunkel li em{font-style:normal;color:#ffc3a6}
+.offen{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 44px;margin-top:22px}
+#pruefliste{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.offen h3{color:var(--orangetext);margin-bottom:4px}
+.datei a{display:inline-block;margin-right:8px}@media(max-width:760px){.datei a{padding:10px 14px 10px 0}}.offen p+p{margin-top:8px}.offen ul,.quellen ul{margin:0;padding-left:18px}
+details{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:18px}
+.warnung{margin-top:18px;max-width:820px;padding:14px 18px;border-radius:8px;background:#8f2413;color:#fff}.warnung p{margin:0;max-width:none}.freigabe{max-width:none;background:#26292d;color:#fff;padding:10px 16px;text-align:center;font-size:15px}
+.anleitung{margin-top:20px}.anleitung details>div{padding:0 0 22px;max-width:820px}.anleitung p{margin:8px 0}.anleitung li{margin:5px 0}.anleitung ol,.anleitung ul{margin:6px 0;padding-left:24px}.anleitung table{margin:12px 0}.anleitung th{color:inherit}.anleitung td,.anleitung .stapel tr{border-color:color-mix(in srgb,var(--tinte) 28%,transparent)}.anleitung .stapel td[data-l]::before{color:inherit;opacity:.8}
+.quellen{margin-top:34px;color:var(--leise)}.quellen summary{font-size:16px}
+.wahl{display:flex;align-items:center;gap:6px;margin-bottom:10px}.wahl span{margin-right:auto;font-size:15px}.wahl button{border:1px solid rgba(255,255,255,.55);padding:6px 10px;font-size:14px}.wahl button[aria-pressed=true]{background:#fff;color:#14201f}
+.regel{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.3);font-weight:600}
+.knopf{display:inline-block;background:var(--petrol);color:#fff;text-decoration:none;border-radius:6px;padding:11px 16px;margin:14px 10px 0 0}
+
+@media(max-width:760px){.strom{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.buehne{grid-template-columns:minmax(0,1fr)}.szene{height:min(64vh,560px)}.zwei,.rechner{grid-template-columns:minmax(0,1fr)}.eingaben{max-width:360px}}
+@media(max-width:620px){
+ #pruefliste{grid-template-columns:minmax(0,1fr)}
+ .innen{padding:38px 16px}.kopf .innen{padding-block:18px}
+ .eckdaten{gap:6px 16px}.eckdaten dt{font-size:13px}.eckdaten dd{font-size:21px}
+ .szene{height:auto;overflow:visible;background:none;border-radius:0}.szene canvas{position:static;height:380px;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,var(--petrolhell),var(--petrol) 78%)}
+ .leiste{position:static;margin-top:10px}.leiste>div{gap:5px}.leiste button{font-size:14px;padding:8px}.leiste .rund{width:40px}
+ .balken div{grid-template-columns:minmax(0,1fr);gap:2px}
+ .stapel thead{display:none}.stapel tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;padding:10px 0;border-bottom:1px solid var(--linie)}
+ .stapel td{border:0;padding:3px 0;text-align:left}.stapel td:first-child{grid-column:1/-1;font-weight:600}
+ .stapel td.breit{grid-column:1/-1}.stapel td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--leise)}.stapel td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<p class="freigabe" id="freigabe" style="margin:0" hidden>Das Modell ist noch nicht freigegeben. Bitte noch nichts drucken.</p>
+<header class="kopf"><div class="innen">
+  <div class="titel"><h1>Laptop-Rack</h1><dl class="eckdaten" id="eckdaten"></dl></div>
+  <div class="buehne">
+    <div class="szene" id="szene">
+      <div class="schild" hidden></div>
+      <div class="meldung" id="meldung"><p>Die 3D-Ansicht lädt noch. Bleibt das so, lade die Seite neu.</p></div>
+      <div class="leiste">
+        <div id="schalter"></div>
+        <div id="kamera"></div>
+      </div>
+    </div>
+    <div class="feld">
+      <p id="anleitung">Klick ein Gerät an, dann gleitet es nach vorn heraus. „Dock“ clippt das orange Dock-Kabel an diesem Fach ein und steckt es an.</p>
+      <ul class="liste" id="liste"></ul>
+      <div class="karte" id="karte" aria-live="polite"></div>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section id="bilder" hidden><div class="innen"><h2>Render</h2><div class="bilder" id="bilderliste"></div></div></section>
+
+<section class="band" id="rechner"><div class="innen">
+  <h2>Passt ein anderes Gerät hinein?</h2>
+  <div class="rechner">
+    <div class="eingaben">
+      <label for="dicke">Dicke, dickste Stelle<span class="mit"><input id="dicke" type="number" inputmode="decimal" min="1" max="120" step="any"><i>mm</i></span></label>
+      <label class="haken" for="fuesse"><input id="fuesse" type="checkbox"><span>Gummifüße mitgemessen</span></label>
+      <label for="laenge">Lange Kante<span class="mit"><input id="laenge" type="number" inputmode="decimal" min="50" max="600" step="any"><i>mm</i></span></label>
+      <label for="gewicht">Gewicht<span class="mit"><input id="gewicht" type="number" inputmode="decimal" min="0.1" max="10" step="any"><i>kg</i></span></label>
+      <label for="faecher">Fächer im Rack<span class="mit"><input id="faecher" type="number" inputmode="numeric" min="1" max="12" step="1"><i></i></span></label>
+    </div>
+    <div class="ergebnis">
+      <div aria-live="polite"><p class="zahl urteil" id="urteil"></p><p id="begruendung"></p></div>
+      <svg class="schnitt" id="schnitt" role="img" aria-label="Blick von vorn in ein Fach mit Trägerwänden, Adapter und Gerät"></svg>
+      <div class="balken" id="balken"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="messen"><div class="innen"><h2>Vor dem Druck nachmessen</h2><p>Mit diesen Maßen ist das Rack gerechnet. Die Lage der Ports ist fast überall aus Produktbildern geschätzt, miss deshalb auch den Abstand vom Scharnier bis zur Mitte des Ladeports. Miss auch deine vorhandene Schiene: Breite, Höhe und Profil. Nur der Schienenfuß hängt davon ab.</p>
+  <table class="stapel"><thead><tr><th>Gerät</th><th>Angenommen</th><th>Quelle</th><th>Nachmessen</th></tr></thead><tbody id="messliste"></tbody></table></div></section>
+
+<section id="drucken"><div class="innen">
+  <h2>Druckteile</h2>
+  <div class="zwei">
+    <div><table class="stapel"><thead><tr><th>Teil</th><th class="r">Anzahl</th><th class="r">Je Stück</th><th class="r">Zusammen</th><th>Datei</th></tr></thead><tbody id="teile"></tbody><tfoot id="summe"></tfoot></table><div id="downloads"></div></div>
+    <div><h3>Einstellungen für PETG auf dem P1S</h3><dl class="einst" id="druck"></dl></div>
+  </div>
+</div></section>
+
+<section id="pruefung"><div class="innen"><h2>Am Modell geprüft</h2><p>Alles hier ist gerechnet. Gedruckt oder belastet ist noch nichts.</p><div class="offen" id="pruefliste"></div></div></section>
+
+<section class="dunkel" id="kabel"><div class="innen"><h2>Kabel und Strom</h2><p id="kabeltext"></p>
+  <div class="strom" id="netzteile"></div><p id="netzteilhinweis" class="absatz"></p>
+  <table class="stapel"><thead><tr><th>Ladekabel für</th><th>Anschluss</th><th class="r">Weg</th><th class="r">Mit Reserve</th><th class="r">Kaufen</th></tr></thead><tbody id="kabelplan"></tbody></table><p class="klein" id="kabelstand"></p>
+  <h3 class="zweite">Einkaufsliste</h3><ul class="kauf" id="einkauf"></ul>
+</div></section>
+
+<section><div class="innen"><h2>Vor dem Kauf wissen</h2><div class="offen" id="hinweise"></div>
+  <details class="quellen"><summary>Quellen</summary><ul id="quellen"></ul></details></div></section>
+
+<section class="band" id="aufbau"><div class="innen"><h2>Drucken, aufbauen, benutzen</h2><p>Geplante Abläufe, noch nicht erprobt. <a href="https://github.com/LoggeL/static-pages/blob/main/sources/laptop-rack/aufbau.md">Vollständige Anleitung (aufbau.md)</a>, dort stehen auch die Messliste und alle Druckwerte.</p><div class="warnung" id="warnung" role="note"></div><div class="anleitung" id="anleitungliste"></div></div></section>
+
+<section id="offen"><div class="innen"><h2>Noch offen</h2><div class="offen" id="offenliste"></div></div></section>
+</main>
+
+<script src="daten.js"></script>
+<script src="modell.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="rack.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>

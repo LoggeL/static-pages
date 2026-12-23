@@ -1,0 +1,3 @@
+three.js 0.147.0 aus dem npm-Paket "three" (MIT, siehe LICENSE-three.txt).
+Dateien: build/three.min.js, examples/js/controls/OrbitControls.js, examples/js/environments/RoomEnvironment.js, unverändert.
+0.147 ist die letzte Version mit OrbitControls als klassisches Skript. ES-Module laden per Doppelklick (file://) nicht.
