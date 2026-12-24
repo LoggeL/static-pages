@@ -84,7 +84,7 @@ header :focus-visible{outline-color:#fff}
 </div></header>
 
 <nav aria-label="Abschnitte"><div class="wrap">
-<a href="#anfangen">Anfangen</a><a href="#schreiben">Schreiben</a><a href="#szenen">Szenen</a><a href="#figuren">Figuren</a><a href="#straenge">Stränge</a><a href="#notizbuch">Notizbuch</a><a href="#stoff">Stoff</a><a href="#freigeben">Freigeben</a><a href="#zusammen">Zusammen</a><a href="#proben">Proben und Drucken</a><a href="#handy">Handy</a><a href="#tasten">Tasten</a>
+<a href="#anfangen">Anfangen</a><a href="#schreiben">Schreiben</a><a href="#szenen">Szenen</a><a href="#figuren">Figuren</a><a href="#straenge">Stränge</a><a href="#notizbuch">Notizbuch</a><a href="#stoff">Stoff</a><a href="#freigeben">Freigeben</a><a href="#coautor">Co-Autor</a><a href="#zusammen">Zusammen</a><a href="#proben">Proben und Drucken</a><a href="#handy">Handy</a><a href="#tasten">Tasten</a>
 </div></nav>
 
 <main>
@@ -180,7 +180,24 @@ header :focus-visible{outline-color:#fff}
 </div>
 </div></section>
 
-<section id="zusammen"><div class="wrap">
+<section id="coautor"><div class="wrap">
+<h2>Dasselbe Stück als Co-Autor</h2>
+<p>Im Beispiel darf Kim an Figuren, Beziehungen und Strängen mitschreiben. Notizbuch, Stoff, Aufbau, Zeitleiste und Wunschbesetzung tauchen bei Kim gar nicht erst auf.</p>
+<div class="pair vs">
+<figure><button class="shot" data-i="schreiben"></button><figcaption><b>Schreiben als Autor:</b> rechts stehen Spannung, Ziel, Widerstand und Ausgang der Szene.</figcaption></figure>
+<figure><button class="shot" data-i="k-schreiben"></button><figcaption><b>Schreiben als Co-Autor:</b> derselbe Text, rechts aber nur die Stränge und Figuren. Vom Szenenbogen ist nichts zu sehen.</figcaption></figure>
+<figure><button class="shot" data-i="figuren"></button><figcaption><b>Figuren als Autor:</b> mit Wunschbesetzung im Kopf des Bogens und eigenem Reiter.</figcaption></figure>
+<figure><button class="shot" data-i="k-figuren"></button><figcaption><b>Figuren als Co-Autor:</b> Der Bogen ist bearbeitbar, der Wunschname und der Reiter fehlen.</figcaption></figure>
+<figure><button class="shot" data-i="straenge"></button><figcaption><b>Stränge als Autor:</b> mit Akten über den Szenen, Aufbau und Zeitleiste.</figcaption></figure>
+<figure><button class="shot" data-i="k-straenge"></button><figcaption><b>Stränge als Co-Autor:</b> alle Schritte, aber keine Akte, kein Aufbau, keine Zeitleiste.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><button class="shot" data-i="k-liste"></button><figcaption><b>Einstieg:</b> Das Stück steht unter „Für dich freigegeben“ mit dem Zusatz „du schreibst mit“.</figcaption></figure>
+<figure><button class="shot" data-i="k-szenen"></button><figcaption><b>Szenen:</b> Text, Inhalt und Stand sieht ein Co-Autor immer ganz, Akte und Spannung nur mit Freigabe.</figcaption></figure>
+</div>
+</div></section>
+
+<section id="zusammen" class="tint"><div class="wrap">
 <h2>Zusammen schreiben, nichts verlieren</h2>
 <ul class="f">
 <li><h3>Speichert von selbst</h3>Etwa eine Sekunde nach der letzten Eingabe.</li>
@@ -192,7 +209,7 @@ header :focus-visible{outline-color:#fff}
 </ul>
 </div></section>
 
-<section id="proben" class="tint"><div class="wrap">
+<section id="proben"><div class="wrap">
 <h2>Proben und Drucken</h2>
 <div class="pair">
 <figure><button class="shot" data-i="probe"></button><figcaption><b>Leseprobe:</b> Zeile für Zeile durchs Stück, im Browser auf Wunsch vorgelesen mit einer Stimme je Rolle. Misst nebenbei die Dauer.</figcaption></figure>
@@ -205,7 +222,7 @@ header :focus-visible{outline-color:#fff}
 </ul>
 </div></section>
 
-<section id="handy"><div class="wrap">
+<section id="handy" class="tint"><div class="wrap">
 <h2>Alles auch auf dem Handy</h2>
 <p>Szenen und Seitenspalte öffnen sich als Blätter. Über der Tastatur liegt eine Leiste mit Zeilenart, Rollenvorschlägen und Rückgängig.</p>
 <div class="phones main">
@@ -213,7 +230,7 @@ header :focus-visible{outline-color:#fff}
 </div>
 </div></section>
 
-<section id="tasten" class="tint"><div class="wrap">
+<section id="tasten"><div class="wrap">
 <h2>Die wichtigsten Tasten</h2>
 <p>Unter Windows steht Strg für Cmd. Die vollständige Liste liegt im Editor unter „Mehr“ bei „Tasten“.</p>
 <div class="keys">
@@ -252,6 +269,7 @@ header :focus-visible{outline-color:#fff}
 <script>
 {
 const alt={schreiben:'Schreibansicht mit Szenenliste, Manuskript und Story-Spalte',start:'Startseite eines leeren Stücks mit fünf Einstiegen',gedanke:'Dialog Gedanke festhalten über dem Manuskript',menue:'Schrägstrich-Menü mit Zeilenarten',springen:'Springen-Dialog mit Suchtreffern',szenen:'Szenenplan mit Akten und Karten',figuren:'Figurenbogen von Hedwig',beziehungen:'Beziehungsnetz der Figuren',wunsch:'Wunschbesetzung',straenge:'Raster aus Strängen und Szenen',aufbau:'Akte und Spannungsbogen',zeit:'Zeitleiste',notizbuch:'Notizbuch mit Mappen und Seite',stoff:'Stoffseite mit Stand des Stücks',freigeben:'Dialog Story freigeben',bereiche:'Bereiche einer Freigabe',probe:'Leseprobe',drucken:'Drucken mit Auswahl',
+'k-schreiben':'Schreibansicht des Co-Autors ohne Szenenbogen','k-figuren':'Figurenbogen beim Co-Autor ohne Wunschbesetzung','k-straenge':'Stränge beim Co-Autor ohne Akte','k-szenen':'Szenenplan beim Co-Autor','k-liste':'Freigegebenes Stück in der Liste des Co-Autors',
 'h-schreiben':'Schreiben auf dem Handy','h-figuren':'Figurenliste auf dem Handy','h-straenge':'Stränge auf dem Handy','h-lesen':'Freigegebene Story auf dem Handy lesen'};
 const box=document.getElementById('zoom'),big=box.querySelector('img');
 document.querySelectorAll('[data-i]').forEach((b,n)=>{const i=b.dataset.i,img=new Image(),tall=i.startsWith('h-');
