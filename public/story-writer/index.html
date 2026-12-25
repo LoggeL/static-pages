@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Story Writer Rundgang</title>
+<title>Story Writer Guide</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Rundgang durch den Drehbuch-Editor der Theater-App: schreiben, planen, freigeben, proben und drucken.">
-<meta property="og:title" content="Story Writer">
-<meta property="og:description" content="Rundgang durch den Drehbuch-Editor der Theater-App: schreiben, planen, freigeben, proben und drucken.">
+<meta name="description" content="In vier Schritten zum eigenen Stück in der Theater-App: anlegen, schreiben, freigeben, sichern.">
+<meta property="og:title" content="Story Writer Guide">
+<meta property="og:description" content="In vier Schritten zum eigenen Stück in der Theater-App: anlegen, schreiben, freigeben, sichern.">
 <meta property="og:image" content="https://loggel.github.io/static-pages/story-writer/img/schreiben.jpg">
 <meta property="og:url" content="https://loggel.github.io/static-pages/story-writer/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23bf3a10'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -74,207 +74,100 @@ dialog.tall img{min-width:0;max-width:430px}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px}
 header :focus-visible{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.step .wrap{display:grid;gap:clamp(22px,3vw,48px);align-items:center}
+@media(min-width:860px){.step .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.step p,.step ol{margin:14px 0 0;font-size:18px}.step ol{padding-left:1.3em}.step li+li{margin-top:8px}
+.note{padding:14px 18px;border-radius:12px;background:var(--tint)}.tint .note{background:var(--bg)}
+.more{display:inline-block;margin-top:20px;padding:13px 20px;border-radius:12px;background:var(--rust);color:#fff;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<h1>Story Writer</h1>
-<p>Vom ersten Einfall bis zum gedruckten Rollenheft: alles, was der Drehbuch-Editor der Theater-App in Version 0.21.0 kann.</p>
+<h1>So schreibst du dein Stück</h1>
+<p>Vier Schritte, mehr brauchst du für den Anfang nicht. Was du anlegst, siehst zuerst nur du, auch Admins sehen es in der App nicht.</p>
 <button class="shot" data-i="schreiben"></button>
 </div></header>
 
-<nav aria-label="Abschnitte"><div class="wrap">
-<a href="#anfangen">Anfangen</a><a href="#schreiben">Schreiben</a><a href="#szenen">Szenen</a><a href="#figuren">Figuren</a><a href="#straenge">Stränge</a><a href="#notizbuch">Notizbuch</a><a href="#stoff">Stoff</a><a href="#freigeben">Freigeben</a><a href="#coautor">Co-Autor</a><a href="#zusammen">Zusammen</a><a href="#proben">Proben und Drucken</a><a href="#handy">Handy</a><a href="#tasten">Tasten</a>
-</div></nav>
-
 <main>
-<section id="anfangen"><div class="wrap">
-<h2>Anfangen, womit du willst</h2>
-<p>Ein neues Stück fragt nicht nach Formularen. Fünf Einstiege sind gleich gut, und nichts davon ist Pflicht.</p>
-<div class="pair">
-<figure><button class="shot" data-i="start"></button><figcaption>Losschreiben, eine Idee, eine Figur, der Stoff in einem Satz oder vorhandener Text.</figcaption></figure>
-<figure><button class="shot" data-i="gedanke"></button><figcaption><b>Gedanke festhalten:</b> mit der Glühbirne oder Cmd+J, von jeder Seite aus. Einordnen geht später.</figcaption></figure>
+<section id="anlegen" class="step"><div class="wrap">
+<div>
+<h2>1. Stück anlegen</h2>
+<ol>
+<li>Öffne <b>Drehbuch</b>, am Rechner links, am Handy unten.</li>
+<li>Tippe auf <b>Neues Stück</b>, am Handy heißt es „Neues Stück schreiben“.</li>
+<li>Gib einen Titel ein, dann <b>Anlegen und schreiben</b>.</li>
+</ol>
+<p>Du kannst so viele Stücke anlegen, wie du willst. Du findest sie hier unter „Entwürfe“ wieder.</p>
+<p class="note">Dein Konto braucht vorher das Recht <b>„Autor“</b>, das ein Admin einschaltet. Geh nicht über „Admin“ und „Produktionen &amp; Besetzung“: Ein Drehbuch, das du dort beginnst, ist noch nicht von Anfang an privat.</p>
 </div>
+<figure><button class="shot" data-i="liste"></button></figure>
 </div></section>
 
-<section id="schreiben" class="tint"><div class="wrap">
-<h2>Schreiben, ohne die Tastatur loszulassen</h2>
-<p>Die Seite sieht aus wie ein Manuskript. Links stehen die Szenen, rechts steht, was die Szene leisten soll.</p>
-<ul class="f">
-<li><h3>Enter weiß, wer dran ist</h3>Nach jeder Zeile ist die Rolle vorgeschlagen, die davor gesprochen hat. Ein neuer Name legt die Rolle an.</li>
-<li><h3>Alles per Schrägstrich</h3><b>/</b> am Zeilenanfang öffnet Text, Regie, Licht, Ton, Technik, Requisite, Mikrofon und Szene.</li>
-<li><h3>Text einfügen</h3>Aus Word, Mail oder Tabelle: Rollen, Szenen, Regie und Cues werden erkannt, mit Vorschau vor dem Übernehmen.</li>
-<li><h3>Suchen und springen</h3>Suchen und ersetzen im ganzen Stück. Cmd+K springt zu jeder Szene, Figur oder Notiz.</li>
-<li><h3>Rollen umbenennen</h3>Gilt sofort in allen Zeilen, auf Wunsch auch in Regie und Cues. Aus „Ottos Hut“ wird „Onkel Ottos Hut“.</li>
-<li><h3>Prüfung</h3>Findet Rollen ohne Text, fast gleiche Namen, leere Szenen und ungewöhnliche Mikrofonnummern, jeweils mit Sprung zur Stelle.</li>
-<li><h3>Randnotizen</h3>An Zeile, Szene oder Rolle, abhakbar und gesammelt in einer Liste.</li>
-<li><h3>Nur schreiben</h3>Blendet alles außer der Seite aus.</li>
-<li><h3>Rückgängig für alles</h3>Führt dorthin, wo sich etwas geändert hat, auch in den Planungsseiten.</li>
-</ul>
-<div class="pair">
-<figure><button class="shot" data-i="menue"></button><figcaption><b>Schrägstrich-Menü</b> für jede Art von Zeile.</figcaption></figure>
-<figure><button class="shot" data-i="springen"></button><figcaption><b>Springen</b> findet Szenen, Figuren, Schritte und Notizen, auch nach ihrem Inhalt.</figcaption></figure>
+<section id="schreiben" class="step tint"><div class="wrap">
+<div>
+<h2>2. Losschreiben</h2>
+<ol>
+<li>Schreib <b>ANNA: Ist da jemand?</b> Der Name vor dem Doppelpunkt wird zur Rolle.</li>
+<li><b>Enter</b> bringt die nächste Zeile.</li>
+<li><b>/</b> am Zeilenanfang öffnet Regie, Licht, Ton, Requisite und Mikrofon.</li>
+</ol>
+<p>Gespeichert wird von selbst. Hast du schon Text, nimm „Vorhandenen Text einfügen“: Szenen, Rollen und Cues werden erkannt.</p>
+<p>Figuren, Stränge, Notizbuch und Stoff kannst du nutzen oder einfach links liegen lassen.</p>
 </div>
+<figure><button class="shot" data-i="menue"></button></figure>
 </div></section>
 
-<section id="szenen"><div class="wrap">
-<h2>Szenen planen, bevor Text steht</h2>
-<p>Jede Szene ist eine Karte mit Inhalt, Ort, Stand, Rollen und geschätzter Dauer. Akte gliedern den Plan.</p>
-<figure class="main"><button class="shot" data-i="szenen"></button></figure>
-<ul class="f">
-<li><h3>Szenenbogen</h3>Ziel, Widerstand, Wendung, Ausgang und Spannung von 1 bis 5.</li>
-<li><h3>Umsortieren</h3>Durch Ziehen oder mit Alt+Pfeil. Akte bleiben dabei, wo sie hingehören.</li>
-<li><h3>Ablage</h3>Gestrichene Szenen verschwinden nicht, sondern warten dort und lassen sich zurückholen.</li>
-</ul>
-</div></section>
-
-<section id="figuren" class="tint"><div class="wrap">
-<h2>Figuren kennenlernen</h2>
-<p>Rollen und lose Einfälle stehen nebeneinander. Ein Einfall wird erst dann zur Rolle, wenn du ihn ins Stück übernimmst.</p>
-<figure class="main"><button class="shot" data-i="figuren"></button><figcaption><b>Bogen:</b> was die Figur will, braucht, fürchtet und verschweigt, dazu Herkunft, Auftreten, Stimme und Entwicklung. Fragen helfen weiter, wenn nichts kommt. Darunter stehen ihre Beziehungen, Stränge, Notizen und alle ihre Zeilen.</figcaption></figure>
-<div class="pair">
-<figure><button class="shot" data-i="beziehungen"></button><figcaption><b>Beziehungen:</b> ein Netz der Figuren. Was zwei einander sind, lässt sich von beiden Seiten beschreiben.</figcaption></figure>
-<figure><button class="shot" data-i="wunsch"></button><figcaption><b>Wunschbesetzung:</b> freiwillig. Niemand wird benachrichtigt, und die App warnt, wenn jemand in einer Szene zwei Rollen hätte.</figcaption></figure>
+<section id="freigeben" class="step"><div class="wrap">
+<div>
+<h2>3. Bestimmen, wer was sieht</h2>
+<ol>
+<li>Im Editor oben rechts auf die <b>drei Punkte</b>, dann <b>Story freigeben …</b></li>
+<li><b>Person hinzufügen</b> und wählen, was sie sehen darf.</li>
+<li>Jederzeit wieder ausschalten, das gilt sofort.</li>
+</ol>
 </div>
-</div></section>
-
-<section id="straenge"><div class="wrap">
-<h2>Stränge im Blick behalten</h2>
-<p>Zeilen sind Handlungsstränge, Spalten die Szenen. So siehst du, wo ein Faden abreißt.</p>
-<figure class="main"><button class="shot" data-i="straenge"></button><figcaption>Schritte lassen sich ziehen, abhaken und direkt eintippen. Was noch keine Szene hat, liegt bereit.</figcaption></figure>
-<div class="pair">
-<figure><button class="shot" data-i="aufbau"></button><figcaption><b>Aufbau:</b> Akte und Spannungsbogen, mit Vorlagen für Dreiakter, Fünfakter, Heldenreise und Vier Teile.</figcaption></figure>
-<figure><button class="shot" data-i="zeit"></button><figcaption><b>Zeitleiste:</b> was in der Welt des Stücks wann geschieht, auch lange vor dem ersten Vorhang.</figcaption></figure>
+<figure><button class="shot" data-i="freigeben"></button></figure>
 </div>
-</div></section>
+<div class="wrap" style="display:block"><div class="who">
+<div><b>Du</b><span>Alles.</span></div>
+<div><b>Admins</b><span>Weder Titel noch Text noch Notizen. Nur wie viele Storys du hast, steht bei deinem Konto.</span></div>
+<div><b>Wer „liest“</b><span>Nur die Bereiche, die du einschaltest, etwa Figuren oder Notizbuch. Den Text nicht.</span></div>
+<div><b>Wer „mitschreibt“</b><span>Den ganzen Text und die Bereiche, die du einschaltest. Braucht das Recht „Drehbuch bearbeiten“.</span></div>
+<div><b>Alle nach „Veröffentlichen“</b><span>Das Ensemble liest das Drehbuch. Wer Drehbücher bearbeiten darf, auch Admins, sieht ab dann auch deinen Arbeitstext und die Randnotizen. Figuren, Stränge, Notizbuch und Stoff bleiben bei dir.</span></div>
+</div></div></section>
 
-<section id="notizbuch" class="tint"><div class="wrap">
-<h2>Einfälle im Notizbuch sammeln</h2>
-<p>Einfach losschreiben und später in Mappen ordnen, suchen und anheften.</p>
-<figure class="main"><button class="shot" data-i="notizbuch"></button></figure>
-<ul class="f">
-<li><h3>Frage oder Aufgabe</h3>Eine Seite lässt sich als offene Frage oder Aufgabe markieren und erscheint dann im Stand des Stücks.</li>
-<li><h3>Verknüpfen</h3>Mit Figuren, Szenen und Strängen. Die Notiz taucht dort wieder auf, auch beim Schreiben.</li>
-<li><h3>Weiterverwenden</h3>Aus einer Seite wird mit einem Griff eine Figur, ein Schritt oder eine Szene.</li>
-</ul>
-</div></section>
-
-<section id="stoff"><div class="wrap">
-<h2>Der Stoff auf einer Seite</h2>
-<p>Ein Satz, Prämisse, Thema, Ton, Welt und Exposé. Daneben steht, wie weit das Stück ist.</p>
-<figure class="main"><button class="shot" data-i="stoff"></button><figcaption>Der Stand zeigt Dauer gegen Plan, Szenen nach Stand, offene Fragen und dramaturgische Hinweise, etwa auf eine Hauptfigur ohne Ziel. Jeder Hinweis führt zu seiner Stelle.</figcaption></figure>
-</div></section>
-
-<section id="freigeben" class="tint"><div class="wrap">
-<h2>Deine Story gehört dir</h2>
-<p>Mit dem Recht „Autor“ schreibst du allein für dich. Du entscheidest je Person, welche Bereiche sie sieht und ob sie nur liest oder mitschreibt.</p>
-<div class="pair">
-<figure><button class="shot" data-i="freigeben"></button><figcaption>Alle Freigaben eines Stücks auf einen Blick.</figcaption></figure>
-<figure><button class="shot" data-i="bereiche"></button><figcaption>Neun Bereiche, einzeln schaltbar und jederzeit zurücknehmbar.</figcaption></figure>
+<section id="sichern" class="step tint"><div class="wrap">
+<div>
+<h2>4. Eine Kopie für dich</h2>
+<ol>
+<li>Wieder auf die <b>drei Punkte</b>, dann <b>Drucken …</b></li>
+<li><b>Manuskript</b> wählen und auf <b>Als PDF</b>.</li>
+</ol>
+<p>So hast du jederzeit deine eigene Fassung auf dem Rechner. „Stoffmappe“ sichert auf demselben Weg deine Notizen und Figuren.</p>
 </div>
-<div class="who">
-<div><b>Autor</b><span>Sieht und ändert die ganze eigene Story, gibt sie frei und veröffentlicht einen Entwurf mit Story zum ersten Mal.</span></div>
-<div><b>Co-Autor</b><span>Schreibt im Editor mit, sieht dort aber nur die freigegebenen Bereiche. Braucht dafür das Recht „Drehbuch bearbeiten“.</span></div>
-<div><b>Leser</b><span>Findet Freigegebenes unter „Drehbücher“ bei „Für dich freigegeben“, ohne etwas zu ändern.</span></div>
-<div><b>Admin</b><span>Sieht in der App nichts von der Story, solange nichts freigegeben ist.</span></div>
-</div>
-</div></section>
-
-<section id="coautor"><div class="wrap">
-<h2>Dasselbe Stück als Co-Autor</h2>
-<p>Im Beispiel darf Kim an Figuren, Beziehungen und Strängen mitschreiben. Notizbuch, Stoff, Aufbau, Zeitleiste und Wunschbesetzung tauchen bei Kim gar nicht erst auf.</p>
-<div class="pair vs">
-<figure><button class="shot" data-i="schreiben"></button><figcaption><b>Schreiben als Autor:</b> rechts stehen Spannung, Ziel, Widerstand und Ausgang der Szene.</figcaption></figure>
-<figure><button class="shot" data-i="k-schreiben"></button><figcaption><b>Schreiben als Co-Autor:</b> derselbe Text, rechts aber nur die Stränge und Figuren. Vom Szenenbogen ist nichts zu sehen.</figcaption></figure>
-<figure><button class="shot" data-i="figuren"></button><figcaption><b>Figuren als Autor:</b> mit Wunschbesetzung im Kopf des Bogens und eigenem Reiter.</figcaption></figure>
-<figure><button class="shot" data-i="k-figuren"></button><figcaption><b>Figuren als Co-Autor:</b> Der Bogen ist bearbeitbar, der Wunschname und der Reiter fehlen.</figcaption></figure>
-<figure><button class="shot" data-i="straenge"></button><figcaption><b>Stränge als Autor:</b> mit Akten über den Szenen, Aufbau und Zeitleiste.</figcaption></figure>
-<figure><button class="shot" data-i="k-straenge"></button><figcaption><b>Stränge als Co-Autor:</b> alle Schritte, aber keine Akte, kein Aufbau, keine Zeitleiste.</figcaption></figure>
-</div>
-<div class="pair">
-<figure><button class="shot" data-i="k-liste"></button><figcaption><b>Einstieg:</b> Das Stück steht unter „Für dich freigegeben“ mit dem Zusatz „du schreibst mit“.</figcaption></figure>
-<figure><button class="shot" data-i="k-szenen"></button><figcaption><b>Szenen:</b> Text, Inhalt und Stand sieht ein Co-Autor immer ganz, Akte und Spannung nur mit Freigabe.</figcaption></figure>
-</div>
-</div></section>
-
-<section id="zusammen" class="tint"><div class="wrap">
-<h2>Zusammen schreiben, nichts verlieren</h2>
-<ul class="f">
-<li><h3>Speichert von selbst</h3>Etwa eine Sekunde nach der letzten Eingabe.</li>
-<li><h3>Ohne Netz weiterschreiben</h3>Alles wird nachgereicht, sobald die Verbindung wieder da ist, auch nach einem Neustart.</li>
-<li><h3>Gleichzeitig im Stück</h3>Du siehst, wer gerade wo schreibt. Änderungen erscheinen nach wenigen Sekunden.</li>
-<li><h3>Zwei Fassungen, eine Wahl</h3>Ändern zwei dieselbe Zeile, stehen beide Texte zur Wahl.</li>
-<li><h3>Veröffentlichen mit Vorschau</h3>Zeigt vorher, was neu, geändert oder gestrichen ist. Das Ensemble liest bis dahin die alte Ausgabe.</li>
-<li><h3>Verlauf</h3>Jede Ausgabe lässt sich ansehen, vergleichen und zurückholen.</li>
-</ul>
-</div></section>
-
-<section id="proben"><div class="wrap">
-<h2>Proben und Drucken</h2>
-<div class="pair">
-<figure><button class="shot" data-i="probe"></button><figcaption><b>Leseprobe:</b> Zeile für Zeile durchs Stück, im Browser auf Wunsch vorgelesen mit einer Stimme je Rolle. Misst nebenbei die Dauer.</figcaption></figure>
-<figure><button class="shot" data-i="drucken"></button><figcaption><b>Drucken:</b> Manuskript, Rollenheft mit Stichworten, Cue-Liste für die Technik und die Stoffmappe, als PDF oder Text.</figcaption></figure>
-</div>
-<ul class="f">
-<li><h3>Rollenmatrix</h3>Wer in welcher Szene wie viel spricht.</li>
-<li><h3>Besetzung prüfen</h3>Meldet Doppelrollen in derselben Szene und knappe Umzüge, mit der Zeit dazwischen.</li>
-<li><h3>Zahlen je Rolle</h3>Zeilen, Wörter, Szenen und geschätzte Spieldauer.</li>
-</ul>
-</div></section>
-
-<section id="handy" class="tint"><div class="wrap">
-<h2>Alles auch auf dem Handy</h2>
-<p>Szenen und Seitenspalte öffnen sich als Blätter. Über der Tastatur liegt eine Leiste mit Zeilenart, Rollenvorschlägen und Rückgängig.</p>
-<div class="phones main">
-<button class="shot" data-i="h-schreiben"></button><button class="shot" data-i="h-figuren"></button><button class="shot" data-i="h-straenge"></button><button class="shot" data-i="h-lesen"></button>
-</div>
-</div></section>
-
-<section id="tasten"><div class="wrap">
-<h2>Die wichtigsten Tasten</h2>
-<p>Unter Windows steht Strg für Cmd. Die vollständige Liste liegt im Editor unter „Mehr“ bei „Tasten“.</p>
-<div class="keys">
-<div><h3>Beim Schreiben</h3><dl>
-<div><dt>Enter</dt><dd>Neue Zeile, in leerer Zeile: Regieanweisung</dd></div>
-<div><dt>ANNA:</dt><dd>Setzt die Rolle</dd></div>
-<div><dt>( oder LICHT:</dt><dd>Regieanweisung oder Lichtcue</dd></div>
-<div><dt>Tab</dt><dd>Zeilenart wechseln</dd></div>
-<div><dt>Alt+Pfeil</dt><dd>Zeile verschieben</dd></div>
-<div><dt>Cmd+Enter</dt><dd>Neue Szene</dd></div>
-<div><dt>Umschalt+Klick</dt><dd>Mehrere Zeilen wählen</dd></div>
-</dl></div>
-<div><h3>Überall</h3><dl>
-<div><dt>Cmd+J</dt><dd>Gedanke festhalten</dd></div>
-<div><dt>Cmd+K</dt><dd>Springen</dd></div>
-<div><dt>Cmd+F</dt><dd>Suchen und ersetzen</dd></div>
-<div><dt>Cmd+Z</dt><dd>Rückgängig, mit Umschalt wiederholen</dd></div>
-<div><dt>Ctrl+1 bis 6</dt><dd>Ansicht wechseln, unter Windows Alt+1 bis 6</dd></div>
-</dl></div>
-</div>
+<figure><button class="shot" data-i="drucken"></button></figure>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-<h2>Gut zu wissen</h2>
+<h2>Das war’s schon</h2>
+<p>Wenn du neugierig bist, zeigt der Rundgang alles, was der Editor kann.</p>
+<a class="more" href="rundgang/">Zum ausführlichen Rundgang</a>
 <ul>
-<li>Storys sind auf dem Server nicht verschlüsselt. Wer an Server, Datenbank oder Sicherungen kommt, kann sie dort lesen.</li>
-<li>Ein neues Stück, das du als Autor anlegst, sehen von Anfang an nur du und deine Co-Autoren.</li>
-<li>Randnotizen und der Text veröffentlichter Stücke bleiben für alle sichtbar, die Drehbücher bearbeiten dürfen.</li>
-<li>Auf der Android-App im geschlossenen Test kommen die Freigaben erst mit 0.21.0 an. Im Browser gibt es sie schon.</li>
-<li>In Safari, Firefox und auf echten Telefonen ist der Story Writer noch nicht durchgetestet.</li>
+<li>Die App hält dein Stück vor anderen verborgen, verschlüsselt ist es auf dem Server aber nicht. Wer den Server betreibt, käme technisch an die Daten.</li>
+<li>Beim Anlegen steht noch, dass alle deinen Entwurf sehen, die Drehbücher bearbeiten dürfen. Mit dem Recht „Autor“ gilt das nicht.</li>
+<li>Am bequemsten geht es im Browser am Rechner, am besten in Chrome. In Safari und Firefox ist der Editor noch nicht durchgetestet.</li>
 </ul>
-<p>Alle Bilder stammen aus der App mit einem erfundenen Beispielstück und erfundenen Personen.</p>
+<p>Stand: Version 0.21.0. Alle Bilder zeigen ein erfundenes Stück mit erfundenen Personen.</p>
 </div></footer>
 <dialog id="zoom" aria-label="Bild vergrößert"><img alt=""></dialog>
 <script>
 {
-const alt={schreiben:'Schreibansicht mit Szenenliste, Manuskript und Story-Spalte',start:'Startseite eines leeren Stücks mit fünf Einstiegen',gedanke:'Dialog Gedanke festhalten über dem Manuskript',menue:'Schrägstrich-Menü mit Zeilenarten',springen:'Springen-Dialog mit Suchtreffern',szenen:'Szenenplan mit Akten und Karten',figuren:'Figurenbogen von Hedwig',beziehungen:'Beziehungsnetz der Figuren',wunsch:'Wunschbesetzung',straenge:'Raster aus Strängen und Szenen',aufbau:'Akte und Spannungsbogen',zeit:'Zeitleiste',notizbuch:'Notizbuch mit Mappen und Seite',stoff:'Stoffseite mit Stand des Stücks',freigeben:'Dialog Story freigeben',bereiche:'Bereiche einer Freigabe',probe:'Leseprobe',drucken:'Drucken mit Auswahl',
-'k-schreiben':'Schreibansicht des Co-Autors ohne Szenenbogen','k-figuren':'Figurenbogen beim Co-Autor ohne Wunschbesetzung','k-straenge':'Stränge beim Co-Autor ohne Akte','k-szenen':'Szenenplan beim Co-Autor','k-liste':'Freigegebenes Stück in der Liste des Co-Autors',
-'h-schreiben':'Schreiben auf dem Handy','h-figuren':'Figurenliste auf dem Handy','h-straenge':'Stränge auf dem Handy','h-lesen':'Freigegebene Story auf dem Handy lesen'};
+const alt={schreiben:'Der Editor mit Szenenliste, Manuskript und Story-Spalte',liste:'Seite Drehbücher mit dem Knopf Neues Stück oben rechts',menue:'Menü nach dem Schrägstrich mit Text, Regie, Licht, Ton, Technik, Requisite und Mikrofon',freigeben:'Dialog Story freigeben mit zwei Personen',drucken:'Dialog Drucken mit dem Knopf Als PDF'};
 const box=document.getElementById('zoom'),big=box.querySelector('img');
-document.querySelectorAll('[data-i]').forEach((b,n)=>{const i=b.dataset.i,img=new Image(),tall=i.startsWith('h-');
-img.alt=alt[i];img.width=tall?390:1240;img.height=tall?844:780;if(n)img.loading='lazy';img.src=`img/${i}.jpg`;b.append(img);
-b.addEventListener('click',()=>{big.src=img.src;big.alt=img.alt;box.className=tall?'tall':'';box.showModal()})});
+document.querySelectorAll('[data-i]').forEach((b,n)=>{const i=b.dataset.i,img=new Image();
+img.alt=alt[i];img.width=1240;img.height=i==='liste'?320:780;if(n)img.loading='lazy';img.src=`img/${i}.jpg`;b.append(img);
+b.addEventListener('click',()=>{big.src=img.src;big.alt=img.alt;box.showModal()})});
 box.addEventListener('click',()=>box.close());
 }
 </script>
