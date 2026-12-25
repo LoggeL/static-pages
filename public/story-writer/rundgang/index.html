@@ -79,20 +79,20 @@ header :focus-visible{outline-color:#fff}
 <body>
 <header><div class="wrap">
 <h1>Story Writer</h1>
-<p>Vom ersten Einfall bis zum gedruckten Rollenheft: alles, was der Drehbuch-Editor der Theater-App in Version 0.21.0 kann. Für den Anfang reicht der <a href="../" style="color:inherit">kurze Guide</a>.</p>
+<p>Vom ersten Einfall bis zum gedruckten Rollenheft: alles, was der Drehbuch-Editor der Theater-App in Version 0.23.0 kann. Für den Anfang reicht der <a href="../" style="color:inherit">kurze Guide</a>.</p>
 <button class="shot" data-i="schreiben"></button>
 </div></header>
 
 <nav aria-label="Abschnitte"><div class="wrap">
-<a href="#anfangen">Anfangen</a><a href="#schreiben">Schreiben</a><a href="#szenen">Szenen</a><a href="#figuren">Figuren</a><a href="#straenge">Stränge</a><a href="#notizbuch">Notizbuch</a><a href="#stoff">Stoff</a><a href="#freigeben">Freigeben</a><a href="#coautor">Co-Autor</a><a href="#zusammen">Zusammen</a><a href="#proben">Proben und Drucken</a><a href="#handy">Handy</a><a href="#tasten">Tasten</a>
+<a href="#anfangen">Anfangen</a><a href="#schreiben">Schreiben</a><a href="#szenen">Szenen</a><a href="#figuren">Figuren</a><a href="#straenge">Stränge</a><a href="#notizbuch">Notizbuch</a><a href="#stoff">Stoff</a><a href="#freigeben">Freigeben</a><a href="#zusammen">Nichts verlieren</a><a href="#proben">Proben und Technik</a><a href="#handy">Handy</a><a href="#tasten">Tasten</a>
 </div></nav>
 
 <main>
 <section id="anfangen"><div class="wrap">
 <h2>Anfangen, womit du willst</h2>
-<p>Ein neues Stück fragt nicht nach Formularen. Fünf Einstiege sind gleich gut, und nichts davon ist Pflicht.</p>
+<p>Ein neues Stück fragt nur nach dem Titel und öffnet sich in der ersten Zeile. Alles andere hat Zeit.</p>
 <div class="pair">
-<figure><button class="shot" data-i="start"></button><figcaption>Losschreiben, eine Idee, eine Figur, der Stoff in einem Satz oder vorhandener Text.</figcaption></figure>
+<figure><button class="shot" data-i="start"></button><figcaption><b>Der Anfang:</b> eine leere Seite, die Schreibmarke steht schon da.</figcaption></figure>
 <figure><button class="shot" data-i="gedanke"></button><figcaption><b>Gedanke festhalten:</b> mit der Glühbirne oder Cmd+J, von jeder Seite aus. Einordnen geht später.</figcaption></figure>
 </div>
 </div></section>
@@ -102,6 +102,7 @@ header :focus-visible{outline-color:#fff}
 <p>Die Seite sieht aus wie ein Manuskript. Links stehen die Szenen, rechts steht, was die Szene leisten soll.</p>
 <ul class="f">
 <li><h3>Enter weiß, wer dran ist</h3>Nach jeder Zeile ist die Rolle vorgeschlagen, die davor gesprochen hat. Ein neuer Name legt die Rolle an.</li>
+<li><h3>Seiten zählen mit</h3>Unter dem Titel steht, wie viele A4-Seiten es sind. Schrift, Abstand und Papier wählst du mit einem Tipp darauf.</li>
 <li><h3>Alles per Schrägstrich</h3><b>/</b> am Zeilenanfang öffnet Text, Regie, Licht, Ton, Technik, Requisite, Mikrofon und Szene.</li>
 <li><h3>Text einfügen</h3>Aus Word, Mail oder Tabelle: Rollen, Szenen, Regie und Cues werden erkannt, mit Vorschau vor dem Übernehmen.</li>
 <li><h3>Suchen und springen</h3>Suchen und ersetzen im ganzen Stück. Cmd+K springt zu jeder Szene, Figur oder Notiz.</li>
@@ -167,53 +168,35 @@ header :focus-visible{outline-color:#fff}
 
 <section id="freigeben" class="tint"><div class="wrap">
 <h2>Deine Story gehört dir</h2>
-<p>Mit dem Recht „Autor“ schreibst du allein für dich. Du entscheidest je Person, welche Bereiche sie sieht und ob sie nur liest oder mitschreibt.</p>
+<p>Mit dem Recht „Autor“ schreibst du allein für dich, auch nach dem Veröffentlichen. Freigegeben werden nur Szenen, und nur an Reviewer oder an das ganze Ensemble.</p>
 <div class="pair">
-<figure><button class="shot" data-i="freigeben"></button><figcaption>Alle Freigaben eines Stücks auf einen Blick.</figcaption></figure>
-<figure><button class="shot" data-i="bereiche"></button><figcaption>Neun Bereiche, einzeln schaltbar und jederzeit zurücknehmbar.</figcaption></figure>
+<figure><button class="shot" data-i="freigeben"></button><figcaption><b>Freigeben:</b> Szenen antippen, wählen, fertig. Der Stand von diesem Moment wird gezeigt.</figcaption></figure>
+<figure><button class="shot" data-i="anmerkungen"></button><figcaption><b>Anmerkungen:</b> Was Reviewer schreiben, steht bei den Notizen neben deinem Text und lässt sich abhaken.</figcaption></figure>
 </div>
-<div class="who">
-<div><b>Autor</b><span>Sieht und ändert die ganze eigene Story, gibt sie frei und veröffentlicht einen Entwurf mit Story zum ersten Mal.</span></div>
-<div><b>Co-Autor</b><span>Schreibt im Editor mit, sieht dort aber nur die freigegebenen Bereiche. Braucht dafür das Recht „Drehbuch bearbeiten“.</span></div>
-<div><b>Leser</b><span>Findet Freigegebenes unter „Drehbücher“ bei „Für dich freigegeben“, ohne etwas zu ändern.</span></div>
-<div><b>Admin</b><span>Sieht in der App nichts von der Story, solange nichts freigegeben ist.</span></div>
+<div class="phones main">
+<button class="shot" data-i="h-reviewer"></button><button class="shot" data-i="h-anmerken"></button><button class="shot" data-i="h-ensemble"></button>
 </div>
-</div></section>
-
-<section id="coautor"><div class="wrap">
-<h2>Dasselbe Stück als Co-Autor</h2>
-<p>Im Beispiel darf Kim an Figuren, Beziehungen und Strängen mitschreiben. Notizbuch, Stoff, Aufbau, Zeitleiste und Wunschbesetzung tauchen bei Kim gar nicht erst auf.</p>
-<div class="pair vs">
-<figure><button class="shot" data-i="schreiben"></button><figcaption><b>Schreiben als Autor:</b> rechts stehen Spannung, Ziel, Widerstand und Ausgang der Szene.</figcaption></figure>
-<figure><button class="shot" data-i="k-schreiben"></button><figcaption><b>Schreiben als Co-Autor:</b> derselbe Text, rechts aber nur die Stränge und Figuren. Vom Szenenbogen ist nichts zu sehen.</figcaption></figure>
-<figure><button class="shot" data-i="figuren"></button><figcaption><b>Figuren als Autor:</b> mit Wunschbesetzung im Kopf des Bogens und eigenem Reiter.</figcaption></figure>
-<figure><button class="shot" data-i="k-figuren"></button><figcaption><b>Figuren als Co-Autor:</b> Der Bogen ist bearbeitbar, der Wunschname und der Reiter fehlen.</figcaption></figure>
-<figure><button class="shot" data-i="straenge"></button><figcaption><b>Stränge als Autor:</b> mit Akten über den Szenen, Aufbau und Zeitleiste.</figcaption></figure>
-<figure><button class="shot" data-i="k-straenge"></button><figcaption><b>Stränge als Co-Autor:</b> alle Schritte, aber keine Akte, kein Aufbau, keine Zeitleiste.</figcaption></figure>
-</div>
-<div class="pair">
-<figure><button class="shot" data-i="k-liste"></button><figcaption><b>Einstieg:</b> Das Stück steht unter „Für dich freigegeben“ mit dem Zusatz „du schreibst mit“.</figcaption></figure>
-<figure><button class="shot" data-i="k-szenen"></button><figcaption><b>Szenen:</b> Text, Inhalt und Stand sieht ein Co-Autor immer ganz, Akte und Spannung nur mit Freigabe.</figcaption></figure>
-</div>
+<p>Links die Szene beim Reviewer, in der Mitte seine Anmerkung zu einer Zeile, rechts dieselbe Szene beim Ensemble, ganz ohne Knöpfe.</p>
 </div></section>
 
 <section id="zusammen" class="tint"><div class="wrap">
-<h2>Zusammen schreiben, nichts verlieren</h2>
+<h2>Nichts verlieren</h2>
 <ul class="f">
 <li><h3>Speichert von selbst</h3>Etwa eine Sekunde nach der letzten Eingabe.</li>
 <li><h3>Ohne Netz weiterschreiben</h3>Alles wird nachgereicht, sobald die Verbindung wieder da ist, auch nach einem Neustart.</li>
-<li><h3>Gleichzeitig im Stück</h3>Du siehst, wer gerade wo schreibt. Änderungen erscheinen nach wenigen Sekunden.</li>
-<li><h3>Zwei Fassungen, eine Wahl</h3>Ändern zwei dieselbe Zeile, stehen beide Texte zur Wahl.</li>
+<li><h3>An zwei Geräten</h3>Rechner und Handy bleiben auf demselben Stand. Ändert sich dieselbe Zeile an beiden, stehen beide Texte zur Wahl.</li>
 <li><h3>Veröffentlichen mit Vorschau</h3>Zeigt vorher, was neu, geändert oder gestrichen ist. Das Ensemble liest bis dahin die alte Ausgabe.</li>
 <li><h3>Verlauf</h3>Jede Ausgabe lässt sich ansehen, vergleichen und zurückholen.</li>
 </ul>
 </div></section>
 
 <section id="proben"><div class="wrap">
-<h2>Proben und Drucken</h2>
+<h2>Proben, Drucken, Technik</h2>
 <div class="pair">
 <figure><button class="shot" data-i="probe"></button><figcaption><b>Leseprobe:</b> Zeile für Zeile durchs Stück, im Browser auf Wunsch vorgelesen mit einer Stimme je Rolle. Misst nebenbei die Dauer.</figcaption></figure>
-<figure><button class="shot" data-i="drucken"></button><figcaption><b>Drucken:</b> Manuskript, Rollenheft mit Stichworten, Cue-Liste für die Technik und die Stoffmappe, als PDF oder Text.</figcaption></figure>
+<figure><button class="shot" data-i="drucken"></button><figcaption><b>Drucken &amp; Exportieren:</b> Manuskript, Rollenheft, Cue-Liste und Stoffmappe, als Word-Datei, PDF oder Text.</figcaption></figure>
+<figure><button class="shot" data-i="uebersicht"></button><figcaption><b>Übersicht:</b> wer in welcher Szene welche Rolle spielt, auch bei stummen Auftritten.</figcaption></figure>
+<figure><button class="shot" data-i="cues"></button><figcaption><b>Cue-Liste:</b> für Licht, Ton, Technik und Requisiten. Wer das Recht „Technik“ hat, ändert und ergänzt Cues im veröffentlichten Stück.</figcaption></figure>
 </div>
 <ul class="f">
 <li><h3>Rollenmatrix</h3>Wer in welcher Szene wie viel spricht.</li>
@@ -226,7 +209,7 @@ header :focus-visible{outline-color:#fff}
 <h2>Alles auch auf dem Handy</h2>
 <p>Szenen und Seitenspalte öffnen sich als Blätter. Über der Tastatur liegt eine Leiste mit Zeilenart, Rollenvorschlägen und Rückgängig.</p>
 <div class="phones main">
-<button class="shot" data-i="h-schreiben"></button><button class="shot" data-i="h-figuren"></button><button class="shot" data-i="h-straenge"></button><button class="shot" data-i="h-lesen"></button>
+<button class="shot" data-i="h-schreiben"></button><button class="shot" data-i="h-figuren"></button><button class="shot" data-i="h-straenge"></button>
 </div>
 </div></section>
 
@@ -258,9 +241,8 @@ header :focus-visible{outline-color:#fff}
 <h2>Gut zu wissen</h2>
 <ul>
 <li>Storys sind auf dem Server nicht verschlüsselt. Wer an Server, Datenbank oder Sicherungen kommt, kann sie dort lesen.</li>
-<li>Ein neues Stück, das du als Autor anlegst, sehen von Anfang an nur du und deine Co-Autoren.</li>
-<li>Randnotizen und der Text veröffentlichter Stücke bleiben für alle sichtbar, die Drehbücher bearbeiten dürfen.</li>
-<li>Auf der Android-App im geschlossenen Test kommen die Freigaben erst mit 0.21.0 an. Im Browser gibt es sie schon.</li>
+<li>Ein neues Stück, das du als Autor anlegst, siehst von Anfang an nur du. Auch nach dem Veröffentlichen bleibt deine Arbeitsfassung bei dir.</li>
+<li>Bei Stücken, die schon vor Version 0.23.0 veröffentlicht waren, sehen alle mit dem Recht „Drehbuch bearbeiten“ weiterhin die Arbeitsfassung.</li>
 <li>In Safari, Firefox und auf echten Telefonen ist der Story Writer noch nicht durchgetestet.</li>
 </ul>
 <p>Alle Bilder stammen aus der App mit einem erfundenen Beispielstück und erfundenen Personen.</p>
@@ -268,9 +250,8 @@ header :focus-visible{outline-color:#fff}
 <dialog id="zoom" aria-label="Bild vergrößert"><img alt=""></dialog>
 <script>
 {
-const alt={schreiben:'Schreibansicht mit Szenenliste, Manuskript und Story-Spalte',start:'Startseite eines leeren Stücks mit fünf Einstiegen',gedanke:'Dialog Gedanke festhalten über dem Manuskript',menue:'Schrägstrich-Menü mit Zeilenarten',springen:'Springen-Dialog mit Suchtreffern',szenen:'Szenenplan mit Akten und Karten',figuren:'Figurenbogen von Hedwig',beziehungen:'Beziehungsnetz der Figuren',wunsch:'Wunschbesetzung',straenge:'Raster aus Strängen und Szenen',aufbau:'Akte und Spannungsbogen',zeit:'Zeitleiste',notizbuch:'Notizbuch mit Mappen und Seite',stoff:'Stoffseite mit Stand des Stücks',freigeben:'Dialog Story freigeben',bereiche:'Bereiche einer Freigabe',probe:'Leseprobe',drucken:'Drucken mit Auswahl',
-'k-schreiben':'Schreibansicht des Co-Autors ohne Szenenbogen','k-figuren':'Figurenbogen beim Co-Autor ohne Wunschbesetzung','k-straenge':'Stränge beim Co-Autor ohne Akte','k-szenen':'Szenenplan beim Co-Autor','k-liste':'Freigegebenes Stück in der Liste des Co-Autors',
-'h-schreiben':'Schreiben auf dem Handy','h-figuren':'Figurenliste auf dem Handy','h-straenge':'Stränge auf dem Handy','h-lesen':'Freigegebene Story auf dem Handy lesen'};
+const alt={schreiben:'Schreibansicht mit Szenenliste, Manuskript und Story-Spalte',start:'Leeres Stück mit der Schreibmarke in der ersten Zeile',gedanke:'Dialog Gedanke festhalten über dem Manuskript',menue:'Schrägstrich-Menü mit Zeilenarten',springen:'Springen-Dialog mit Suchtreffern',szenen:'Szenenplan mit Akten und Karten',figuren:'Figurenbogen von Hedwig',beziehungen:'Beziehungsnetz der Figuren',wunsch:'Wunschbesetzung',straenge:'Raster aus Strängen und Szenen',aufbau:'Akte und Spannungsbogen',zeit:'Zeitleiste',notizbuch:'Notizbuch mit Mappen und Seite',stoff:'Stoffseite mit Stand des Stücks',freigeben:'Dialog Freigeben mit gewählten Szenen',anmerkungen:'Notizen des Autors mit Anmerkungen von Reviewern',uebersicht:'Übersicht des Ensembles nach Szenen',cues:'Cue-Liste eines veröffentlichten Stücks',probe:'Leseprobe',drucken:'Drucken mit Auswahl',
+'h-schreiben':'Schreiben auf dem Handy','h-figuren':'Figurenliste auf dem Handy','h-straenge':'Stränge auf dem Handy','h-reviewer':'Freigegebene Szene beim Reviewer','h-anmerken':'Anmerkung zu einer Zeile schreiben','h-ensemble':'Freigegebene Szene beim Ensemble'};
 const box=document.getElementById('zoom'),big=box.querySelector('img');
 document.querySelectorAll('[data-i]').forEach((b,n)=>{const i=b.dataset.i,img=new Image(),tall=i.startsWith('h-');
 img.alt=alt[i];img.width=tall?390:1240;img.height=tall?844:780;if(n)img.loading='lazy';img.src=`../img/${i}.jpg`;b.append(img);
