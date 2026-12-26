@@ -1,6 +1,6 @@
 /**
  * Tightening: a click-type torque wrench (progress: Nm) and turning by a set angle (progress:
- * degrees). "Torque + angle" runs both, one after the other, and reports Nm throughout.
+ * degrees). "Torque + angle" runs both, one after the other, and reports the angle separately.
  */
 import { cue } from '../../audio';
 import { clamp, h, icon, num, svg, usingKeyboard } from '../dom';
@@ -80,12 +80,7 @@ export function torqueGame(nm: number, degrees?: number): Minigame {
         return;
       }
       // Second stage: replace the wrench with the angle dial.
-      // During the angle stage the torque keeps rising, so progress stays in Nm (nm .. 1.4 * nm).
-      const clickedAt = value;
-      const hooks = {
-        progress: (turned: number) =>
-          ctx.hooks.progress(Math.max(clickedAt, nm * (1 + 0.4 * clamp(turned / degrees, 0, 1)))),
-      };
+      const hooks = { progress: (turned: number) => ctx.hooks.angleAfterTorque?.(turned) };
       const timer = window.setTimeout(() => {
         ctx.body.replaceChildren();
         angleStage(

@@ -10,7 +10,7 @@ import { aimZ, canvasTexture, handle, label, Sculpt, smooth, span, torusG, v3, t
 /** Where the exhaust temperature sender is screwed in, and its axis. */
 export const G495_SEAT: V3 = [-0.405, 0.826, 1.158];
 export const G495_AXIS: V3 = [0, 0.82, -0.572];
-export const OIL_NECK: V3 = [-0.254, 0.8935, 1.262];
+export const OIL_NECK: V3 = [-0.047, 0.909, 1.26];
 export const DIPSTICK: V3 = [-0.358, 0.9, 1.518];
 
 export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[]): void {
@@ -57,7 +57,7 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
   const spin = new THREE.Quaternion();
   handle(parts, 'timing.g495', g495, {
     anchor: [axis.x * 0.02, axis.y * 0.02, axis.z * 0.02],
-    dir: [-0.5, 0.82, -0.26],
+    dir: [-0.43, 1, 0.39],
     distance: 0.5,
     pose: (t) => {
       spin.setFromAxisAngle(v3(0, 0, 1), span(t, 0, 0.6) * Math.PI * 8);
@@ -150,11 +150,11 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
   engine.add(g505);
   handle(parts, 'timing.g505', g505, {
     anchor: [BODY[0] - 0.006, BODY[1] + 0.018, BODY[2]],
-    dir: [-0.52, 0.84, -0.12],
+    dir: [-0.52, 1, 0.52],
     distance: 0.55,
     path: [
-      [-0.03, 0.055, -0.004],
-      [-0.09, 0.19, -0.04],
+      [-0.032, 0.055, -0.004],
+      [-0.07, 0.128, -0.013],
     ],
   });
 
@@ -164,7 +164,7 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
   engine.add(g505Screw.group);
   handle(parts, 'timing.g505Screw', g505Screw.group, {
     anchor: [0, 0, g505Screw.top],
-    dir: [-0.42, 0.9, -0.12],
+    dir: [-0.42, 1, 0.39],
     distance: 0.4,
     remove: [0, 0.065, 0],
     spin: true,
@@ -194,9 +194,9 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
     s.tube(
       [
         [0, 0, -0.016],
-        [0.004, -0.001, -0.028],
-        [0.03, -0.01, -0.034],
-        [0.062, -0.022, -0.028],
+        [0.006, -0.003, -0.026],
+        [0.012, -0.008, -0.032],
+        [0.012, -0.038, -0.028],
       ],
       0.0038,
       mats.hose,
@@ -209,11 +209,11 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
   const plugHome = plug.position.clone();
   handle(parts, 'timing.g505Plug', plug, {
     anchor: [0, 0.012, -0.002],
-    dir: [-0.4, 0.82, -0.42],
+    dir: [-0.4, 1, 0.39],
     distance: 0.38,
     keepVisible: true,
     pose: (t) => {
-      plug.position.set(plugHome.x + span(t, 0.3, 1) * 0.03, plugHome.y - span(t, 0.4, 1) * 0.012, plugHome.z - smooth(t / 0.5) * 0.026);
+      plug.position.set(plugHome.x - span(t, 0.3, 1) * 0.017, plugHome.y - span(t, 0.4, 1) * 0.012, plugHome.z - smooth(t / 0.5) * 0.026);
       plug.rotation.x = -span(t, 0.4, 1) * 0.35;
     },
   });
@@ -235,12 +235,12 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
     s.torus(0.0225, 0.0028, mats.orange, [0, 0.0006, 0], 'y', 32);
     cap.add(s.group('oilCap'));
     const texture = canvasTexture(128, 128, (ctx) => {
-      ctx.fillStyle = '#f0a21c';
+      ctx.fillStyle = '#202226';
       ctx.beginPath();
       ctx.arc(64, 64, 62, 0, Math.PI * 2);
       ctx.fill();
       // oil can symbol
-      ctx.fillStyle = '#191a1c';
+      ctx.fillStyle = '#e6dcca';
       ctx.beginPath();
       ctx.moveTo(30, 58);
       ctx.lineTo(48, 58);
@@ -257,12 +257,10 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
       ctx.beginPath();
       ctx.arc(106, 64, 6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = '700 17px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('5W-30', 64, 108);
+      ctx.fillRect(27, 96, 74, 6);
     });
     const face = new THREE.Mesh(new THREE.CircleGeometry(0.024, 32), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.4 }));
-    face.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+    face.rotation.x = -Math.PI / 2;
     face.position.y = 0.0257;
     cap.add(face);
   }
@@ -305,7 +303,7 @@ export function buildSensors(mats: Mats, engine: THREE.Group, parts: PartHandle[
     const s = new Sculpt();
     s.cyl(0.0095, 0.018, mats.orange, [0, 0.003, 0], 'y', 16);
     s.cyl(0.006, 0.012, mats.orange, [0, 0.015, 0], 'y', 12);
-    s.add(torusG(0.0135, 0.0045, 'x', 10, 28), mats.orange, { at: [0, 0.033, 0] });
+    s.add(torusG(0.0135, 0.0045, 'z', 10, 28), mats.yellow, { at: [0, 0.033, 0] });
     // blade with the level marks
     s.box(0.0022, 0.2, 0.0048, mats.steel, [0, -0.105, 0]);
     s.box(0.0028, 0.034, 0.0054, mats.sealOld, [0, -0.17, 0]);

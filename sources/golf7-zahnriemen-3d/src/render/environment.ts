@@ -2,14 +2,13 @@
  * The workshop / studio environment that every PBR surface reflects. It is a small scene of
  * emissive panels that is prefiltered once with PMREM, so no image files are needed.
  *
- * The layout matches the workshop module: light strips run along Z under the ceiling, a daylight
- * window band sits on the front wall and soft boxes at body height draw long highlights along the
- * flanks of the car. The floor and a low panel ring are deliberately fairly bright, so that parts
- * seen from underneath still have something to reflect.
+ * Match the workshop's ceiling strips, windows and sectional door. A darker floor and the
+ * lift posts give the metal something dark to reflect between the bright light sources.
  */
 import * as THREE from 'three';
 
-const ROOM = { w: 11, h: 4.2, d: 12 } as const;
+// Reflection proxy for models/workshop/room. It is built only while baking the PMREM.
+const ROOM = { w: 9.5, h: 3.9, d: 10.6, x: -0.65, z: 0.3 } as const;
 
 function panel(
   w: number,
@@ -70,46 +69,44 @@ function buildRoom(): THREE.Scene {
 
   // Shell with a vertical gradient baked into vertex colours.
   const geometry = new THREE.BoxGeometry(ROOM.w, ROOM.h, ROOM.d, 1, 8, 1);
-  geometry.translate(0, ROOM.h / 2, 0);
+  geometry.translate(ROOM.x, ROOM.h / 2, ROOM.z);
   const position = geometry.getAttribute('position');
   const colors: number[] = [];
-  const low = new THREE.Color().setRGB(0.12, 0.115, 0.11);
-  const mid = new THREE.Color().setRGB(0.3, 0.31, 0.33);
-  const high = new THREE.Color().setRGB(0.11, 0.12, 0.14);
+  const low = new THREE.Color().setRGB(0.038, 0.041, 0.046);
+  const mid = new THREE.Color().setRGB(0.19, 0.2, 0.22);
+  const high = new THREE.Color().setRGB(0.063, 0.071, 0.083);
   const c = new THREE.Color();
   for (let i = 0; i < position.count; i++) {
     const y = position.getY(i) / ROOM.h;
-    if (y < 0.35) c.copy(low).lerp(mid, y / 0.35);
-    else c.copy(mid).lerp(high, (y - 0.35) / 0.65);
+    if (y < 0.4) c.copy(low).lerp(mid, THREE.MathUtils.smoothstep(y, 0.2, 0.4));
+    else c.copy(mid).lerp(high, THREE.MathUtils.smoothstep(y, 0.7, 1));
     colors.push(c.r, c.g, c.b);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
 
-  // Floor: warm mid grey with a brighter pool in the middle (bounce light for undersides).
-  scene.add(panel(ROOM.w, ROOM.d, 0xffffff, 0.27, [0, 0.01, 0], [0, 1, 0]));
-  scene.add(panel(4.6, 6.2, 0xfff1e0, 0.58, [0, 0.02, 0], [0, 1, 0]));
-
-  // Ceiling light strips.
-  for (const x of [-2.35, 2.35]) {
+  scene.add(panel(ROOM.w, ROOM.d, 0xe9dfd4, 0.14, [ROOM.x, 0.01, ROOM.z], [ROOM.x, 1, ROOM.z]));
+  // Indirect bounce in the bay, without a rectangular line across the bumpers.
+  scene.add(softbox(5.2, 7.6, 0xfff3e5, 0.16, [0, 0.02, 0], [0, 1, 0]));
+  for (const x of [-4.3, -2.35, 2.35]) {
     for (const z of [-2.9, 0, 2.9]) {
-      scene.add(panel(0.34, 2.35, 0xf4f8ff, 7.5, [x, ROOM.h - 0.05, z], [x, 0, z]));
+      scene.add(panel(0.22, 2.02, 0xf3f8ff, 12, [x, 3.51, z], [x, 0, z]));
     }
   }
-  scene.add(panel(0.22, 3.2, 0xffffff, 4.5, [0, ROOM.h - 0.06, -0.2], [0, 0, -0.2]));
 
-  // Soft boxes at body height: warm on the working side (-X), cool opposite.
-  scene.add(softbox(4.2, 1.2, 0xfff0dd, 3.0, [-5.3, 1.75, 0.6], [0, 1.0, 0.6]));
-  scene.add(softbox(3.6, 0.7, 0xdce8ff, 1.5, [5.3, 2.05, -0.4], [0, 1.0, -0.4]));
-  // Daylight window band on the front wall.
-  for (const x of [-3, -1, 1, 3]) {
-    scene.add(panel(1.5, 0.85, 0xcfe2ff, 2.8, [x, 2.6, 5.85], [x, 1.5, 0]));
+  // The headlamps, glass and machined faces pick up the individual window frames.
+  for (const x of [-3.35, -1.15, 1.15, 3.35]) {
+    for (const dx of [-0.395, 0.395]) {
+      scene.add(panel(0.74, 0.9, 0xd7e9ff, 4.6, [x + dx, 2.55, 5.57], [x + dx, 2.55, 0]));
+    }
   }
-  // Low panels near the floor, all round.
-  scene.add(panel(5, 0.35, 0xffffff, 0.75, [-5.4, 0.35, 0], [0, 0.6, 0]));
-  scene.add(panel(5, 0.35, 0xffffff, 0.55, [5.4, 0.35, 0], [0, 0.6, 0]));
-  scene.add(panel(4, 0.35, 0xffffff, 0.55, [0, 0.35, 5.9], [0, 0.6, 0]));
-  scene.add(panel(4, 0.35, 0xffffff, 0.45, [0, 0.35, -5.9], [0, 0.6, 0]));
+  for (let i = 0; i < 6; i++) {
+    const x = -1.6 + i * 0.64;
+    scene.add(panel(0.52, 0.21, 0xd6e8ff, 3.4, [x, 1.97, -4.87], [x, 1.97, 0]));
+  }
+  scene.add(panel(1.5, 0.95, 0xd7e9ff, 3.8, [-5.37, 2.4, -3.1], [0, 2.4, -3.1]));
+  scene.add(softbox(5.2, 0.85, 0xffefdd, 3.1, [-5.2, 1.85, 0.65], [0, 1.0, 0.65]));
+  scene.add(softbox(4.6, 1.0, 0xcfdeff, 2.6, [3.95, 2.05, -0.35], [0, 1.0, -0.35]));
 
   // A few dark and coloured shapes so that reflections have structure.
   const box = (w: number, h: number, d: number, color: number, x: number, y: number, z: number): void => {
@@ -117,10 +114,11 @@ function buildRoom(): THREE.Scene {
     m.position.set(x, y, z);
     scene.add(m);
   };
-  box(0.6, 1.0, 2.4, 0x241512, 4.9, 0.5, 0.8);
-  box(0.5, 2.1, 1.0, 0x14181f, 4.9, 1.05, -2.6);
-  box(3.2, 2.6, 0.1, 0x30343a, -1.0, 1.3, -5.9);
-  box(0.3, 3.2, 0.3, 0x1a0f0e, -3.4, 1.6, -3.4);
+  for (const x of [-1.35, 1.35]) box(0.2, 2.9, 0.3, 0x252a32, x, 1.45, 0);
+  for (const z of [-3.9, -1.45, 1.45, 3.9]) box(ROOM.w, 0.17, 0.14, 0x272e35, ROOM.x, 3.79, z);
+  box(0.6, 1.0, 2.4, 0x431d21, 3.7, 0.5, 0.8);
+  box(0.5, 2.1, 1.0, 0x14181f, 3.7, 1.05, -2.6);
+  box(3.9, 2.95, 0.1, 0x686b72, 0, 1.475, -4.94);
   box(0.7, 1.1, 0.7, 0x161a20, -4.8, 0.55, -2.4);
 
   return scene;
@@ -129,7 +127,7 @@ function buildRoom(): THREE.Scene {
 export function createEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = buildRoom();
-  const target = pmrem.fromScene(room, 0.015, 0.1, 40, { position: new THREE.Vector3(0, 1.15, 0) });
+  const target = pmrem.fromScene(room, 0.009, 0.1, 40, { position: new THREE.Vector3(0, 1.15, 0) });
   room.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.geometry.dispose();

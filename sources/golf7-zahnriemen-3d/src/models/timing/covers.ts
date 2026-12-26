@@ -1,10 +1,10 @@
 /** Upper and lower timing belt covers with their spring clips and screws. Face coordinates. */
 import * as THREE from 'three';
 import type { PartHandle } from '../../core/types';
-import { WP } from './dims';
+import { CAM, HPP, LOWER, W_BLOCK, WP } from './dims';
 import { screw } from './fasteners';
 import type { Mats } from './mats';
-import { circle, extrudeG, handle, label, polyShape, rad, ringShape, Sculpt, v3, type V3 } from './util';
+import { circle, extrudeG, handle, label, polyShape, rad, ringShape, roundPoly, Sculpt, v3, type V3 } from './util';
 
 type P = [number, number];
 
@@ -12,6 +12,7 @@ const COVER_BACK = -0.022;
 const LOWER_FRONT = 0.0315;
 const UPPER_FRONT = 0.0325;
 const PLATE = 0.0032;
+const SEAM = 0.211;
 
 /** Seat of the G505 pipe screw on the upper cover (face u, v, w of the holder tab). */
 export const PIPE_SCREW: V3 = [0.008, 0.425, 0.0415];
@@ -44,35 +45,21 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
   // Upper cover: open toward the bottom, notched around the engine support bracket
   // -------------------------------------------------------------------------
   const upperOuter: P[] = [
-    [0.207, 0.282],
-    [0.207, 0.352],
-    [0.195, 0.383],
-    [0.171, 0.397],
-    [0.1, 0.409],
-    [0.02, 0.4405],
-    [-0.062, 0.464],
-    [-0.095, 0.481],
-    [-0.15, 0.481],
-    [-0.179, 0.466],
-    [-0.197, 0.43],
-    [-0.197, 0.282],
+    [0.207, SEAM + 0.006], [0.207, 0.352], [0.203, 0.363], [0.19, 0.376],
+    [0.173, 0.383], [0.115, 0.394], [0.085, 0.407], [0.02, 0.4405],
+    [-0.062, 0.464], [-0.095, 0.481], [-0.15, 0.481], [-0.166, 0.476],
+    [-0.183, 0.461], [-0.194, 0.443], [-0.197, 0.43], [-0.197, SEAM + 0.03],
   ];
-  const upperPlate = polyShape([
+  const upperPlate = roundPoly([
     ...upperOuter,
-    // bottom edge with the two notches (counter-clockwise, left to right)
-    [-0.033, 0.282],
-    [-0.031, 0.301],
-    [-0.024, 0.307],
-    [-0.008, 0.307],
-    [-0.001, 0.301],
-    [0.001, 0.282],
-    [0.035, 0.282],
-    [0.037, 0.309],
-    [0.044, 0.315],
-    [0.06, 0.315],
-    [0.067, 0.309],
-    [0.069, 0.282],
-  ]);
+    // Stepped clearance for the three through-bosses of the support.
+    [-0.181, SEAM + 0.017], [-0.112, SEAM], [-0.029, SEAM],
+    [-0.028, 0.294], [-0.022, 0.3], [-0.006, 0.3], [0, 0.294],
+    [0, 0.243], [0.023, 0.243], [0.029, 0.237], [0.03, SEAM],
+    [0.062, SEAM], [0.063, 0.28], [0.068, 0.286],
+    [0.087, 0.286], [0.093, 0.28], [0.094, SEAM],
+    [0.169, SEAM + 0.003], [0.192, SEAM + 0.004],
+  ], 0.004);
 
   const upperObj = new THREE.Group();
   {
@@ -80,15 +67,19 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
     s.add(extrudeG(upperPlate, UPPER_FRONT, UPPER_FRONT + PLATE, 0.0012), mats.cover);
     s.add(extrudeG(band(upperOuter, 0.0028), COVER_BACK, UPPER_FRONT + 0.001, 0.0006), mats.cover);
     const front = UPPER_FRONT + PLATE;
-    // embossed domes over the two sprockets and stiffening ribs
-    s.add(extrudeG(ringShape(0.058, 0.0535), front - 0.0006, front + 0.0022, 0.001), mats.coverRib, { at: [-0.125, 0.406, 0] });
-    s.add(extrudeG(ringShape(0.04, 0.036), front - 0.0006, front + 0.0022, 0.001), mats.coverRib, { at: [0.151, 0.339, 0] });
-    rib(s, mats.coverRib, [[-0.176, 0.3], [-0.176, 0.37]], front);
-    rib(s, mats.coverRib, [[-0.15, 0.296], [-0.05, 0.296]], front);
-    rib(s, mats.coverRib, [[-0.062, 0.435], [0.105, 0.39]], front);
-    rib(s, mats.coverRib, [[0.085, 0.3], [0.185, 0.3]], front);
-    rib(s, mats.coverRib, [[-0.05, 0.32], [-0.068, 0.37]], front);
-    rib(s, mats.coverRib, [[0.095, 0.315], [0.085, 0.37]], front);
+    // Pressed-in circular beads and stiffening webs.
+    for (const w of [CAM, HPP]) {
+      s.add(extrudeG(ringShape(w.r + 0.004, w.r - 0.0004), front - 0.0006, front + 0.0022, 0.001, 26),
+        mats.coverRib, { at: [w.x, w.y, 0] });
+      s.cyl(w.r - 0.0015, 0.0012, mats.cover, [w.x, w.y, front + 0.0002], 'z', 40);
+    }
+    rib(s, mats.coverRib, [[-0.18, 0.248], [-0.18, 0.407], [-0.157, 0.443]], front);
+    rib(s, mats.coverRib, [[-0.16, 0.23], [-0.086, 0.23], [-0.086, 0.276]], front);
+    rib(s, mats.coverRib, [[-0.075, 0.426], [-0.042, 0.416], [0.064, 0.386], [0.159, 0.363]], front);
+    rib(s, mats.coverRib, [[0.109, 0.235], [0.191, 0.235], [0.191, 0.319]], front);
+    rib(s, mats.coverRib, [[0.107, 0.256], [0.123, 0.269]], front);
+    rib(s, mats.coverRib, [[0.043, 0.247], [0.043, 0.308], [0.063, 0.329], [0.11, 0.329]], front);
+    rib(s, mats.coverRib, [[-0.025, 0.37], [0.073, 0.37]], front);
     // rolled edge
     rib(s, mats.coverRib, upperOuter.map(([x, y]): P => [x * 0.985 + 0.0001, y - (y > 0.36 ? 0.004 : 0)]), front, 0.004, 0.0016);
     // seat of the pressure pipe holder
@@ -104,9 +95,9 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
     }
     upperObj.add(s.group('upperCover'));
     const text = label(['1.6 TDI'], 0.07, 0.02, { color: '#9aa1ab' });
-    text.position.set(0.02, 0.348, front + 0.0004);
+    text.position.set(0.033, 0.349, front + 0.0006);
     const code = label(['> PP-GF30 <'], 0.05, 0.009, { color: '#767d87' });
-    code.position.set(-0.125, 0.4, front + 0.0004);
+    code.position.set(CAM.x, CAM.y + 0.025, front + 0.0011);
     upperObj.add(text, code);
   }
   face.add(upperObj);
@@ -115,8 +106,11 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
     dir: [-0.78, 0.62, 0.06],
     distance: 0.72,
     path: [
-      [0, 0.07, 0.003],
-      [0, 0.22, 0.012],
+      // Slide above the support first, then forward of the crossbar.
+      [0, 0.139, 0.001],
+      [0.019, 0.164, 0.042],
+      [0.07, 0.187, 0.064],
+      [0.087, 0.32, 0.078],
     ],
   });
 
@@ -187,26 +181,21 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
   // Lower cover: open toward the top, hole for the damper hub
   // -------------------------------------------------------------------------
   const lowerLine: P[] = [
-    [-0.073, 0.245],
-    [-0.073, 0.004],
-    [-0.067, -0.034],
-    [-0.04, -0.056],
-    [-0.006, -0.062],
-    [0.028, -0.06],
-    [0.056, -0.048],
-    [0.073, -0.022],
-    [0.076, 0.02],
-    [0.076, 0.245],
+    [-0.096, SEAM], [-0.093, 0.188], [-0.087, 0.159], [-0.079, 0.127],
+    [-0.067, 0.081], [-0.071, 0.058], [-0.071, 0.043], [-0.066, 0.033],
   ];
+  for (let a = 156; a <= 384; a += 6) {
+    lowerLine.push([0.069 * Math.cos(rad(a)), 0.069 * Math.sin(rad(a))]);
+  }
+  lowerLine.push(
+    [0.065, 0.042], [0.06, 0.068], [0.059, 0.083], [0.065, 0.105],
+    [0.083, 0.135], [0.086, 0.154], [0.09, 0.17], [0.111, 0.183],
+    [0.1145, 0.195], [0.1145, SEAM],
+  );
+  const screws: P[] = [[-0.066, 0.135], [0.102, 0.198], [-0.057, 0.046], [0.05, 0.035]];
   const lowerPlate = polyShape(lowerLine);
   lowerPlate.holes.push(circle(0.037, 0, 0, true));
-
-  const screws: P[] = [
-    [-0.058, 0.224],
-    [0.061, 0.224],
-    [-0.055, -0.016],
-    [0.054, -0.026],
-  ];
+  for (const [u, v] of screws) lowerPlate.holes.push(circle(0.0045, u, v, true));
 
   const lowerObj = new THREE.Group();
   {
@@ -214,23 +203,35 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
     s.add(extrudeG(lowerPlate, LOWER_FRONT, LOWER_FRONT + PLATE, 0.0012, 20), mats.cover);
     s.add(extrudeG(band(lowerLine, 0.0028), COVER_BACK, LOWER_FRONT + 0.001, 0.0006), mats.cover);
     const front = LOWER_FRONT + PLATE;
-    // lips at the open top edge
-    s.box(0.149, 0.006, 0.004, mats.coverRib, [0.0015, 0.2425, front + 0.0006], 0.0012);
-    // sealing lip around the hub
+    // The top edge seats against the upper cover. The small nose locates
+    // it at the backing plate beside the belt.
+    s.box(0.205, 0.0045, 0.0036, mats.coverRib, [0.009, SEAM - 0.0025, front], 0.0012);
+    s.box(0.009, 0.014, 0.004, mats.coverRib, [-0.088, SEAM + 0.002, LOWER_FRONT - 0.002], 0.0012);
     s.torus(0.0392, 0.0022, mats.rubber, [0, 0, front], 'z', 56);
-    s.add(extrudeG(ringShape(0.048, 0.044), front - 0.0006, front + 0.0022, 0.001), mats.coverRib);
-    rib(s, mats.coverRib, [[-0.052, 0.04], [-0.052, 0.19]], front);
-    rib(s, mats.coverRib, [[-0.018, 0.06], [-0.045, 0.2]], front);
-    rib(s, mats.coverRib, [[0.052, 0.05], [0.052, 0.19]], front);
-    rib(s, mats.coverRib, [[-0.052, 0.19], [0.052, 0.19]], front);
-    rib(s, mats.coverRib, [[-0.018, 0.06], [0.052, 0.11]], front);
-    s.add(extrudeG(ringShape(0.036, 0.0325), front - 0.0006, front + 0.0018, 0.0008), mats.coverRib, { at: [WP.x, WP.y, 0] });
-    for (const [u, v] of screws) {
-      s.add(extrudeG(ringShape(0.0132, 0.0045), front - 0.0006, front + 0.0014, 0.0006), mats.coverRib, { at: [u, v, 0] });
+    for (const [x, y, ro, ri] of [
+      [0, 0, 0.048, 0.0445], [0, 0, 0.056, 0.053],
+      [WP.x, WP.y, 0.029, 0.0255], [LOWER.x, LOWER.y, 0.023, 0.0197],
+    ]) {
+      s.add(extrudeG(ringShape(ro, ri), front - 0.0005, front + 0.0021, 0.0008, 24),
+        mats.coverRib, { at: [x, y, 0] });
     }
+    rib(s, mats.coverRib, [[-0.063, 0.063], [-0.066, 0.122]], front);
+    rib(s, mats.coverRib, [[-0.058, 0.141], [-0.042, 0.167], [-0.039, 0.198]], front);
+    rib(s, mats.coverRib, [[0.004, 0.055], [-0.006, 0.106], [0.029, 0.144]], front);
+    rib(s, mats.coverRib, [[0.041, 0.056], [0.051, 0.106], [0.061, 0.132]], front);
+    rib(s, mats.coverRib, [[0.079, 0.172], [0.099, 0.19]], front);
+    const bosses = new Sculpt();
+    for (const [u, v] of screws) {
+      s.add(extrudeG(ringShape(0.0117, 0.0045), front - 0.0006, front + 0.0014, 0.0006), mats.coverRib, { at: [u, v, 0] });
+      bosses.add(extrudeG(ringShape(0.008, 0.0038), W_BLOCK, LOWER_FRONT, 0.0006), mats.castDark, { at: [u, v, 0] });
+    }
+    face.add(bosses.group('coverBosses'));
+    // Breakaway guide slot below the crank opening.
+    s.box(0.011, 0.004, 0.0005, mats.screwRecess, [0.009, -0.05, front + 0.0002], 0.0006);
+    s.box(0.009, 0.002, 0.0018, mats.coverRib, [0.009, -0.052, front + 0.0004]);
     lowerObj.add(s.group('lowerCover'));
     const code = label(['> PP-GF30 <'], 0.048, 0.009, { color: '#767d87' });
-    code.position.set(0.012, 0.145, front + 0.0004);
+    code.position.set(-0.006, 0.175, front + 0.0004);
     lowerObj.add(code);
   }
   face.add(lowerObj);
@@ -239,9 +240,9 @@ export function buildCovers(mats: Mats, face: THREE.Group, parts: PartHandle[]):
     dir: [-0.98, -0.1, 0.16],
     distance: 0.66,
     path: [
-      [0, 0, 0.007],
-      [0, -0.08, 0.022],
-      [0, -0.25, 0.03],
+      [0, 0, 0.072],
+      [0.016, -0.05, 0.072],
+      [0.07, -0.12, 0.073],
     ],
   });
 

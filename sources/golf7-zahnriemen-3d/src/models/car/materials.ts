@@ -1,5 +1,6 @@
 /** Materials of the car body, derived from the shared palette. Shared objects stay untouched. */
 import * as THREE from 'three';
+import { tyreCompound } from './tyre';
 import type { Materials } from '../../core/materials';
 
 export function createCarMaterials(shared: Materials) {
@@ -8,11 +9,11 @@ export function createCarMaterials(shared: Materials) {
 
   const paint = shared.paintBlue.clone();
   paint.name = 'car.paint';
-  paint.color.set(0x2f639a);
+  paint.color.set(0x255b91);
   paint.metalness = 0.55;
-  paint.roughness = 0.36;
+  paint.roughness = 0.305;
   paint.clearcoat = 1;
-  paint.clearcoatRoughness = 0.04;
+  paint.clearcoatRoughness = 0.095;
   paint.envMapIntensity = 0.95;
   // inner faces of the fenders are visible from the engine bay and the wheel wells
   paint.side = THREE.DoubleSide;
@@ -22,31 +23,33 @@ export function createCarMaterials(shared: Materials) {
   innerPaint.name = 'car.innerPaint';
 
   const glass = new THREE.MeshPhysicalMaterial({
-    color: 0x16222c,
+    color: 0x142129,
     metalness: 0.1,
     roughness: 0.02,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.635,
     depthWrite: false,
-    envMapIntensity: 1.5,
+    envMapIntensity: 1.15,
   });
   glass.name = 'car.glass';
+  glass.side = THREE.DoubleSide;
+  glass.forceSinglePass = true;
   /** privacy glass behind the B pillar */
   const glassTinted = glass.clone();
   glassTinted.name = 'car.glassTinted';
   glassTinted.color.set(0x05070a);
-  glassTinted.opacity = 0.9;
+  glassTinted.opacity = 0.82;
 
   const lens = new THREE.MeshPhysicalMaterial({
-    color: 0xf4f9ff,
+    color: 0x8faabe,
     metalness: 0,
     roughness: 0.02,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.105,
     depthWrite: false,
     clearcoat: 1,
     clearcoatRoughness: 0,
-    envMapIntensity: 1.6,
+    envMapIntensity: 1.2,
   });
   lens.name = 'car.lens';
 
@@ -81,24 +84,27 @@ export function createCarMaterials(shared: Materials) {
   });
   /** headlamp interior: satin silver, and its shaded parts */
   const lampSilver = std(0xaab3bd, 0.38, 0.85, THREE.DoubleSide);
-  const lampShade = std(0x5c646e, 0.3, 0.85, THREE.DoubleSide);
+  const lampShade = std(0x343c46, 0.32, 0.78, THREE.DoubleSide);
 
   const m = {
     paint,
     windowTrim,
     lampSilver,
+    lightGuide: new THREE.MeshStandardMaterial({
+      color: 0xc3ccd5, roughness: 0.27, metalness: 0.18, side: THREE.DoubleSide,
+    }),
     lampShade,
     innerPaint,
     glass,
     glassTinted,
     lens,
-    tailDark: std(0x5e090c, 0.18, 0.2),
+    tailDark: std(0x560509, 0.18, 0.2),
+    tailPrism: std(0xe52121, 0.19, 0.4),
     /** shut lines in the paint */
     seam: std(0x0a1624, 0.8, 0, THREE.DoubleSide),
-    lampMid: std(0x7f8994, 0.32, 0.85, THREE.DoubleSide),
     /** two-tone alloys: polished face, black flanks */
-    wheelFace: std(0xd2d7dd, 0.24, 0.95),
-    wheelBlack: std(0x15171b, 0.34, 0.7),
+    wheelFace: std(0xbfc6ce, 0.29, 0.88),
+    wheelBlack: std(0x2b2e35, 0.32, 0.67),
     tailRed,
     tailClear,
     reflector,
@@ -111,7 +117,7 @@ export function createCarMaterials(shared: Materials) {
     grille: std(0x101215, 0.42, 0.15, THREE.DoubleSide),
     chrome: shared.chrome,
     rubber: shared.rubber,
-    tyre: std(0x151618, 0.84, 0),
+    tyre: tyreCompound(),
     alloy: std(0xc3c9d0, 0.3, 0.88),
     alloyDark: std(0x4a4f57, 0.45, 0.8),
     disc: std(0x8b9097, 0.42, 0.9),

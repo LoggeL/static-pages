@@ -1,15 +1,10 @@
-/**
- * Parts and tool ids shared by content and 3D modules. Owned by the orchestrator.
- * Car, timing and bottom parts are appended once the procedure research is in.
- */
+/** Parts of the model and tools available for the job. */
 import type { PartDef } from './types';
 
 export const TOOL_IDS = [
   'hand', // gloved hand: unclip, unplug, lift off, place
   'ratchet', // ratchet with socket
   'torx',
-  'xzn', // 12-point spline bit (Vielzahn)
-  'allen',
   'spanner', // ring / open-end spanner
   'impact', // cordless impact driver
   'torqueWrench',
@@ -17,12 +12,6 @@ export const TOOL_IDS = [
   'crankSocket', // turning the crankshaft
   'lockSet', // locking pins and crankshaft / camshaft locks
   'tensionerKey', // eccentric adjuster tool
-  'clampPliers', // hose clamp pliers
-  'scraper', // gasket remover / plastic scraper
-  'sealantGun',
-  'assemblyTool', // press/alignment tool for sealing flange
-  'funnel', // filling fluids
-  'tester', // diagnostic tester
 ] as const;
 
 export type KnownToolId = (typeof TOOL_IDS)[number];
@@ -32,6 +21,8 @@ export const PARTS: PartDef[] = [
   { id: 'workshop.oilDrainPan', module: 'workshop', label: 'Ölauffangwanne', kind: 'component', initial: 'removed' },
   { id: 'workshop.coolantPan', module: 'workshop', label: 'Auffangbehälter Kühlmittel', kind: 'component', initial: 'removed' },
   { id: 'workshop.fenderCover', module: 'workshop', label: 'Kotflügelschoner', kind: 'component', initial: 'removed' },
+
+  { id: 'bottom.timingKit', module: 'bottom', label: 'Zahnriemensatz auf dem Werkstattwagen', kind: 'check', initial: 'mounted' },
 
   // Underside and oil side
   { id: 'bottom.undertray', module: 'bottom', label: 'Untere Motorabdeckung (Geräuschdämpfung)', kind: 'cover', initial: 'mounted' },
@@ -96,9 +87,10 @@ export const PARTS: PartDef[] = [
   { id: 'car.engineCover', module: 'car', label: 'Motorabdeckung', kind: 'cover', initial: 'mounted' },
   { id: 'car.batteryClamp', module: 'car', label: 'Minusklemme der Batterie', kind: 'component', initial: 'mounted' },
   { id: 'car.coolantCap', module: 'car', label: 'Verschlussdeckel Ausgleichsbehälter', kind: 'cover', initial: 'mounted' },
+  { id: 'car.coolantTankPlug', module: 'car', label: 'Stecker am Ausgleichsbehälter', kind: 'component', initial: 'mounted' },
   { id: 'car.coolantTank', module: 'car', label: 'Kühlmittel-Ausgleichsbehälter', kind: 'component', initial: 'mounted' },
-  { id: 'car.fuelLineA', module: 'car', label: 'Kraftstoff-Vorlauf (Schnellkupplung)', kind: 'component', initial: 'mounted' },
-  { id: 'car.fuelLineB', module: 'car', label: 'Kraftstoff-Rücklauf (Schnellkupplung)', kind: 'component', initial: 'mounted' },
+  { id: 'car.fuelLineA', module: 'car', label: 'Schlauchhalter am Ausgleichsbehälter', kind: 'component', initial: 'mounted' },
+  { id: 'car.fuelLineB', module: 'car', label: 'Schlauchhalter am Kraftstofffilter', kind: 'component', initial: 'mounted' },
   { id: 'car.fuelFilter', module: 'car', label: 'Kraftstofffilter', kind: 'component', initial: 'mounted' },
   { id: 'car.wheelBolt1', module: 'car', label: 'Radschraube 1', kind: 'bolt', initial: 'mounted' },
   { id: 'car.wheelBolt2', module: 'car', label: 'Radschraube 2', kind: 'bolt', initial: 'mounted' },
@@ -136,6 +128,9 @@ export const PARTS: PartDef[] = [
   { id: 'timing.coverClip3', module: 'timing', label: 'Clip oberer Zahnriemenschutz 3', kind: 'control', initial: 'mounted' },
   { id: 'timing.upperCover', module: 'timing', label: 'Oberer Zahnriemenschutz', kind: 'cover', initial: 'mounted' },
   { id: 'timing.auxBelt', module: 'timing', label: 'Keilrippenriemen', kind: 'belt', initial: 'mounted' },
+  { id: 'timing.auxBracket', module: 'timing', label: 'Spannvorrichtung Keilrippenriemen', kind: 'component', initial: 'mounted' },
+  { id: 'timing.auxBracketBolt1', module: 'timing', label: 'Schraube Spannvorrichtung 1', kind: 'bolt', initial: 'mounted', singleUse: true },
+  { id: 'timing.auxBracketBolt2', module: 'timing', label: 'Schraube Spannvorrichtung 2', kind: 'bolt', initial: 'mounted', singleUse: true },
   { id: 'timing.auxTensioner', module: 'timing', label: 'Spannarm Keilrippenriemen', kind: 'component', initial: 'mounted' },
   { id: 'timing.auxLockPin', module: 'timing', label: 'Absteckstift T10060 A', kind: 'tool', initial: 'removed' },
   { id: 'timing.damperBolt1', module: 'timing', label: 'Schraube Schwingungsdämpfer 1', kind: 'bolt', initial: 'mounted', singleUse: true },
@@ -151,7 +146,7 @@ export const PARTS: PartDef[] = [
   { id: 'timing.lowerCoverBolt4', module: 'timing', label: 'Schraube unterer Zahnriemenschutz 4', kind: 'bolt', initial: 'mounted' },
   { id: 'timing.lowerCover', module: 'timing', label: 'Unterer Zahnriemenschutz', kind: 'cover', initial: 'mounted' },
   { id: 'timing.crankLock', module: 'timing', label: 'Kurbelwellenstopp T10490', kind: 'tool', initial: 'removed' },
-  { id: 'timing.camLock', module: 'timing', label: 'Absteckdorn 3359 (Nockenwelle)', kind: 'tool', initial: 'removed' },
+  { id: 'timing.camLock', module: 'timing', label: 'Absteckstift T10492 (Nockenwelle)', kind: 'tool', initial: 'removed' },
   { id: 'timing.pumpLock', module: 'timing', label: 'Absteckstift T10492 (Hochdruckpumpe)', kind: 'tool', initial: 'removed' },
   { id: 'timing.supportBridge', module: 'timing', label: 'Motor-Abfangbrücke 10-222 A', kind: 'tool', initial: 'removed' },
   { id: 'timing.mountBolt1', module: 'timing', label: 'Motorlagerschraube (Längsträger 1)', kind: 'bolt', initial: 'mounted', singleUse: true },
@@ -164,7 +159,7 @@ export const PARTS: PartDef[] = [
   { id: 'timing.bracketBolt2', module: 'timing', label: 'Schraube Motorstütze 2', kind: 'bolt', initial: 'mounted', singleUse: true },
   { id: 'timing.bracketBolt3', module: 'timing', label: 'Schraube Motorstütze 3', kind: 'bolt', initial: 'mounted', singleUse: true },
   { id: 'timing.mountBracket', module: 'timing', label: 'Motorstütze', kind: 'component', initial: 'mounted' },
-  { id: 'timing.camFixScrew', module: 'timing', label: 'Fixierschraube Nockenwellenrad', kind: 'bolt', initial: 'mounted' },
+  { id: 'timing.camFixScrew', module: 'timing', label: 'Fixierschraube Nockenwellenrad', kind: 'bolt', initial: 'mounted', singleUse: true },
   { id: 'timing.camBolt', module: 'timing', label: 'Zentralschraube Nockenwellenrad', kind: 'bolt', initial: 'mounted' },
   { id: 'timing.camSprocket', module: 'timing', label: 'Nockenwellenrad', kind: 'pulley', initial: 'mounted' },
   { id: 'timing.hppNut', module: 'timing', label: 'Mutter Hochdruckpumpenrad', kind: 'nut', initial: 'mounted' },

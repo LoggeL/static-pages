@@ -120,8 +120,8 @@ export function buildFlange(kit: Kit, initial: 'old' | 'new'): Flange {
     g.add(beam(point(0.047), point(0.047 + length), 0.0045, 0.004, bodyMat, 0.0015));
   }
   // locating bore for the crankshaft lock T10490
-  g.add(cyl(0.0105, 0.006, [-0.502, CRANK_Y + 0.045, CRANK_Z + 0.045], bodyMat, 'x', 20));
-  g.add(cyl(0.0052, 0.0008, [-0.5052, CRANK_Y + 0.045, CRANK_Z + 0.045], kit.hole, 'x', 14));
+  g.add(cyl(0.0105, 0.006, [-0.502, CRANK_Y + 0.056, CRANK_Z + 0.004], bodyMat, 'x', 20));
+  g.add(cyl(0.0052, 0.0008, [-0.5052, CRANK_Y + 0.056, CRANK_Z + 0.004], kit.hole, 'x', 14));
 
   // bottom rail: the four front oil pan bolts screw in here
   g.add(rbox([0.0235, 0.0165, 0.268], [-0.5034, FLANGE_Y + 0.0083, CRANK_Z], bodyMat, 0.0035));

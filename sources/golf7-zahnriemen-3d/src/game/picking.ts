@@ -100,6 +100,8 @@ export class Picker {
     const firstId = idOf(first);
     const result = (part: PartId | null): Pick => ({ part, point: first?.point.clone() ?? null });
 
+    // A neighbouring lift button or the emergency stop must never snap to the active switch.
+    if (first?.object.userData.blockAssist) return result(firstId);
     if (firstId && targets.has(firstId)) return result(firstId);
     // flush or overlapping surfaces: a target right behind the first thing wins
     for (const hit of hits) {
@@ -165,9 +167,12 @@ export class Picker {
     const side = new THREE.Vector3();
     const up = new THREE.Vector3();
     const sample = new THREE.Vector3();
+    const projected = new THREE.Vector3();
 
     targets.slice(0, 6).forEach((id, index) => {
       if (!this.world.anchor(id, anchor)) return;
+      projected.copy(anchor).project(this.camera);
+      if (Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1 || Math.abs(projected.z) > 1) return;
       dir.copy(anchor).sub(eye).normalize();
       side.crossVectors(dir, THREE.Object3D.DEFAULT_UP);
       if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
@@ -175,26 +180,33 @@ export class Picker {
       up.crossVectors(side, dir).normalize();
       const r = Math.min(0.03, this.world.radius(id) * 0.55);
       const offsets = index === 0 ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]];
-      let blocked = 0;
-      const found: THREE.Object3D[] = [];
+      // Count distinct rays per part. A thin edge clipped by just one peripheral
+      // ray does not justify turning the whole component transparent.
+      const votes = new Map<THREE.Object3D, number>();
       for (const [a, b] of offsets) {
         sample.copy(anchor).addScaledVector(side, a * r).addScaledVector(up, b * r);
         const distance = sample.distanceTo(eye);
         this.raycaster.set(eye, dir.copy(sample).sub(eye).normalize());
-        const hits = this.cast(distance - 0.018).filter((hit) => !this.partOfAny(hit.object, keep));
-        const units = hits.map((hit) => this.unit(hit.object, keep)).filter((u) => u !== null);
-        if (units.length) blocked++;
-        found.push(...units);
+        const seen = new Set<THREE.Object3D>();
+        for (const hit of this.cast(distance - Math.min(0.018, r * 0.65))) {
+          // A target's anchor can be inside it. Stop at its visible surface so
+          // components behind the near face cannot be selected as blockers.
+          if (this.partOfAny(hit.object, keep)) break;
+          const unit = this.unit(hit.object, keep);
+          if (!unit || seen.has(unit)) continue;
+          seen.add(unit);
+          if (a === 0 && b === 0) result.add(unit);
+          else votes.set(unit, (votes.get(unit) ?? 0) + 1);
+        }
       }
-      if (blocked * 2 > offsets.length) for (const object of found) result.add(object);
+      for (const [object, count] of votes) if (count >= 2) result.add(object);
     });
     return [...result];
   }
 
   /**
    * Body panels between the camera and any of these world points: the painted shell (the car module's
-   * group 'car.shell') and the right-hand fender. The fender hides half the timing drive from the
-   * side and fills the foreground when the camera hovers over it, so `across` clears it in any case.
+   * group 'car.shell') and the right-hand fender. Clear only panels crossing a sightline.
    */
   shellBlockers(points: THREE.Vector3[], across: boolean): THREE.Object3D[] {
     const fender: THREE.Object3D[] = [];
@@ -213,8 +225,11 @@ export class Picker {
       this.raycaster.set(eye, dir.copy(point).sub(eye).normalize());
       for (const hit of this.cast(far, roots)) found.add(hit.object);
     }
-    // the fender goes clear as a whole
-    if (across || [...found].some((o) => RIGHT_FENDER.has(o.name))) for (const o of fender) found.add(o);
+    // Keep seams together with the painted skin. The inner rail also contains
+    // disjoint brackets and cable runs which must not all vanish as a unit.
+    if (across && [...found].some((o) => RIGHT_FENDER.has(o.name) && o.name !== 'car.bay.rightRail')) {
+      for (const o of fender) if (o.name !== 'car.bay.rightRail') found.add(o);
+    }
     return [...found];
   }
 

@@ -48,7 +48,7 @@ export function boxG(w: number, h: number, d: number, radius = 0): THREE.BufferG
 
 /** Segments around a circle of this radius, never more than asked for. */
 function around(radius: number, wanted: number): number {
-  const cap = radius < 0.0048 ? 8 : radius < 0.008 ? 10 : radius < 0.014 ? 14 : radius < 0.028 ? 20 : radius < 0.05 ? 28 : 40;
+  const cap = radius < 0.0048 ? 10 : radius < 0.008 ? 14 : radius < 0.014 ? 18 : radius < 0.028 ? 24 : radius < 0.05 ? 32 : 48;
   return Math.min(wanted, cap);
 }
 
@@ -190,7 +190,8 @@ export function threadG(radius: number, length: number, pitch = radius * 0.5, se
     const z = start + 0.001 + i * pitch;
     profile.push([radius, z + pitch * 0.3], [radius * 0.84, z + pitch * 0.75]);
   }
-  profile.push([radius * 0.97, start + 0.002 + turns * pitch], [radius * 0.97, 0]);
+  profile.push([radius * 0.97, start + 0.002 + turns * pitch],
+    [radius * 0.97, -radius * 0.14], [radius * 0.83, 0], [0, 0]);
   return latheZ(profile, segments, 30);
 }
 

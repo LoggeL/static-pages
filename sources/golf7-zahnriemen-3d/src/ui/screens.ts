@@ -99,7 +99,7 @@ export class Screens {
       h(
         'p',
         { class: 'g7-pitch' },
-        `Mit Wasserpumpe und Ölpumpenriemen: ${procedure.steps.length} Schritte, Handgriff für Handgriff in 3D.`,
+        `In ${procedure.steps.length} Schritten den Steuertrieb freilegen, den Zahnriemen auflegen und die Steuerzeiten prüfen.`,
       ),
       view.canResume
         ? h(
@@ -117,17 +117,17 @@ export class Screens {
         'div',
         { class: 'g7-modes', role: 'group', 'aria-label': view.canResume ? 'Neu beginnen' : 'Modus wählen' },
         view.canResume ? h('p', { class: 'g7-modes-label' }, 'Oder neu beginnen') : null,
-        mode('guide', ICONS.guide, 'Geführt', 'Mit Markierung, Werkzeug-Tipp und Hilfe. Zum Lernen.'),
+        mode('guide', ICONS.guide, 'Geführt', 'Das Spiel markiert das Bauteil und zeigt das passende Werkzeug.'),
         mode('exam', ICONS.exam, 'Prüfung', 'Ohne Hinweise. Fehler und Zeit zählen.'),
       ),
       h(
         'p',
         { class: 'g7-note' },
-        icon(ICONS.warn),
+        icon(ICONS.info),
         h(
           'span',
           {},
-          'Ein Lernspiel, keine Reparaturanleitung. Ein Fehler am echten Zahnriemen kann den Motor zerstören.',
+          'Für Arbeiten am Fahrzeug gelten die Herstellervorgaben zur Fahrgestellnummer.',
         ),
       ),
       h(

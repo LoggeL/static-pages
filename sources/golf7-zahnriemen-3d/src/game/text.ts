@@ -29,7 +29,7 @@ export function verbFor(task: Task): string {
 export function partDetail(def: PartDef | undefined, fresh: boolean, preview: boolean): string | undefined {
   if (preview) return 'Hier wird montiert';
   if (fresh) return 'Neu';
-  if (def?.singleUse) return 'Einwegteil – wird erneuert';
+  if (def?.singleUse) return 'Bei Ausbau ersetzen';
   return undefined;
 }
 

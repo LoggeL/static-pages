@@ -1,10 +1,9 @@
 /**
  * What has to get out of the way while the player looks at the engine: the fender cover, which
  * protects exactly the fender the camera hovers over when it looks at the timing drive from the
- * side; the painted panels around it; and the support bridge, which spans the whole engine bay.
+ * side and the painted panels around it. The bridge stays visible unless it really obscures a target.
  */
 import * as THREE from 'three';
-import { ENGINE } from '../core/layout';
 import type { PartId } from '../core/types';
 
 export const FENDER_COVER: PartId = 'workshop.fenderCover';
@@ -29,15 +28,10 @@ export function standsBefore(object: THREE.Object3D, eye: THREE.Vector3, points:
   });
 }
 
-/**
- * Seen through while looking at the engine, unless the task is about them. Seen from the side (from
- * outboard of the fender) they are not drawn at all: a ghost of a long bar still crosses the view.
- */
-export const SEE_PAST: readonly PartId[] = ['timing.supportBridge'];
-
 /** Is this look at the engine one from the right-hand side, across the fender? Car space. */
 export function fromTheSide(eye: THREE.Vector3, look: THREE.Vector3): boolean {
-  return lookingAtEngine(look) && eye.x < -0.75 && eye.distanceTo(look) < NEAR;
+  return lookingAtEngine(look) && eye.x < -0.75 && eye.distanceTo(look) < NEAR
+    && look.x - eye.x > Math.abs(eye.y - look.y) * 0.65;
 }
 
 /**
@@ -113,13 +107,8 @@ export function splitOff(root: THREE.Object3D, region: THREE.Box3, name: string)
 }
 
 /** Car-space box around the cover as it lies on the fender (see models/workshop/parts.ts). */
-const COVER = new THREE.Box3(new THREE.Vector3(-0.93, 0.8, 0.98), new THREE.Vector3(-0.67, 1.0, 1.75));
+const COVER = new THREE.Box3(new THREE.Vector3(-0.93, 0.69, 0.99), new THREE.Vector3(-0.77, 0.98, 1.74));
 
-/** Places on the timing side of the engine that somebody looking into the bay wants to see. */
-const FACE: readonly THREE.Vector3[] = [0.45, 0.65, 0.85].flatMap((y) =>
-  [1.2, 1.36, 1.52].map((z) => new THREE.Vector3(ENGINE.timingBeltX, y, z)),
-);
-const CENTRE = new THREE.Vector3(ENGINE.timingBeltX, 0.65, ENGINE.crankZ);
 /** From farther away the engine is not what is being looked at, and the cover belongs to the picture. */
 const NEAR = 2.6;
 
@@ -132,7 +121,18 @@ export function lookingAtEngine(look: THREE.Vector3): boolean {
 
 /** What should stay in sight while looking at the engine, in car space. */
 export function sightPoints(look: THREE.Vector3, wanted: readonly THREE.Vector3[]): THREE.Vector3[] {
-  return [look, ...wanted, ...FACE].map((p) => p.clone());
+  // Sample the area actually being worked on. Probing the entire timing drive
+  // used to erase the fender even for low, unobstructed shots of the crank.
+  const span = 0.075;
+  const points = [look, ...wanted].map((p) => p.clone());
+  for (const sign of [-1, 1]) {
+    const y = look.clone();
+    const z = look.clone();
+    y.y += sign * span;
+    z.z += sign * span;
+    points.push(y, z);
+  }
+  return points;
 }
 
 const ray = new THREE.Ray();
@@ -143,11 +143,12 @@ const hit = new THREE.Vector3();
  * it looks at, and whatever the player has to see right now.
  */
 export function coverInTheWay(eye: THREE.Vector3, look: THREE.Vector3, wanted: readonly THREE.Vector3[]): boolean {
-  if (eye.distanceTo(CENTRE) > NEAR) return false;
+  if (eye.distanceTo(look) > NEAR || !lookingAtEngine(look)) return false;
+  if (COVER.containsPoint(eye)) return true;
   const blocks = (point: THREE.Vector3): boolean => {
     ray.origin.copy(eye);
     ray.direction.copy(point).sub(eye).normalize();
     return ray.intersectBox(COVER, hit) !== null && hit.distanceTo(eye) < point.distanceTo(eye) - 0.03;
   };
-  return blocks(look) || wanted.some(blocks) || FACE.some(blocks);
+  return blocks(look) || wanted.some(blocks);
 }

@@ -1,6 +1,6 @@
 /** Save/resume in localStorage. Every access may fail (private mode, blocked storage, full quota). */
 import type { GameMode, PartId, ToolId } from '../core/types';
-import type { Rules, Score } from './logic';
+import { isOrdered, type Rules, type Score } from './logic';
 
 export interface SaveData {
   v: 1;
@@ -49,10 +49,21 @@ export function createSaves(rules: Rules, storage: StorageGetter = () => globalT
       try {
         const data = JSON.parse(raw) as Partial<SaveData>;
         if (data.v !== 1) return null;
-        const index = rules.tasks.findIndex((t) => t.task.id === data.taskId);
-        if (index < 0) return null;
+        if (typeof data.taskId !== 'string') return null;
+        let index = rules.tasks.findIndex((t) => t.task.id === data.taskId);
+        const relocate = index < 0;
+        if (relocate) {
+          const step = rules.procedure.resumeSteps?.[data.taskId.split('.')[0]];
+          index = rules.tasks.findIndex(t => t.step.id === step);
+          if (index < 0) return null;
+        }
         const task = rules.tasks[index].task;
-        let handled = Array.isArray(data.handled) ? data.handled.filter((p) => task.targets.includes(p)) : [];
+        const done = !relocate && Array.isArray(data.handled) ? new Set(data.handled) : new Set<PartId>();
+        // An older route may have had a different number or order of pulleys.
+        const firstGap = task.targets.findIndex(id => !done.has(id));
+        let handled = isOrdered(task)
+          ? task.targets.slice(0, Math.max(firstGap, 0))
+          : task.targets.filter(id => done.has(id));
         if (handled.length >= task.targets.length) handled = [];
         return {
           index,
@@ -61,7 +72,9 @@ export function createSaves(rules: Rules, storage: StorageGetter = () => globalT
             mode: data.mode === 'exam' ? 'exam' : 'guide',
             taskId: task.id,
             handled,
-            tool: typeof data.tool === 'string' ? data.tool : task.tool,
+            tool: !relocate && data.tool && rules.procedure.tools.some(tool => tool.id === data.tool)
+              ? data.tool
+              : data.mode === 'exam' ? 'hand' : task.tool,
             score: {
               mistakes: num(data.score?.mistakes),
               points: num(data.score?.points),

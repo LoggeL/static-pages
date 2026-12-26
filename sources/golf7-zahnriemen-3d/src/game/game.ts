@@ -28,7 +28,6 @@ import {
   lookingAtEngine,
   RIGHT_FENDER,
   RIGHT_RAIL,
-  SEE_PAST,
   sightPoints,
   splitOff,
   standsBefore,
@@ -89,7 +88,7 @@ interface CameraOptions {
 const MINIGAMES: ReadonlySet<Interaction['type']> = new Set(['hold', 'torque', 'angle', 'crank', 'tension', 'choice']);
 const PRESET_KEYS: CameraPreset[] = ['overview', 'bay', 'wheelArch', 'underside', 'timing'];
 /** Seconds between two handles of "finish the rest": quick, but each one can be seen going. */
-const REST_PACE = 0.13;
+const REST_PACE = 0.7;
 const TITLE_SPIN = 0.06;
 const NO_PARTS: ReadonlySet<PartId> = new Set();
 
@@ -121,7 +120,7 @@ export class Game implements UiCallbacks {
   // ---- bookkeeping ------------------------------------------------------------
   /** Bumped whenever the play position is thrown away; late async results check it. */
   private session = 0;
-  private busy: 'minigame' | 'skip' | 'rest' | null = null;
+  private busy: 'minigame' | 'skip' | 'rest' | 'travel' | null = null;
   private live: LiveInteraction | null = null;
   /** Driven by window.__game: nothing opens on its own. */
   private automation = false;
@@ -245,6 +244,7 @@ export class Game implements UiCallbacks {
       muted: this.muted,
       camera: this.preset,
       canResume: this.canResume,
+      moving: this.busy === 'travel' || this.world.liftMoving,
       restCount: task && !this.busy ? restCount(task, this.handled, this.mode) : 0,
     };
   }
@@ -446,17 +446,27 @@ export class Game implements UiCallbacks {
       }
       this.world.apply(enterTask(this.logic, task), true);
     }
+    const lift = task.then?.find(action => action.do === 'lift');
+    if (lift?.do === 'lift') {
+      const control = this.world.object('workshop.liftButton');
+      control?.userData.setLiftDirection?.(LIFT[lift.to] > LIFT[step.lift] ? 'up' : 'down');
+    }
     if (this.mode === 'guide') this.tool = task.tool;
     this.markerPart = null;
     this.occlusionKey = '';
     this.visualsDirty = true;
     this.focusKey = '';
 
-    const delay = how === 'load' ? 0 : stepChanged ? 0.95 : 0.6;
-    const camera: CameraOptions = { whole: true, force: how === 'load', instant, arriving: how === 'load' || stepChanged };
+    const previous = this.rules.tasks[this.index - 1]?.task;
+    const travel = previous && previous.each !== 'use'
+      ? Math.max(0, ...previous.targets.map(id => this.world.registry.handle(id)?.duration ?? 0))
+      : 0;
+    const delay = how === 'load' ? 0 : Math.max(travel, stepChanged ? 0.95 : 0.7);
+    const damper = task.targets.includes('timing.damperBolt1');
+    const camera: CameraOptions = { whole: true, force: damper || how === 'load', instant, arriving: how === 'load' || stepChanged };
     if (!task.targets.length && (this.logic.effects.get('engineRunning') ?? 0) > 0.5) {
-      // the engine is running: look at it, not at the key that started it
-      const show = (): void => this.rig.flyTo(this.rig.preset('bay'), instant);
+      // Observe the running drive through the open bonnet.
+      const show = (): void => this.rig.flyTo(this.rig.beltView('auxiliary'), instant);
       if (how === 'load') show();
       else this.after(delay, 'camera', show);
     } else if (this.mode === 'guide') {
@@ -504,7 +514,9 @@ export class Game implements UiCallbacks {
     const stepChanged = next.stepIndex !== flat.stepIndex;
     if (stepChanged && source !== 'auto') {
       this.deps.sound.play('success');
-      this.ui.toast(TEXT.stepDone(flat.stepIndex + 1, flat.step.title), 'success');
+      const lift = changes.find(change => change.kind === 'lift');
+      if (lift?.kind === 'lift') this.ui.toast(TEXT.lift[lift.to], 'info');
+      else this.ui.toast(TEXT.stepDone(flat.stepIndex + 1, flat.step.title), 'success');
     }
     this.activate('advance', stepChanged);
     this.persist();
@@ -516,7 +528,15 @@ export class Game implements UiCallbacks {
     this.clearVisuals();
     this.handled.add(part);
     this.world.apply(applyTarget(this.rules, this.logic, task, part, this.handled.size), true);
-    if (source !== 'auto') this.feedback(task, part, source, spot);
+    if (source !== 'auto') {
+      this.feedback(task, part, source, spot);
+      // Keep the part solid until it has cleared the next working area.
+      // Otherwise the ray to a screw behind the wheel ghosts the wheel in transit.
+      if (task.each !== 'use' && task.targets.length === 1 && this.world.radius(part) >= 0.09 && this.world.registry.busy) {
+        this.busy = 'travel';
+        this.setHover(null);
+      }
+    }
     // let a skipped drain be seen
     const it = task.interaction;
     if (source === 'skip' && it.type === 'hold' && it.flow && this.handled.size === 1) {
@@ -529,7 +549,10 @@ export class Game implements UiCallbacks {
     }
     this.markerPart = null;
     this.occlusionKey = '';
-    if (this.mode === 'guide' && source !== 'rest') this.planCamera(0.4, {});
+    if (this.mode === 'guide' && source !== 'rest') {
+      // The first fastener's minigame may have zoomed in on its head.
+      this.planCamera(0.4, { whole: this.handled.size === 1 && MINIGAMES.has(task.interaction.type) });
+    }
     this.persist();
     this.render();
   }
@@ -552,7 +575,7 @@ export class Game implements UiCallbacks {
     // (for the first one the minigame has already shown the tool and made the noise)
     const kind = this.rules.parts.get(part)?.kind;
     if (task.each === 'remove' && (kind === 'component' || kind === 'cover' || kind === 'pulley')) {
-      this.after(0.6, 'drop', () => sound.play('drop'));
+      this.after((this.world.registry.handle(part)?.duration ?? 0.7) - 0.1, 'drop', () => sound.play('drop'));
     }
   }
 
@@ -560,14 +583,19 @@ export class Game implements UiCallbacks {
     const position = this.world.anchor(part);
     if (!position) return null;
     const axis = this.world.outward(part);
-    position.addScaledVector(axis, 0.004);
     const cameraUp = new THREE.Vector3().setFromMatrixColumn(this.deps.stage.camera.matrixWorld, 1);
-    return { position, axis, cameraUp };
+    return {
+      position, axis, cameraUp,
+      handle: this.world.registry.handle(part),
+      lookup: (id: PartId) => this.world.registry.handle(id),
+      action: this.task?.each,
+      taskId: this.task?.id,
+    };
   }
 
   /**
    * Carry out one target. When a person does it, the first target of a task runs the minigame; it
-   * stands for the whole series, so the following ones (18 sump bolts) are applied directly.
+   * stands for the whole series, so the following ones in the series are applied directly.
    */
   private async perform(part: PartId, source: Source): Promise<boolean> {
     const task = this.task;
@@ -629,7 +657,11 @@ export class Game implements UiCallbacks {
     let result: MinigameResult;
     try {
       const spec = { ...task.interaction, title: task.label } as MinigameSpec;
-      result = await this.ui.minigame(spec, { progress: (value) => live.progress(value) });
+      result = await this.ui.minigame(spec, {
+        progress: (value) => live.progress(value),
+        initialPointer: this.world.value('tensionerPointer'),
+        angleAfterTorque: (degrees) => live.angleAfterTorque(degrees),
+      });
     } catch (error) {
       console.error(error);
       result = { completed: false, accuracy: 0 };
@@ -666,7 +698,7 @@ export class Game implements UiCallbacks {
   private tap(x: number, y: number, touch: boolean): void {
     const task = this.task;
     this.rig.grab();
-    if (!task || this.busy) return;
+    if (!task || this.busy || this.world.liftMoving) return;
     if (!task.targets.length) {
       // reopening a closed minigame is harmless; ticking off a check must not happen by a stray tap
       if (MINIGAMES.has(task.interaction.type)) void this.performUntargeted('player');
@@ -679,7 +711,7 @@ export class Game implements UiCallbacks {
 
   private actOn(part: PartId): void {
     const task = this.task;
-    if (!task || this.busy) return;
+    if (!task || this.busy || this.world.liftMoving) return;
     const check = checkTarget(this.rules, this.logic, task, part, this.handled, this.tool);
     if (check.ok) void this.perform(part, 'player');
     else this.reject(task, part, check);
@@ -751,7 +783,7 @@ export class Game implements UiCallbacks {
 
   focusTarget(): void {
     const task = this.task;
-    if (!task || this.busy) return;
+    if (!task || this.busy || this.world.liftMoving) return;
     if (!task.targets.length) {
       void this.performUntargeted('player');
       return;
@@ -777,7 +809,7 @@ export class Game implements UiCallbacks {
 
   skip(): void {
     const task = this.task;
-    if (!task || this.busy) return;
+    if (!task || this.busy || this.world.liftMoving) return;
     if (this.mode === 'exam') {
       this.score.mistakes++;
       this.ui.toast(TEXT.skipped, 'warn');
@@ -828,7 +860,7 @@ export class Game implements UiCallbacks {
       this.commit(task, part, 'rest', this.spotFor(part));
       if (this.busy === 'rest') this.after(REST_PACE, 'rest', next);
     };
-    this.after(unseen ? 0.7 : 0.05, 'rest', next);
+    this.after(unseen || this.tools.visible ? REST_PACE : 0.05, 'rest', next);
     this.render();
   }
 
@@ -884,6 +916,12 @@ export class Game implements UiCallbacks {
       // was; on arriving at a step it shows where the work is going to happen.
       if (!arriving) return;
       // (targets without a model are not stood in for by something else)
+      // Keep the car in view for the initial vehicle check. The next action
+      // frames the parts trolley only after the player confirms the engine.
+      if (this.index === 0) {
+        this.rig.flyTo(this.rig.preset('overview'), instant);
+        return;
+      }
       pending = task.targets.length ? [] : this.upcomingParts();
       if (!pending.length) {
         if (force) this.rig.flyTo(this.rig.preset('overview'), instant);
@@ -893,6 +931,21 @@ export class Game implements UiCallbacks {
     const next = allowedTargets(task, this.handled).find((id) => pending.includes(id)) ?? pending[0];
     const anchor = (id: PartId): THREE.Vector3 => this.world.anchor(id)!;
 
+    if (next === 'car.wheelFR' && task.targets.length === 1) {
+      this.rig.flyTo(this.rig.wheelWorkView(), instant);
+      this.preset = null;
+      this.uiDirty = true;
+      return;
+    }
+    if (task.interaction.type === 'route' && task.interaction.drives === 'timingBeltProgress') {
+      // Keep every pulley in frame, even on the last segment of the belt.
+      if (whole || force || !this.shows(next)) {
+        this.rig.flyTo(this.rig.beltView('timing'), instant);
+        this.preset = null;
+        this.uiDirty = true;
+      }
+      return;
+    }
     const together = this.rig.fitsTogether(pending.map(anchor), pending.map((id) => this.viewOf(id)));
     const group = together ? pending : [next];
     const follow = group.every((id) => this.world.isOnCar(id));
@@ -1038,7 +1091,7 @@ export class Game implements UiCallbacks {
   /** Enter: work on the marked target (guide) or on whatever is in the middle of the view (exam). */
   private keyAct(): void {
     const task = this.task;
-    if (!task || this.busy) return;
+    if (!task || this.busy || this.world.liftMoving) return;
     if (!task.targets.length) {
       void this.performUntargeted('player');
     } else if (this.mode === 'guide') {
@@ -1100,8 +1153,16 @@ export class Game implements UiCallbacks {
       if (this.saveWait > 5) this.persist();
     }
 
+    const wasLifting = this.world.liftMoving;
     this.runTimers(dt);
     this.world.update(dt);
+    if (wasLifting !== this.world.liftMoving) this.uiDirty = true;
+    if (this.busy === 'travel' && !this.world.registry.busy) {
+      this.busy = null;
+      this.visualsDirty = this.uiDirty = true;
+      this.occlusionWait = 0;
+      this.occlusionKey = '';
+    }
     this.live?.update(dt);
 
     this.insetsWait -= dt;
@@ -1148,7 +1209,7 @@ export class Game implements UiCallbacks {
   /** Removed parts to show at their mounted place. */
   private previewsWanted(): ReadonlySet<PartId> {
     const task = this.task;
-    if (!task) return NO_PARTS;
+    if (!task || this.busy === 'travel') return NO_PARTS;
     const wanted = new Set<PartId>();
     const add = (id: PartId): void => {
       if (this.logic.parts.get(id) === 'removed') wanted.add(id);
@@ -1185,7 +1246,6 @@ export class Game implements UiCallbacks {
           .map((id) => inCar(this.world.anchor(id)!))
       : [];
     draw(FENDER_COVER, wants(FENDER_COVER) || !coverInTheWay(eye, look, wanted));
-    for (const id of SEE_PAST) draw(id, wants(id) || !fromTheSide(eye, look));
     this.updateHood(wants(HOOD));
   }
 
@@ -1245,7 +1305,7 @@ export class Game implements UiCallbacks {
   private applyVisuals(): void {
     this.visualsDirty = false;
     const task = this.task;
-    const guide = this.mode === 'guide';
+    const guide = this.mode === 'guide' && this.busy !== 'travel';
     this.highlight('target', task && guide ? this.objects(allowedTargets(task, this.handled)) : []);
 
     const ghost = new Set(this.objects(this.world.previewIds));
@@ -1268,9 +1328,12 @@ export class Game implements UiCallbacks {
   }
 
   private updateOcclusion(dt: number): void {
+    if (this.busy === 'travel') return;
     this.occlusionWait -= dt;
     const task = this.task;
-    const ids = task && this.mode === 'guide' && !this.xray ? allowedTargets(task, this.handled) : [];
+    const ids = task && !this.xray && task.id === 'firstStart.run'
+      ? ['timing.auxBelt']
+      : task && this.mode === 'guide' && !this.xray ? allowedTargets(task, this.handled) : [];
     const lift = this.world.liftY;
     const look = this.rig.worldTarget();
     // body panels in front of the engine are cleared away in either mode: they give nothing away
@@ -1315,10 +1378,6 @@ export class Game implements UiCallbacks {
       const points = sightPoints(carLook, []).map((p) => p.setY(p.y + lift));
       const eyeInCar = eye.clone().setY(eye.y - lift);
       for (const panel of this.picker.shellBlockers([...points, ...wanted], fromTheSide(eyeInCar, carLook))) found.add(panel);
-      for (const id of SEE_PAST) {
-        const object = this.world.object(id);
-        if (object?.visible && !task!.targets.includes(id)) found.add(object);
-      }
     }
     this.deps.stage.ghost(shown);
     const next = [...found];
@@ -1349,7 +1408,7 @@ export class Game implements UiCallbacks {
 
   private updateGuides(): void {
     const task = this.task;
-    if (!task || this.mode !== 'guide') {
+    if (!task || this.mode !== 'guide' || this.busy === 'travel') {
       this.markerPart = null;
       this.ui.setMarker(null);
       // in the exam the lamp follows the eyes, not the answer
@@ -1358,7 +1417,7 @@ export class Game implements UiCallbacks {
     }
     this.markerPart = this.chooseMarker(task);
     const point = this.markerPart ? this.world.anchor(this.markerPart) : null;
-    this.setLight(point);
+    this.setLight(point ?? (task.id === 'firstStart.run' ? this.rig.worldTarget() : null));
     if (!point || this.busy === 'minigame') {
       this.ui.setMarker(null);
       return;

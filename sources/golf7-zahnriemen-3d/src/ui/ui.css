@@ -424,6 +424,30 @@
   color: var(--soft);
   line-height: 1.4;
 }
+.g7-route {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+.g7-route span {
+  flex: 1;
+  background: var(--bg-3);
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.g7-route .is-done {
+  background: var(--green);
+  color: var(--green-ink);
+}
+.g7-route .is-next {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .g7-target-name {
   display: flex;
   align-items: center;
@@ -1038,6 +1062,7 @@ li.is-done .g7-check {
   display: none;
 }
 
+.g7-panel[data-sheet='peek'] .g7-route,
 .g7-panel[data-sheet='peek'] .g7-how,
 .g7-panel[data-sheet='peek'] .g7-target-name,
 .g7-panel[data-sheet='peek'] .g7-tool-line,
@@ -1069,6 +1094,7 @@ li.is-done .g7-check {
 
 /* Short phones: the marker already shows where, so the part name can go and the rows get tighter. */
 @media (max-height: 700px) {
+  .g7[data-layout='sheet'] .g7-panel[data-sheet='normal'] .g7-route,
   .g7[data-layout='sheet'] .g7-panel[data-sheet='normal'] .g7-target-name {
     display: none;
   }

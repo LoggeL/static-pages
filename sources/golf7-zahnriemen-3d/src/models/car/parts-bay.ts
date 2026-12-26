@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { PartHandle } from '../../core/types';
 import { BATTERY } from './bay';
 import { buildHood, buildScuttleInfill } from './body';
-import { badge } from './details';
+export { engineCoverPart } from './engine-trim';
 import type { CarMaterials } from './materials';
 import { group, Hose, span, view } from './part-util';
 import { topY } from './shape';
@@ -30,12 +30,20 @@ export function hoodPart(m: CarMaterials, root: THREE.Group): PartHandle {
   pivot.add(panel);
   root.add(pivot);
 
-  // prop rod on the driver side: lies on the slam panel until the hood is up
-  const foot = vec(0.705, 0.765, 1.72);
-  const eyeClosed = vec(0.69, topY(0.69, 1.6) - 0.016, 1.6).sub(HINGE);
-  const rodGroup = group('car.hood.prop');
-  const bar = add(rodGroup, cyl(0.0065, 0.0065, 1, 10), m.zinc, 'propRod');
-  const grip = add(rodGroup, cyl(0.011, 0.011, 0.09, 12), m.blackPlastic, 'propGrip');
+  // A gas spring pivots on the side rail behind the support beam.
+  const foot = vec(0.726, 0.884, 0.991);
+  const eyeClosed = vec(0.693, topY(0.693, 1.541) - 0.024, 1.541).sub(HINGE);
+  const rodGroup = group('car.hood.strut');
+  const bar = add(rodGroup, cyl(0.0048, 0.0048, 1, 12), m.machined, 'hoodPiston');
+  const barrel = add(rodGroup, cyl(0.011, 0.011, 0.406, 16), m.blackPlastic, 'hoodGasSpring');
+  const seal = add(rodGroup, cyl(0.0118, 0.012, 0.009, 16), m.greyPlastic, 'strutCollar');
+  const socket = add(rodGroup, new THREE.SphereGeometry(0.013, 12, 8), m.blackPlastic, 'movingSocket');
+  add(rodGroup, new THREE.SphereGeometry(0.012, 12, 8).translate(foot.x, foot.y, foot.z), m.blackPlastic, 'fixedSocket');
+  const rail = vec(0.788, topY(0.788, foot.z) - 0.057, foot.z);
+  add(rodGroup, rod(foot, vec(rail.x, foot.y - 0.013, foot.z), 0.009, 10), m.zinc, 'strutStud');
+  add(rodGroup, rbox(0.018, rail.y - foot.y + 0.026, 0.041, 0.005)
+    .translate(rail.x, (rail.y + foot.y) / 2 - 0.013, rail.z), m.innerPaint, 'strutMount');
+  add(pivot, rod(eyeClosed, eyeClosed.clone().add(vec(0.031, 0.012, 0)), 0.009, 10), m.zinc, 'hoodStud');
   root.add(rodGroup);
   const axis = vec(1, 0, 0);
   const up = vec(0, 1, 0);
@@ -50,15 +58,15 @@ export function hoodPart(m: CarMaterials, root: THREE.Group): PartHandle {
     const dir = eye.clone().sub(foot);
     const length = dir.length();
     dir.normalize();
-    rodGroup.visible = t > 0.55;
-    // the rod swings up from the slam panel while the hood rises
-    const flat = vec(-0.2, 0.04, 0.98).normalize();
-    const now = flat.lerp(dir, span(t, 0.55, 1)).normalize();
-    bar.scale.y = length;
-    bar.position.copy(foot).addScaledVector(now, length / 2);
-    bar.quaternion.setFromUnitVectors(up, now);
-    grip.position.copy(foot).addScaledVector(now, length * 0.3);
-    grip.quaternion.copy(bar.quaternion);
+    socket.position.copy(eye);
+    const exposed = Math.max(0, length - 0.401);
+    bar.scale.y = exposed;
+    bar.position.copy(foot).addScaledVector(dir, exposed * 0.5);
+    bar.quaternion.setFromUnitVectors(up, dir);
+    barrel.position.copy(eye).addScaledVector(dir, -0.203);
+    barrel.quaternion.copy(bar.quaternion);
+    seal.position.copy(eye).addScaledVector(dir, -0.404);
+    seal.quaternion.copy(bar.quaternion);
   };
 
   return {
@@ -68,122 +76,6 @@ export function hoodPart(m: CarMaterials, root: THREE.Group): PartHandle {
     hideWhenRemoved: false,
     anchor: vec(0, topY(0, 2.08), 2.08).sub(HINGE),
     view: view(-0.35, 0.5, 0.79, 2.5),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Engine cover
-// ---------------------------------------------------------------------------
-
-/** Height of the cover's top face; it falls toward the nose like the hood above it. */
-const coverTop = (z: number): number => 0.956 - (z - 1.19) * 0.1;
-
-const COVER_OUTLINE: [number, number][] = [
-  [-0.43, 1.235],
-  [-0.4, 1.192],
-  [-0.09, 1.19],
-  [0.02, 1.218],
-  [0.036, 1.26],
-  [0.036, 1.455],
-  [0.0, 1.49],
-  [-0.3, 1.492],
-  [-0.34, 1.468],
-  [-0.43, 1.462],
-];
-const OIL = { x: -0.254, z: 1.262, r: 0.044 };
-
-function coverPlate(inset: number, thickness: number, bevel: number): THREE.BufferGeometry {
-  const cx = -0.197;
-  const cz = 1.34;
-  const shape = new THREE.Shape(
-    COVER_OUTLINE.map(([x, z]) => new THREE.Vector2(x - Math.sign(x - cx) * inset, -(z - Math.sign(z - cz) * inset))),
-  );
-  const hole = new THREE.Path();
-  hole.absarc(OIL.x, -OIL.z, OIL.r + inset * 0.3, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: bevel > 0,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelOffset: -bevel,
-    bevelSegments: 2,
-    curveSegments: 14,
-  });
-  // shape plane becomes the x/z plane, extrusion goes up
-  g.rotateX(-Math.PI / 2);
-  const p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - thickness - bevel + coverTop(p.getZ(i)));
-  g.computeVertexNormals();
-  return g;
-}
-
-export function engineCoverPart(m: CarMaterials, root: THREE.Group): PartHandle {
-  const home = vec(-0.2, 0.925, 1.34);
-  const cover = group('car.engineCover', home.x, home.y, home.z);
-  const content = group('engineCover.mesh');
-  content.position.copy(home).negate();
-  cover.add(content);
-  root.add(cover);
-
-  const shell = new THREE.MeshStandardMaterial({ color: 0x1f2125, roughness: 0.55, metalness: 0.1 });
-  const panel = new THREE.MeshStandardMaterial({ color: 0x3a3e45, roughness: 0.42, metalness: 0.25 });
-  add(content, coverPlate(0, 0.002, 0.0035), shell, 'coverShell');
-  const batch = new Batch();
-  const slope = Math.atan(0.1);
-  const raised = (w: number, h: number, d: number, x: number, z: number, lift: number): THREE.BufferGeometry =>
-    rbox(w, h, d, Math.min(h, w, d) * 0.45)
-      .rotateX(slope)
-      .translate(x, coverTop(z) + lift, z);
-  batch.add(panel, raised(0.17, 0.006, 0.25, -0.092, 1.343, -0.0012));
-  for (let i = 0; i < 4; i++) batch.add(shell, raised(0.012, 0.005, 0.18, -0.385 + i * 0.024, 1.375, 0));
-  batch.add(shell, raised(0.38, 0.005, 0.012, -0.2, 1.464, 0));
-  // skirt around the edge, down over the injectors' flanks
-  for (let i = 0; i < COVER_OUTLINE.length; i++) {
-    const [ax, az] = COVER_OUTLINE[i];
-    const [bx, bz] = COVER_OUTLINE[(i + 1) % COVER_OUTLINE.length];
-    const len = Math.hypot(bx - ax, bz - az);
-    const g = new THREE.BoxGeometry(len + 0.003, 0.03, 0.004);
-    g.rotateY(Math.atan2(-(bz - az), bx - ax)).translate((ax + bx) / 2, 0, (az + bz) / 2);
-    const p = g.getAttribute('position');
-    for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) + coverTop(p.getZ(k)) - 0.019);
-    batch.add(shell, g);
-  }
-  batch.into(content, 'engineCover');
-
-  const lettering = canvasTexture(512, 192, (c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    c.fillStyle = '#d4d9df';
-    c.font = 'italic 900 126px Arial, sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('TDI', w / 2, h / 2);
-    c.fillStyle = '#c22a2a';
-    c.fillRect(w * 0.68, h * 0.84, w * 0.18, 12);
-  });
-  const text = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.13, 0.05),
-    new THREE.MeshStandardMaterial({ map: lettering, transparent: true, roughness: 0.35, metalness: 0.5 }),
-  );
-  text.rotation.x = -Math.PI / 2 + slope;
-  text.position.set(-0.092, coverTop(1.385) + 0.0022, 1.385);
-  content.add(text);
-  const logo = badge(m, 0.03);
-  logo.rotation.x = -Math.PI / 2 + slope;
-  logo.position.set(-0.092, coverTop(1.285) + 0.003, 1.285);
-  content.add(logo);
-
-  return {
-    id: 'car.engineCover',
-    object: cover,
-    pose(t) {
-      cover.position.copy(home);
-      cover.position.y += 0.17 * span(t, 0, 0.55) + 0.06 * span(t, 0.5, 1);
-      cover.position.x += 0.4 * span(t, 0.45, 1);
-      cover.rotation.z = -0.25 * span(t, 0.45, 1);
-    },
-    anchor: vec(0.108, coverTop(1.35) - home.y + 0.004, 0.01),
-    view: view(-0.35, 0.86, 0.36, 1.15),
   };
 }
 
@@ -262,25 +154,38 @@ export interface CoolantSystem {
   update(dt: number): void;
 }
 
-const TANK = vec(-0.45, 0.857, 0.945);
+const TANK = vec(-0.535, 0.839, 1.052);
 
 export function coolantTankParts(m: CarMaterials, root: THREE.Group): CoolantSystem {
   const tank = group('car.coolantTank', TANK.x, TANK.y, TANK.z);
   root.add(tank);
 
   const shellMaterial = m.tankPlastic.clone();
-  shellMaterial.opacity = 0.5;
-  add(tank, rbox(0.17, 0.1, 0.136, 0.036), shellMaterial, 'tankShell');
-  const liquid = add(tank, rbox(0.158, 0.088, 0.124, 0.03), m.coolant, 'tankCoolant');
+  shellMaterial.opacity = 0.69;
+  shellMaterial.roughness = 0.47;
+  // Welded, oblate reservoir with its level sender on the rear shoulder.
+  add(tank, new THREE.SphereGeometry(1, 40, 24).scale(0.085, 0.06, 0.083), shellMaterial, 'tankShell');
+  const fluid = new THREE.LatheGeometry(
+    Array.from({ length: 14 }, (_, i) => new THREE.Vector2(i === 13 ? 0 : 0.082, (i - 12) * 0.005)), 32,
+  );
+  const liquid = add(tank, fluid, m.coolant, 'tankCoolant');
   liquid.castShadow = false;
   const batch = new Batch();
-  // seam of the two halves, mounting lugs, neck
-  batch.add(m.whiteish, rbox(0.176, 0.006, 0.142, 0.0025));
+  batch.add(m.whiteish, new THREE.TorusGeometry(0.086, 0.0035, 6, 40).rotateX(Math.PI / 2).scale(1, 1, 0.977));
   for (const x of [-0.092, 0.092]) batch.add(m.whiteish, rbox(0.022, 0.008, 0.034, 0.003).translate(x, -0.004, 0));
   batch.add(m.whiteish, cyl(0.025, 0.029, 0.02, 24).translate(0, 0.058, 0));
   for (let i = 0; i < 3; i++) batch.add(m.whiteish, new THREE.TorusGeometry(0.0255, 0.0018, 6, 28).rotateX(Math.PI / 2).translate(0, 0.056 + i * 0.005, 0));
-  batch.add(m.whiteish, cyl(0.011, 0.012, 0.026, 14).rotateX(Math.PI / 2).translate(0.042, -0.036, 0.07));
-  batch.add(m.whiteish, cyl(0.006, 0.007, 0.022, 12).rotateX(Math.PI / 2).translate(-0.05, 0.034, -0.07));
+  // Main outlet, small return line and the two locking ears on the rear edge.
+  batch.add(m.whiteish, cyl(0.011, 0.012, 0.033, 14).rotateZ(-Math.PI / 2).translate(0.071, -0.023, 0.035));
+  batch.add(m.whiteish, cyl(0.006, 0.007, 0.033, 12).rotateX(-Math.PI / 2).translate(-0.048, 0.031, -0.066));
+  for (const x of [-0.053, 0.053]) {
+    batch.add(m.whiteish, rbox(0.021, 0.026, 0.025, 0.004).translate(x, 0.006, -0.061));
+    batch.add(m.whiteish, new THREE.TorusGeometry(0.01, 0.0033, 5, 14).translate(x, 0.022, -0.066));
+  }
+  // Level sensor socket at the bulkhead side. The harness stays on the car.
+  batch.add(m.whiteish, rbox(0.032, 0.039, 0.024, 0.006).translate(0, 0.047, -0.059));
+  batch.add(m.greyPlastic, rbox(0.025, 0.015, 0.018, 0.003).translate(0, 0.069, -0.059));
+  for (const x of [-0.006, 0.006]) batch.add(m.brass, new THREE.BoxGeometry(0.003, 0.009, 0.002).translate(x, 0.08, -0.059));
   batch.into(tank, 'tankDetails');
   const marks = canvasTexture(128, 128, (c) => {
     c.clearRect(0, 0, 128, 128);
@@ -296,44 +201,78 @@ export function coolantTankParts(m: CarMaterials, root: THREE.Group): CoolantSys
     }
   });
   const scale = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.07, 0.07),
+    new THREE.PlaneGeometry(0.07, 0.07, 10, 10),
     new THREE.MeshBasicMaterial({ map: marks, transparent: true, depthWrite: false }),
   );
-  scale.rotation.y = -Math.PI / 2;
-  scale.position.set(-0.0856, 0.002, 0.005);
+  // Wrap the scale onto the curved front rather than floating a square label beside it.
+  const marksPosition = scale.geometry.getAttribute('position');
+  for (let i = 0; i < marksPosition.count; i++) {
+    const x = marksPosition.getX(i);
+    const y = marksPosition.getY(i);
+    marksPosition.setZ(i, 0.0838 * Math.sqrt(1 - (x / 0.085) ** 2 - (y / 0.06) ** 2));
+  }
+  scale.rotation.y = -0.52;
   tank.add(scale);
 
   // static clips of the tank on the body
   const clips = new Batch();
-  for (const x of [-0.092, 0.092]) clips.add(m.bayBlack, new THREE.BoxGeometry(0.018, 0.05, 0.03).translate(TANK.x + x, TANK.y - 0.034, TANK.z));
-  clips.add(m.bayBlack, new THREE.BoxGeometry(0.2, 0.012, 0.03).translate(TANK.x, TANK.y - 0.062, TANK.z));
-  clips.add(m.bayBlack, new THREE.BoxGeometry(0.03, 0.012, 0.13).translate(TANK.x, TANK.y - 0.062, TANK.z - 0.08));
+  for (const x of [-0.092, 0.092]) clips.add(m.bayBlack, new THREE.BoxGeometry(0.015, 0.057, 0.035).translate(TANK.x + x, TANK.y - 0.036, TANK.z - 0.009));
+  clips.add(m.bayBlack, new THREE.BoxGeometry(0.2, 0.012, 0.025).translate(TANK.x, TANK.y - 0.067, TANK.z - 0.029));
+  clips.add(m.bayBlack, new THREE.BoxGeometry(0.03, 0.012, 0.228).translate(TANK.x, TANK.y - 0.067, TANK.z - 0.138));
   clips.into(root, 'tankHolder');
+
+  const plug = group('car.coolantTankPlug');
+  root.add(plug);
+  const plugSeat = TANK.clone().add(vec(0, 0.075, -0.059));
+  const plugPark = vec(-0.607, 0.9, 0.938);
+  const plugBody = new Batch();
+  plugBody.add(m.blackPlastic, rbox(0.031, 0.026, 0.022, 0.005).translate(0, 0.007, 0));
+  plugBody.add(m.greyPlastic, rbox(0.013, 0.021, 0.006, 0.002).translate(0, 0.011, 0.012));
+  plugBody.add(m.redPlastic, new THREE.BoxGeometry(0.009, 0.003, 0.006).translate(0, 0.021, 0.012));
+  plugBody.into(plug, 'coolantLevelPlug');
+  const wire = new Hose(root, m.blackTrim, 0.0045, 18);
+  wire.mesh.name = 'levelSenderWire';
+  const posePlug = (t: number): void => {
+    const sweep = span(t, 0.4, 1);
+    plug.position.copy(plugSeat).lerp(plugPark, sweep);
+    plug.position.y += 0.039 * span(t, 0, 0.4) * (1 - sweep);
+    plug.rotation.x = -1.05 * sweep;
+    const start = vec(0, 0.019, 0).applyEuler(plug.rotation).add(plug.position);
+    wire.set([
+      start, start.clone().add(vec(0, 0.013, -0.014)),
+      vec(-0.59, 0.923, 0.905), vec(-0.561, 0.882, 0.823),
+    ]);
+  };
 
   const feed = new Hose(root, m.hose, 0.0125, 32);
   const vent = new Hose(root, m.hose, 0.0065, 36);
 
-  const asidePosition = vec(-0.12, 0.99, 0.905);
+  feed.mesh.name = 'expansionOutlet';
+  vent.mesh.name = 'expansionVent';
+  const asidePosition = vec(-0.151, 0.974, 1.148);
   const tankAnchor = vec(-0.02, 0.052, 0.05);
   const poseTank = (t: number): void => {
     const k = span(t, 0, 1);
-    tank.position.copy(TANK).lerp(asidePosition, k);
-    tank.position.y += 0.07 * Math.sin(Math.PI * k);
-    tank.rotation.set(0.05 * k, -0.35 * k, -0.08 * k);
+    const sweep = span(t, 0.32, 1);
+    tank.position.copy(TANK).lerp(asidePosition, sweep);
+    tank.position.z += (0.039 * span(t, 0, 0.24) + 0.03 * span(t, 0.29, 0.53)) * (1 - sweep);
+    tank.position.y += 0.137 * span(t, 0.06, 0.32) * (1 - sweep) + 0.05 * Math.sin(Math.PI * sweep) + 0.019 * span(t, 0.3, 0.435) * (1 - sweep);
+    tank.rotation.set(0.05 * k, 0.23 * Math.sin(Math.PI * t) - 0.35 * sweep, -0.08 * k);
     tank.updateMatrix();
-    const a = vec(0.042, -0.036, 0.082).applyMatrix4(tank.matrix);
-    const b = vec(-0.05, 0.034, -0.08).applyMatrix4(tank.matrix);
+    const a = vec(0.085, -0.023, 0.035).applyMatrix4(tank.matrix);
+    const b = vec(-0.048, 0.031, -0.08).applyMatrix4(tank.matrix);
     feed.set([
       a,
-      a.clone().add(vec(0.012, -0.008, 0.03)),
-      vec(-0.35, 0.79 + 0.12 * k, 0.99 - 0.04 * k),
+      a.clone().add(vec(0.023, -0.009, -0.008)),
+      vec(-0.346 + 0.278 * sweep, 0.78 + 0.064 * k, 0.985 + 0.074 * sweep),
       vec(-0.27, 0.72 + 0.06 * k, 0.9),
-      vec(-0.13, 0.66, 0.84),
+      vec(-0.126, 0.66, 0.882),
     ]);
     vent.set([
       b,
-      b.clone().add(vec(0.006, 0.004, -0.028)),
-      vec(-0.4 + 0.14 * k, 0.92 + 0.03 * k, 0.838),
+      b.clone().add(vec(-0.007, -0.034, -0.008)),
+      vec(b.x - 0.003, Math.min(0.945, b.y - 0.056), b.z - 0.015),
+      vec(-0.475 + 0.2 * sweep, 0.913, 0.897),
       vec(-0.27, 0.925, 0.836),
       vec(-0.14, 0.885, 0.83),
     ]);
@@ -346,31 +285,25 @@ export function coolantTankParts(m: CarMaterials, root: THREE.Group): CoolantSys
   const capBatch = new Batch();
   capBatch.add(capBody, cyl(0.034, 0.036, 0.02, 32).translate(0, 0, 0));
   capBatch.add(capBody, cyl(0.026, 0.033, 0.006, 32).translate(0, 0.013, 0));
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    capBatch.add(capBody, new THREE.BoxGeometry(0.007, 0.018, 0.0045).rotateY(-a).translate(Math.cos(a) * 0.0355, 0, Math.sin(a) * 0.0355));
-  }
+  capBatch.add(capBody, rbox(0.012, 0.015, 0.068, 0.005).translate(0, 0.018, 0));
+  capBatch.add(m.greyPlastic, rbox(0.004, 0.003, 0.056, 0.001).translate(0, 0.025, 0));
   capBatch.into(cap, 'coolantCap');
   const warning = canvasTexture(128, 128, (c) => {
-    c.fillStyle = '#e3b51c';
+    c.strokeStyle = '#e0cf8b';
+    c.lineWidth = 6;
     c.beginPath();
-    c.arc(64, 64, 63, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#17191d';
-    c.lineWidth = 8;
-    c.beginPath();
-    c.moveTo(64, 20);
-    c.lineTo(108, 98);
-    c.lineTo(20, 98);
+    c.moveTo(64, 15);
+    c.lineTo(116, 107);
+    c.lineTo(12, 107);
     c.closePath();
     c.stroke();
-    c.fillStyle = '#17191d';
+    c.fillStyle = '#e0cf8b';
     c.fillRect(59, 46, 10, 28);
     c.fillRect(59, 80, 10, 10);
   });
-  const sticker = new THREE.Mesh(new THREE.CircleGeometry(0.022, 28), new THREE.MeshStandardMaterial({ map: warning, roughness: 0.4 }));
+  const sticker = new THREE.Mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshStandardMaterial({ map: warning, alphaTest: 0.3, roughness: 0.4 }));
   sticker.rotation.x = -Math.PI / 2;
-  sticker.position.y = 0.0162;
+  sticker.position.set(-0.016, 0.0162, 0);
   cap.add(sticker);
 
   // -- vacuum filler (VAS 6096 style) ---------------------------------------
@@ -438,14 +371,32 @@ export function coolantTankParts(m: CarMaterials, root: THREE.Group): CoolantSys
   let fillerUsed = false;
   const fitted = (before: number, t: number): boolean => t === 0 && before > 0 && before < 1;
   const applyLevel = (): void => {
-    const h = Math.max(0.04, level);
-    liquid.scale.y = h;
-    liquid.position.y = -0.044 + (0.088 * h) / 2;
+    // A flat meniscus and curved lower shell. Each lathe strip has 13 rows plus a centre point.
+    const positions = fluid.getAttribute('position');
+    for (let col = 0; col <= 32; col++) {
+      const angle = col * Math.PI / 16;
+      for (let row = 0; row <= 13; row++) {
+        const unit = -1 + Math.min(row, 12) / 12 * 2 * level;
+        const radius = row === 13 ? 0 : Math.sqrt(Math.max(0, 1 - unit * unit));
+        positions.setXYZ(col * 14 + row, 0.082 * radius * Math.sin(angle), 0.057 * unit, 0.08 * radius * Math.cos(angle));
+      }
+    }
+    positions.needsUpdate = true;
+    fluid.computeVertexNormals();
+    fluid.computeBoundingSphere();
   };
   applyLevel();
 
   return {
     parts: [
+      {
+        id: 'car.coolantTankPlug',
+        object: plug,
+        pose: posePlug,
+        hideWhenRemoved: false,
+        anchor: vec(0, 0.016, 0.012),
+        view: view(-0.2, 1, 0.75, 0.49),
+      },
       {
         id: 'car.coolantTank',
         object: tank,
@@ -502,10 +453,10 @@ export function coolantTankParts(m: CarMaterials, root: THREE.Group): CoolantSys
 // ---------------------------------------------------------------------------
 
 export function washerNeckPart(m: CarMaterials, root: THREE.Group): PartHandle {
-  const home = vec(-0.66, 0.8, 1.765);
+  const home = vec(-0.635, 0.808, 1.739);
   const neck = group('car.washerNeck', home.x, home.y, home.z);
   root.add(neck);
-  const tube = [vec(-0.03, -0.185, 0.035), vec(-0.026, -0.12, 0.03), vec(-0.004, -0.05, 0.004), vec(0, 0, 0)];
+  const tube = [vec(-0.017, -0.185, 0.002), vec(-0.017, -0.12, 0.002), vec(-0.004, -0.05, 0.001), vec(0, 0, 0)];
   add(neck, tubeGeo(tube, 0.017, 24, 14), m.blackPlastic, 'washerTube');
   const batch = new Batch();
   for (let i = 0; i < 5; i++) {
@@ -542,17 +493,17 @@ export function washerNeckPart(m: CarMaterials, root: THREE.Group): PartHandle {
   top.position.y = 0.0233;
   neck.add(top);
   // grommet in the reservoir stays on the car
-  add(root, new THREE.TorusGeometry(0.019, 0.006, 8, 20).rotateX(Math.PI / 2).translate(home.x - 0.03, home.y - 0.182, home.z + 0.035), m.rubber, 'washerGrommet');
-  add(root, rod(vec(-0.69, 0.57, 1.81), vec(home.x - 0.03, home.y - 0.19, home.z + 0.035), 0.016), m.blackPlastic, 'washerStub');
+  add(root, new THREE.TorusGeometry(0.019, 0.006, 8, 20).rotateX(Math.PI / 2).translate(home.x - 0.017, home.y - 0.182, home.z + 0.002), m.rubber, 'washerGrommet');
+  add(root, rod(vec(-0.652, 0.57, 1.741), vec(home.x - 0.017, home.y - 0.19, home.z + 0.002), 0.016), m.blackPlastic, 'washerStub');
 
   return {
     id: 'car.washerNeck',
     object: neck,
     pose(t) {
       neck.position.copy(home);
-      neck.position.y += 0.13 * span(t, 0, 0.7);
-      neck.position.x -= 0.12 * span(t, 0.55, 1);
-      neck.rotation.z = 0.35 * span(t, 0.55, 1);
+      neck.position.y += 0.25 * span(t, 0, 0.79);
+      neck.position.x += 0.073 * span(t, 0.67, 1);
+      neck.rotation.z = -0.18 * span(t, 0.76, 1);
     },
     anchor: vec(0, 0.024, 0),
     view: view(-0.25, 0.8, 0.55, 0.65),

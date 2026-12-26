@@ -35,26 +35,32 @@ export class ContactShadow {
       varying float vHeight;
       void main() {
         float h = clamp(vHeight / reach, 0.0, 1.0);
-        float near = pow(1.0 - h, 6.0);
-        float far = pow(1.0 - h, 1.5);
-        gl_FragColor = vec4(near * 0.55 + far * 0.45, 0.0, 0.0, 1.0);
+        // Preserve the actual footprint under the tyres, jack pads and trolley wheels
+        // separately from the broad shadow thrown by the underside.
+        float foot = 1.0 - smoothstep(0.0, 0.09, vHeight);
+        float body = pow(1.0 - h, 2.25);
+        gl_FragColor = vec4(foot, body, 0.0, 1.0);
       }`,
   });
 
   private readonly blur = new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
-    uniforms: { tMap: { value: null }, step: { value: new THREE.Vector2() } },
+    uniforms: { tMap: { value: null }, wide: { value: false }, step: { value: new THREE.Vector2() } },
     vertexShader: FULLSCREEN_VERTEX,
     fragmentShader: /* glsl */ `
       uniform sampler2D tMap;
       uniform vec2 step;
+      uniform bool wide;
       varying vec2 vUv;
       void main() {
-        float sum = texture2D(tMap, vUv).r * 0.2270;
-        sum += (texture2D(tMap, vUv + step * 1.3846).r + texture2D(tMap, vUv - step * 1.3846).r) * 0.3162;
-        sum += (texture2D(tMap, vUv + step * 3.2308).r + texture2D(tMap, vUv - step * 3.2308).r) * 0.0703;
-        gl_FragColor = vec4(sum, 0.0, 0.0, 1.0);
+        vec2 centre = texture2D(tMap, vUv).rg;
+        vec2 sum = centre * 0.2270;
+        sum += (texture2D(tMap, vUv + step * 1.3846).rg + texture2D(tMap, vUv - step * 1.3846).rg) * 0.3162;
+        sum += (texture2D(tMap, vUv + step * 3.2308).rg + texture2D(tMap, vUv - step * 3.2308).rg) * 0.0703;
+        // The second, wider blur acts only on elevated objects.
+        if (wide) sum.r = centre.r;
+        gl_FragColor = vec4(sum, 0.0, 1.0);
       }`,
   });
 
@@ -73,7 +79,7 @@ export class ContactShadow {
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
-      uniforms: { tMap: { value: this.targets[0].texture }, strength: { value: 0.72 } },
+      uniforms: { tMap: { value: this.targets[0].texture }, strength: { value: 0.93 } },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
         void main() {
@@ -86,7 +92,8 @@ export class ContactShadow {
         varying vec2 vUv;
         void main() {
           // plane v runs toward -Z, the captured image toward +Z
-          float o = texture2D(tMap, vec2(vUv.x, 1.0 - vUv.y)).r;
+          vec2 occlusion = texture2D(tMap, vec2(vUv.x, 1.0 - vUv.y)).rg;
+          float o = 1.0 - (1.0 - occlusion.x * 0.84) * (1.0 - occlusion.y * 0.8);
           vec2 edge = smoothstep(vec2(0.0), vec2(0.08), vUv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - vUv);
           gl_FragColor = vec4(0.004, 0.005, 0.008, o * strength * edge.x * edge.y);
         }`,
@@ -114,7 +121,8 @@ export class ContactShadow {
     renderer.setClearColor(this.clear, alpha);
 
     this.quad.material = this.blur;
-    for (const radius of [1.6, 4.2]) {
+    for (const [radius, wide] of [[0.85, false], [3.6, true]] as const) {
+      this.blur.uniforms.wide.value = wide;
       this.pass(renderer, 0, 1, radius / SIZE.w, 0);
       this.pass(renderer, 1, 0, 0, radius / SIZE.h);
     }

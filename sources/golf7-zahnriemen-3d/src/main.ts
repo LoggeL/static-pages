@@ -1,4 +1,4 @@
-/** Composition root. Owned by the orchestrator. */
+/** Assemble the workshop and start the simulation. */
 import { createSound } from './audio';
 import { PROCEDURE } from './content/procedure';
 import { PARTS } from './core/manifest';
@@ -21,7 +21,9 @@ async function main(): Promise<void> {
     [buildWorkshop, buildCar, buildTiming, buildBottom].map((build) => build({ materials })),
   );
   // ?fixture=1 swaps in a tiny sample world for engine/UI development.
-  const sample = new URLSearchParams(location.search).has('fixture') ? await import('./core/sample') : null;
+  const sample = import.meta.env.DEV && new URLSearchParams(location.search).has('fixture')
+    ? await import('./core/sample')
+    : null;
   if (sample) modules.push(await sample.buildSample({ materials }));
   createGame({
     container,

@@ -2,14 +2,7 @@
 import type { KnownToolId } from '../core/manifest';
 import type { EffectId, Interaction, PartId, Task, TaskAction } from '../core/types';
 
-/** Appended to every value that is not confirmed by a VW document. */
-export const CHECK = 'Richtwert – im Reparaturleitfaden prüfen';
-
-/** Spec rows that say where the torque values of a step come from. None of these is the Golf manual. */
-export const FROM_SKODA = { label: 'Herkunft der Werte', value: 'Škoda-Leitfaden zum gleichen Motor, nicht der Golf-Leitfaden' };
-export const FROM_MAKERS = { label: 'Herkunft der Werte', value: 'Teile- und Werkzeughersteller, kein VW-Dokument – vor echter Arbeit prüfen' };
-
-/** `numbered('bottom.sumpBolt', 3)` -> sumpBolt1, sumpBolt2, sumpBolt3 */
+/** `numbered('timing.mountBolt', 3)` -> mountBolt1, mountBolt2, mountBolt3 */
 export const numbered = (base: string, count: number): PartId[] =>
   Array.from({ length: count }, (_, i) => `${base}${i + 1}`);
 
@@ -94,9 +87,6 @@ export const quiz = (
 
 export const fx = (effect: EffectId, to: number, seconds?: number): TaskAction =>
   seconds === undefined ? { do: 'effect', effect, to } : { do: 'effect', effect, to, seconds };
-
-export const put = (part: PartId, condition?: 'new'): TaskAction =>
-  condition ? { do: 'install', part, condition } : { do: 'install', part };
 
 /** Raise or lower the car on the control panel of the lift. */
 export const liftTo = (id: string, label: string, to: 'down' | 'mid' | 'up', hint?: string): Task =>

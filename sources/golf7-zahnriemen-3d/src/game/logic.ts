@@ -46,6 +46,8 @@ export const EFFECT_DEFAULTS: Record<EffectId, number> = {
   crankAngle: 0,
   engineRunning: 0,
   tensionerPointer: 0,
+  auxBeltMark: 0,
+  sprocketAdjustment: 0,
   timingBeltProgress: 1,
   oilBeltProgress: 1,
   oilFlow: 0,
@@ -154,7 +156,8 @@ export function enterStep(world: WorldState, step: Step): Change[] {
 export function enterTask(world: WorldState, task: Task): Change[] {
   const changes: Change[] = [];
   if (task.interaction.type === 'route' && task.interaction.drives) {
-    setEffect(world, changes, task.interaction.drives, 0);
+    // Reset the hidden belt without animating it backwards across the pulleys.
+    setEffect(world, changes, task.interaction.drives, 0, 0);
   }
   return changes;
 }

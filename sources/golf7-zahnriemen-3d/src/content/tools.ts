@@ -2,7 +2,7 @@
  * Every tool of the job. `icon` is the `d` attribute of a 24x24 stroke icon. Long `short` names carry
  * soft hyphens (\u00AD): that is where they may break under their icon in the tool dock.
  */
-import type { KnownToolId } from '../core/manifest';
+import { TOOL_IDS, type KnownToolId } from '../core/manifest';
 import type { ToolDef } from '../core/types';
 
 type Def = Omit<ToolDef, 'id'>;
@@ -24,20 +24,7 @@ const DEFS: Record<KnownToolId, Def> = {
     name: 'Torx-Einsatz',
     short: 'Torx',
     icon: 'M12 3c2 0 2 3 3.200 3.700s4-.700 5 1-1.400 3-1.400 4.300 2.400 2.600 1.400 4.300-3.800.3-5 1S14 21 12 21s-2-3-3.200-3.700-4 .700-5-1 1.400-3 1.400-4.300-2.400-2.600-1.400-4.300 3.800-.300 5-1S10 3 12 3z',
-    description: 'Innen- und Außen-Torx für Verkleidungen, Flansch und Pumpe. Größe je nach Schraube.',
-  },
-  xzn: {
-    name: 'Vielzahn-Nuss (19 mm)',
-    short: 'Vielzahn',
-    icon: 'M12 3L13.810 5.240L16.500 4.210L16.950 7.050L19.790 7.500L18.760 10.190L21 12L18.760 13.810L19.790 16.500L16.950 16.950L16.500 19.790L13.810 18.760L12 21L10.190 18.760L7.500 19.790L7.050 16.950L4.210 16.500L5.240 13.810L3 12L5.240 10.190L4.210 7.500L7.050 7.050L7.500 4.210L10.190 5.240z',
-    description: 'Zwölfzahn-Nuss für die Zentralschraube der Kurbelwelle.',
-  },
-  allen: {
-    name: 'Langer Innensechskant',
-    short: 'Inbus',
-    code: 'T10058',
-    icon: 'M5 3h4v12a1 1 0 001 1h11v4H10a5 5 0 01-5-5z',
-    description: 'Langer Innensechskant für die drei Schrauben zwischen Ölwanne und Getriebe.',
+    description: 'Für die Verkleidungen und Befestigungsschrauben. Die Größe richtet sich nach dem Schraubenkopf.',
   },
   spanner: {
     name: 'Ring-/Maulschlüssel',
@@ -55,73 +42,35 @@ const DEFS: Record<KnownToolId, Def> = {
     name: 'Drehmomentschlüssel mit Winkelscheibe',
     short: 'Dreh\u00ADmoment',
     icon: 'M6 3a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM8.500 9l7 7M15.500 13.500l6 6-2 2-6-6zM12.500 9a7 7 0 012.500-5.500M13 3.500h2.500V6',
-    description: 'Zieht mit exaktem Moment an; die Winkelscheibe misst den anschließenden Drehwinkel.',
+    description: 'Mit dem eingestellten Drehmoment anziehen. Die Winkelscheibe zeigt den anschließenden Drehwinkel.',
   },
   counterHold: {
     name: 'Gegenhalter für Riemenräder',
     short: 'Gegen\u00ADhalter',
-    code: 'T10172 · T10051 · 3415',
+    code: 'T10051A',
     icon: 'M5 3a2 2 0 100 4 2 2 0 000-4zM19 3a2 2 0 100 4 2 2 0 000-4zM6.500 6.500L12 12l5.500-5.500M12 12v9M9.500 21h5M10 15h4',
-    description: 'Hält Nockenwellen-, Pumpen- oder Kurbelwellenrad. Absteckwerkzeuge sind dafür tabu.',
+    description: 'Hält Nockenwellenrad und Hochdruckpumpenrad gegen. Die Absteckstifte dienen nur zum Positionieren.',
   },
   crankSocket: {
     name: 'Kurbelwelle von Hand drehen',
     short: 'KW drehen',
     icon: 'M20 12a8 8 0 11-2.500-5.800M19 2v5h-5M12 8.500l3 1.750v3.500l-3 1.750-3-1.750v-3.500z',
-    description: 'Dreht den Motor an der Zentralschraube – nur in Motordrehrichtung.',
+    description: 'Dreht die Kurbelwelle an der Zentralschraube in Motordrehrichtung.',
   },
   lockSet: {
     name: 'Arretier- und Absteckwerkzeuge',
     short: 'Ab­stecken',
-    code: 'T10490 · 3359 · T10492 · T10265 · T10060 A',
+    code: 'T10490 · 2 × T10492 · T10265 · T10060 A',
     icon: 'M8 3h8v4H8zM10.500 7v11l1.500 3 1.500-3V7M7 11h10M7 9.500v3M17 9.500v3',
     description: 'Kurbelwellenstopp, Nockenwellendorn, Pumpenstift und Stifte für beide Riemenspanner.',
   },
   tensionerKey: {
     name: 'Spannrollen-Schlüssel',
     short: 'Spann\u00ADschl.',
-    code: 'T10264 / T10409',
+    code: 'T10264',
     icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM14.500 7.500l2.600 1.500v3l-2.600 1.500-2.600-1.500V9zM6.500 11a5.500 5.500 0 005 6.500M9.500 15.500l2.200 2-2.200 1.800',
     description: 'Verdreht den Exzenter der Spannrolle (T10264 für die Ausführung mit Absteckstift).',
   },
-  clampPliers: {
-    name: 'Schlauchschellenzange',
-    short: 'Schellen\u00ADz.',
-    icon: 'M7.500 3h-2v3c3 1 5 3 6.500 6M16.500 3h2v3c-3 1-5 3-6.500 6M12 10.500a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM11 13c-3 2.500-5 5-5 8M13 13c3 2.500 5 5 5 8',
-    description: 'Drückt Federbandschellen an Kühlmittelschläuchen zusammen.',
-  },
-  scraper: {
-    name: 'Schaber und Dichtungsentferner',
-    short: 'Schaber',
-    icon: 'M3.500 20.500l6-6M8 13l3 3M9.500 11.500L16 5l3 3-6.500 6.500M16 5l2-2 3 3-2 2M12 21h9',
-    description: 'Flachschaber, Kunststoffbürste und chemischer Entferner für alte Dichtmittelreste.',
-  },
-  sealantGun: {
-    name: 'Silikon-Dichtmittel',
-    short: 'Dicht\u00ADmittel',
-    icon: 'M3 4v11M3 7h11v6H3M14 8.500l7 1.500-7 1.500M5.500 13L4 21h3.500L9 13M10 13c0 3 1.500 4 4 4',
-    description: 'Flüssigdichtung aus der Tube mit auf 2 bis 3 mm zugeschnittener Düse.',
-  },
-  assemblyTool: {
-    name: 'Führungshülse für den Dichtflansch',
-    short: 'Führungs\u00ADhülse',
-    code: 'T10053 / T10053/1',
-    icon: 'M3 5h7v14H3zM10 8h4v8h-4M22 12h-5M19.500 9l-3 3 3 3M5.500 5v14',
-    description: 'Führt die Dichtlippe unbeschädigt auf den Kurbelwellenzapfen.',
-  },
-  funnel: {
-    name: 'Einfülltrichter',
-    short: 'Trichter',
-    icon: 'M3 4h18l-7 9v6l-4 2v-8zM7 7.500h10',
-    description: 'Für Kühlmittel und Motoröl, ohne zu kleckern.',
-  },
-  tester: {
-    name: 'Diagnosetester',
-    short: 'Tester',
-    code: 'VAS-Diagnosesystem o. Ä.',
-    icon: 'M3 4h18v13H3zM6 11h2.500L10 8l3 6 1.500-3H18M8 21h8M12 17v4',
-    description: 'Liest den Fehlerspeicher und startet geführte Funktionen wie die Kühlsystem-Entlüftung.',
-  },
 };
 
-export const TOOLS: ToolDef[] = (Object.keys(DEFS) as KnownToolId[]).map((id) => ({ id, ...DEFS[id] }));
+export const TOOLS: ToolDef[] = TOOL_IDS.map((id) => ({ id, ...DEFS[id] }));

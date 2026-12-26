@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mesh, pointZ } from '../../core/geometry';
 import type { BuildModule, PartHandle } from '../../core/types';
-import { BENCH_FLANGE_AT, BENCH_SUMP_AT, buildTable } from './bench';
+import { BENCH_FLANGE_AT, BENCH_SUMP_AT, buildTable, buildTimingKit } from './bench';
 import {
   BELT,
   CRANK_Y,
@@ -420,6 +420,7 @@ export const build: BuildModule = ({ materials }) => {
   // ---------------------------------------------------------------------------
 
   world.add(buildTable(kit));
+  add('timingKit', buildTimingKit(kit), V(0, 0.094, 0), view(-0.4, 0.95, 0.85, 0.92), {}, world);
 
   const benchSump = new THREE.Group();
   benchSump.add(benchPan);

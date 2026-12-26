@@ -12,7 +12,47 @@ import { mirrorX } from './surface';
 import { add, Batch, tubeGeo, vec } from './util';
 import { atCorner, BOLT_CIRCLE, BOLT_SEAT, boltAngle, buildHub, buildWheel } from './wheels';
 
-export function wheelParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
+export function wheelMotion(wheel: THREE.Group, world: THREE.Group, liftHeight: () => number): PartHandle {
+  const home = wheel.position.clone();
+  const fitted = wheel.quaternion.clone();
+  // Share the wheel geometry, without its five separate bolt handles. The stored
+  // wheel rests face up next to the trolley and stays put as the lift moves.
+  const stored = wheel.clone();
+  stored.name = 'car.storedWheel';
+  stored.visible = false;
+  stored.traverse(node => { node.raycast = () => {}; });
+  stored.position.set(CAR.storedWheelX, CAR.tyreWidth / 2, CAR.storedWheelZ);
+  stored.quaternion.copy(fitted).multiply(new THREE.Quaternion().setFromAxisAngle(vec(1, 0, 0), -Math.PI / 2));
+  world.add(stored);
+
+  return {
+    id: 'car.wheelFR',
+    object: wheel,
+    duration: 1.45,
+    pose(t, preview) {
+      // Pull axially until clear of the hub and arch. Only then tip the
+      // wheel over and lower it to floor height, reversing on installation.
+      const clear = span(t, 0, 0.32);
+      const carry = span(t, 0.16, 0.96);
+      const lower = span(t, 0.26, 1);
+      const tilt = span(t, 0.45, 0.92);
+      const a = tilt * Math.PI / 2;
+      const support = CAR.wheelRadius * Math.cos(a) + CAR.tyreWidth / 2 * Math.sin(a);
+      const height = liftHeight();
+      wheel.position.set(
+        THREE.MathUtils.lerp(home.x - 0.25 * clear, stored.position.x, carry),
+        THREE.MathUtils.lerp(home.y + height, support, lower) - height,
+        THREE.MathUtils.lerp(home.z, stored.position.z, carry),
+      );
+      wheel.quaternion.slerpQuaternions(fitted, stored.quaternion, tilt);
+      stored.visible = preview === true || t === 1;
+    },
+    anchor: vec(0, 0, 0.075),
+    view: view(-0.95, 0.16, 0.27, 1.55),
+  };
+}
+
+export function wheelParts(m: CarMaterials, root: THREE.Group, world: THREE.Group, liftHeight: () => number): PartHandle[] {
   const hub = buildHub(m, true);
   atCorner(hub, -1, CAR.frontAxleZ);
   root.add(hub);
@@ -21,22 +61,7 @@ export function wheelParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
   wheel.add(buildWheel(m));
   atCorner(wheel, -1, CAR.frontAxleZ);
   root.add(wheel);
-  const home = wheel.position.clone();
-
-  const parts: PartHandle[] = [
-    {
-      id: 'car.wheelFR',
-      object: wheel,
-      pose(t) {
-        // off the hub first, then down and away
-        wheel.position.copy(home);
-        wheel.position.x -= 0.16 * span(t, 0, 0.45) + 0.3 * span(t, 0.4, 1);
-        wheel.position.y -= 0.2 * span(t, 0.45, 1);
-      },
-      anchor: vec(0, 0, 0.075),
-      view: view(-0.95, 0.16, 0.27, 1.55),
-    },
-  ];
+  const parts: PartHandle[] = [wheelMotion(wheel, world, liftHeight)];
 
   const boltMaterial = new THREE.MeshStandardMaterial({ color: 0xaab0b8, roughness: 0.32, metalness: 0.92 });
   for (let i = 0; i < 5; i++) {
@@ -105,6 +130,7 @@ export function linerParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
     {
       id: 'car.liner',
       object: liner,
+      duration: 0.95,
       pose(t) {
         liner.position.copy(home);
         liner.position.x -= 0.3 * span(t, 0.2, 1);
@@ -124,14 +150,11 @@ export function linerParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
     // wide washer so that the screw reads against the black liner
     add(screw, new THREE.CylinderGeometry(0.0115, 0.0115, 0.0018, 24).rotateZ(Math.PI / 2).translate(0.0008, 0, 0), m.darkSteel, 'washer');
     liner.add(screw);
-    const base = screw.position.clone();
     parts.push({
       id: `car.linerScrew${i + 1}` as PartId,
       object: screw,
-      pose(t) {
-        screw.position.set(base.x - 0.055 * t, base.y, base.z);
-        screw.rotation.x = t * Math.PI * 8;
-      },
+      removeOffset: vec(-0.055, 0, 0),
+      spinAxis: vec(-1, 0, 0),
       anchor: vec(-0.01, 0, 0),
       // looking slightly toward the arch side the screw sits on, so the lip does not cover it
       view: view(-0.97, -0.1, p.z > z0 ? -0.2 : 0.2, 0.65),

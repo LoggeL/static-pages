@@ -11,6 +11,8 @@ export interface BeltPulley {
 
 export interface BeltPath {
   length: number;
+  /** Arc-length contact interval on each pulley, in the same order as the input. */
+  arcs: { start: number; end: number }[];
   /** Point and unit travel direction at arc length s (wraps around). */
   at(s: number): { x: number; y: number; dx: number; dy: number };
 }
@@ -65,10 +67,16 @@ export function createBeltPath(pulleys: BeltPulley[]): BeltPath {
     });
   }
 
-  const length = segments.reduce((sum, s) => sum + s.len, 0);
+  let length = 0;
+  const arcs: BeltPath['arcs'] = [];
+  for (const segment of segments) {
+    if (segment.kind === 'arc') arcs.push({ start: length, end: length + segment.len });
+    length += segment.len;
+  }
 
   return {
     length,
+    arcs,
     at(s) {
       let rest = ((s % length) + length) % length;
       let seg = segments[0];
@@ -100,6 +108,10 @@ export interface ToothedBeltOptions {
   /** 0 for a smooth belt. */
   toothHeight: number;
   toothPitch: number;
+  /** Fixed count when the pitch is defined by a specific belt. */
+  toothCount?: number;
+  /** Optional overlay material that follows the back of a flexible belt. */
+  backPrint?: THREE.Material;
   material: THREE.Material;
   /**
    * Lay the belt on against the travel direction: setProgress() then starts with pulley 0's wrap and
@@ -107,6 +119,9 @@ export interface ToothedBeltOptions {
    */
   layBackwards?: boolean;
 }
+
+/** Local axial and vertical deflection, in metres, relative to the installed path. */
+export type BeltBend = (s: number) => { lift: number; sag: number };
 
 export interface ToothedBelt {
   group: THREE.Group;
@@ -116,6 +131,11 @@ export interface ToothedBelt {
   /** 0..1: draw only part of the loop (starting at pulley 0), for laying the belt on. */
   setProgress(p: number): void;
   setMaterial(material: THREE.Material): void;
+  setBackPrint(material: THREE.Material): void;
+  /** Lift part of the continuous loop out of the pulley plane. */
+  setBend(bend: BeltBend | null): void;
+  /** Displace the teeth over the adjustable sprockets, leaving the crank engaged. */
+  setPhase(phase: ((s: number) => number) | null): void;
 }
 
 const SAMPLES = 420;
@@ -126,8 +146,9 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
   const group = new THREE.Group();
 
   // Back band: a rectangular cross-section swept along the path (4 faces, hard edges).
-  const positions: number[] = [];
-  const normals: number[] = [];
+  const vCount = (SAMPLES + 1) * 2;
+  const positions = new THREE.BufferAttribute(new Float32Array(4 * vCount * 3), 3);
+  const normals = new THREE.BufferAttribute(new Float32Array(4 * vCount * 3), 3);
   const indices: number[] = [];
   const faces = [
     // [offset along outward normal, z] pairs for the two edges of each face, plus the face normal (n, z)
@@ -136,41 +157,58 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
     { a: [-0.0008, width / 2], b: [thickness, width / 2], n: [0, 1] },
     { a: [thickness, -width / 2], b: [-0.0008, -width / 2], n: [0, -1] },
   ];
-  for (const face of faces) {
-    const base = positions.length / 3;
-    for (let i = 0; i <= SAMPLES; i++) {
-      const p = path.at((i / SAMPLES) * path.length * (i === SAMPLES ? 0.999999 : 1));
-      const ox = p.dy; // outward normal = right of travel
-      const oy = -p.dx;
-      for (const [off, z] of [face.a, face.b]) {
-        positions.push(p.x + ox * off, p.y + oy * off, z);
-        normals.push(ox * face.n[0], oy * face.n[0], face.n[1]);
-      }
-    }
+  for (let f = 0; f < faces.length; f++) {
     for (let i = 0; i < SAMPLES; i++) {
-      const k = base + i * 2;
+      const k = f * vCount + i * 2;
       indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
     }
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('position', positions);
+  geometry.setAttribute('normal', normals);
   geometry.setIndex(indices);
   const material = opts.material.clone();
   material.side = THREE.DoubleSide;
   const band = new THREE.Mesh<THREE.BufferGeometry, THREE.Material[]>(geometry, [material]);
   band.castShadow = true;
+  band.receiveShadow = true;
   group.add(band);
+  let strip: THREE.Mesh<THREE.BufferGeometry, THREE.Material> | undefined;
+  if (opts.backPrint) {
+    // Reuse the outer face's vertices: the lettering cannot detach from the band.
+    const skin = new THREE.BufferGeometry();
+    skin.setAttribute('position', positions);
+    skin.setAttribute('normal', normals);
+    const uv = new THREE.BufferAttribute(new Float32Array(vCount * 2), 2);
+    for (let i = 0; i <= SAMPLES; i++) {
+      uv.setXY(2 * i, i / SAMPLES, 1);
+      uv.setXY(2 * i + 1, i / SAMPLES, 0);
+    }
+    skin.setAttribute('uv', uv);
+    skin.setIndex(indices.slice(0, SAMPLES * 6));
+    strip = new THREE.Mesh(skin, opts.backPrint);
+    strip.renderOrder = 1;
+    group.add(strip);
+  }
 
-  const toothCount = toothHeight > 0 ? Math.floor(path.length / toothPitch) : 0;
+  const toothCount = toothHeight > 0 ? (opts.toothCount ?? Math.floor(path.length / toothPitch)) : 0;
   const pitch = toothCount ? path.length / toothCount : 0;
   let teeth: THREE.InstancedMesh | null = null;
   if (toothCount) {
-    const tooth = new THREE.CylinderGeometry(pitch * 0.3, pitch * 0.3, width, 10);
-    tooth.rotateX(Math.PI / 2);
-    tooth.scale(1, toothHeight / (pitch * 0.6), 1);
+    // A broad root and radiused flanks engage the rounded valleys of the sprockets.
+    const toothProfile = new THREE.Shape();
+    const half = pitch * 0.3;
+    toothProfile.moveTo(-half, 0);
+    toothProfile.quadraticCurveTo(-half * 0.82, toothHeight, -half * 0.24, toothHeight);
+    toothProfile.lineTo(half * 0.24, toothHeight);
+    toothProfile.quadraticCurveTo(half * 0.82, toothHeight, half, 0);
+    toothProfile.closePath();
+    const tooth = new THREE.ExtrudeGeometry(toothProfile, {depth: width, bevelEnabled: false, curveSegments: 4});
+    tooth.translate(0, 0, -width / 2);
     teeth = new THREE.InstancedMesh(tooth, material, toothCount);
     teeth.castShadow = true;
+    teeth.receiveShadow = true;
+    teeth.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     teeth.frustumCulled = false;
     group.add(teeth);
   }
@@ -178,21 +216,60 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
   let travel = 0;
   let progress = 1;
   const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
+  let bend: BeltBend | null = null;
+  let phase: ((s: number) => number) | null = null;
   const pos = new THREE.Vector3();
-  const one = new THREE.Vector3(1, 1, 1);
-  const zAxis = new THREE.Vector3(0, 0, 1);
+  const tangent = new THREE.Vector3();
+  const inward = new THREE.Vector3();
+  const lateral = new THREE.Vector3();
+  // Path tangent, inward normal and width direction form the tooth's local frame.
+  function frame(s: number): void {
+    const p = path.at(s);
+    tangent.set(p.dx, p.dy, 0);
+    pos.set(p.x, p.y, 0);
+    if (bend) {
+      const h = 0.0004;
+      const a = bend(s - h);
+      const b = bend(s + h);
+      const c = bend(s);
+      tangent.y -= (b.sag - a.sag) / (2 * h);
+      tangent.z = (b.lift - a.lift) / (2 * h);
+      tangent.normalize();
+      pos.y -= c.sag;
+      pos.z += c.lift;
+    }
+    inward.set(-tangent.y, tangent.x, 0).normalize();
+    lateral.crossVectors(tangent, inward);
+  }
 
-  // arc length at which pulley 0's wrap ends (the first segment of the path)
-  let firstArc = 0;
-  if (opts.layBackwards) {
-    const first = pulleys[0];
-    for (let s = 0; s < path.length; s += 0.001) {
-      const p = path.at(s);
-      if (Math.abs(Math.hypot(p.x - first.x, p.y - first.y) - first.r) > 0.0004) break;
-      firstArc = s;
+  function sweep(): void {
+    for (let i = 0; i <= SAMPLES; i++) {
+      frame((i / SAMPLES) * path.length);
+      for (let f = 0; f < faces.length; f++) {
+        const face = faces[f];
+        for (let edge = 0; edge < 2; edge++) {
+          const index = f * vCount + i * 2 + edge;
+          const [off, z] = edge ? face.b : face.a;
+          positions.setXYZ(index, pos.x - inward.x * off + lateral.x * z,
+            pos.y - inward.y * off + lateral.y * z, pos.z + lateral.z * z);
+          normals.setXYZ(index, -inward.x * face.n[0] + lateral.x * face.n[1],
+            -inward.y * face.n[0] + lateral.y * face.n[1], lateral.z * face.n[1]);
+        }
+      }
+    }
+    positions.needsUpdate = true;
+    normals.needsUpdate = true;
+    geometry.computeBoundingSphere();
+    geometry.boundingBox = null;
+    if (strip) {
+      strip.geometry.boundingBox = null;
+      strip.geometry.boundingSphere = geometry.boundingSphere;
     }
   }
+  sweep();
+
+  // arc length at which pulley 0's wrap ends (the first segment of the path)
+  const firstArc = path.arcs[0].end;
 
   /** Visible arc-length intervals for the current progress. */
   function intervals(): [number, number][] {
@@ -207,7 +284,8 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
     geometry.clearGroups();
     const perFace = SAMPLES * 6;
     const visibleRanges = intervals();
-    for (let f = 0; f < 4; f++) {
+    if (progress === 1) geometry.addGroup(0, 4 * perFace, 0);
+    else for (let f = 0; f < 4; f++) {
       for (const [a, b] of visibleRanges) {
         const i0 = Math.round((a / path.length) * SAMPLES);
         const i1 = Math.round((b / path.length) * SAMPLES);
@@ -218,15 +296,13 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
     let visible = 0;
     for (let i = 0; i < toothCount; i++) {
       const s = (((i * pitch + travel) % path.length) + path.length) % path.length;
-      if (!visibleRanges.some(([a, b]) => s >= a && s <= b)) continue;
-      const p = path.at(s);
-      // inward = left of travel
-      pos.set(p.x - p.dy * (toothHeight / 2), p.y + p.dx * (toothHeight / 2), 0);
-      q.setFromAxisAngle(zAxis, Math.atan2(p.dy, p.dx));
-      teeth.setMatrixAt(visible++, m.compose(pos, q, one));
+      if (progress !== 1 && !visibleRanges.some(([a, b]) => s >= a && s <= b)) continue;
+      frame(phase ? s + phase(s) : s);
+      teeth.setMatrixAt(visible++, m.makeBasis(tangent, inward, lateral).setPosition(pos));
     }
     teeth.count = visible;
     teeth.instanceMatrix.needsUpdate = true;
+    teeth.boundingSphere = null;
   }
   update();
 
@@ -240,6 +316,19 @@ export function createToothedBelt(opts: ToothedBeltOptions): ToothedBelt {
     setProgress(p) {
       progress = THREE.MathUtils.clamp(p, 0, 1);
       update();
+    },
+    setBend(next) {
+      if (!next && !bend) return;
+      bend = next;
+      sweep();
+      update();
+    },
+    setPhase(next) {
+      phase = next;
+      update();
+    },
+    setBackPrint(next) {
+      if (strip) strip.material = next;
     },
     setMaterial(next) {
       material.copy(next);

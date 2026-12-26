@@ -22,6 +22,7 @@ import {
 import { screw } from './fasteners';
 import type { Mats } from './mats';
 import {
+  alongPath,
   boxG,
   canvasTexture,
   capsule,
@@ -38,6 +39,7 @@ import {
 
 export interface AuxDrive {
   setCrank(degrees: number): void;
+  setMark(value: number): void;
 }
 
 const HW = 0.0107;
@@ -190,21 +192,22 @@ export function buildAux(
   const damperObj = new THREE.Group();
   {
     const hub = new Sculpt();
+    const seating = ringShape(0.0312, 0.0162);
+    seating.holes.push(circle(0.00345, 0, 0.0225, true));
+    for (const a of [45, 135, 225, 315]) seating.holes.push(circle(0.0043, ...pol(0.0245, a), true));
+    hub.add(extrudeG(seating, 0.0181, 0.055, 0.00055, 20), mats.sinterDark);
     hub.add(
       latheZ(
         [
-          [0.0139, 0.0178],
-          [0.0295, 0.0178],
-          [0.0312, 0.0198],
-          [0.0312, 0.044],
+          [0.0311, 0.044],
           [0.0505, 0.05],
           [0.0505, 0.0805],
           [0.0488, 0.0835],
           [0.0462, 0.0825],
           [0.044, 0.0635],
           [0.0345, 0.055],
-          [0.0139, 0.055],
-          [0.0139, 0.0178],
+          [0.0311, 0.055],
+          [0.0311, 0.044],
         ],
         56,
       ),
@@ -236,18 +239,20 @@ export function buildAux(
     anchor: [0.0, 0.0635, W_AUX + 0.016],
     dir: [-0.97, 0.12, 0.2],
     distance: 0.55,
-    remove: [0, 0, 0.13],
+    // Come off the register, then pass between the compressor and knuckle.
+    path: [[0, 0, 0.027], [0.044, -0.039, 0.028], [0.068, -0.089, 0.029],
+      [0.085, -0.134, 0.032], [0.148, -0.196, 0.069]],
   });
 
   [45, 135, 225, 315].forEach((angle, i) => {
     const bolt = screw(mats, { head: 0.0068, height: 0.0064, flange: 0.0082, drive: 'twelve', length: 0.045, thread: 0.0038, singleUse: true });
-    const [u, v] = pol(0.022, angle);
+    const [u, v] = pol(0.0245, angle);
     bolt.group.position.set(u, v, 0.055);
     crankRot.add(bolt.group);
     handle(parts, `timing.damperBolt${i + 1}`, bolt.group, {
       anchor: [0, 0, bolt.top],
       dir: [-0.99, 0.07, 0.1],
-      distance: 0.36,
+      distance: 0.415,
       remove: [0, 0, 0.1],
       spin: true,
       wear: bolt.wear,
@@ -268,22 +273,25 @@ export function buildAux(
   const fixed = new Sculpt();
   {
     const { x, y } = AUX_ALT;
-    // end shields and stator pack
-    fixed.add(latheZ([[0.012, 0.046], [0.038, 0.046], [0.058, 0.036], [0.061, 0.022], [0.061, 0.012], [0.012, 0.012]], 40), mats.cast, { at: [x, y, 0] });
-    fixed.cyl(0.0585, 0.042, mats.sinterDark, [x, y, -0.009], 'z', 40);
+    // Open cast end shield. Copper windings sit below the radial webs.
+    const center: V3 = [x, y, 0];
+    fixed.lathe([[0.012, 0.046], [0.0335, 0.046], [0.036, 0.044], [0.037, 0.027], [0.012, 0.012]], mats.cast, center);
+    fixed.lathe([[0.055, 0.018], [0.055, 0.036], [0.058, 0.036], [0.061, 0.027], [0.061, 0.012]], mats.cast, center);
+    fixed.cyl(0.0585, 0.052, mats.darkSteel, [x, y, -0.004], 'z', 40);
+    for (const r of [0.041, 0.0455, 0.05]) fixed.torus(r, 0.002, mats.copper, [x, y, 0.024], 'z', 48);
     for (let i = 0; i < 7; i++) fixed.torus(0.0587, 0.0011, mats.darkSteel, [x, y, -0.028 + i * 0.0065], 'z', 48);
-    fixed.add(latheZ([[0.012, -0.075], [0.044, -0.075], [0.058, -0.062], [0.061, -0.03], [0.012, -0.03]], 40), mats.cast, { at: [x, y, 0] });
-    // ventilation slots following the slope of the end shield
-    const slope = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan(0.5));
-    for (let i = 0; i < 12; i++) {
-      const a = i * 30 + 8;
-      const [u, v] = onCircle(x, y, 0.047, a);
+    fixed.lathe([[0.012, -0.075], [0.044, -0.075], [0.058, -0.062], [0.061, -0.03], [0.012, -0.03]], mats.cast, center);
+    const slope = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.41);
+    for (let i = 0; i < 18; i++) {
+      const a = i * 20 + 5;
+      const [u, v] = onCircle(x, y, 0.046, a);
       const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rad(a)).multiply(slope);
-      fixed.add(boxG(0.018, 0.0058, 0.0016), mats.screwRecess, { at: [u, v, 0.0417], quat: turn });
-    }
-    for (const a of [45, 165, 285]) {
-      const [u, v] = onCircle(x, y, 0.056, a);
-      fixed.cyl(0.0042, 0.008, mats.zinc, [u, v, 0.03], 'z', 6);
+      fixed.add(boxG(0.027, i % 6 === 0 ? 0.011 : 0.0058, 0.014, 0.0016), mats.cast, { at: [u, v, 0.033], quat: turn });
+      if (i % 6 === 0) {
+        const [bx, by] = onCircle(x, y, 0.052, a);
+        fixed.cyl(0.0064, 0.012, mats.cast, [bx, by, 0.033], 'z', 14);
+        fixed.cyl(0.0042, 0.005, mats.zinc, [bx, by, 0.041], 'z', 6);
+      }
     }
     // mounting ears toward the block
     for (const dv of [-0.052, 0.052]) {
@@ -292,11 +300,12 @@ export function buildAux(
     }
     const rotor = rotorAt(AUX_ALT);
     const s = new Sculpt();
-    s.add(latheZ(ribbedProfile(AUX_ALT.r, 0.008), 40, 30), mats.steel);
-    s.cyl(0.011, 0.012, mats.darkSteel, [0, 0, W_AUX + 0.0185], 'z', 6);
-    s.cyl(0.006, 0.014, mats.zinc, [0, 0, W_AUX + 0.021], 'z', 12);
+    s.add(latheZ(ribbedProfile(AUX_ALT.r, 0.008), 48, 30), mats.darkSteel);
+    s.torus(0.023, 0.0011, mats.sinterDark, [0, 0, W_AUX + 0.014], 'z', 40);
+    s.lathe([[0, 0.084], [0.021, 0.084], [0.021, 0.088], [0.019, 0.09], [0.015, 0.091], [0, 0.091]], mats.paintBlack);
+    s.torus(0.016, 0.0006, mats.plastic, [0, 0, W_AUX + 0.0208], 'z', 36);
     s.cyl(0.0075, 0.022, mats.steel, [0, 0, W_AUX - 0.024], 'z', 16);
-    s.box(0.0035, 0.012, 0.0006, mats.markWhite, [0, 0.019, W_AUX + 0.0146]);
+    s.box(0.0022, 0.0052, 0.0006, mats.paintGrey, [0, 0.012, W_AUX + 0.021]);
     rotor.add(s.group('alternatorPulley'));
   }
 
@@ -365,25 +374,61 @@ export function buildAux(
   // Tensioner: housing (fixed), swinging arm with roller, locking pin
   // -------------------------------------------------------------------------
   const arm = { x: AUX_TENS.x - AUX_PIVOT.x, y: AUX_TENS.y - AUX_PIVOT.y };
-  const LUG: [number, number] = [0.0145, 0.0262];
+  const LUG: [number, number] = [-0.008, 0.028];
   const swung = (x: number, y: number): [number, number] => [
     x * Math.cos(AUX_SWING) - y * Math.sin(AUX_SWING),
     x * Math.sin(AUX_SWING) + y * Math.cos(AUX_SWING),
   ];
   const ear = swung(...LUG);
   const EAR: [number, number] = [AUX_PIVOT.x + ear[0], AUX_PIVOT.y + ear[1]];
+  face.add(fixed.group('aux.static'));
+  // The spring, arm and locking pin travel off the engine as one pinned unit.
+  const bracket = new THREE.Group();
+  face.add(bracket);
+  const bolts: [number, number][] = [[0.101, 0.143], [0.146, 0.042]];
   {
+    const fixed = new Sculpt();
+    const seats = new Sculpt();
     const { x, y } = AUX_PIVOT;
+    for (const [u, v] of bolts) {
+      const ear = capsule(x, y, 0.024, u, v, 0.011);
+      ear.holes.push(circle(0.0045, u, v, true));
+      fixed.add(extrudeG(ear, 0.011, 0.023, 0.0014, 14), mats.cast);
+      fixed.add(extrudeG(ringShape(0.0116, 0.0045), 0.004, 0.027, 0.0007), mats.machined, { at: [u, v, 0] });
+      fixed.rod([x, y, 0.034], [x + 0.84 * (u - x), y + 0.84 * (v - y), 0.022], 0.0034, mats.cast, 10);
+      seats.add(extrudeG(ringShape(0.0112, 0.0044), W_BLOCK, 0.00395, 0.00065), mats.castDark, { at: [u, v, 0] });
+      seats.cyl(0.0044, 0.0005, mats.screwRecess, [u, v, -0.024], 'z', 14);
+    }
+    face.add(seats.group('aux.seats'));
     fixed.add(latheZ([[0.006, 0.012], [0.02, 0.014], [0.0225, 0.02], [0.0225, 0.0425], [0.017, 0.0445], [0.006, 0.0445]], 32), mats.cast, { at: [x, y, 0] });
-    fixed.box(0.04, 0.03, 0.03, mats.cast, [x + 0.006, y - 0.004, -0.002], 0.008);
-    fixed.rod([x + 0.008, y - 0.006, W_BLOCK], [x + 0.008, y - 0.006, 0.004], 0.014, mats.cast, 14);
+    fixed.torus(0.0219, 0.0011, mats.darkSteel, [x, y, 0.037], 'z', 32);
+    fixed.torus(0.023, 0.001, mats.machined, [x, y, 0.029], 'z', 32);
+    fixed.cyl(0.025, 0.013, mats.cast, [x, y, 0.018], 'z', 32);
     // ear with the bore for the locking pin
     const shape = capsule(x, y, 0.012, EAR[0], EAR[1], 0.0085);
     shape.holes.push(circle(0.0032, EAR[0], EAR[1], true));
     fixed.add(extrudeG(shape, 0.036, 0.043, 0.0008), mats.cast);
-    fixed.cyl(0.0031, 0.0004, mats.screwRecess, [EAR[0], EAR[1], 0.036], 'z', 12);
+    bracket.add(fixed.group('aux.springCase'));
   }
-  face.add(fixed.group('aux.static'));
+  handle(parts, 'timing.auxBracket', bracket, {
+    anchor: [AUX_PIVOT.x - 0.007, AUX_PIVOT.y - 0.014, 0.043],
+    dir: [-0.99, -0.06, 0.12],
+    distance: 0.48,
+    path: [[0, 0, 0.048], [0.003, -0.055, 0.083], [0.013, -0.12, 0.084]],
+  });
+  bolts.forEach(([u, v], i) => {
+    const bolt = screw(mats, { head: 0.0078, height: 0.0072, flange: 0.0095, drive: 'hex', length: 0.04, thread: 0.004, singleUse: true });
+    bolt.group.position.set(u, v, 0.027);
+    face.add(bolt.group);
+    handle(parts, `timing.auxBracketBolt${i + 1}`, bolt.group, {
+      anchor: [0, 0, bolt.top],
+      dir: [-0.98, 0.04, i === 0 ? -0.1 : 0.15],
+      distance: 0.38,
+      remove: [0, 0, 0.058],
+      spin: true,
+      wear: bolt.wear,
+    });
+  });
 
   const tensObj = new THREE.Group();
   tensObj.position.set(AUX_PIVOT.x, AUX_PIVOT.y, 0);
@@ -418,7 +463,11 @@ export function buildAux(
       mats.plastic,
     );
     roller.add(extrudeG(ringShape(0.0168, 0.0105), W_AUX + 0.0084, W_AUX + 0.0098, 0.0004, 24), mats.sinterDark);
-    for (let i = 0; i < 6; i++) roller.add(boxG(0.006, 0.0018, 0.0012), mats.coverRib, { at: [...pol(0.0205, i * 60), W_AUX + 0.009], rot: [0, 0, rad(i * 60)] });
+    for (let i = 0; i < 14; i++) {
+      const a = i * 360 / 14;
+      roller.add(boxG(0.009, 0.0015, 0.0024), mats.coverRib, { at: [...pol(0.0208, a), W_AUX + 0.009], rot: [0, 0, rad(a)] });
+    }
+    roller.torus(0.027, 0.0008, mats.coverRib, [0, 0, W_AUX + 0.012], 'z', 32);
     tensRoller.add(roller.group('auxRoller'));
     const hex = new Sculpt();
     // 16 mm hex for the ring spanner
@@ -429,21 +478,38 @@ export function buildAux(
     tensObj.add(tensRoller, hexGroup);
     rotors.push({ object: tensRoller, ratio: (AUX_TENS.wrap * AUX_DAMPER.r) / AUX_TENS.r });
   }
-  face.add(tensObj);
+  bracket.add(tensObj);
 
   // -------------------------------------------------------------------------
-  // Belt: one shape tensioned, one relaxed
+  // The belt follows the tensioner arm around its pivot. The free span sags as slack develops.
   // -------------------------------------------------------------------------
   const wheels: BeltPulley[] = [AUX_DAMPER, AUX_AC, AUX_ALT, AUX_TENS];
-  const relaxedAt = swung(arm.x, arm.y);
-  const relaxedWheels: BeltPulley[] = [
-    AUX_DAMPER,
-    AUX_AC,
-    AUX_ALT,
-    { ...AUX_TENS, x: AUX_PIVOT.x + relaxedAt[0], y: AUX_PIVOT.y + relaxedAt[1] },
-  ];
   const tight = createBeltPath(wheels);
-  const slack = createBeltPath(relaxedWheels);
+  const pathAt = (t: number, clear = false): BeltPath => {
+    const cs = Math.cos(t * AUX_SWING);
+    const sn = Math.sin(t * AUX_SWING);
+    const x = AUX_PIVOT.x + cs * arm.x - sn * arm.y;
+    const y = AUX_PIVOT.y + sn * arm.x + cs * arm.y;
+    const path = createBeltPath([AUX_DAMPER, AUX_AC, AUX_ALT, { ...AUX_TENS, x, y }].map(w =>
+      clear ? { ...w, r: w.r + (w.wrap === 1 ? 0.0034 : 0.0008) } : w));
+    // Free length settles into a shallow gravity curve along the lower run.
+    const start = path.arcs[0].end;
+    const span = path.arcs[1].start - start;
+    const sag = Math.sqrt(Math.max(0, tight.length - path.length) * span * 0.35);
+    return {
+      ...path,
+      at(s) {
+        const p = path.at(s);
+        const u = (s - start) / span;
+        if (u <= 0 || u >= 1) return p;
+        const w = Math.PI * u;
+        const slope = -(Math.PI * sag / span) * Math.sin(2 * w);
+        const height = sag * Math.sin(w) ** 2;
+        const norm = Math.hypot(p.dx, p.dy + slope);
+        return { x: p.x, y: p.y - height, dx: p.dx / norm, dy: (p.dy + slope) / norm };
+      },
+    };
+  };
   const REPEAT = 4;
 
   const oldRubber = shared.wornBelt.clone();
@@ -458,45 +524,84 @@ export function buildAux(
   const printNew = new THREE.MeshStandardMaterial({ map: auxPrint(true), transparent: true, depthWrite: false, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1, side: THREE.DoubleSide });
 
   const beltObj = new THREE.Group();
-  const looks = [tight, slack].map((path) => {
-    const group = new THREE.Group();
-    const body = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(ribbedBelt(path), oldRubber);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    const strip = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(backStrip(path, REPEAT), printOld);
-    strip.renderOrder = 1;
-    group.add(body, strip);
-    beltObj.add(group);
-    return { group, body, strip };
+  const body = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(ribbedBelt(tight), oldRubber);
+  const strip = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(backStrip(tight, REPEAT), printOld);
+  const steps = 4;
+  for (const mesh of [body, strip]) {
+    const geometry = mesh.geometry;
+    geometry.morphAttributes.position = [];
+    geometry.morphAttributes.normal = [];
+    for (let i = 1; i <= steps + 1; i++) {
+      const path = i > steps ? pathAt(1, true) : pathAt(i / steps);
+      const shape = mesh === body ? ribbedBelt(path) : backStrip(path, REPEAT);
+      geometry.morphAttributes.position.push(shape.getAttribute('position') as THREE.BufferAttribute);
+      geometry.morphAttributes.normal.push(shape.getAttribute('normal') as THREE.BufferAttribute);
+      shape.dispose();
+    }
+    mesh.updateMorphTargets();
+  }
+  body.castShadow = true;
+  body.receiveShadow = true;
+  strip.renderOrder = 1;
+  // One chalk arrow on the existing belt. It uses the same surface and
+  // arm morphs as the belt print, so it travels with the actual rubber.
+  const chalk = canvasTexture(2048, 48, (ctx, w, h) => {
+    ctx.strokeStyle = '#fffbe4';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 6;
+    ctx.translate(w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(46, 1);
+    ctx.lineTo(-45, -1);
+    ctx.lineTo(-23, -18);
+    ctx.moveTo(-44, 0);
+    ctx.lineTo(-24, 17);
+    ctx.stroke();
   });
-  looks[1].group.visible = false;
+  chalk.repeat.x = 1 / REPEAT;
+  chalk.wrapS = THREE.RepeatWrapping;
+  const mark = new THREE.Mesh(strip.geometry, new THREE.MeshStandardMaterial({
+    map: chalk, transparent: true, depthWrite: false, roughness: 0.96, opacity: 0,
+    polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,
+  }));
+  mark.renderOrder = 2;
+  mark.name = 'aux.directionMark';
+  mark.visible = false;
+  beltObj.add(body, strip, mark);
   face.add(beltObj);
 
   // anchor: middle of the span between tensioner and damper
-  let anchor: V3 = [0.03, 0.08, W_AUX + 0.006];
-  let best = Infinity;
-  for (let s = 0; s < tight.length; s += 0.003) {
-    const p = tight.at(s);
-    const d = Math.hypot(p.x - 0.03, p.y - 0.085);
-    if (d < best) {
-      best = d;
-      anchor = [p.x, p.y, W_AUX + 0.006];
+  const chalkAt = (tight.arcs[3].end + tight.length) / 2;
+  const markPoint = tight.at(chalkAt);
+  const anchor: V3 = [markPoint.x, markPoint.y, W_AUX + 0.006];
+  let swing = 0;
+  let lift = 0;
+  const morph = (): void => {
+    for (let i = 0; i <= steps; i++) {
+      const amount = i === steps ? lift : (1 - lift) * Math.max(0, 1 - Math.abs(swing * steps - (i + 1)));
+      for (const surface of [body, strip, mark]) surface.morphTargetInfluences![i] = amount;
     }
-  }
+  };
+  const pathOut: V3[] = [
+    [0, 0, 0.037],
+    [0.065, -0.034, 0.037],
+    [0.11, -0.078, 0.037],
+    [0.158, -0.165, 0.061],
+  ];
   handle(parts, 'timing.auxBelt', beltObj, {
     anchor,
     dir: [-0.97, 0.16, 0.18],
     distance: 0.7,
-    path: [
-      [0, 0, 0.04],
-      [0, -0.06, 0.055],
-      [0, -0.2, 0.06],
-    ],
+    pose: (t) => {
+      // Free the ribs from the grooves before moving the belt axially.
+      lift = THREE.MathUtils.smoothstep(t, 0, 0.17);
+      morph();
+      alongPath(pathOut, (t - 0.17) / 0.83, beltObj.position);
+    },
   }).setCondition = (condition) => {
-    for (const look of looks) {
-      look.body.material = condition === 'new' ? newRubber : oldRubber;
-      look.strip.material = condition === 'new' ? printNew : printOld;
-    }
+    body.material = condition === 'new' ? newRubber : oldRubber;
+    strip.material = condition === 'new' ? printNew : printOld;
   };
 
   handle(parts, 'timing.auxTensioner', tensObj, {
@@ -506,8 +611,8 @@ export function buildAux(
     keepVisible: true,
     pose: (t) => {
       tensObj.rotation.z = AUX_SWING * t;
-      looks[0].group.visible = t < 0.5;
-      looks[1].group.visible = t >= 0.5;
+      swing = t;
+      morph();
     },
   });
 
@@ -518,25 +623,33 @@ export function buildAux(
     const s = new Sculpt();
     s.cyl(0.00285, 0.034, mats.toolSteel, [0, 0, -0.002], 'z', 14);
     s.cyl(0.0052, 0.006, mats.toolSteel, [0, 0, 0.017], 'z', 14);
-    s.torus(0.0098, 0.0027, mats.toolRed, [0.0, 0.0, 0.0285], 'y', 28);
-    s.cyl(0.0038, 0.006, mats.toolRed, [0, 0, 0.0205], 'z', 14);
+    s.tube([[0, 0, 0.017], [0, 0, 0.025], [-0.003, -0.001, 0.027], [-0.051, -0.005, 0.041]],
+      0.00255, mats.toolSteel, 18, 8);
+    s.rod([-0.022, -0.0022, 0.032], [-0.051, -0.005, 0.041], 0.0033, mats.toolRed, 12);
     pin.add(s.group('auxLockPin'));
   }
-  face.add(pin);
+  bracket.add(pin);
   handle(parts, 'timing.auxLockPin', pin, {
-    anchor: [0, 0, 0.03],
+    anchor: [-0.016, -0.0016, 0.031],
     dir: [-0.94, 0.2, 0.28],
     distance: 0.42,
     remove: [0, 0, 0.07],
   });
 
   return {
+    setMark(value) {
+      mark.visible = value > 0;
+      mark.material.opacity = THREE.MathUtils.clamp(value, 0, 1);
+    },
     setCrank(degrees) {
       const t = rad(degrees);
       for (const r of rotors) r.object.rotation.z = -t * r.ratio;
       const travel = (-t * AUX_DAMPER.r) / (tight.length / REPEAT);
       printOld.map!.offset.x = -travel;
       printNew.map!.offset.x = -travel;
+      // The removed drive does not follow the crank while timing is checked.
+      // Return the arrow to its marked span for assembly, then carry it at idle.
+      chalk.offset.x = 0.5 - chalkAt / tight.length - travel / REPEAT;
     },
   };
 }

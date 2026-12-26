@@ -34,8 +34,8 @@ export const BLOCKED_BY: Record<PartId, PartId[]> = {
   'timing.oilFillCap': ['car.hood'],
   'car.washerNeck': ['car.hood'],
   ...each(FILTER_SCREWS, ['car.engineCover']),
-  'car.fuelFilter': FILTER_SCREWS,
-  'car.coolantTank': ['car.engineCover', 'car.vacuumFiller'],
+  'car.fuelFilter': ['car.fuelLineB', ...FILTER_SCREWS],
+  'car.coolantTank': ['car.engineCover', 'car.coolantTankPlug', 'car.fuelLineA'],
   'timing.g495': ['car.engineCover'],
   ...each(['timing.g505Plug', 'timing.g505Screw', 'timing.g505PipeScrew'], ['car.engineCover']),
   'timing.g505': ['timing.g505Plug', 'timing.g505Screw', 'timing.g505PipeScrew'],
@@ -49,13 +49,14 @@ export const BLOCKED_BY: Record<PartId, PartId[]> = {
   'timing.auxBelt': ['car.liner', 'bottom.undertray'],
   ...each(DAMPER_BOLTS, ['timing.auxBelt']),
   'timing.damper': ['timing.auxBelt', ...DAMPER_BOLTS],
-  ...each(['timing.egrNut', 'timing.egrScrew'], ['car.liner']),
+  ...each(numbered('timing.auxBracketBolt', 2), ['timing.auxBelt']),
+  'timing.auxBracket': ['timing.auxBelt', ...numbered('timing.auxBracketBolt', 2)],
   ...each(LOWER_COVER_BOLTS, ['timing.damper']),
-  'timing.lowerCover': ['timing.damper', ...LOWER_COVER_BOLTS, 'timing.egrNut', 'timing.egrScrew'],
+  'timing.lowerCover': ['timing.damper', 'timing.auxBracket', ...LOWER_COVER_BOLTS],
 
   // ---- engine mount -----------------------------------------------------------
   ...each(MOUNT_BOLTS, ['car.coolantTank']),
-  'timing.engineMount': [...MOUNT_BOLTS, 'car.coolantTank', 'car.washerNeck', 'timing.egrNut', 'timing.egrScrew'],
+  'timing.engineMount': [...MOUNT_BOLTS, 'car.coolantTank', 'car.washerNeck'],
   ...each(BRACKET_BOLTS, ['timing.engineMount']),
   'timing.mountBracket': ['timing.engineMount', ...BRACKET_BOLTS],
 

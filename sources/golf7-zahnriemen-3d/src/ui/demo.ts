@@ -9,112 +9,15 @@
  *   marker=on|off|none   drawer=1   menu=1   sheet=full|peek   toast=1   hover=1
  */
 import { createSound } from '../audio';
+import { PROCEDURE } from '../content/procedure';
 import { SAMPLE_PARTS, SAMPLE_PROCEDURE } from '../core/sample';
-import type { GameMode, GameView, MinigameSpec, Procedure, Step, Task, ToolDef, UiCallbacks } from '../core/types';
+import type { GameMode, GameView, MinigameSpec, Step, Task, UiCallbacks } from '../core/types';
 import { createUiWith } from './index';
-
-// ---------------------------------------------------------------- a long, realistic stand-in procedure
-
-const t = (id: string, name: string, short: string, icon: string, description: string, code?: string): ToolDef => ({
-  id,
-  name,
-  short,
-  icon,
-  description,
-  code,
-});
-
-const TOOLS: ToolDef[] = [
-  t('hand', 'Hand', 'Hand', 'M7 12V6a1.500 1.500 0 013 0v5m0-1V5a1.500 1.500 0 013 0v5m0-.500V7a1.500 1.500 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-4.800-2.600L5 14.500a1.500 1.500 0 012.400-1.800L9 14', 'Greifen, abziehen, auflegen'),
-  t('ratchet', 'Knarre mit Nuss', 'Knarre', 'M17 3.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM14.500 9.500L4 20M17 6v2', 'Schrauben und Muttern lösen und ansetzen'),
-  t('torx', 'Torx-Einsatz', 'Torx', 'M12 4l2 4.500 5-.500-3 4 3 4-5-.500-2 4.500-2-4.500-5 .500 3-4-3-4 5 .500z', 'Für Torx-Schrauben'),
-  t('xzn', 'Vielzahn-Einsatz', 'Vielzahn', 'M12 3l2 2.500 3-.500.500 3 3 1.500-1.500 2.500 1.500 2.500-3 1.500-.500 3-3-.500-2 2.500-2-2.500-3 .500-.500-3-3-1.500L5 12 3.500 9.500l3-1.500.500-3 3 .500z', 'Für Innenvielzahn'),
-  t('allen', 'Innensechskant', 'Inbus', 'M7 4v13a3 3 0 003 3h8', 'Für Innensechskant'),
-  t('spanner', 'Ring-Maulschlüssel', 'Schlüssel', 'M6 18l8-8m0 0a4 4 0 105-5l-2.500 2.500-2-.500-.500-2L17 2.500', 'Für Muttern an engen Stellen'),
-  t('impact', 'Akku-Schlagschrauber', 'Schlagschr.', 'M4 7h11l3 2h3v3h-3l-3 1H9l-1 7H4l1-7H4z', 'Für festsitzende Radschrauben'),
-  t('torqueWrench', 'Drehmomentschlüssel', 'Drehmoment', 'M3 20l11-11m0 0l1-4 4-2 2 2-2 4-4 1zM6 15l3 3', 'Anziehen mit Vorgabe und Drehwinkel'),
-  t('counterHold', 'Gegenhalter', 'Gegenhalt', 'M4 20l8-8m0 0L9 5m3 7l7 3M9 5h.01M19 15h.01', 'Rad festhalten beim Lösen', 'T10172'),
-  t('crankSocket', 'Kurbelwelle drehen', 'KW drehen', 'M20 12a8 8 0 11-2.500-5.800M18 2v5h-5M12 10v4M10 12h4', 'Motor von Hand durchdrehen'),
-  t('lockSet', 'Absteckwerkzeuge', 'Abstecken', 'M5 19l9-9m-1-3l4 4 3-3-4-4zM4 17l3 3', 'Kurbel- und Nockenwelle fixieren', 'T10490'),
-  t('tensionerKey', 'Exzenterschlüssel', 'Exzenter', 'M12 4a6 6 0 100 12 6 6 0 000-12zm2 4a2 2 0 100 4 2 2 0 000-4zM12 16v5', 'Spannrolle einstellen', 'T10499'),
-  t('clampPliers', 'Schlauchschellenzange', 'Schellen', 'M8 3c0 5 6 7 6 12M16 3c0 5-6 7-6 12m0 0l-3 6m7-6l3 6', 'Federbandschellen öffnen'),
-  t('scraper', 'Dichtungsschaber', 'Schaber', 'M14 4l6 6-5 2-3-3zM12 9l-8 11', 'Alte Dichtmasse entfernen'),
-  t('sealantGun', 'Dichtmittelpresse', 'Dichtmittel', 'M3 9h12v5H3zM15 10l5 1.500-5 1.500M7 14v6h4v-6', 'Dichtraupe auftragen'),
-  t('assemblyTool', 'Montagewerkzeug Flansch', 'Flansch', 'M12 4a8 8 0 100 16 8 8 0 000-16zm0 5a3 3 0 100 6 3 3 0 000-6zM12 1v4M12 19v4', 'Dichtflansch zentrisch aufsetzen', 'T10134'),
-  t('funnel', 'Trichter', 'Trichter', 'M3 4h18l-7 8v8l-4-2v-6z', 'Flüssigkeiten einfüllen'),
-  t('tester', 'Diagnosetester', 'Tester', 'M5 4h14v16H5zM8 8h8v5H8zM9 17h.01M12 17h.01M15 17h.01', 'Fehlerspeicher und Grundeinstellung'),
-];
-
-const PHASES: [string, string, string[]][] = [
-  ['prep', 'Vorbereiten', ['Fahrzeug sichern und Unterlagen prüfen', 'Batterie abklemmen', 'Motorabdeckung ausbauen', 'Rad vorn rechts abbauen', 'Radhausschale ausbauen', 'Unterbodenverkleidung ausbauen']],
-  ['room', 'Platz schaffen', ['Keilrippenriemen entspannen', 'Motor mit der Brücke abfangen', 'Motorlager rechts ausbauen', 'Kühlmittel ablassen', 'Obere Zahnriemenabdeckung abnehmen', 'Schwingungsdämpfer ausbauen', 'Untere Abdeckung ausbauen']],
-  ['oil', 'Ölseite', ['Motoröl ablassen', 'Ölwanne ausbauen', 'Vorderen Dichtflansch ausbauen', 'Ölpumpenriemen ersetzen', 'Neuen Dichtflansch montieren', 'Ölwanne mit Dichtmittel montieren']],
-  ['belt', 'Zahnriemen', ['Motor auf OT stellen und abstecken', 'Zahnriemen entspannen und abnehmen', 'Wasserpumpe ersetzen', 'Neue Umlenk- und Spannrolle montieren', 'Neuen Zahnriemen auflegen', 'Zahnriemen spannen', 'Zwei Umdrehungen drehen und kontrollieren']],
-  ['build', 'Zusammenbau', ['Abdeckungen und Dämpfer montieren', 'Motorlager montieren', 'Öl und Kühlmittel einfüllen']],
-  ['end', 'Abschluss', ['Probelauf, Dichtheit prüfen und eintragen']],
-];
-
-const click = (id: string, label: string, tool: string, targets: string[]): Task => ({
-  id,
-  label,
-  tool,
-  targets,
-  each: 'remove',
-  interaction: { type: 'click' },
-});
-
-function demoStep(phase: string, title: string, index: number): Step {
-  const id = `d${index}`;
-  const base: Step = {
-    id,
-    phase,
-    title,
-    summary: 'Beispieltext: Dieser Schritt bereitet den nächsten Arbeitsgang vor.',
-    why: 'Nur so kommst du an die Teile dahinter, ohne etwas zu beschädigen. Reihenfolge und Sauberkeit sind hier wichtiger als Tempo.',
-    lift: 'mid',
-    tasks: [
-      click(`${id}.a`, 'Befestigungsschrauben lösen', 'ratchet', ['fx.bolt1', 'fx.bolt2', 'fx.bolt3']),
-      click(`${id}.b`, 'Abdeckung abnehmen', 'hand', ['fx.cover']),
-    ],
-  };
-  if (title === 'Motor auf OT stellen und abstecken') {
-    base.warnings = [
-      'Den Motor nur in Motordrehrichtung und nur an der Kurbelwelle drehen.',
-      'Absteckwerkzeuge nie zum Gegenhalten beim Lösen benutzen.',
-    ];
-    base.specs = [
-      { label: 'Nabe Nockenwellenrad', value: '100 Nm' },
-      { label: 'Spannrolle', value: '20 Nm + 45°' },
-      { label: 'Schwingungsdämpfer', value: '10 Nm + 90°' },
-    ];
-    base.sources = ['sample'];
-    base.tasks = [
-      { id: `${id}.a`, label: 'Kurbelwelle auf OT drehen', tool: 'crankSocket', targets: ['fx.pulley1'], each: 'use', interaction: { type: 'crank', turns: 2 }, hint: 'Die Markierung an der Nockenwelle muss gegenüber der Bohrung stehen.' },
-      { id: `${id}.b`, label: 'Nockenwelle abstecken', tool: 'lockSet', targets: ['fx.pulley2'], each: 'use', interaction: { type: 'click' } },
-      { id: `${id}.c`, label: 'Schrauben der Nockenwellennabe lösen', tool: 'ratchet', targets: ['fx.bolt1', 'fx.bolt2', 'fx.bolt3'], each: 'use', interaction: { type: 'click' }, ordered: true },
-      { id: `${id}.d`, label: 'Kurzer Wissens-Check', tool: 'hand', targets: [], each: 'use', interaction: { type: 'choice', question: 'Warum werden Kurbel- und Nockenwelle abgesteckt?', options: ['Damit die Steuerzeiten beim Riemenwechsel erhalten bleiben', 'Damit das Öl nicht ausläuft', 'Damit die Batterie geschont wird'], correct: 0, explain: 'Verdreht sich eine Welle ohne Riemen, stimmen die Steuerzeiten nicht mehr – im schlimmsten Fall schlagen Ventile an die Kolben.' } },
-    ];
-  }
-  return base;
-}
-
-function fullProcedure(): Procedure {
-  const steps: Step[] = [];
-  for (const [phase, , titles] of PHASES) for (const title of titles) steps.push(demoStep(phase, title, steps.length));
-  return {
-    vehicle: { name: 'VW Golf VII 1.6 TDI', engine: 'EA288 CLHA', note: 'Beispieldaten der UI-Demo.' },
-    phases: PHASES.map(([id, title]) => ({ id, title })),
-    tools: TOOLS,
-    sources: [{ id: 'sample', title: 'Beispielquelle: Teilehersteller, Montagehinweis' }],
-    blockedBy: {},
-    steps,
-  };
-}
 
 // ---------------------------------------------------------------- fake game
 
 const params = new URLSearchParams(location.search);
-const procedure = params.get('data') === 'sample' ? SAMPLE_PROCEDURE : fullProcedure();
+const procedure = params.get('data') === 'sample' ? SAMPLE_PROCEDURE : PROCEDURE;
 const app = document.getElementById('app')!;
 const canvas = document.createElement('canvas');
 canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
@@ -385,7 +288,7 @@ window.setInterval(() => {
 }, 1000);
 
 const MINIGAMES: Record<string, MinigameSpec> = {
-  hold: { type: 'hold', seconds: 4, label: 'Motoröl läuft in die Wanne', title: 'Öl ablassen', flow: 'oilFlow' },
+  hold: { type: 'hold', seconds: 3, label: 'Riemenlauf beobachten', title: 'Probelauf' },
   torque: { type: 'torque', nm: 20, title: 'Spannrolle anziehen' },
   torqueAngle: { type: 'torque', nm: 20, degrees: 45, title: 'Spannrolle anziehen' },
   angle: { type: 'angle', degrees: 90, title: 'Dämpferschraube weiterdrehen' },

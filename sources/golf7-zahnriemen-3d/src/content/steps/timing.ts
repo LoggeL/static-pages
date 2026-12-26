@@ -1,26 +1,42 @@
-/** New rollers, new belt, tensioning, pre-torque, two revolutions, check, final torque, check again. */
-import type { Step } from '../../core/types';
-import { CHECK, FROM_MAKERS, confirm, fitNew, install, liftTo, quiz, remove, torque, use } from '../helpers';
+/** Repeat the timing check before final torque and once more afterwards. */
+import type { Step, Task } from '../../core/types';
+import { confirm, fitNew, fx, install, quiz, remove, torque, use } from '../helpers';
+import { GK_EXAMPLE } from '../sources';
 
-const LOCKS = ['timing.crankLock', 'timing.camLock', 'timing.pumpLock'];
+const CHECK_LOCKS = ['timing.crankLock', 'timing.camLock'];
+const SETUP_LOCKS = [...CHECK_LOCKS, 'timing.pumpLock'];
+
+// Each check ends with crank and cam locked. The pump hub is inspected, not forced onto a pin.
+function checkTiming(id: string): Task[] {
+  return [
+    use(id + '.turn', 'Kurbelwelle zweimal in Motordrehrichtung drehen', 'crankSocket', 'timing.crankBolt', {
+      interaction: { type: 'crank', turns: 2 },
+      hint: 'OT langsam anfahren. Im Modell endet die Drehung automatisch dort.',
+    }),
+    install(id + '.crank', 'Kurbelwelle mit T10490 auf OT arretieren', 'lockSet', 'timing.crankLock', {
+      hint: 'Kurz vor OT ansetzen. Beim Weiterdrehen muss der Zapfen in die Bohrung am Dichtflansch gleiten.',
+    }),
+    install(id + '.cam', 'Sitz des T10492 am Nockenwellenmitnehmer prüfen', 'lockSet', 'timing.camLock'),
+    use(id + '.pump', 'Arretierpunkt der Hochdruckpumpe ansehen', 'hand', 'timing.hppMark', {
+      hint: 'Eine geringe Abweichung an der Pumpennabe ist möglich. Der Nockenwellenstift muss dagegen ohne Kraft passen.',
+    }),
+    use(id + '.pointer', 'Zeiger zwischen den Zungen der Grundplatte prüfen', 'hand', 'timing.tensionPointer'),
+  ];
+}
 
 export const TIMING_STEPS: Step[] = [
   {
     id: 'rollers',
     phase: 'riemenNeu',
-    title: 'Neue Umlenkrollen und Spannrolle',
-    summary: 'Beide Umlenkrollen festziehen, die neue Spannrolle entspannt und nur handfest montieren.',
-    why: 'Die Spannrolle bleibt beweglich, bis der Riemen liegt und eingestellt ist.',
-    warnings: [
-      'Anlageflächen sauber und trocken.',
-      'Die Blechnase der Spannrolle muss in ihrer Aussparung am Motor sitzen.',
-    ],
+    title: 'Neuen Rollensatz montieren',
+    summary: 'Setze die Umlenkrollen ein. Prüfe den Stehbolzen der Spannrolle und richte die Grundplatte aus.',
+    why: 'Die Nase der Grundplatte greift in eine Vertiefung am Zylinderkopf. Erst dann bleibt die Platte beim Verstellen des Exzenters in Position.',
     specs: [
-      { label: 'Umlenkrollen', value: `neu, je 20 Nm (Pumpenhersteller; Drehwinkel nirgends genannt – ${CHECK})` },
-      { label: 'Spannrolle', value: 'neue Mutter vorerst nur handfest' },
-      FROM_MAKERS,
+      { label: 'Beide Umlenkrollen', value: 'Je 20 Nm' },
+      { label: 'Spannrolle', value: 'T10265 eingesetzt, Rechtsanschlag, neue Mutter handfest' },
+      GK_EXAMPLE,
     ],
-    sources: ['gk', 'sealey', 'conti65'],
+    sources: ['gk'],
     lift: 'mid',
     tasks: [
       fitNew('rollers.upper', 'Neue obere Umlenkrolle ansetzen', 'hand', 'timing.upperIdler'),
@@ -28,42 +44,43 @@ export const TIMING_STEPS: Step[] = [
       fitNew('rollers.lower', 'Neue untere Umlenkrolle aufsetzen', 'hand', 'timing.lowerIdler'),
       fitNew('rollers.lowerNut', 'Neue Mutter aufschrauben', 'ratchet', 'timing.lowerIdlerNut'),
       torque('rollers.torque', 'Beide Umlenkrollen mit 20 Nm anziehen', ['timing.upperIdlerBolt', 'timing.lowerIdlerNut'], 20),
-      fitNew('rollers.tensioner', 'Neue Spannrolle aufsetzen, Blechnase einrasten', 'hand', 'timing.tensioner', {
-        hint: 'Neue und alte Rolle vorher vergleichen: Im Riemensatz kann auch die andere Bauart liegen.',
+      confirm('rollers.stud', 'Stehbolzen auf festen Sitz und Schäden prüfen'),
+      fitNew('rollers.tensioner', 'Neue Spannrolle einsetzen und Grundplatte einrasten', 'hand', 'timing.tensioner', {
+        then: [fx('tensionerPointer', -1)],
       }),
-      install('rollers.pin', 'Spannrolle entspannt abstecken (T10265)', 'lockSet', 'timing.tensionerPin'),
-      fitNew('rollers.nut', 'Neue Mutter nur handfest aufdrehen', 'hand', 'timing.tensionerNut'),
+      install('rollers.pin', 'Spannrolle mit T10265 arretieren', 'lockSet', 'timing.tensionerPin'),
+      use('rollers.stop', 'Exzenter bis zum Rechtsanschlag drehen', 'tensionerKey', 'timing.tensioner', {
+        then: [fx('tensionerPointer', -0.55)],
+      }),
+      fitNew('rollers.nut', 'Neue Mutter handfest aufdrehen', 'hand', 'timing.tensionerNut'),
     ],
   },
   {
     id: 'beltOn',
     phase: 'riemenNeu',
     title: 'Neuen Zahnriemen auflegen',
-    summary: 'Ausgangsstellung prüfen und den Riemen in der richtigen Reihenfolge auflegen.',
-    why: 'Die Räder stehen am Rechtsanschlag ihrer Langlöcher bzw. Naben. So bleibt beim Spannen Verstellweg übrig.',
-    warnings: [
-      'Riemen nicht knicken und nicht mit Hebeln über die Räder zwingen.',
-      'Kein Öl und kein Kühlmittel auf Riemen oder Räder.',
-      'Die Zähne am Kurbelwellenrad dürfen beim Weiterlegen nicht verrutschen.',
-    ],
+    summary: 'Richte beide Riemenräder aus. Beginne an der Kurbelwelle und lege den Riemen zuletzt über die Kühlmittelpumpe.',
+    why: 'Zur gleichmäßigen Verteilung der Riemenspannung brauchen die Räder Verstellweg in beide Richtungen.',
+    warnings: ['Die Anlageflächen von Rädern, Mitnehmer und Pumpennabe müssen ölfrei sein.'],
     specs: [
-      { label: 'Reihenfolge', value: 'Kurbelwelle, untere Umlenkrolle, Spannrolle, Nockenwelle, obere Umlenkrolle, Hochdruckpumpe, Wasserpumpe' },
-      { label: 'Wasserpumpe', value: 'glatte Scheibe – läuft auf dem Riemenrücken' },
+      { label: 'Auflegereihenfolge', value: 'Kurbelwelle, Spannrolle, Nockenwelle, Umlenkrolle, Hochdruckpumpe, Kühlmittelpumpe' },
+      { label: 'Fixierschraube', value: 'In der unteren Hälfte des Langlochs, ohne Anschlag' },
+      { label: 'Pumpenrad', value: 'Etwa mittig im Verstellbereich zum Absteckstift' },
     ],
-    sources: ['sealey', 'pmm', 'ssp', 'ina'],
+    sources: ['ina'],
     lift: 'mid',
     tasks: [
-      use('beltOn.locks', 'Alle drei Arretierungen kontrollieren', 'hand', LOCKS),
-      use('beltOn.stops', 'Beide Räder im Uhrzeigersinn bis Anschlag drehen', 'hand', ['timing.camSprocket', 'timing.hppSprocket'], {
-        hint: 'Nur der Zahnkranz dreht sich, die abgesteckte Nabe bleibt stehen. Die Räder dürfen nicht kippeln.',
+      use('beltOn.locks', 'Kurbelwellenfixierung und beide Absteckstifte prüfen', 'hand', SETUP_LOCKS),
+      use('beltOn.stops', 'Beide Räder im Uhrzeigersinn bis zum Anschlag drehen', 'hand', ['timing.camSprocket', 'timing.hppSprocket'], {
+        then: [fx('sprocketAdjustment', 1, 0.38)],
+        hint: 'Die Räder sollen leichtgängig sein, ohne zu kippen. Die abgesteckten Naben bleiben stehen.',
       }),
       use(
         'beltOn.route',
-        'Riemen auflegen: Kurbelwelle zuerst, Wasserpumpe zuletzt',
+        'Zahnriemen in sechs Schritten auflegen',
         'hand',
         [
           'timing.crankSprocket',
-          'timing.lowerIdler',
           'timing.tensioner',
           'timing.camSprocket',
           'timing.upperIdler',
@@ -73,140 +90,160 @@ export const TIMING_STEPS: Step[] = [
         {
           interaction: { type: 'route', drives: 'timingBeltProgress' },
           then: [{ do: 'install', part: 'timing.belt', condition: 'new' }],
-          hint: 'Von unten nach oben und einmal herum: zuerst das Kurbelwellenrad, ganz zum Schluss die glatte Scheibe der Wasserpumpe.',
+          hint: 'Vom Kurbelwellenrad über die Spannrolle zur Nockenwelle. Dann über die obere Umlenkrolle zur Hochdruckpumpe und zur Kühlmittelpumpe.',
         },
       ),
-      use('beltOn.mark', 'Montagemarke an der Hochdruckpumpe prüfen', 'hand', 'timing.hppMark', {
-        hint: 'Die obere Marke muss über dem Schaft des Absteckstifts stehen. Fluchtet sie mit dem Stift, liegt der Riemen falsch.',
+      use('beltOn.cam', 'Nockenwellenrad am Linksanschlag halten', 'hand', 'timing.camSprocket', {
+        then: [fx('sprocketAdjustment', 0, 0.36)],
+        hint: 'Das Nockenwellenrad von Hand gegen den Uhrzeigersinn an den Anschlag drehen und dort halten.',
       }),
+      use('beltOn.slot', 'Lage der Fixierschraube im Langloch prüfen', 'hand', 'timing.camFixScrew', {
+        hint: 'Sie soll zwischen Mitte und unterem Ende des Langlochs sitzen. Nach dem Spannen braucht sie Platz zu beiden Enden.',
+      }),
+      use('beltOn.mark', 'Pumpenrad auf mittlere Stellung zum Stift prüfen', 'hand', 'timing.hppMark'),
+      quiz(
+        'beltOn.quiz',
+        'Verstellweg prüfen',
+        'Am Pumpenrad steht der Absteckstift bereits am Ende des Verstellbereichs. Wie geht es weiter?',
+        [
+          'Die Spannrolle stärker anziehen.',
+          'Den Absteckstift schon jetzt ziehen.',
+          'Den Riemen am Pumpenrad umsetzen und die Stellung erneut prüfen.',
+        ],
+        2,
+        'Nach dem Spannen braucht das Pumpenrad Abstand zu beiden Anschlägen. Dasselbe gilt für die Fixierschraube im Langloch der Nockenwelle.',
+      ),
     ],
   },
   {
     id: 'tension',
     phase: 'riemenNeu',
-    title: 'Riemen spannen',
-    summary: 'Absteckstift ziehen, Exzenter drehen, bis der Zeiger in der Kerbe steht, Mutter festziehen.',
-    why: 'Zu locker springt der Riemen über, zu stramm verschleißen Riemen, Lager und Pumpe.',
-    warnings: [
-      'Nur bei kaltem Motor spannen.',
-      'Beim Anziehen der Mutter darf sich der Exzenter nicht mitdrehen.',
-    ],
-    specs: [{ label: 'Mutter Spannrolle', value: 'neu, 20 Nm + 45°' }, FROM_MAKERS],
-    sources: ['gk', 'sealey'],
+    title: 'Zahnriemen spannen',
+    summary: 'Löse die Mutter, ziehe den Absteckstift und stelle den Zeiger mit T10264 mittig zwischen die Zungen.',
+    why: 'Die Stellung des Zeigers an der Grundplatte zeigt die Riemenspannung am kalten Motor.',
+    warnings: ['Beim Einstellen darf sich die Mutter nicht mitdrehen. Beim Festziehen den Exzenter halten.'],
+    specs: [{ label: 'Neue Mutter der Spannrolle', value: '20 Nm und 45°' }, GK_EXAMPLE],
+    sources: ['gk'],
     lift: 'mid',
     tasks: [
-      use('tension.loosen', 'Mutter der Spannrolle lösen, Blechnase prüfen', 'spanner', 'timing.tensionerNut'),
+      use('tension.base', 'Sitz der Grundplatte in der Vertiefung prüfen', 'hand', 'timing.tensioner'),
+      use('tension.loosen', 'Mutter der Spannrolle lösen', 'spanner', 'timing.tensionerNut'),
       remove('tension.pin', 'Absteckstift T10265 ziehen', 'lockSet', 'timing.tensionerPin'),
-      use('tension.set', 'Exzenter drehen, bis der Zeiger in der Kerbe steht', 'tensionerKey', 'timing.tensioner', {
+      use('tension.set', 'Exzenter drehen, bis der Zeiger mittig steht', 'tensionerKey', 'timing.tensioner', {
         interaction: { type: 'tension' },
       }),
-      torque('tension.torque', 'Exzenter halten, Mutter 20 Nm + 45°', 'timing.tensionerNut', 20, 45),
+      torque('tension.torque', 'Exzenter halten und Mutter mit 20 Nm + 45° anziehen', 'timing.tensionerNut', 20, 45),
       use('tension.check', 'Zeigerstellung kontrollieren', 'hand', 'timing.tensionPointer'),
+      use('tension.travel', 'Verbleibenden Verstellweg beider Räder prüfen', 'hand', ['timing.camFixScrew', 'timing.hppMark']),
     ],
   },
   {
     id: 'preTorque',
     phase: 'riemenNeu',
-    title: 'Räder unter Spannung voranziehen',
-    summary: 'Nockenwellenrad leicht gegen den Uhrzeigersinn unter Zug halten und beide Räder voranziehen.',
-    why: 'Die Räder werden bei straffen Riementrümen leicht fixiert, damit die Steuerzeiten für die Probedrehung halten.',
-    warnings: ['Die Absteckwerkzeuge stecken noch. Fixierschraube noch nicht anziehen.'],
-    specs: [
-      { label: 'Voranzug beider Räder', value: `20 Nm (eine Anleitung beginnt mit 10 Nm – ${CHECK})` },
-    ],
-    sources: ['pmm', 'sealey', 'secondary'],
+    title: 'Nockenwellenrad und Pumpenrad voranziehen',
+    summary: 'Halte das Nockenwellenrad mit T10051A gegen den Uhrzeigersinn unter leichter Vorspannung.',
+    why: 'Der Voranzug hält die Riemenräder für die ersten Prüfungen in ihrer Stellung. Die kleine Fixierschraube bleibt auf Anlage.',
+    specs: [{ label: 'Voranzug', value: 'Nockenwellenschraube und Pumpenmutter je 20 Nm' }],
+    sources: ['own'],
     lift: 'mid',
     tasks: [
-      use('preTorque.camHold', 'Nockenwellenrad mit T10172 unter Zug halten', 'counterHold', 'timing.camSprocket'),
+      use('preTorque.camHold', 'Nockenwellenrad mit T10051A vorspannen', 'counterHold', 'timing.camSprocket'),
       torque('preTorque.cam', 'Zentralschraube mit 20 Nm voranziehen', 'timing.camBolt', 20),
-      use('preTorque.hppHold', 'Pumpenrad mit T10051 halten', 'counterHold', 'timing.hppSprocket'),
-      torque('preTorque.hpp', 'Mutter des Pumpenrads mit 20 Nm voranziehen', 'timing.hppNut', 20),
+      torque('preTorque.hpp', 'Vorspannung halten, Pumpenmutter mit 20 Nm anziehen', 'timing.hppNut', 20),
     ],
   },
   {
     id: 'turnCheck',
     phase: 'riemenNeu',
-    title: 'Zwei Umdrehungen und Steuerzeiten prüfen',
-    summary: 'Alle Werkzeuge raus, Motor zweimal durchdrehen und prüfen, ob sich alles wieder abstecken lässt.',
-    why: 'Erst nach zwei Kurbelwellen-Umdrehungen hat sich der Riemen gesetzt und jedes Rad steht wieder in seiner Ausgangslage.',
-    warnings: [
-      'Vor dem Drehen alle Absteckwerkzeuge entfernen.',
-      'Nur in Motordrehrichtung. Zu weit gedreht? Zwei weitere Umdrehungen – nicht zurück.',
-      'Widerstand beim Drehen: sofort aufhören und die Ursache suchen.',
-    ],
+    title: 'Steuerzeiten prüfen',
+    summary: 'Entferne beide Stifte und die Kurbelwellenfixierung. Drehe den Motor von Hand zweimal durch und prüfe die Bezugspositionen.',
+    why: 'Nach zwei Kurbelwellenumdrehungen hat die Nockenwelle genau eine Umdrehung gemacht. Ihr Mitnehmer muss sich wieder abstecken lassen.',
+    warnings: ['Bei unerwartetem Widerstand anhalten. Den Stift nie mit Kraft einsetzen.'],
     specs: [
-      { label: 'Nockenwellendorn 3359', value: 'muss sich einstecken lassen' },
-      { label: 'Stift Hochdruckpumpe', value: 'ca. 1 mm Versatz zulässig' },
-      { label: 'Spannzeiger', value: `in der Kerbe; kleine Abweichung ist normal (${CHECK})` },
+      { label: 'Nockenwelle', value: 'T10492 muss passen' },
+      { label: 'Hochdruckpumpe', value: 'Kleine Abweichung am Arretierpunkt möglich' },
+      { label: 'Spannrollenzeiger', value: 'Mittig zwischen den Zungen, seitlich maximal 5 mm Versatz bei der Kontrolle' },
     ],
-    sources: ['sealey'],
+    sources: ['own'],
     lift: 'mid',
     tasks: [
-      remove('turnCheck.unlock', 'Alle drei Absteckwerkzeuge entfernen', 'lockSet', LOCKS),
-      use('turnCheck.turn', 'Motor zwei Umdrehungen durchdrehen', 'crankSocket', 'timing.crankBolt', {
-        interaction: { type: 'crank', turns: 2 },
-        hint: 'Am echten Motor: kurz vor OT anhalten, T10490 ansetzen und langsam bis zum Einrasten weiterdrehen.',
-      }),
-      install('turnCheck.crank', 'Kurbelwellenstopp T10490 setzen', 'lockSet', 'timing.crankLock'),
-      install('turnCheck.cam', 'Nockenwellendorn 3359 einstecken', 'lockSet', 'timing.camLock'),
-      install('turnCheck.pump', 'Pumpenstift T10492 einstecken', 'lockSet', 'timing.pumpLock'),
-      use('turnCheck.pointer', 'Spannzeiger kontrollieren', 'hand', 'timing.tensionPointer'),
+      remove('turnCheck.unlock', 'Beide T10492 und die Fixierung T10490 entfernen', 'lockSet', SETUP_LOCKS),
+      ...checkTiming('turnCheck'),
       quiz(
         'turnCheck.quiz',
-        'Der Dorn passt nicht',
-        'Nach zwei Umdrehungen sitzt der Kurbelwellenstopp, aber der Nockenwellendorn lässt sich nicht einstecken. Was jetzt?',
+        'Die Nockenwelle lässt sich nicht abstecken',
+        'T10490 sitzt, aber der Stift am Nockenwellenmitnehmer passt nicht. Was folgt?',
         [
-          'Steuerzeit korrigieren: Rad lösen, Nockenwelle passend stellen und abstecken, neu anziehen, wieder zweimal drehen und prüfen',
-          'Den Dorn mit leichten Hammerschlägen hineintreiben',
-          'So lassen – die paar Grad regelt das Motorsteuergerät aus',
+          'Den Endanzug ausführen, weil die Kurbelwelle auf OT steht.',
+          'Die Steuerzeiten korrigieren und die Prüfung wiederholen.',
+          'Den Stift an der Hochdruckpumpe als Ersatz einsetzen.',
+        ],
+        1,
+        'Die Korrektur hängt von der Lage des Zapfens zur Bohrung im Dichtflansch ab. Im Modell passen die Steuerzeiten bereits.',
+      ),
+    ],
+  },
+  {
+    id: 'repeatCheck',
+    phase: 'riemenNeu',
+    title: 'Einstellung vor dem Endanzug bestätigen',
+    summary: 'Entferne die beiden Werkzeuge und wiederhole die OT-Prüfung nach zwei weiteren Umdrehungen.',
+    why: 'Erst wenn sich der Mitnehmer auch beim zweiten Durchgang arretieren lässt, folgt der Endanzug der Räder.',
+    sources: ['own'],
+    lift: 'mid',
+    tasks: [
+      remove('repeatCheck.unlock', 'Nockenwellenstift und Kurbelwellenfixierung entfernen', 'lockSet', CHECK_LOCKS),
+      ...checkTiming('repeatCheck'),
+      quiz(
+        'repeatCheck.quiz',
+        'OT beim Prüfen überschritten',
+        'Beim normalen Prüflauf hast du über OT hinausgedreht. Wie erreichst du die Prüfstellung wieder?',
+        [
+          'Zwei weitere Umdrehungen in Motordrehrichtung und OT langsam anfahren.',
+          'Die Kurbelwelle mit eingesetztem Stift zurückdrücken.',
+          'Die Nockenwelle allein weiterdrehen.',
         ],
         0,
-        'Lässt sich der Dorn nicht zwanglos einstecken, stimmt die Steuerzeit nicht. Korrigieren und vollständig neu prüfen – nie erzwingen und nie so starten.',
+        'Für den Prüflauf setzt du T10490 kurz vor OT an. Der Zapfen rastet beim langsamen Weiterdrehen in Motordrehrichtung ein.',
       ),
     ],
   },
   {
     id: 'finalTorque',
     phase: 'riemenNeu',
-    title: 'Riemenräder endfest anziehen',
-    summary: 'Absteckwerkzeuge ziehen und beide Räder mit Gegenhalter endfest anziehen, dann die Fixierschraube.',
-    why: 'Die Absteckdorne halten die Anzugsmomente nicht aus. Deshalb hält jetzt ausschließlich der Gegenhalter.',
-    warnings: ['Absteckdorne niemals als Gegenhalter benutzen.'],
+    title: 'Riemenräder endgültig festziehen',
+    summary: 'Ziehe den Nockenwellenstift. Halte jedes Rad beim Festziehen mit T10051A.',
+    why: 'Das Anzugsmoment geht in den Gegenhalter. Die Fixierschraube im Langloch folgt erst nach der letzten Kontrolle.',
     specs: [
       { label: 'Zentralschraube Nockenwellenrad', value: '100 Nm' },
       { label: 'Mutter Hochdruckpumpenrad', value: '95 Nm' },
-      { label: 'Fixierschraube', value: '9 Nm' },
-      FROM_MAKERS,
+      GK_EXAMPLE,
     ],
-    sources: ['gk', 'sealey'],
+    sources: ['gk'],
     lift: 'mid',
     tasks: [
-      remove('finalTorque.unlock', 'Absteckwerkzeuge wieder ziehen', 'lockSet', LOCKS),
-      use('finalTorque.camHold', 'Nockenwellenrad mit T10172 gegenhalten', 'counterHold', 'timing.camSprocket'),
+      remove('finalTorque.unlock', 'Absteckstift der Nockenwelle ziehen', 'lockSet', 'timing.camLock'),
+      use('finalTorque.camHold', 'Nockenwellenrad mit T10051A gegenhalten', 'counterHold', 'timing.camSprocket'),
       torque('finalTorque.cam', 'Zentralschraube mit 100 Nm anziehen', 'timing.camBolt', 100),
-      use('finalTorque.hppHold', 'Pumpenrad mit T10051 gegenhalten', 'counterHold', 'timing.hppSprocket'),
-      torque('finalTorque.hpp', 'Mutter mit 95 Nm anziehen', 'timing.hppNut', 95),
-      torque('finalTorque.fix', 'Fixierschraube mit 9 Nm anziehen', 'timing.camFixScrew', 9),
+      use('finalTorque.hppHold', 'Pumpenrad mit T10051A gegenhalten', 'counterHold', 'timing.hppSprocket'),
+      torque('finalTorque.hpp', 'Pumpenmutter mit 95 Nm anziehen', 'timing.hppNut', 95),
+      remove('finalTorque.crank', 'Kurbelwellenfixierung vor dem Drehen entfernen', 'lockSet', 'timing.crankLock'),
     ],
   },
   {
     id: 'finalCheck',
     phase: 'riemenNeu',
-    title: 'Abschlusskontrolle',
-    summary: 'Noch einmal zwei Umdrehungen, abstecken, prüfen – dann restlos alle Werkzeuge entfernen.',
-    why: 'Beim Endanzug kann sich etwas verdreht haben. Diese Kontrolle ist die letzte Gelegenheit, das ohne Schaden zu merken.',
-    warnings: ['Ein vergessener Dorn oder Kurbelwellenstopp kann beim Starten den Motor zerstören.'],
-    sources: ['sealey', 'own'],
+    title: 'Steuerzeiten nach dem Endanzug kontrollieren',
+    summary: 'Prüfe die Stellung der Wellen und den Spannzeiger ein letztes Mal. Ziehe anschließend die neue Fixierschraube fest.',
+    why: 'Die Abschlusskontrolle zeigt, ob die Einstellung auch nach dem Festziehen stimmt.',
+    specs: [{ label: 'Neue Fixierschraube', value: '9 Nm' }, GK_EXAMPLE],
+    sources: ['gk'],
     lift: 'mid',
     tasks: [
-      use('finalCheck.turn', 'Motor erneut zwei Umdrehungen drehen', 'crankSocket', 'timing.crankBolt', {
-        interaction: { type: 'crank', turns: 2 },
-      }),
-      install('finalCheck.lock', 'Alle drei Arretierungen setzen', 'lockSet', LOCKS, { ordered: true }),
-      use('finalCheck.pointer', 'Spannzeiger ein letztes Mal prüfen', 'hand', 'timing.tensionPointer'),
-      remove('finalCheck.unlock', 'Alle Absteckwerkzeuge entfernen', 'lockSet', LOCKS),
-      confirm('finalCheck.count', 'Werkzeuge zählen: Liegt alles wieder im Koffer?'),
-      liftTo('finalCheck.lift', 'Bühne ablassen', 'down', 'Ohne Rad bleibt das Auto auf den Tragarmen.'),
+      ...checkTiming('finalCheck'),
+      remove('finalCheck.unlock', 'Nockenwellenstift und Kurbelwellenfixierung entfernen', 'lockSet', CHECK_LOCKS),
+      torque('finalTorque.fix', 'Neue Fixierschraube mit 9 Nm anziehen', 'timing.camFixScrew', 9),
+      confirm('finalCheck.count', 'Alle Absteckwerkzeuge aus dem Steuertrieb entfernt?'),
     ],
   },
 ];

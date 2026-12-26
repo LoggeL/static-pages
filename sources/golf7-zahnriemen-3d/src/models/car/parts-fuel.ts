@@ -1,6 +1,6 @@
 /**
- * Fuel filter on the right of the bay: two quick couplings with their lines, two bolts and a nut.
- * The filter is not disconnected from the car; undone, it is laid aside on top of the engine.
+ * Right-front diesel filter and its two line retainers.
+ * During access the lines stay connected and travel with the complete housing.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -8,18 +8,17 @@ import { bolt } from '../../core/geometry';
 import type { PartHandle, PartId } from '../../core/types';
 import type { CarMaterials } from './materials';
 import { group, Hose, span, view } from './part-util';
-import { add, Batch, canvasTexture, rod, vec } from './util';
+import { Batch, canvasTexture, vec } from './util';
 
 /** Clear of the fender cover, whose inner edge is at x = -0.684. */
-const HOME = vec(-0.6, 0.8, 1.04);
-const ASIDE = vec(-0.24, 0.962, 1.17);
-const ASIDE_TILT = THREE.MathUtils.degToRad(-76);
-/** Height of the mounting ears above the filter origin. */
+const HOME = vec(-0.618, 0.754, 1.643);
+const ASIDE = vec(-0.214, 0.978, 1.445);
+const ASIDE_TILT = THREE.MathUtils.degToRad(-81);
 const EAR_Y = 0.04;
 const BOLTS: [PartId, THREE.Vector3, 'hex' | 'nut'][] = [
-  ['car.fuelFilterBolt1', vec(-0.654, 0.8435, 1.09), 'hex'],
-  ['car.fuelFilterBolt2', vec(-0.532, 0.8435, 1.058), 'hex'],
-  ['car.fuelFilterNut', vec(-0.582, 0.8435, 0.972), 'nut'],
+  ['car.fuelFilterBolt1', vec(-0.659, 0.7975, 1.585), 'hex'],
+  ['car.fuelFilterBolt2', vec(-0.557, 0.7975, 1.687), 'hex'],
+  ['car.fuelFilterNut', vec(-0.553, 0.7975, 1.617), 'nut'],
 ];
 
 const cyl = (r0: number, r1: number, h: number, n = 28): THREE.BufferGeometry => new THREE.CylinderGeometry(r0, r1, h, n);
@@ -45,13 +44,25 @@ export function fuelParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
       32,
     ),
   );
-  batch.add(m.blackPlastic, cyl(0.053, 0.053, 0.02).translate(0, 0.064, 0), cyl(0.044, 0.052, 0.008).translate(0, 0.078, 0));
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    batch.add(m.blackPlastic, new THREE.BoxGeometry(0.006, 0.024, 0.008).rotateY(-a).translate(Math.cos(a) * 0.053, 0.064, Math.sin(a) * 0.053));
+  // Flanged cap, five recessed lid screws and the three fuel line elbows.
+  batch.add(m.darkSteel, cyl(0.054, 0.052, 0.008).translate(0, 0.056, 0));
+  batch.add(can, cyl(0.054, 0.054, 0.007, 40).translate(0, 0.063, 0));
+  batch.add(can, cyl(0.042, 0.046, 0.004, 32).translate(0, 0.067, 0));
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.24;
+    const x = Math.cos(a) * 0.047;
+    const z = Math.sin(a) * 0.047;
+    batch.add(m.darkSteel, cyl(0.0046, 0.0058, 0.004, 10).translate(x, 0.068, z));
+    batch.add(m.gap, cyl(0.0025, 0.0025, 0.001, 6).translate(x, 0.07, z));
   }
-  for (const x of [-0.02, 0.02]) batch.add(m.blackPlastic, cyl(0.0085, 0.01, 0.016, 14).translate(x, 0.087, 0));
-  batch.add(m.darkSteel, cyl(0.008, 0.008, 0.012, 6).translate(0, 0.085, -0.025));
+  for (let i = -1; i <= 1; i++) {
+    const x = i * 0.021;
+    const z = -i * 0.009;
+    batch.add(m.steel, cyl(0.007, 0.0085, 0.016, 14).translate(x, 0.076, z));
+    batch.add(m.blackPlastic, new RoundedBoxGeometry(0.017, 0.018, 0.034, 2, 0.006).translate(x, 0.086, z - 0.008));
+    batch.add(m.blackPlastic, cyl(0.009, 0.009, 0.02, 14).rotateX(Math.PI / 2).translate(x, 0.086, z - 0.027));
+    batch.add(i === 0 ? m.bluePlastic : m.greyPlastic, cyl(0.0098, 0.0098, 0.006, 14).rotateX(Math.PI / 2).translate(x, 0.086, z - 0.021));
+  }
   // clamping collar with three ears
   batch.add(m.darkSteel, new THREE.CylinderGeometry(0.0525, 0.0525, 0.022, 32, 1, true).translate(0, EAR_Y - 0.008, 0));
   for (const [, p] of BOLTS) {
@@ -84,12 +95,27 @@ export function fuelParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
 
   // bracket on the body that stays behind
   const holder = new Batch();
-  for (const [, p] of BOLTS) {
-    holder.add(m.innerPaint, cyl(0.011, 0.011, 0.01, 18).translate(p.x, 0.8305, p.z));
-    holder.add(m.innerPaint, rod(vec(p.x, 0.826, p.z), vec(-0.665, 0.755, 0.975), 0.007, 10));
-    holder.add(m.gap, new THREE.CircleGeometry(0.0045, 12).rotateX(-Math.PI / 2).translate(p.x, 0.8357, p.z));
+  const carrier = new THREE.Shape();
+  carrier.absarc(0, 0, 0.077, 0, 2 * Math.PI, false);
+  const relief = new THREE.Path();
+  relief.absarc(0, 0, 0.056, 0, 2 * Math.PI, true);
+  carrier.holes.push(relief);
+  const carrierPlate = new THREE.ExtrudeGeometry(carrier, {
+    depth: 0.003, bevelEnabled: false, curveSegments: 22,
+  }).rotateX(-Math.PI / 2);
+  holder.add(m.darkSteel, carrierPlate.translate(HOME.x, 0.765, HOME.z));
+  holder.add(m.darkSteel, new THREE.CylinderGeometry(0.077, 0.076, 0.018, 40, 1, true).translate(HOME.x, 0.757, HOME.z));
+  for (const [, p, drive] of BOLTS) {
+    holder.add(m.darkSteel, cyl(0.011, 0.014, 0.024, 18).translate(p.x, 0.778, p.z));
+    if (drive === 'nut') holder.add(m.steel, cyl(0.0036, 0.0036, 0.018, 10).translate(p.x, 0.795, p.z));
+    else holder.add(m.gap, new THREE.CircleGeometry(0.0045, 12).rotateX(-Math.PI / 2).translate(p.x, 0.7902, p.z));
   }
-  holder.add(m.innerPaint, new THREE.BoxGeometry(0.03, 0.14, 0.05).translate(-0.676, 0.72, 0.96));
+  for (const z of [1.605, 1.682]) {
+    holder.add(m.innerPaint, new RoundedBoxGeometry(0.056, 0.014, 0.034, 1, 0.004).translate(-0.702, 0.751, z));
+    holder.add(m.innerPaint, new RoundedBoxGeometry(0.014, 0.138, 0.034, 1, 0.004).translate(-0.723, 0.686, z));
+    holder.add(m.zinc, cyl(0.007, 0.007, 0.007, 6).translate(-0.715, 0.761, z));
+  }
+  holder.add(m.innerPaint, new THREE.BoxGeometry(0.069, 0.025, 0.198).translate(-0.72, 0.61, 1.651));
   holder.into(root, 'fuelBracket');
 
   // -- bolts and nut ---------------------------------------------------------
@@ -97,110 +123,106 @@ export function fuelParts(m: CarMaterials, root: THREE.Group): PartHandle[] {
   for (const [id, p, drive] of BOLTS) {
     const fastener = group(id, p.x, p.y, p.z);
     const body = bolt({ head: 0.013, length: 0.018, material: m.zinc, drive });
-    if (drive === 'nut') {
-      const stud = add(body, cyl(0.0036, 0.0036, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0, 0.006), m.steel, 'stud');
-      stud.userData.noPick = true;
-    }
     body.rotation.x = -Math.PI / 2;
     fastener.add(body);
     root.add(fastener);
     parts.push({
       id,
       object: fastener,
-      pose(t) {
-        fastener.position.set(p.x, p.y + 0.06 * t, p.z);
-        fastener.rotation.y = t * Math.PI * 8;
-      },
+      removeOffset: vec(0, 0.06, 0),
+      spinAxis: vec(0, 1, 0),
       anchor: vec(0, 0.012, 0),
       // from straight above: the fender cover blocks any view from the side
       view: view(0.05, 0.9, 0.43, 0.55),
     });
   }
 
-  // -- lines with quick couplings -------------------------------------------
-  interface Line {
-    id: PartId;
-    port: THREE.Vector3;
-    rest: THREE.Vector3;
-    near: THREE.Vector3;
-    end: THREE.Vector3;
-    ring: THREE.Material;
-    t: number;
-    coupling: THREE.Group;
-    hose: Hose;
-    anchor: THREE.Vector3;
-  }
-  const lines: Line[] = (
-    [
-      ['car.fuelLineA', vec(-0.02, 0.096, 0), vec(-0.648, 0.93, 0.972), vec(-0.555, 0.93, 0.85), vec(-0.28, 0.855, 0.835), m.whiteish],
-      ['car.fuelLineB', vec(0.02, 0.096, 0), vec(-0.556, 0.948, 0.966), vec(-0.49, 0.945, 0.848), vec(-0.26, 0.885, 0.848), m.bluePlastic],
-    ] as const
-  ).map(([id, port, rest, near, end, ring]) => {
-    const line = group(id);
-    root.add(line);
-    const coupling = group('coupling');
-    line.add(coupling);
-    const cb = new Batch();
-    cb.add(m.blackPlastic, cyl(0.0125, 0.0125, 0.028, 18).translate(0, 0.012, 0));
-    cb.add(m.blackPlastic, cyl(0.0085, 0.01, 0.014, 14).translate(0, 0.031, 0));
-    cb.add(ring, cyl(0.0138, 0.0138, 0.008, 18).translate(0, 0.019, 0));
-    // squeeze tabs
-    for (const s of [1, -1]) cb.add(ring, new RoundedBoxGeometry(0.006, 0.018, 0.012, 2, 0.002).translate(s * 0.0148, 0.008, 0));
-    cb.into(coupling, 'coupling');
-    const hose = new Hose(line, m.hose, 0.0075, 36);
-    return { id, port, rest, near, end, ring, t: 0, coupling, hose, anchor: new THREE.Vector3() };
-  });
-
-  const up = vec(0, 1, 0);
-  const upright = new THREE.Quaternion();
-  const updateLines = (): void => {
-    filter.updateMatrix();
-    for (const line of lines) {
-      const k = span(line.t, 0, 1);
-      const at = line.port.clone().applyMatrix4(filter.matrix);
-      at.lerp(line.rest, k);
-      at.y += 0.045 * Math.sin(Math.PI * k);
-      line.coupling.position.copy(at);
-      line.coupling.quaternion.copy(filter.quaternion).slerp(upright, k);
-      const axis = up.clone().applyQuaternion(line.coupling.quaternion);
-      const top = at.clone().addScaledVector(axis, 0.036);
-      const bend = top.clone().addScaledVector(axis, 0.022);
-      const middle = bend.clone().lerp(line.near, 0.5);
-      middle.y = Math.max(bend.y, line.near.y) + 0.012;
-      line.hose.set([top, bend, middle, line.near, line.end]);
-      line.anchor.copy(at).addScaledVector(axis, 0.02);
+  // Both retaining clips stay around the hoses when released. Their pick mesh
+  // is independent of the hoses, so the two targets stay distinct on touch screens.
+  const retainers = [
+    { id: 'car.fuelLineA', at: vec(-0.423, 0.875, 1.06), free: vec(-0.354, 0.841, 1.026) },
+    { id: 'car.fuelLineB', at: vec(-0.521, 0.923, 1.361), free: vec(-0.478, 0.941, 1.364) },
+  ].map(({ id, at, free }) => {
+    const clip = group(id, at.x, at.y, at.z);
+    const clipBatch = new Batch();
+    clipBatch.add(m.greyPlastic, new RoundedBoxGeometry(0.063, 0.005, 0.014, 1, 0.002).translate(0, -0.009, 0));
+    clipBatch.add(m.blackPlastic, new RoundedBoxGeometry(0.063, 0.005, 0.014, 1, 0.002).translate(0, 0.009, 0));
+    for (const x of [-0.03, -0.01, 0.01, 0.03]) {
+      clipBatch.add(m.blackPlastic, new THREE.BoxGeometry(0.0035, 0.018, 0.014).translate(x, 0, 0));
     }
-  };
+    clipBatch.add(m.greyPlastic, new THREE.BoxGeometry(0.011, 0.007, 0.01).translate(-0.028, 0.013, 0));
+    clipBatch.into(clip, 'retainer');
+    root.add(clip);
+    return { id, at, free, clip, t: 0 };
+  });
+  const hoses = [-1, 0, 1].map((i) => ({
+    hose: new Hose(root, m.hose, 0.007, 44),
+    port: vec(i * 0.021, 0.086, -i * 0.009 - 0.035),
+    offset: i * 0.02,
+  }));
+
+  hoses.forEach(({ hose }, i) => { hose.mesh.name = `filterHose${i + 1}`; });
 
   let filterT = 0;
-  const poseFilter = (t: number): void => {
-    filterT = t;
-    const k = span(filterT, 0, 1);
-    filter.position.copy(HOME).lerp(ASIDE, k);
-    filter.position.y += 0.11 * Math.sin(Math.PI * k);
-    filter.rotation.set(0, 0, ASIDE_TILT * k);
-    updateLines();
+  const updateLines = (): void => {
+    filter.updateMatrix();
+    const [a, b] = retainers;
+    // Keep clips square to the free run. After release the forward one
+    // follows the filter across the head instead of staying over the belt.
+    a.clip.position.copy(a.at).lerp(a.free, a.t);
+    b.clip.position.copy(b.at).lerp(b.free, b.t).lerp(vec(-0.18, 0.986, 1.29), filterT);
+    b.clip.position.y += 0.084 * Math.sin(filterT * Math.PI);
+    b.clip.quaternion.copy(filter.quaternion);
+    for (const { hose, port, offset } of hoses) {
+      const start = port.clone().applyMatrix4(filter.matrix);
+      const bend = start.clone().add(vec(0.003, 0.004, -0.039));
+      const middle = vec(offset, 0, 0).applyQuaternion(b.clip.quaternion).add(b.clip.position);
+      const near = a.clip.position.clone().add(vec(offset, 0, 0));
+      const spanPoint = middle.clone().lerp(near, 0.49);
+      spanPoint.y = Math.max(middle.y, near.y) + 0.031;
+      spanPoint.x -= 0.039 * (1 - filterT);
+      spanPoint.z += 0.022 * a.t;
+      spanPoint.x += 0.026 * a.t;
+      spanPoint.lerp(vec(-0.273 + offset, 0.953, 1.208), filterT);
+      const guide = vec(-0.442 + offset + 0.053 * a.t, 0.918 + 0.011 * a.t, 1.123);
+      guide.lerp(vec(-0.278 + offset, 0.856, 1.089), filterT);
+      // Lift the free span over the exhaust temperature sender before laying it down.
+      guide.y += 0.024 * Math.sin(filterT * Math.PI);
+      hose.set([
+        start, bend, middle, spanPoint, guide, near,
+        vec(-0.407 + offset, 0.856, 0.954), vec(-0.362 + offset, 0.84, 0.867),
+      ]);
+    }
   };
 
   parts.push({
     id: 'car.fuelFilter',
     object: filter,
-    pose: poseFilter,
+    pose(t) {
+      // Lift straight up out of the three mounting bosses; rotate only once
+      // the bottom of the can is above the pump and drive cover.
+      const k = span(t, 0.39, 1);
+      filterT = k;
+      filter.position.copy(HOME).lerp(ASIDE, k);
+      filter.position.y += 0.218 * span(t, 0, 0.39) * (1 - k) + 0.104 * Math.sin(Math.PI * k);
+      filter.rotation.set(0, 0, ASIDE_TILT * k);
+      updateLines();
+    },
     hideWhenRemoved: false,
-    anchor: vec(-0.012, 0.05, 0.05),
-    view: view(0.1, 0.88, 0.47, 0.85),
+    anchor: vec(0.01, 0.067, 0.027),
+    view: view(0.1, 0.88, 0.47, 0.63),
   });
-  for (const line of lines) {
+  for (const line of retainers) {
     parts.push({
       id: line.id,
-      object: line.coupling.parent!,
+      object: line.clip,
       pose(t) {
-        line.t = t;
+        line.t = span(t, 0, 1);
         updateLines();
       },
       hideWhenRemoved: false,
-      anchor: line.anchor,
-      view: view(0.08, 0.89, 0.45, 0.6),
+      anchor: vec(0, 0.011, 0),
+      view: view(0.08, 0.93, 0.3, 0.49),
     });
   }
   return parts;

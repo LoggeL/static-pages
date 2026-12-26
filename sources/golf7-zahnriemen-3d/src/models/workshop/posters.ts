@@ -1,5 +1,7 @@
 /** Printed wall material, all drawn here. No real brands. */
 import type * as THREE from 'three';
+import { CAM, CRANK, HPP, LOWER, TENS, UPPER, WP, type Wheel } from '../timing/dims';
+import { drawDrive } from './drivePrint';
 import { FONT, sign } from './util';
 
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -13,52 +15,43 @@ function heading(c: CanvasRenderingContext2D, w: number, h: number, title: strin
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.font = `800 ${Math.min(h * 0.062, w * 0.075)}px ${FONT}`;
-  c.fillText(title, w / 2, h * 0.067);
+  c.fillText(title, w / 2, h * 0.067, w * 0.91);
   c.strokeStyle = '#2a2d33';
   c.lineWidth = w * 0.008;
   c.strokeRect(w * 0.012, w * 0.012, w - w * 0.024, h - w * 0.024);
 }
 
 const timingDrive: Draw = (c, w, h) => {
-  heading(c, w, h, 'STEUERTRIEB – PRINZIP', '#1d4f9e');
-  const wheels: [number, number, number, string, number, number][] = [
-    [0.3, 0.3, 0.11, 'Nockenwelle', 0.3, 0.17],
-    [0.74, 0.34, 0.08, 'Hochdruckpumpe', 0.74, 0.23],
-    [0.52, 0.78, 0.095, 'Kurbelwelle', 0.52, 0.91],
-    [0.2, 0.56, 0.055, 'Spannrolle', 0.17, 0.665],
-    [0.78, 0.6, 0.065, 'Wasserpumpe', 0.77, 0.71],
-  ];
-  c.strokeStyle = '#17191d';
-  c.lineWidth = w * 0.028;
-  c.lineJoin = 'round';
-  c.beginPath();
-  c.moveTo(w * 0.19, h * 0.3);
-  c.quadraticCurveTo(w * 0.21, h * 0.2, w * 0.32, h * 0.22);
-  c.lineTo(w * 0.76, h * 0.28);
-  c.quadraticCurveTo(w * 0.86, h * 0.34, w * 0.8, h * 0.42);
-  c.lineTo(w * 0.72, h * 0.54);
-  c.quadraticCurveTo(w * 0.86, h * 0.62, w * 0.76, h * 0.66);
-  c.lineTo(w * 0.6, h * 0.8);
-  c.quadraticCurveTo(w * 0.5, h * 0.88, w * 0.43, h * 0.78);
-  c.lineTo(w * 0.27, h * 0.6);
-  c.quadraticCurveTo(w * 0.2, h * 0.52, w * 0.25, h * 0.46);
-  c.quadraticCurveTo(w * 0.26, h * 0.42, w * 0.19, h * 0.3);
-  c.stroke();
-  for (const [x, y, r, label, lx, ly] of wheels) {
-    c.fillStyle = '#c3c8cf';
+  heading(c, w, h, 'EA288   /   STEUERTRIEB', '#203249');
+  const scale = 1.24 * w;
+  const ox = w * 0.48;
+  const oy = h * 0.797;
+  drawDrive(c, ox, oy, scale);
+  c.font = `700 ${w * 0.038}px ${FONT}`;
+  c.fillStyle = '#203249';
+  c.lineWidth = w * 0.003;
+  c.strokeStyle = '#567082';
+  const name = (wheel: Wheel, label: string, tx: number, ty: number): void => {
+    const x = ox + scale * wheel.x;
+    const y = oy - scale * wheel.y;
+    const dx = (tx < 0.5 ? 1 : -1) * w * 0.05;
+    const end = ty * h + w * 0.03;
+    const a = Math.atan2(end - y, tx * w + dx - x);
     c.beginPath();
-    c.arc(w * x, h * y, w * r, 0, Math.PI * 2);
-    c.fill();
-    c.lineWidth = w * 0.008;
+    c.moveTo(x + scale * wheel.r * Math.cos(a), y + scale * wheel.r * Math.sin(a));
+    c.lineTo(tx * w + dx, end);
+    c.lineTo(tx * w - dx, end);
     c.stroke();
-    c.fillStyle = '#6b727c';
-    c.beginPath();
-    c.arc(w * x, h * y, w * r * 0.3, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#b4281f';
-    c.font = `700 ${w * 0.043}px ${FONT}`;
-    c.fillText(label, w * lx, h * ly);
-  }
+    c.textAlign = 'center';
+    c.fillText(label, tx * w, ty * h);
+  };
+  name(CAM, 'Nockenwelle', 0.19, 0.22);
+  name(TENS, 'Spannrolle', 0.157, 0.54);
+  name(LOWER, 'Umlenkrolle', 0.18, 0.7);
+  name(CRANK, 'Kurbelwelle', 0.48, 0.92);
+  name(WP, 'Wasserpumpe', 0.79, 0.66);
+  name(HPP, 'Hochdruckpumpe', 0.785, 0.357);
+  name(UPPER, 'Umlenkrolle', 0.69, 0.192);
 };
 
 function rules(title: string, colour: string, lines: string[]): Draw {
@@ -134,7 +127,7 @@ const banner: Draw = (c, w, h) => {
   c.fillText('SCHRAUBERHALLE', w / 2, h * 0.36);
   c.fillStyle = '#9fb4d8';
   c.font = `600 ${h * 0.17}px ${FONT}`;
-  c.fillText('Selbst machen. Richtig machen.', w / 2, h * 0.66);
+  c.fillText('PLATZ 1    /    MOTORENTECHNIK', w / 2, h * 0.66);
 };
 
 function roundSign(ring: string, fill: string, icon: Draw, label: string): Draw {
@@ -198,7 +191,7 @@ export function posters(): Record<
   THREE.Mesh
 > {
   return {
-    timing: sign(0.7, 0.95, timingDrive),
+    timing: sign(0.7, 0.95, timingDrive, 850),
     safety: sign(
       0.65,
       0.9,

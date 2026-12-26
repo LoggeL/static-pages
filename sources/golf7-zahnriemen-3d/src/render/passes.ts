@@ -59,7 +59,7 @@ export class AmbientOcclusion {
 
     void main() {
       vec2 uv = (floor(vUv / texel + 0.25) + 0.5) * texel;
-      if (texture2D(tDepth, uv).x >= 1.0) { gl_FragColor = vec4(1.0); return; }
+      if (texture2D(tDepth, uv).x >= 1.0) { gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
       vec3 p = viewPos(uv);
       vec3 x1 = viewPos(uv + vec2(texel.x, 0.0)) - p;
       vec3 x0 = p - viewPos(uv - vec2(texel.x, 0.0));
@@ -76,56 +76,56 @@ export class AmbientOcclusion {
       for (int i = 0; i < COUNT; i++) {
         // two scales: fine creases between parts and wide cavities (wheel arch, underside)
         bool wide = i >= 10;
-        float radius = wide ? 0.28 : 0.055;
+        // Keep the radius in metres. Zooming in on a tensioner should bring out its
+        // small contact patches rather than project a dark halo from the wing.
+        float radius = min(wide ? 0.32 : 0.053, (wide ? 0.22 : 0.08) / toUv);
         float a = wide ? (float(i - 10) + noise) / 8.0 : (float(i) + noise) / 10.0;
-        float r = clamp(radius * toUv, texel.y * 3.0, wide ? 0.16 : 0.07) * (0.15 + 0.85 * a);
+        float r = max(texel.y * 1.5, radius * toUv * mix(0.07, 1.0, a * a));
         float th = (float(i) * 2.399963) + noise * 6.2831853;
-        vec3 v = viewPos(uv + vec2(cos(th) / aspect, sin(th)) * r) - p;
+        vec2 tap = uv + vec2(cos(th) / aspect, sin(th)) * r;
+        if (any(lessThan(tap, vec2(0.0))) || any(greaterThan(tap, vec2(1.0)))) continue;
+        vec3 v = viewPos(tap) - p;
         float len = length(v) + 1e-5;
         float cosine = dot(v, n) / len;
-        float falloff = 1.0 - smoothstep(radius, radius * 2.0, len);
-        occ += max(0.0, cosine - 0.12) * falloff * (wide ? 1.1 : 1.0);
+        float falloff = 1.0 - smoothstep(radius * 0.6, radius * 1.8, len);
+        occ += max(0.0, cosine - 0.075) * falloff * (wide ? 1.15 : 1.0);
       }
-      float ao = clamp(1.0 - occ / float(COUNT) * 2.1, 0.0, 1.0);
-      gl_FragColor = vec4(ao, ao, ao, 1.0);
+      float ao = exp(-occ * (3.7 / float(COUNT)));
+      // Carry the sample's actual view distance with it through both bilateral
+      // passes. Packing z/(z+1) into GB keeps sub-mm precision around the engine.
+      float packedZ = 255.0 * (-p.z / (1.0 - p.z));
+      gl_FragColor = vec4(ao, floor(packedZ) / 255.0, fract(packedZ), 1.0);
     }`,
   );
 
   private readonly blur = fullscreenMaterial(
-    {
-      tMap: { value: null },
-      tDepth: { value: null },
-      step: { value: new THREE.Vector2() },
-      fullTexel: { value: new THREE.Vector2() },
-      near: { value: 0.1 },
-      far: { value: 10 },
-    },
+    { tMap: { value: null }, step: { value: new THREE.Vector2() } },
     /* glsl */ `
     uniform sampler2D tMap;
-    uniform sampler2D tDepth;
     uniform vec2 step;
-    uniform vec2 fullTexel;
-    uniform float near;
-    uniform float far;
     varying vec2 vUv;
 
-    float dist(vec2 uv) {
-      float d = texture2D(tDepth, uv + fullTexel * 0.5).x;
-      return near * far / (far - d * (far - near));
+    float dist(vec2 packedZ) {
+      float d = dot(packedZ, vec2(1.0, 1.0 / 255.0));
+      return d / max(1.0 - d, 0.001);
     }
 
     void main() {
-      float centre = dist(vUv);
-      float sum = 0.0;
-      float total = 0.0;
-      for (int i = -4; i <= 4; i++) {
-        vec2 uv = vUv + step * float(i);
-        float w = exp(-float(i * i) / 12.0) * exp(-abs(dist(uv) - centre) / (0.008 + centre * 0.012));
-        sum += texture2D(tMap, uv).r * w;
-        total += w;
+      vec3 centre = texture2D(tMap, vUv).rgb;
+      float z = dist(centre.gb);
+      float sigma = 0.002 + 0.009 * z;
+      float sum = centre.r;
+      float total = 1.0;
+      for (int i = 1; i <= 3; i++) {
+        float spatial = exp(-float(i * i) / 5.2);
+        for (int side = -1; side <= 1; side += 2) {
+          vec3 tap = texture2D(tMap, vUv + step * float(i * side)).rgb;
+          float w = spatial * exp(-abs(dist(tap.gb) - z) / sigma);
+          sum += tap.r * w;
+          total += w;
+        }
       }
-      float ao = sum / max(total, 1e-4);
-      gl_FragColor = vec4(ao, ao, ao, 1.0);
+      gl_FragColor = vec4(sum / total, centre.gb, 1.0);
     }`,
   );
 
@@ -150,10 +150,6 @@ export class AmbientOcclusion {
     this.quad.render(renderer);
 
     const u = this.blur.uniforms;
-    u.tDepth.value = depth;
-    u.near.value = camera.near;
-    u.far.value = camera.far;
-    (u.fullTexel.value as THREE.Vector2).set(1 / this.full.x, 1 / this.full.y);
     this.quad.material = this.blur;
     u.tMap.value = a.texture;
     (u.step.value as THREE.Vector2).set(1 / a.width, 0);
@@ -353,6 +349,8 @@ export function createCompositeMaterial(): THREE.ShaderMaterial {
     {
       tScene: { value: null },
       tAO: { value: null },
+      tDepth: { value: null },
+      depthRange: { value: new THREE.Vector2() },
       tMask: { value: null },
       tGlow: { value: null },
       aoStrength: { value: 0 },
@@ -364,6 +362,8 @@ export function createCompositeMaterial(): THREE.ShaderMaterial {
     /* glsl */ `
     uniform sampler2D tScene;
     uniform sampler2D tAO;
+    uniform sampler2D tDepth;
+    uniform vec2 depthRange;
     uniform sampler2D tMask;
     uniform sampler2D tGlow;
     uniform float aoStrength;
@@ -389,37 +389,65 @@ export function createCompositeMaterial(): THREE.ShaderMaterial {
       return col;
     }
 
+    // Bilateral upsampling: a narrow foreground feature (e.g. a hose) must
+    // not inherit the occlusion of the engine behind it, or vice versa.
+    float occlusion() {
+      float d = texture2D(tDepth, vUv).r;
+      float z = depthRange.x * depthRange.y / (depthRange.y - d * (depthRange.y - depthRange.x));
+      vec2 size = vec2(textureSize(tAO, 0));
+      vec2 pos = vUv * size - 0.5;
+      vec2 f = fract(pos);
+      vec2 base = floor(pos) + 0.5;
+      float sum = 0.008;
+      float total = 0.008;
+      for (int i = 0; i < 4; i++) {
+        vec2 corner = vec2(i % 2, i / 2);
+        vec3 tap = texture2D(tAO, (base + corner) / size).rgb;
+        float depth = dot(tap.gb, vec2(1.0, 1.0 / 255.0));
+        float delta = (depth / max(1.0 - depth, 0.001) - z) / (0.003 + z * 0.009);
+        vec2 w = mix(1.0 - f, f, corner);
+        float weight = w.x * w.y / (1.0 + delta * delta);
+        sum += weight * tap.r;
+        total += weight;
+      }
+      return sum / total;
+    }
+
     void main() {
       vec3 col = texture2D(tScene, vUv).rgb;
-      if (aoStrength > 0.0) col *= mix(1.0, texture2D(tAO, vUv).r, aoStrength);
+      if (aoStrength > 0.0) col *= mix(1.0, occlusion(), aoStrength);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
 
       // grading in display space: a touch of contrast, lifted toe (dark engine parts stay readable)
       vec3 c = gl_FragColor.rgb;
-      c = mix(c, c * c * (3.0 - 2.0 * c), 0.08);
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.045);
       vec3 toe = 1.0 - c;
-      c += 0.028 * toe * toe * toe * toe;
+      c += 0.019 * toe * toe * toe * toe;
       vec2 q = vUv - 0.5;
-      c *= 1.0 - dot(q, q) * 0.22;
+      c *= 1.0 - dot(q, q) * 0.12;
 
       if (highlight > 0.5) {
         vec4 m = texture2D(tMask, vUv);
-        vec4 dil = m;
-        vec4 outer = m;
-        for (int i = 0; i < 12; i++) {
-          float a = float(i) * 0.5235988;
-          vec2 o = vec2(cos(a), sin(a)) * outline;
-          dil = max(dil, texture2D(tMask, vUv + o));
-          dil = max(dil, texture2D(tMask, vUv + o * 0.55));
-          outer = max(outer, texture2D(tMask, vUv + o * 1.75));
-        }
         vec4 g = texture2D(tGlow, vUv);
-        float pulse = 0.5 + 0.5 * sin(time * 4.6);
-        c = overlay(c, vec3(1.0, 0.70, 0.10), m.r, m.g, dil.r, outer.r, g.r,
-                    0.45 + 0.5 * pulse, 0.03 + 0.16 * pulse, 0.10 + 0.08 * pulse);
-        c = overlay(c, vec3(0.72, 0.93, 1.0), m.b, m.a, dil.b, outer.b, g.b, 0.4, 0.09, 0.1);
+        // The quarter-res glow covers a much wider radius than the outline.
+        // Skip 36 mask lookups outside it, especially on high-DPI phones.
+        if (max(max(g.r, g.b), max(m.r, m.b)) > 0.0) {
+          vec4 dil = m;
+          vec4 outer = m;
+          for (int i = 0; i < 12; i++) {
+            float a = float(i) * 0.5235988;
+            vec2 o = vec2(cos(a), sin(a)) * outline;
+            dil = max(dil, texture2D(tMask, vUv + o));
+            dil = max(dil, texture2D(tMask, vUv + o * 0.55));
+            outer = max(outer, texture2D(tMask, vUv + o * 1.75));
+          }
+          float pulse = 0.5 + 0.5 * sin(time * 3.8);
+          c = overlay(c, vec3(1.0, 0.70, 0.10), m.r, m.g, dil.r, outer.r, g.r,
+                      0.33 + 0.34 * pulse, 0.03 + 0.09 * pulse, 0.09 + 0.08 * pulse);
+          c = overlay(c, vec3(0.72, 0.93, 1.0), m.b, m.a, dil.b, outer.b, g.b, 0.4, 0.09, 0.1);
+        }
       }
 
       // unstructured dither against banding in the soft gradients

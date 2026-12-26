@@ -30,53 +30,65 @@ export interface Wheel extends BeltPulley {
 
 const wheel = (x: number, y: number, r: number, wrap: 1 | -1, teeth = 0): Wheel => ({ x, y, r, wrap, teeth });
 
-export const CRANK = wheel(0, 0, 0.031, 1, 18);
-export const WP = wheel(0.025, 0.199, 0.035, -1);
-export const HPP = wheel(0.151, 0.339, 0.045, 1, 26);
-export const UPPER = wheel(0.047, 0.386, 0.024, -1);
-export const CAM = wheel(-0.125, 0.406, 0.062, 1, 36);
-export const TENS = wheel(-0.08, 0.322, 0.033, -1);
-export const LOWER = wheel(-0.037, 0.124, 0.024, -1);
+// The centre positions are model estimates, not dimensions for machining.
+// The pitch circles and 145-tooth loop determine the fit.
+export const BELT_PITCH = 0.009525;
+const pitchRadius = (teeth: number): number => (teeth * BELT_PITCH) / (Math.PI * 2);
+export const CRANK = wheel(0, 0, pitchRadius(22), 1, 22);
+export const WP = wheel(0.055, 0.16, 0.029, -1);
+export const HPP = wheel(0.15, 0.295, pitchRadius(22), 1, 22);
+export const UPPER = wheel(0.055, 0.322, 0.0275, -1);
+export const CAM = wheel(-0.09, 0.346, pitchRadius(44), 1, 44);
+export const TENS = wheel(-0.042, 0.239, 0.037, -1);
+export const LOWER = wheel(-0.029, 0.106, 0.0196, -1);
 
 /** Belt travel order of createBeltPath (counter-clockwise; the engine runs the other way). */
 export const WHEELS: Wheel[] = [CRANK, WP, HPP, UPPER, CAM, TENS, LOWER];
 
-// Toothed wheels get exactly the radius that belongs to their tooth count at 145 teeth on the loop.
-for (let i = 0; i < 8; i++) {
-  const pitch = createBeltPath(WHEELS).length / BELT_TEETH;
-  for (const w of WHEELS) if (w.teeth) w.r = (w.teeth * pitch) / (Math.PI * 2);
+// Fit the centre distances to the specified timing belt without inflating the teeth.
+let lo = 0.98;
+let hi = 1.02;
+for (let i = 0; i < 32; i++) {
+  const scale = (lo + hi) / 2;
+  const path = createBeltPath(WHEELS.map(w => ({ ...w, x: w.x * scale, y: w.y * scale })));
+  if (path.length > BELT_TEETH * BELT_PITCH) hi = scale;
+  else lo = scale;
 }
-
+for (const w of WHEELS) {
+  w.x *= (lo + hi) / 2;
+  w.y *= (lo + hi) / 2;
+}
 export const BELT_PATH = createBeltPath(WHEELS);
-export const BELT_PITCH = BELT_PATH.length / BELT_TEETH;
 
 /** Outer radius of a smooth wheel running on the belt back. */
 export const smoothRadius = (w: Wheel): number => w.r - BELT_BACK - 0.0006;
 
 // Auxiliary (poly-V) drive.
 export const AUX_DAMPER = wheel(0, 0, 0.073, 1);
-export const AUX_AC = wheel(0.19, -0.02, 0.056, 1);
-export const AUX_ALT = wheel(0.187, 0.172, 0.031, 1);
-export const AUX_TENS = wheel(0.076, 0.106, 0.031, -1);
-export const AUX_PIVOT = { x: 0.116, y: 0.128 };
+export const AUX_AC = wheel(0.198, -0.059, 0.056, 1);
+export const AUX_ALT = wheel(0.191, 0.15, 0.031, 1);
+export const AUX_TENS = wheel(0.12, 0.074, 0.034, -1);
+export const AUX_PIVOT = { x: 0.093, y: 0.071 };
 /** Swing of the tensioner arm when relaxing the belt (radians, about the pivot). */
-export const AUX_SWING = -0.4;
+export const AUX_SWING = 0.6;
 
 export const AUX_BACK = 0.0018;
 export const AUX_RIB = 0.0032;
 
 /** Engine support bracket bolts (face u, v). */
 export const BRACKET_BOLTS: [number, number][] = [
-  [-0.016, 0.29],
-  [0.052, 0.298],
-  [0.012, 0.262],
+  [-0.014, 0.284],
+  [0.015, 0.227],
+  [0.078, 0.271],
 ];
 
 /** Locking points: where the pins sit at top dead centre (face u, v). */
-export const CAM_LOCK = { angle: -120, radius: 0.037 };
-export const HPP_LOCK = { angle: -90, radius: 0.026 };
+export const CAM_LOCK = { angle: -149, radius: 0.043 };
+export const HPP_LOCK = { angle: 197, radius: 0.042 };
+export const TENSION_SOCKET = { angle: 234, radius: 0.0155 };
+export const TENSION_PIN = { angle: -44, radius: 0.0157 };
 /** Bore of the front sealing flange that takes the pin of T10490 (owned by the bottom module). */
-export const CRANK_BORE = { u: 0.045, v: 0.045, w: wOf(-0.505) };
+export const CRANK_BORE = { u: 0.004, v: 0.056, w: wOf(-0.505) };
 
 export const onCircle = (cx: number, cy: number, radius: number, degrees: number): [number, number] => {
   const a = (degrees * Math.PI) / 180;

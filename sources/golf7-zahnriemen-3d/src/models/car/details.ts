@@ -11,6 +11,7 @@ import {
   roofPoint,
   skinNormal,
   skinPoint,
+  uAtX,
   windscreenPoint,
 } from './shape';
 import { add, Batch, canvasTexture, merge, tubeGeo, vec } from './util';
@@ -18,18 +19,17 @@ import { add, Batch, canvasTexture, merge, tubeGeo, vec } from './util';
 /** Stylised VW roundel in the XY plane, facing +Z, radius r. */
 export function badge(m: CarMaterials, r: number): THREE.Group {
   const g = new THREE.Group();
-  const field = new THREE.MeshStandardMaterial({ color: 0x0b1a33, roughness: 0.2, metalness: 0.5 });
-  add(g, new THREE.CircleGeometry(r * 0.98, 40), field);
+  add(g, new THREE.CylinderGeometry(r * 0.975, r, r * 0.22, 40).rotateX(Math.PI / 2).translate(0, 0, -r * 0.11), m.blackGloss);
   const chrome: THREE.BufferGeometry[] = [new THREE.TorusGeometry(r * 0.945, r * 0.075, 6, 36).translate(0, 0, r * 0.04)];
   const stroke = (ax: number, ay: number, bx: number, by: number): void => {
     const len = Math.hypot(bx - ax, by - ay) * r;
-    const box = new THREE.BoxGeometry(len + r * 0.05, r * 0.105, r * 0.11);
+    const box = new THREE.BoxGeometry(len + r * 0.052, r * 0.139, r * 0.11);
     box.rotateZ(Math.atan2(by - ay, bx - ax));
     box.translate(((ax + bx) / 2) * r, ((ay + by) / 2) * r, r * 0.06);
     chrome.push(box);
   };
-  stroke(-0.35, 0.89, 0, 0.17);
-  stroke(0.35, 0.89, 0, 0.17);
+  stroke(-0.405, 0.86, 0, 0.086);
+  stroke(0.405, 0.86, 0, 0.086);
   stroke(-0.87, 0.35, -0.4, -0.83);
   stroke(-0.4, -0.83, 0, -0.07);
   stroke(0, -0.07, 0.4, -0.83);
@@ -219,8 +219,8 @@ export function buildDetails(m: CarMaterials): THREE.Group {
   const rp = tailPoint(0.505, 0.008);
   plate(rp.p, rp.n);
   for (const [text, x, y, w] of [
-    ['TDI', -0.42, 0.775, 0.1],
-    ['Golf', 0, 0.82, 0.12],
+    ['TDI', -0.41, 0.744, 0.105],
+    ['GOLF', 0.41, 0.744, 0.135],
   ] as const) {
     const label = lettering(text, w, w * 0.375);
     const u = U_MIN + Math.abs(x);
@@ -242,16 +242,20 @@ export function buildDetails(m: CarMaterials): THREE.Group {
 
   // ---- wipers
   const batch = new Batch();
-  // small chrome badge on each front wing and the parking sensors in the rear bumper
+  // The parking transducers sit nearly flush in their body-coloured surrounds.
   for (const s of [1, -1]) {
-    const p = skinPoint(0.947, 0.757, new THREE.Vector3()).addScaledVector(skinNormal(0.947, 0.757), 0.003);
-    batch.add(m.chrome, new THREE.BoxGeometry(0.004, 0.016, 0.14).translate(s * p.x, p.y, p.z));
     for (const [u, y] of [
-      [-2.07, 0.585],
-      [-2.482, 0.57],
+      [-2.07, 0.54], [-2.422, 0.555],
+      [uAtX(0.366, 0.54), 0.54], [uAtX(0.752, 0.57), 0.57],
     ] as const) {
-      const q = skinPoint(u, y, new THREE.Vector3()).addScaledVector(skinNormal(u, y), 0.001);
-      batch.add(m.blackTrim, new THREE.SphereGeometry(0.012, 12, 8).translate(s * q.x, q.y, q.z));
+      const n = skinNormal(u, y);
+      const q = skinPoint(u, y, new THREE.Vector3()).addScaledVector(n, 0.0015);
+      n.x *= s;
+      const rotation = new THREE.Quaternion().setFromUnitVectors(vec(0, 0, 1), n);
+      batch.add(m.blackTrim, new THREE.RingGeometry(0.0085, 0.0105, 18)
+        .applyQuaternion(rotation).translate(s * q.x, q.y, q.z));
+      batch.add(m.paint, new THREE.CircleGeometry(0.0085, 18)
+        .applyQuaternion(rotation).translate(s * q.x, q.y, q.z));
     }
   }
   const wiper = (fromX: number, toX: number, tFrom: number, tTo: number): void => {
@@ -272,11 +276,15 @@ export function buildDetails(m: CarMaterials): THREE.Group {
   batch.add(m.blackTrim, new THREE.SphereGeometry(0.024, 14, 10).translate(rearBase.x, rearBase.y, rearBase.z));
 
   // ---- exhaust tip below the rear bumper, left side
-  const pipe = (r: number, from: number, to: number): THREE.BufferGeometry =>
-    new THREE.CylinderGeometry(r, r, from - to, 20, 1, true).rotateX(Math.PI / 2).translate(0.55, 0.29, (from + to) / 2);
-  batch.add(m.darkSteel, pipe(0.037, -1.74, -2.015));
-  batch.add(m.gap, pipe(0.031, -1.8, -2.013), new THREE.CircleGeometry(0.031, 20).rotateY(Math.PI).translate(0.55, 0.29, -1.9));
-  batch.add(m.steel, new THREE.TorusGeometry(0.035, 0.0042, 8, 24).translate(0.55, 0.29, -2.015));
+  // Slip over the rear silencer outlet modelled in bottom/scenery.
+  const exit = vec(0.471, 0.268, -2.019);
+  const pipe = (r: number): THREE.BufferGeometry =>
+    new THREE.CylinderGeometry(r, r, 0.071, 20, 1, true).rotateX(Math.PI / 2)
+      .translate(exit.x, exit.y, exit.z + 0.0355);
+  batch.add(m.darkSteel, pipe(0.032));
+  batch.add(m.gap, pipe(0.027), new THREE.CircleGeometry(0.027, 20).rotateY(Math.PI)
+    .translate(exit.x, exit.y, exit.z + 0.04));
+  batch.add(m.steel, new THREE.TorusGeometry(0.0295, 0.0026, 8, 24).translate(exit.x, exit.y, exit.z));
 
   // ---- aerial
   const foot = roofPoint(0, 0.93, new THREE.Vector3());

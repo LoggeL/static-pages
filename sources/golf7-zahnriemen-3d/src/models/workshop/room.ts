@@ -26,7 +26,7 @@ function floorTextures(): { map: THREE.Texture; roughness: THREE.Texture } {
   const sx = SIZE / W;
   const sz = SIZE / D;
 
-  c.fillStyle = '#6c7075';
+  c.fillStyle = '#706f6c';
   c.fillRect(0, 0, SIZE, SIZE);
   r.fillStyle = 'rgb(96,96,96)';
   r.fillRect(0, 0, SIZE / 2, SIZE / 2);
@@ -51,11 +51,11 @@ function floorTextures(): { map: THREE.Texture; roughness: THREE.Texture } {
     c.imageSmoothingQuality = 'high';
     c.drawImage(soft, 0, 0, SIZE, SIZE);
   }
-  // flakes
+  // Fine aggregate in the epoxy. The eye should go to the fasteners and parts.
   for (let i = 0; i < 26000; i++) {
-    const v = Math.floor(60 + rnd() * 130);
-    c.fillStyle = `rgba(${v},${v + 3},${v + 8},0.5)`;
-    c.fillRect(rnd() * SIZE, rnd() * SIZE, 1 + rnd() * 2.2, 1 + rnd() * 2.2);
+    const v = Math.floor(62 + rnd() * 100);
+    c.fillStyle = `rgba(${v},${v},${v},0.37)`;
+    c.fillRect(rnd() * SIZE, rnd() * SIZE, 1 + rnd() * 1.2, 1 + rnd() * 1.2);
   }
   for (let i = 0; i < 5000; i++) {
     const v = Math.floor(60 + rnd() * 90);
@@ -83,15 +83,15 @@ function floorTextures(): { map: THREE.Texture; roughness: THREE.Texture } {
   frame(-2.45, -3.0, 2.45, 3.1, 0.09, '#d9a514');
   frame(-2.58, -3.13, 2.58, 3.23, 0.025, 'rgba(235,238,240,0.75)');
 
-  // hatched safety zones around the lift columns
+  // Hatched margins around the base plates, clear of the service cart.
   for (const side of [-1, 1]) {
     c.save();
     c.beginPath();
-    const zx0 = side < 0 ? -1.78 : 1.2;
-    c.rect(px(zx0), pz(-0.38), 0.58 * sx, 0.76 * sz);
+    const zx0 = side * 1.29 - 0.23;
+    c.rect(px(zx0), pz(-0.38), 0.46 * sx, 0.76 * sz);
     c.clip();
     c.fillStyle = '#d9a514';
-    c.fillRect(px(zx0), pz(-0.38), 0.58 * sx, 0.76 * sz);
+    c.fillRect(px(zx0), pz(-0.38), 0.46 * sx, 0.76 * sz);
     c.strokeStyle = '#17181a';
     c.lineWidth = 0.07 * sx;
     for (let k = -10; k < 14; k++) {
@@ -126,11 +126,24 @@ function floorTextures(): { map: THREE.Texture; roughness: THREE.Texture } {
   for (const x of [-3.3, 3.05]) line(x, ROOM.z0, x, ROOM.z1, 0.014, 'rgba(25,27,30,0.8)');
   for (const z of [-3.55, 3.75]) line(ROOM.x0, z, ROOM.x1, z, 0.014, 'rgba(25,27,30,0.8)');
 
-  // drain grate in front of the bay
-  c.fillStyle = '#34373b';
-  c.fillRect(px(-1.1), pz(3.42), 2.2 * sx, 0.18 * sz);
-  c.fillStyle = '#101113';
-  for (let i = 0; i < 36; i++) c.fillRect(px(-1.07 + i * 0.06), pz(3.445), 0.025 * sx, 0.13 * sz);
+  // Two inset panels of galvanised drain grating.
+  c.fillStyle = '#303137';
+  c.fillRect(px(-1.11), pz(3.415), 2.22 * sx, 0.19 * sz);
+  for (const x of [-1.1, 0]) {
+    const metal = c.createLinearGradient(px(x), pz(3.42), px(x + 0.06), pz(3.6));
+    metal.addColorStop(0, '#55595e');
+    metal.addColorStop(0.42, '#898e93');
+    metal.addColorStop(1, '#66696c');
+    c.fillStyle = metal;
+    c.fillRect(px(x), pz(3.425), 1.09 * sx, 0.17 * sz);
+    for (let i = 0; i < 21; i++) {
+      const start = px(x + 0.029 + i * 0.051);
+      c.fillStyle = '#adb0b3';
+      c.fillRect(start, pz(3.444), 0.024 * sx, 0.136 * sz);
+      c.fillStyle = '#1c2025';
+      c.fillRect(start, pz(3.444), 0.021 * sx, 0.128 * sz);
+    }
+  }
 
   // oil drips and tyre marks from years of work
   const stain = (x: number, z: number, radius: number, alpha: number): void => {
@@ -153,14 +166,33 @@ function floorTextures(): { map: THREE.Texture; roughness: THREE.Texture } {
   for (let i = 0; i < 40; i++) {
     stain(-1 + rnd() * 2.2, 0.2 + rnd() * 2, 0.006 + rnd() * 0.017, 0.1 + rnd() * 0.22);
   }
-  c.strokeStyle = 'rgba(20,21,24,0.10)';
-  c.lineWidth = 0.19 * sx;
+  // Scrubbed-in wheel tracks have lighter channels between the tread blocks.
   for (const x of [-0.775, 0.775]) {
-    c.beginPath();
-    c.moveTo(px(x - 0.05), pz(ROOM.z0 + 0.4));
-    c.bezierCurveTo(px(x + 0.12), pz(-2.6), px(x - 0.02), pz(-0.4), px(x), pz(1.32));
-    c.stroke();
+    for (let i = -2; i <= 2; i++) {
+      const a = x + i * 0.041;
+      c.strokeStyle = i % 2 ? 'rgba(27,25,26,0.09)' : 'rgba(27,25,26,0.11)';
+      c.lineWidth = 0.035 * sx;
+      c.beginPath();
+      c.moveTo(px(a - 0.05), pz(ROOM.z0));
+      c.bezierCurveTo(px(a + 0.12), pz(-2.6), px(a - 0.02), pz(-0.4), px(a), pz(1.32));
+      c.stroke();
+    }
   }
+
+  // The dynamic contact map covers the lift. Bake the darker perimeter here
+  // so the walls and threshold meet the floor on lower quality settings too.
+  c.save();
+  for (let edge = 0; edge < 4; edge++) {
+    const shade = c.createLinearGradient(0, 0, 0, SIZE * 0.058);
+    shade.addColorStop(0, 'rgba(10,12,16,0.53)');
+    shade.addColorStop(0.25, 'rgba(10,12,16,0.2)');
+    shade.addColorStop(1, 'rgba(10,12,16,0)');
+    c.fillStyle = shade;
+    c.fillRect(0, 0, SIZE, SIZE * 0.058);
+    c.translate(SIZE, 0);
+    c.rotate(Math.PI / 2);
+  }
+  c.restore();
 
   const map = new THREE.CanvasTexture(colour);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -336,7 +368,7 @@ function windowUnit(width: number, height: number, sky: THREE.Material, frame: T
 function openings(sides: Record<Side, THREE.Group>): void {
   const sky = skyMaterial();
   const frame = paint(0x2d3238, 0.4, 0.6);
-  const slat = paint(0xaab0b6, 0.42, 0.7);
+  const slat = paint(0x89949e, 0.43, 0.44);
   const steel = paint(0x6f767e, 0.4, 0.85);
 
   const front = new THREE.Group();
@@ -358,30 +390,40 @@ function openings(sides: Record<Side, THREE.Group>): void {
   const doorH = 2.95;
   const count = 21;
   const slatH = doorH / count;
-  const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(doorW, slatH - 0.008, 0.035), slat, count);
+  const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(doorW, slatH - 0.008, 0.035), slat, count - 2);
   const m = new THREE.Matrix4();
+  let index = 0;
   for (let i = 0; i < count; i++) {
     // two rows are replaced by glazing
-    const glazed = i === 13 || i === 14;
-    m.makeTranslation(0, slatH * (i + 0.5), glazed ? -0.05 : 0);
-    slats.setMatrixAt(i, m);
+    if (i === 13 || i === 14) continue;
+    m.makeTranslation(0, slatH * (i + 0.5), 0);
+    slats.setMatrixAt(index++, m);
   }
   const door = new THREE.Group();
   door.position.set(doorX, 0, 0.045);
-  slats.position.set(0, 0, 0);
   slats.receiveShadow = true;
-  door.add(slats);
+  door.add(slats, box([doorW, doorH + 0.08, 0.012], [0, doorH / 2 + 0.04, 0.007], frame));
+  door.add(box([doorW, slatH * 2 - 0.008, 0.025], [0, slatH * 14, 0.005], slat));
   for (let i = 0; i < 6; i++) {
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.52, slatH * 2 - 0.07), sky);
-    pane.position.set(-1.6 + i * 0.64, slatH * 14, 0.021);
+    const glass = new THREE.PlaneGeometry(0.52, slatH * 2 - 0.07);
+    const uv = glass.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / 6);
+    const pane = new THREE.Mesh(glass, sky);
+    pane.position.set(-1.6 + i * 0.64, slatH * 14, 0.023);
     door.add(pane);
-    door.add(box([0.58, slatH * 2 - 0.02, 0.012], [-1.6 + i * 0.64, slatH * 14, 0.008], frame));
+    door.add(box([0.574, slatH * 2 - 0.02, 0.01], [-1.6 + i * 0.64, slatH * 14, 0.017], frame));
   }
+  door.add(box([doorW, 0.05, 0.05], [0, 0.025, 0], frame));
   for (const side of [-1, 1]) {
     door.add(box([0.11, doorH + 0.25, 0.13], [side * (doorW / 2 + 0.05), (doorH + 0.25) / 2, 0.02], steel));
+    door.add(box([0.044, doorH + 0.07, 0.04], [side * (doorW / 2 - 0.01), (doorH + 0.07) / 2, 0.041], frame));
+    for (const y of [0.12, 0.92, 1.72, 2.52]) {
+      door.add(cyl(0.013, 0.014, [side * (doorW / 2 + 0.05), y, 0.091], frame, 'z', 6));
+    }
+    door.add(box([0.034, 0.055, 0.065], [side * 0.124, 0.91, 0.049], frame));
   }
   door.add(rbox([doorW + 0.3, 0.3, 0.24], [0, doorH + 0.2, 0.05], steel, 0.05));
-  door.add(box([0.22, 0.06, 0.05], [0, 0.95, 0.04], frame));
+  door.add(cyl(0.016, 0.27, [0, 0.91, 0.079], frame, 'x', 12));
   back.add(door);
 
   const gate = sign(0.9, 0.2, (c, w, h) => {
@@ -407,7 +449,9 @@ function openings(sides: Record<Side, THREE.Group>): void {
   );
   glass.position.set(0, 1.55, 0.074);
   unit.add(glass);
-  unit.add(cyl(0.012, 0.14, [0.34, 1.02, 0.1], steel, 'x'));
+  unit.add(cyl(0.032, 0.008, [0.396, 1.02, 0.075], steel, 'z', 16));
+  unit.add(cyl(0.013, 0.048, [0.396, 1.02, 0.102], steel, 'z', 12));
+  unit.add(cyl(0.012, 0.14, [0.34, 1.02, 0.126], steel, 'x', 12));
   const label = sign(0.4, 0.1, (c, w, h) => {
     c.fillStyle = '#eef0f2';
     c.fillRect(0, 0, w, h);
@@ -462,9 +506,10 @@ function ceiling(): THREE.Group {
 
   // ventilation duct and compressed air line
   const duct = paint(0xa9b0b8, 0.35, 0.85);
-  root.add(cyl(0.19, D - 0.4, [ROOM.x1 - 0.45, 3.46, CZ], duct, 'z', 24));
+  root.add(cyl(0.19, D, [ROOM.x1 - 0.45, 3.46, CZ], duct, 'z', 24));
   for (let z = ROOM.z0 + 1; z < ROOM.z1 - 0.5; z += 1.25) {
     root.add(cyl(0.198, 0.04, [ROOM.x1 - 0.45, 3.46, z], beam, 'z', 24));
+    root.add(cyl(0.007, 0.25, [ROOM.x1 - 0.45, ROOM.h - 0.125, z], beam, 'y', 6));
   }
   root.add(
     pipe(

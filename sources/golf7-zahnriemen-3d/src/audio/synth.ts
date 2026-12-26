@@ -2,6 +2,7 @@
  * Procedural WebAudio sounds, no files. Everything is quiet by design and goes through one
  * compressor so overlapping sounds never get harsh.
  */
+import { IDLE_RPM, IGNITION_AT, SETTLE_TIME, START_BEAT, START_BEATS, START_FLARE } from '../core/engineRun';
 import type { SoundId } from '../core/types';
 import { readMute, writeMute } from './prefs';
 
@@ -37,6 +38,7 @@ export class Synth {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
   private noiseBuffer!: AudioBuffer;
+  private ignitionAt = 0;
   private idleBuffer: AudioBuffer | null = null;
   private muted = readMute() ?? false;
   private touched = false;
@@ -175,7 +177,7 @@ export class Synth {
     if (this.idleBuffer) return this.idleBuffer;
     const ctx = this.ctx!;
     const rate = ctx.sampleRate;
-    const firing = 27.5; // about 825 rpm, four cylinders
+    const firing = IDLE_RPM / 30; // two firing pulses per crank revolution
     const pulses = 40;
     const period = Math.round(rate / firing);
     const buffer = ctx.createBuffer(1, period * pulses, rate);
@@ -300,11 +302,11 @@ export class Synth {
 
   private engineStart(): void {
     // Starter motor: a whine that labours on every compression stroke, then the engine catches.
-    for (let i = 0; i < 6; i++) {
-      this.tone({ at: i * 0.14, freq: 190, to: 130, dur: 0.12, gain: 0.07, type: 'sawtooth', attack: 0.02 });
-      this.noise({ at: i * 0.14, dur: 0.11, gain: 0.09, filter: 'lowpass', freq: 700, attack: 0.02 });
+    for (let i = 0; i < START_BEATS; i++) {
+      this.tone({ at: i * START_BEAT, freq: 190, to: 130, dur: 0.12, gain: 0.07, type: 'sawtooth', attack: 0.02 });
+      this.noise({ at: i * START_BEAT, dur: 0.11, gain: 0.09, filter: 'lowpass', freq: 700, attack: 0.02 });
     }
-    this.idleBurst(2.2, 1.9, 0.82);
+    this.ignitionAt = this.ctx!.currentTime + IGNITION_AT;
   }
 
   // ------------------------------------------------------------------ loops
@@ -345,7 +347,15 @@ export class Synth {
         const gain = ctx.createGain();
         gain.gain.value = 0.28;
         source.connect(filter).connect(gain).connect(bus);
-        source.start();
+        // Use the same loop for the initial flare and the idle. The starter
+        // is the only sound before ignition, and stopping cancels both phases.
+        const start = Math.max(ctx.currentTime, this.ignitionAt);
+        if (start > ctx.currentTime) {
+          source.playbackRate.setValueAtTime(START_FLARE, start);
+          source.playbackRate.exponentialRampToValueAtTime(1, start + SETTLE_TIME);
+        }
+        this.ignitionAt = 0;
+        source.start(start);
         sources.push(source);
         break;
       }

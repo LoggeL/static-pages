@@ -102,7 +102,7 @@ export function beltPrintNew(): THREE.CanvasTexture {
     ctx.textBaseline = 'middle';
     ctx.fillText('EA288 1.6 TDI · 145 Z × 25 · HNBR', 24, h * 0.52);
     ctx.fillStyle = 'rgba(255,205,40,0.95)';
-    ctx.fillText('▶▶ LAUFRICHTUNG ▶▶', 640, h * 0.52);
+    ctx.fillText('◀◀ LAUFRICHTUNG ◀◀', 640, h * 0.52);
     ctx.fillRect(590, 6, 8, h - 12);
     ctx.fillRect(988, 6, 8, h - 12);
   });
@@ -123,11 +123,11 @@ export function beltPrintWorn(): THREE.CanvasTexture {
       ctx.fillStyle = `rgba(${150 + random() * 40},${135 + random() * 30},110,${0.05 + random() * 0.16})`;
       ctx.fillRect(random() * w, random() * h, 2 + random() * 14, 1 + random() * 2);
     }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 28; i++) {
       let x = random() * w;
       let y = random() < 0.5 ? 0 : h * random() * 0.4;
       const end = Math.min(h, y + h * (0.35 + random() * 0.65));
-      ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.69)';
       ctx.lineWidth = 1.2 + random() * 2.4;
       ctx.beginPath();
       ctx.moveTo(x, y);

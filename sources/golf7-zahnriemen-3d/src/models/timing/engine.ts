@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { ENGINE } from '../../core/layout';
+import { car, HPP } from './dims';
 import type { Mats } from './mats';
 import { G495_AXIS, G495_SEAT, OIL_NECK } from './sensors';
 import { circle, extrudeG, label, latheZ, polyShape, ringShape, roundPoly, Sculpt, torusG, v3, type V3 } from './util';
@@ -34,6 +35,67 @@ function loom(s: Sculpt, mats: Mats, points: V3[], radius: number): void {
 function clamp(s: Sculpt, mats: Mats, at: V3, dir: V3, radius: number): void {
   s.add(torusG(radius, 0.0022, v3(...dir), 6, 28), mats.zinc, { at });
   s.box(0.009, 0.006, 0.008, mats.zinc, [at[0], at[1] + radius, at[2]], 0.0015);
+}
+
+/** Air filter housing, its fresh-air inlet and the metered intake on the gearbox side. */
+function induction(s: Sculpt, mats: Mats): void {
+  // Clear the upper radiator hose underneath the inner-front corner of the box.
+  s.slab([0.284, 0.632, 1.332], [0.604, 0.794, 1.617], mats.plastic, 0.027);
+  s.slab([0.226, 0.777, 1.314], [0.621, 0.798, 1.634], mats.connector, 0.009);
+  s.slab([0.232, 0.797, 1.32], [0.615, 0.856, 1.624], mats.intake, 0.018);
+  // Moulded steps across the five raised channels on the lid.
+  for (let i = 0; i < 5; i++) {
+    const z = 1.357 + i * 0.057;
+    s.box(0.321, 0.012, 0.033, mats.intake, [0.429, 0.855, z], 0.005);
+    s.box(0.168, 0.009, 0.031, mats.coverRib, [0.505, 0.863, z], 0.003);
+    s.box(0.024, 0.007, 0.031, mats.coverRib, [0.416, 0.862, z], 0.002, [0, 0, 0.31]);
+  }
+  for (const z of [1.343, 1.475, 1.601]) {
+    for (const x of [0.231, 0.616]) {
+      s.cyl(0.012, 0.059, mats.plastic, [x, 0.814, z], 'y', 14);
+      s.cyl(0.006, 0.003, mats.darkSteel, [x, 0.844, z], 'y', 12);
+      s.cyl(0.003, 0.001, mats.screwRecess, [x, 0.8456, z], 'y', 6);
+    }
+  }
+  for (let i = 0; i < 11; i++) {
+    s.box(0.005, 0.036, 0.02, mats.intake, [0.265 + 0.031 * i, 0.814, 1.626], 0.002);
+  }
+  s.slab([0.312, 0.711, 1.587], [0.427, 0.789, 1.771], mats.plastic, 0.018);
+  for (let i = 0; i < 5; i++) s.box(0.12, 0.08, 0.005, mats.plastic, [0.37, 0.752, 1.654 + i * 0.015], 0.002);
+
+  // The flow sensor and its plug sit on the outlet, leading to a flexible
+  // bellows above the gearbox and the compressor inlet behind the head.
+  const path: V3[] = [
+    [0.304, 0.807, 1.359], [0.275, 0.816, 1.287], [0.249, 0.855, 1.219],
+    [0.198, 0.865, 1.168], [0.116, 0.855, 1.113], [0.071, 0.833, 1.057],
+    [0.073, 0.736, 1.04], [0.047, 0.672, 1.087], [-0.011, 0.67, 1.129],
+  ];
+  s.tube(path, 0.043, mats.hose, 52, 18);
+  const c = new THREE.CatmullRomCurve3(path.map((p) => v3(...p)), false, 'centripetal');
+  for (let i = 0; i < 14; i++) {
+    const t = 0.267 + 0.017 * i;
+    const p = c.getPointAt(t);
+    s.add(torusG(0.043, 0.0036, c.getTangentAt(t), 5, 20), mats.plastic, { at: [p.x, p.y, p.z] });
+  }
+  for (const t of [0.095, 0.238, 0.523, 0.879]) {
+    const p = c.getPointAt(t);
+    const v = c.getTangentAt(t);
+    clamp(s, mats, [p.x, p.y, p.z], [v.x, v.y, v.z], 0.045);
+  }
+  s.box(0.05, 0.033, 0.059, mats.plastic, [0.26, 0.878, 1.253], 0.008);
+  s.box(0.042, 0.012, 0.046, mats.greyPlastic, [0.26, 0.897, 1.253], 0.003);
+  s.box(0.025, 0.024, 0.041, mats.connector, [0.292, 0.878, 1.253], 0.004);
+  for (const z of [1.239, 1.267]) s.cyl(0.0033, 0.003, mats.steel, [0.252, 0.904, z], 'y', 8);
+  loom(s, mats, [[0.299, 0.878, 1.253], [0.328, 0.881, 1.241], [0.326, 0.856, 1.193], [0.309, 0.8, 1.134], [0.325, 0.769, 1.12]], 0.0075);
+  // Guide the small control branch back to the fuse harness along the battery tray.
+  loom(s, mats, [[0.478, 0.617, 1.25], [0.431, 0.652, 1.196], [0.303, 0.7, 1.193], [0.165, 0.714, 1.256], [0.121, 0.642, 1.286], [0.133, 0.554, 1.344]], 0.013);
+  s.box(0.232, 0.032, 0.131, mats.paintBlack, [0.365, 0.641, 1.198], 0.01);
+  s.box(0.077, 0.1, 0.079, mats.cast, [0.342, 0.582, 1.231], 0.009);
+  for (const x of [0.274, 0.457]) s.cyl(0.009, 0.014, mats.zinc, [x, 0.662, 1.194], 'y', 6);
+  s.tube([[0.16, 0.856, 1.11], [0.115, 0.887, 1.124], [0.046, 0.875, 1.158], [0.021, 0.85, 1.219]], 0.011, mats.hose, 22, 10);
+  // Breather on the head and the return hose, below the removable trim.
+  s.tube([[-0.19, 0.903, 1.243], [-0.179, 0.902, 1.2], [-0.068, 0.892, 1.183], [0.026, 0.856, 1.21]], 0.0095, mats.hose, 24, 10);
+  s.box(0.045, 0.048, 0.054, mats.plastic, [0.016, 0.841, 1.219], 0.009);
 }
 
 export function buildEngine(mats: Mats): THREE.Group {
@@ -143,17 +205,12 @@ export function buildEngine(mats: Mats): THREE.Group {
     }
   }
   // oil filler neck
-  cover.cyl(0.0235, 0.016, mats.headCover, [OIL_NECK[0], OIL_NECK[1] - 0.007, OIL_NECK[2]], 'y', 28);
+  cover.cyl(0.0235, 0.025, mats.headCover, [OIL_NECK[0], OIL_NECK[1] - 0.0115, OIL_NECK[2]], 'y', 28);
   cover.cyl(0.016, 0.001, mats.screwRecess, [OIL_NECK[0], OIL_NECK[1] + 0.0013, OIL_NECK[2]], 'y', 24);
   // vacuum reservoir / breather dome
-  cover.cyl(0.032, 0.024, mats.headCover, [-0.04, 0.896, 1.268], 'y', 32);
-  cover.cyl(0.024, 0.007, mats.greyPlastic, [-0.04, 0.9105, 1.268], 'y', 28);
+  cover.cyl(0.032, 0.024, mats.headCover, [-0.19, 0.896, 1.252], 'y', 32);
+  cover.cyl(0.024, 0.007, mats.greyPlastic, [-0.19, 0.9105, 1.252], 'y', 28);
   root.add(cover.group('headCover'));
-  const tdi = label(['TDI'], 0.07, 0.028, { color: '#c9ced4', weight: 900 });
-  tdi.rotation.x = -Math.PI / 2;
-  tdi.position.set(-0.145, 0.8946, 1.276);
-  root.add(tdi);
-
   // -------------------------------------------------------------------------
   // Injectors, common rail and high pressure lines
   // -------------------------------------------------------------------------
@@ -200,12 +257,17 @@ export function buildEngine(mats: Mats): THREE.Group {
   for (const x of [-0.34, -0.09]) fuel.box(0.022, 0.012, 0.03, mats.zinc, [x, 0.852, 1.458], 0.003);
   fuel.cyl(0.011, 0.02, mats.steel, [-0.388, 0.866, 1.462], 'x', 6);
   fuel.cyl(0.01, 0.026, mats.connector, [-0.037, 0.866, 1.462], 'x', 16);
+  // Tie the line into the pump union and the end fitting of the rail.
+  const outlet = car(HPP.x + 0.004, HPP.y + 0.073, -0.12);
+  fuel.cyl(0.0085, 0.011, mats.steel, outlet, 'y', 6);
   fuel.tube(
     [
+      outlet,
       [-0.425, 0.828, 1.515],
-      [-0.425, 0.866, 1.512],
-      [-0.396, 0.884, 1.487],
-      [-0.35, 0.874, 1.466],
+      [-0.425, 0.862, 1.512],
+      [-0.424, 0.875, 1.487],
+      [-0.413, 0.867, 1.465],
+      [-0.395, 0.866, 1.462],
     ],
     0.0045,
     mats.zinc,
@@ -252,6 +314,7 @@ export function buildEngine(mats: Mats): THREE.Group {
   // Intake manifold with integrated charge air cooler (toward the nose)
   // -------------------------------------------------------------------------
   const intake = new Sculpt();
+  induction(intake, mats);
   intake.slab([-0.33, 0.728, 1.518], [-0.002, 0.805, 1.588], mats.intake, 0.028);
   intake.slab([-0.315, 0.8, 1.526], [-0.02, 0.815, 1.58], mats.intake, 0.006);
   for (let i = 0; i < 11; i++) {

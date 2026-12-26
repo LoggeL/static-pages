@@ -1,6 +1,7 @@
 /** Clickable workshop parts: the two drain pans (world) and the fender cover (car mounted). */
 import * as THREE from 'three';
 import { mesh } from '../../core/geometry';
+import { onSkin, skinTop, topY, tornadoY, uAtZ } from '../car/shape';
 import type { Materials } from '../../core/materials';
 import type { PartHandle } from '../../core/types';
 import { bake, box, canvasTexture, cyl, FONT, paint, pipe, rbox, roundedRect } from './util';
@@ -216,48 +217,30 @@ export function coolantPan(materials: Materials): CoolantPan {
 // Fender cover
 // ---------------------------------------------------------------------------
 
-/**
- * Shape of the right front fender under the cover, sampled from the body at a few stations. Kept as
- * a local copy so that this module does not depend on the internals of the car module.
- * Columns: z, top height at |x| = 0.684 / 0.74 / 0.82 / 0.866, height of the side crease,
- * half width of the side below the crease / at the crease / on the shoulder.
- */
-const FENDER: number[][] = [
-  [0.95, 0.975, 0.967, 0.946, 0.929, 0.853, 0.896, 0.884, 0.866],
-  [1.1, 0.963, 0.955, 0.934, 0.917, 0.851, 0.896, 0.884, 0.866],
-  [1.25, 0.951, 0.943, 0.922, 0.905, 0.847, 0.899, 0.883, 0.866],
-  [1.4, 0.934, 0.926, 0.905, 0.888, 0.842, 0.897, 0.88, 0.863],
-  [1.55, 0.912, 0.904, 0.883, 0.866, 0.83, 0.89, 0.877, 0.859],
-  [1.65, 0.892, 0.884, 0.864, 0.846, 0.818, 0.888, 0.875, 0.857],
-  [1.75, 0.867, 0.859, 0.838, 0.821, 0.806, 0.887, 0.874, 0.856],
-];
 const Z0 = 0.99;
 const Z1 = 1.74;
 const CENTRE = new THREE.Vector3(-0.82, 0.919, 1.365);
 
-/** Cross section of the cover at z, engine bay edge first (car space x, y). */
+/** Drape over the actual wing and bridge its sharp styling line. Keep the inner hem
+ * on the painted lip, out of the way of the two vertical engine mount bolts. */
 function coverSection(z: number): THREE.CatmullRomCurve3 {
-  let i = 0;
-  while (i < FENDER.length - 2 && z > FENDER[i + 1][0]) i++;
-  const t = (z - FENDER[i][0]) / (FENDER[i + 1][0] - FENDER[i][0]);
-  const [, top684, top74, top82, top866, crease, below, atCrease, shoulder] = FENDER[i].map((value, k) =>
-    THREE.MathUtils.lerp(value, FENDER[i + 1][k], t),
-  );
+  const edgeY = skinTop(uAtZ(z, topY(0.82, z)));
+  const edgeX = onSkin(uAtZ(z, edgeY), edgeY).x;
+  const crease = tornadoY(z);
+  const surface = (y: number): number => onSkin(uAtZ(z, y), y).x;
+  const inner = 0.775;
   const points: [number, number][] = [
-    [-0.684, top684 + 0.003],
-    [-0.71, (top684 + top74) / 2 + 0.01],
-    [-0.74, top74 + 0.009],
-    [-0.82, top82 + 0.01],
-    [-0.866, top866 + 0.012],
-    [-(shoulder + 0.017), Math.min(crease + 0.05, top866 - 0.006)],
-    [-(atCrease + 0.016), crease],
-    [-(below + 0.014), crease - 0.092],
+    [inner, topY(inner, z) + 0.006],
+    [edgeX + 0.002, edgeY + 0.006],
+    [surface(edgeY - 0.008) + 0.005, edgeY - 0.004],
+    [surface(edgeY - 0.024) + 0.007, edgeY - 0.022],
+    [surface(edgeY - 0.045) + 0.008, edgeY - 0.044],
+    [surface(crease) + 0.002, crease + 0.031],
+    [surface(crease) + 0.01, crease],
+    [surface(crease - 0.032) + 0.01, crease - 0.032],
+    [surface(crease - 0.068) + 0.012, crease - 0.068],
   ];
-  return new THREE.CatmullRomCurve3(
-    points.map(([x, y]) => new THREE.Vector3(x, y, 0)),
-    false,
-    'centripetal',
-  );
+  return new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(-x, y, 0)), false, 'centripetal');
 }
 
 export function fenderCover(materials: Materials): PartHandle {
@@ -269,21 +252,26 @@ export function fenderCover(materials: Materials): PartHandle {
     section.getPointAt(u, out);
     const hang = THREE.MathUtils.smoothstep(u, 0.62, 1);
     out.x -= hang * (0.005 + 0.006 * Math.sin(v * Math.PI * 7 + 0.6));
-    out.y -= hang * 0.018 * Math.sin(v * Math.PI);
+    out.y -= hang * 0.006 * Math.sin(v * Math.PI);
     out.z = z;
     return out.sub(CENTRE);
   };
 
   const NU = 36;
-  const NV = 44;
+  const NV = 50;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
   const p = new THREE.Vector3();
   for (let i = 0; i <= NU; i++) {
     for (let k = 0; k <= NV; k++) {
-      point(i / NU, k / NV, p);
-      positions.push(p.x, p.y, p.z);
+      const u = i / NU;
+      const v = k / NV;
+      point(u, v, p);
+      // Low padded diamonds pick up the work light along the seams.
+      const quilt = 0.0014 * Math.abs(Math.sin(Math.PI * (768 * v + 512 * u) / 62) * Math.sin(Math.PI * (768 * v - 512 * u) / 62));
+      const fold = THREE.MathUtils.smoothstep(u, 0.1, 0.5);
+      positions.push(p.x - fold * quilt, p.y + (1 - fold) * quilt, p.z);
       uvs.push(k / NV, 1 - i / NU);
     }
   }
@@ -301,26 +289,28 @@ export function fenderCover(materials: Materials): PartHandle {
   geometry.computeVertexNormals();
 
   const map = canvasTexture(768, 512, (c, w, h) => {
-    c.fillStyle = '#333945';
+    c.fillStyle = '#303844';
     c.fillRect(0, 0, w, h);
     // quilting
     c.strokeStyle = 'rgba(0,0,0,0.38)';
-    c.lineWidth = 4;
-    for (let x = -h; x < w + h; x += 62) {
+    c.lineWidth = 3;
+    for (let x = -62 * 9; x < w + h; x += 62) {
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x + h, h);
-      c.moveTo(x + h, 0);
-      c.lineTo(x, h);
+      c.moveTo(x, 0);
+      c.lineTo(x - h, h);
       c.stroke();
     }
-    c.setLineDash([7, 9]);
+    c.setLineDash([5, 6]);
     c.strokeStyle = 'rgba(205,215,230,0.35)';
-    c.lineWidth = 2;
-    for (let x = -h + 5; x < w + h; x += 62) {
+    c.lineWidth = 1.5;
+    for (let x = -62 * 9 + 3; x < w + h; x += 62) {
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x + h, h);
+      c.moveTo(x, 0);
+      c.lineTo(x - h, h);
       c.stroke();
     }
     c.setLineDash([]);
@@ -350,10 +340,13 @@ export function fenderCover(materials: Materials): PartHandle {
   const curve = new THREE.CatmullRomCurve3(edge, true, 'centripetal');
   object.add(mesh(new THREE.TubeGeometry(curve, 220, 0.0042, 8, true), paint(0xb0261f, 0.6, 0)));
   // two magnets that hold it on the metal
-  for (const v of [0.14, 0.86]) {
-    const spot = point(0.36, v);
-    const magnet = rbox([0.045, 0.007, 0.065], [spot.x, spot.y + 0.004, spot.z], materials.blackPlastic, 0.003, 1);
-    magnet.rotation.set(0.1, 0, 0.24);
+  for (const v of [0.09, 0.85]) {
+    const spot = point(0.078, v);
+    const tx = point(0.035, v).sub(point(0.12, v)).normalize();
+    const normal = point(0.078, v + 0.025).sub(point(0.078, v - 0.025)).cross(tx).normalize();
+    const magnet = rbox([0.028, 0.007, 0.063], [0, 0, 0], materials.blackPlastic, 0.003, 1);
+    magnet.position.copy(spot).addScaledVector(normal, 0.0038);
+    magnet.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tx, normal, tx.clone().cross(normal)));
     object.add(magnet);
   }
 
@@ -361,8 +354,15 @@ export function fenderCover(materials: Materials): PartHandle {
   return {
     id: 'workshop.fenderCover',
     object,
-    removeOffset: new THREE.Vector3(-0.42, 0.34, 0),
-    anchor: new THREE.Vector3(),
+    pose(t) {
+      // Peel the magnetic hem off first, then carry the free edge past the wing.
+      object.position.copy(CENTRE);
+      object.position.x -= 0.39 * t;
+      object.position.y += 0.29 * t + 0.045 * Math.sin(t * Math.PI);
+      object.rotation.z = -0.5 * t;
+      object.rotation.x = 0.1 * Math.sin(t * Math.PI);
+    },
+    anchor: point(0.46, 0.5),
     view: { dir: new THREE.Vector3(-0.7, 0.68, 0.22).normalize(), distance: 1.15 },
   };
 }

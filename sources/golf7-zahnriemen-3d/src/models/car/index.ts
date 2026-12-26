@@ -27,13 +27,16 @@ export const build: BuildModule = ({ materials }) => {
     [1, CAR.rearAxleZ],
     [-1, CAR.rearAxleZ],
   ] as const) {
-    const wheel = buildWheel(m);
+    const wheel = buildWheel(m, true);
     atCorner(wheel, side, z);
     const hub = buildHub(m, z > 0);
     atCorner(hub, side, z);
     car.add(wheel, hub);
   }
 
+  const world = new THREE.Group();
+  world.name = 'car.storage';
+  let liftHeight = 0;
   const coolant = coolantTankParts(m, car);
   const cooling = coolingParts(m, car);
   const cabin = cabinParts(m, car);
@@ -43,7 +46,7 @@ export const build: BuildModule = ({ materials }) => {
     batteryClampPart(m, car),
     ...coolant.parts,
     ...fuelParts(m, car),
-    ...wheelParts(m, car),
+    ...wheelParts(m, car, world, () => liftHeight),
     ...linerParts(m, car),
     washerNeckPart(m, car),
     ...cooling.parts,
@@ -57,6 +60,7 @@ export const build: BuildModule = ({ materials }) => {
   return {
     id: 'car',
     car,
+    world,
     parts,
     effects: {
       coolantFlow(value) {
@@ -64,6 +68,7 @@ export const build: BuildModule = ({ materials }) => {
         cooling.setFlow(value > 0.5);
       },
       liftHeight(metres) {
+        liftHeight = metres;
         cooling.setLift(metres);
       },
       engineRunning(value) {

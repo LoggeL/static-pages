@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { discZ, extrude, latheZ, mesh } from '../../core/geometry';
+import { CAR } from '../../core/layout';
 import type { Materials } from '../../core/materials';
 import type { CreateToolModel, ToolId } from '../../core/types';
 import { canvasTexture, FONT, paint } from './util';
@@ -76,15 +77,26 @@ function grip(r: number, y0: number, y1: number, m: Materials, collar: THREE.Mat
   return g;
 }
 
-/** Socket with a hex mouth at z = 0. */
+/** The drive turns independently of the housing on the return stroke. */
+function drive(...parts: THREE.Object3D[]): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'tool.drive';
+  g.add(...parts);
+  return g;
+}
+
+/** Socket with a twelve-point mouth at z = 0. */
 function socket(r: number, length: number, m: Materials): THREE.Group {
   const g = new THREE.Group();
-  const mouth = circleWithHole(r, star(6, r * 0.74, r * 0.65, new THREE.Path()));
+  const mouth = circleWithHole(r, star(12, r * 0.79, r * 0.71, new THREE.Path()));
   g.add(at(extrude(mouth, 0.012, m.steel, 0.0007), 0, 0, 0.006));
   g.add(pin(r * 0.99, 0.0118, length, m.steel, 32));
   g.add(pin(r * 0.8, 0.0116, 0.0122, m.darkSteel));
   g.add(pin(r * 1.045, length * 0.6, length * 0.6 + 0.005, m.darkSteel, 32));
   g.add(pin(r * 1.03, length - 0.003, length, m.chrome, 32));
+  // Shallow machining lines and an alignment stripe make the drive's rotation legible.
+  for (const z of [0.012, length - 0.006]) g.add(pin(r, z, z + 0.0007, m.darkSteel, 32));
+  g.add(at(block(0.002, 0.0008, 0.009, m.toolRed, 0.0003), 0, r * 0.99, 0.006));
   return g;
 }
 
@@ -150,8 +162,7 @@ export function spanner(size: number, m: Materials): THREE.Group {
 // the tools
 // ---------------------------------------------------------------------------
 
-function hand(): THREE.Group {
-  const g = new THREE.Group();
+function gloveParts(g: THREE.Group) {
   const glove = new THREE.MeshStandardMaterial({ color: 0x474e5a, roughness: 0.74, metalness: 0 });
   const grips = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.6, metalness: 0 });
   const accent = new THREE.MeshStandardMaterial({ color: 0xc8501c, roughness: 0.55, metalness: 0.05 });
@@ -165,6 +176,12 @@ function hand(): THREE.Group {
     g.add(part);
   };
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+  return { glove, grips, accent, sleeve, bone, v };
+}
+
+function hand(): THREE.Group {
+  const g = new THREE.Group();
+  const { glove, grips, accent, sleeve, bone, v } = gloveParts(g);
 
   // four fingers, slightly curled toward the part
   const fingers: [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [
@@ -206,26 +223,75 @@ function hand(): THREE.Group {
   return g;
 }
 
+/** Wheel-local grip. Fingers on the tread, thumbs on the outboard sidewall. */
+function wheelGrips(): THREE.Group {
+  const pair = new THREE.Group();
+  const right = new THREE.Group();
+  const { glove, grips, accent, sleeve, bone, v } = gloveParts(right);
+  const tread = CAR.wheelRadius;
+  const face = CAR.tyreWidth / 2;
+  // Follow the circumference across the width of the palm. Bend the knuckles
+  // around the radiused shoulder so the fingertips can lie flat on the tread.
+  const fingerLengths = [0.073, 0.083, 0.078, 0.061];
+  for (const [i, length] of fingerLengths.entries()) {
+    const y = (1.5 - i) * 0.021;
+    const r = i === 3 ? 0.0095 : 0.0105;
+    const x = Math.sqrt((tread + r + 0.0005) ** 2 - y * y);
+    const knuckle = v(x + 0.0015, y, 0.075);
+    const mid = v(x + 0.001, y, 0.075 - 0.51 * length);
+    const tip = v(x, y, 0.075 - length);
+    const shoulder = v(x - 0.008, y * 0.94, 0.1);
+    bone(knuckle, mid, r, glove);
+    bone(mid, tip, r, grips);
+    bone(shoulder, knuckle, 0.012, glove);
+    bone(shoulder, v(0.309, y * 0.66 - 0.014, 0.151), 0.014, glove);
+    const guard = block(0.009, 0.017, 0.022, accent, 0.004);
+    guard.rotation.y = -0.39;
+    right.add(at(guard, x + 0.009, y, 0.085));
+  }
+  // Ball of the thumb and textured contact patch facing the outer bead.
+  bone(v(0.309, 0.006, 0.15), v(0.286, 0.028, face + 0.022), 0.019, glove);
+  bone(v(0.286, 0.028, face + 0.022), v(0.258, 0.043, face + 0.014), 0.013, glove);
+  bone(v(0.258, 0.043, face + 0.014), v(0.24, 0.052, face + 0.012), 0.0118, grips);
+  bone(v(0.309, -0.013, 0.146), v(0.309, -0.024, 0.172), 0.026, glove);
+  const pad = block(0.009, 0.056, 0.034, grips, 0.004);
+  pad.rotation.set(0.25, -0.19, 0);
+  right.add(at(pad, 0.328, -0.007, 0.123));
+  const cuff = mesh(new THREE.CylinderGeometry(0.033, 0.032, 0.024, 24), accent);
+  const arm = mesh(new THREE.CylinderGeometry(0.041, 0.035, 0.069, 24), sleeve);
+  cuff.rotation.x = arm.rotation.x = Math.PI / 2 + 0.46;
+  cuff.scale.x = arm.scale.x = 0.84;
+  right.add(at(cuff, 0.309, -0.028, 0.181), at(arm, 0.309, -0.048, 0.222));
+  const left = right.clone();
+  left.scale.x = -1;
+  pair.add(left, right);
+  return pair;
+}
+
 const ratchetTool: Build = (m) => {
   const g = new THREE.Group();
-  g.add(socket(0.0095, 0.042, m), ratchet(0.04, 0.21, m));
+  g.add(drive(socket(0.011, 0.042, m)), ratchet(0.04, 0.21, m));
   return g;
 };
 
 const torx: Build = (m) => {
   const g = new THREE.Group();
   const bit = star(6, 0.0042, 0.003) as THREE.Shape;
-  g.add(at(extrude(bit, 0.024, m.darkSteel, 0.0005), 0, 0, 0.012));
-  g.add(at(socket(0.0085, 0.028, m), 0, 0, 0.022), ratchet(0.05, 0.2, m));
+  g.add(drive(
+    at(extrude(bit, 0.024, m.darkSteel, 0.0005), 0, 0, 0.012),
+    at(socket(0.0085, 0.028, m), 0, 0, 0.022),
+  ), ratchet(0.05, 0.2, m));
   return g;
 };
 
 const xzn: Build = (m) => {
   const g = new THREE.Group();
   const bit = star(12, 0.0052, 0.0042) as THREE.Shape;
-  g.add(at(extrude(bit, 0.03, m.darkSteel, 0.0004), 0, 0, 0.015));
-  g.add(pin(0.0058, 0.029, 0.062, m.darkSteel));
-  g.add(at(socket(0.009, 0.028, m), 0, 0, 0.058), ratchet(0.086, 0.21, m));
+  g.add(drive(
+    at(extrude(bit, 0.03, m.darkSteel, 0.0004), 0, 0, 0.015),
+    pin(0.0058, 0.029, 0.062, m.darkSteel),
+    at(socket(0.009, 0.028, m), 0, 0, 0.058),
+  ), ratchet(0.086, 0.21, m));
   return g;
 };
 
@@ -243,14 +309,44 @@ const allen: Build = (m) => {
   return g;
 };
 
-const spannerTool: Build = (m) => spanner(17, m);
+const spannerTool: Build = (m) => {
+  const wrench = spanner(17, m);
+  // Deep ring for the crank bolt recessed behind the damper face.
+  const bore = circleWithHole(0.0154, star(12, 0.01225, 0.0105, new THREE.Path()));
+  const offset = at(extrude(bore, 0.072, m.steel, 0.0005), 0, 0, -0.038);
+  offset.name = 'tool.deepRing';
+  offset.visible = false;
+  wrench.add(offset);
+  return wrench;
+};
+
+/** A short open end can slide onto the sender hex without trapping its cable. */
+const sensorSpanner: Build = (m) => {
+  const tool = new THREE.Group();
+  const jaw = new THREE.Shape();
+  const gap = 0.0097;
+  const radius = 0.016;
+  const angle = Math.asin(gap / radius);
+  jaw.absarc(0, 0, radius, angle - Math.PI / 2, 1.5 * Math.PI - angle, false);
+  jaw.lineTo(-gap, 0.006);
+  jaw.lineTo(0, 0.012);
+  jaw.lineTo(gap, 0.006);
+  jaw.closePath();
+  tool.add(extrude(jaw, 0.0075, m.chrome, 0.00025));
+  tool.add(at(block(0.014, 0.128, 0.006, m.chrome, 0.0028), 0, 0.077, 0));
+  tool.add(at(block(0.006, 0.087, 0.0063, m.steel, 0.001), 0, 0.068, 0));
+  tool.add(at(block(0.017, 0.015, 0.007, m.chrome, 0.003), 0, 0.135, 0));
+  return tool;
+};
 
 const impact: Build = (m) => {
   const g = new THREE.Group();
   const body = paint(0x1d4f9e, 0.42, 0.15);
-  g.add(socket(0.0125, 0.045, m));
-  g.add(at(block(0.0125, 0.0125, 0.014, m.darkSteel, 0.001), 0, 0, 0.049));
-  g.add(pin(0.011, 0.054, 0.062, m.steel));
+  g.add(drive(
+    socket(0.0148, 0.045, m),
+    at(block(0.0125, 0.0125, 0.014, m.darkSteel, 0.001), 0, 0, 0.049),
+    pin(0.011, 0.054, 0.062, m.steel),
+  ));
   g.add(latheZ([[0.001, 0.06], [0.022, 0.061], [0.031, 0.08], [0.033, 0.108], [0.001, 0.109]], m.castAluminium, 36));
   g.add(latheZ([[0.001, 0.104], [0.036, 0.106], [0.04, 0.12], [0.04, 0.178], [0.035, 0.198], [0.018, 0.205], [0.001, 0.205]], body, 36));
   g.add(pin(0.0412, 0.112, 0.119, m.rubber, 36));
@@ -279,13 +375,14 @@ const impact: Build = (m) => {
 
 const torqueWrench: Build = (m) => {
   const g = new THREE.Group();
-  g.add(socket(0.012, 0.045, m));
+  g.add(drive(socket(0.012, 0.045, m)));
   g.add(at(block(0.0125, 0.0125, 0.012, m.darkSteel, 0.001), 0, 0, 0.047));
   const zc = 0.062;
   g.add(at(discZ(0.025, 0.022, m.chrome, 40), 0, 0, zc));
   g.add(at(discZ(0.018, 0.003, m.darkSteel, 36), 0, 0, zc + 0.012));
   g.add(at(discZ(0.007, 0.006, m.steel, 18), 0, 0, zc + 0.013));
   const shaft = new THREE.Group();
+  shaft.name = 'tool.shaft';
   shaft.position.z = zc;
   shaft.add(at(block(0.025, 0.045, 0.017, m.chrome, 0.005), 0, 0.036, 0));
   shaft.add(rod(0.0115, 0.05, 0.31, m.chrome));
@@ -319,21 +416,23 @@ const counterHold: Build = (m) => {
   const g = new THREE.Group();
   const steel = m.darkSteel;
   const fork = polygon([
-    [-0.054, 0.004],
-    [-0.046, -0.01],
-    [-0.033, -0.006],
-    [-0.012, 0.045],
-    [0.012, 0.045],
-    [0.033, -0.006],
-    [0.046, -0.01],
-    [0.054, 0.004],
-    [0.022, 0.092],
-    [-0.022, 0.092],
+    [-0.029, 0.012],
+    [-0.023, 0.003],
+    [-0.0168, 0.005],
+    [-0.012, 0.036],
+    [0.012, 0.036],
+    [0.0168, 0.005],
+    [0.023, 0.003],
+    [0.029, 0.012],
+    [0.018, 0.092],
+    [-0.018, 0.092],
   ]);
   g.add(at(extrude(fork, 0.011, steel, 0.0015), 0, 0, 0.012));
   for (const side of [-1, 1]) {
-    g.add(at(pin(0.0052, -0.016, 0.008, m.steel), side * 0.043, 0, 0));
-    g.add(at(pin(0.009, 0.0175, 0.023, m.steel, 6), side * 0.043, 0, 0));
+    // 30° and 150° bores on the 46.4 mm pitch circle of the modeled sprockets.
+    const x = side * 0.0232 * Math.cos(Math.PI / 6);
+    g.add(at(pin(0.0039, -0.022, 0.008, m.steel), x, 0.0116, 0));
+    g.add(at(pin(0.005, 0.0175, 0.023, m.steel, 6), x, 0.0116, 0));
   }
   g.add(at(block(0.032, 0.34, 0.009, steel, 0.003), 0, 0.25, 0.012));
   for (let i = 0; i < 4; i++) g.add(at(discZ(0.006, 0.0095, m.blackPlastic, 18), 0, 0.12 + i * 0.028, 0.0122));
@@ -344,7 +443,7 @@ const counterHold: Build = (m) => {
 
 const crankSocket: Build = (m) => {
   const g = new THREE.Group();
-  g.add(socket(0.0145, 0.056, m));
+  g.add(drive(socket(0.0158, 0.056, m)));
   g.add(at(block(0.0125, 0.0125, 0.012, m.darkSteel, 0.001), 0, 0, 0.058));
   g.add(pin(0.0155, 0.062, 0.074, m.chrome));
   // flex head
@@ -401,11 +500,12 @@ const lockSet: Build = (m) => {
 const tensionerKey: Build = (m) => {
   const g = new THREE.Group();
   const coat = paint(0x1c5bb8, 0.35, 0.55);
-  g.add(pin(0.0046, 0, 0.018, m.darkSteel, 6));
-  g.add(pin(0.0095, 0.016, 0.027, m.steel));
+  // 6 mm across flats. Keep the neck narrow for the socket on the
+  // adjacent tensioner nut while the eccentric is held stationary.
+  g.add(pin(0.00345, 0, 0.036, m.darkSteel, 6));
   const lever = new THREE.Shape();
-  lever.moveTo(-0.014, 0);
-  lever.absarc(0, 0, 0.014, Math.PI, Math.PI * 2, false);
+  lever.moveTo(-0.0033, 0);
+  lever.absarc(0, 0, 0.0033, Math.PI, Math.PI * 2, false);
   lever.lineTo(0.0075, 0.04);
   lever.lineTo(0.0075, 0.165);
   lever.absarc(0, 0.18, 0.017, -1.11, Math.PI + 1.11, false);
@@ -414,8 +514,7 @@ const tensionerKey: Build = (m) => {
   const eye = new THREE.Path();
   eye.absarc(0, 0.18, 0.0085, 0, Math.PI * 2, true);
   lever.holes.push(eye);
-  g.add(at(extrude(lever, 0.007, coat, 0.0012), 0, 0, 0.031));
-  g.add(pin(0.0075, 0.034, 0.04, m.zinc, 6));
+  g.add(at(extrude(lever, 0.007, coat, 0.0004), 0, 0, 0.031));
   g.add(at(rod(0.0085, 0.07, 0.14, m.rubber), 0, 0, 0.031));
   return g;
 };
@@ -678,11 +777,13 @@ const tester: Build = (m) => {
 
 const BUILDERS: Record<string, Build> = {
   hand,
+  wheelGrips,
   ratchet: ratchetTool,
   torx,
   xzn,
   allen,
   spanner: spannerTool,
+  sensorSpanner,
   impact,
   torqueWrench,
   counterHold,
@@ -711,6 +812,16 @@ export const createToolModel: CreateToolModel = (tool, materials) => {
     tools.set(tool, prototype);
   }
   const object = prototype.clone();
+  const socketBase: Record<string, number> = { ratchet: 0.04, torx: 0.05, xzn: 0.086, crankSocket: 0.056, torqueWrench: 0.045 };
+  const seat = socketBase[tool];
+  if (seat) {
+    // The clearance check picks the length of the socket extension.
+    const extension = pin(0.007, seat - 0.002, seat + 0.093, materials.chrome);
+    extension.name = 'tool.extension';
+    extension.userData.seat = seat;
+    extension.visible = false;
+    object.add(extension);
+  }
   // A tool lying over the part must never swallow the click on that part.
   object.traverse((o) => {
     o.raycast = () => {};

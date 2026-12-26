@@ -100,7 +100,7 @@ export class SceneWorld {
   private write(effect: EffectId, value: number, quiet = false): void {
     const before = this.value(effect);
     this.values.set(effect, value);
-    this.registry.effect(effect, value);
+    this.registry.effect(effect, value, quiet);
     if (effect === 'engineRunning' && value > 0.5 && before <= 0.5 && !quiet && this.loopsAllowed) {
       this.sound.play('engineStart');
     }
@@ -264,7 +264,7 @@ export class SceneWorld {
       const handle = this.registry.handle(id);
       if (!handle || handle.object.visible || this.registry.state(id) !== 'removed') continue;
       if (handle.pose) {
-        handle.pose(0);
+        handle.pose(0, true);
       } else {
         const home = this.home.get(id);
         if (home) {

@@ -9,6 +9,7 @@ import { buildBelt } from './belt';
 import {
   BELT_PATH,
   BELT_PITCH,
+  BELT_TEETH,
   CAM,
   CAM_LOCK,
   CRANK,
@@ -18,6 +19,8 @@ import {
   onCircle,
   smoothRadius,
   TENS,
+  TENSION_PIN,
+  TENSION_SOCKET,
   UPPER,
   W_BLOCK,
   WP,
@@ -48,6 +51,7 @@ export interface Drive {
   /** Absolute crankshaft angle in degrees, clockwise seen from the timing side. */
   setCrank(degrees: number): void;
   setPointer(value: number): void;
+  setAdjustment(value: number): void;
   setBeltProgress(progress: number): void;
   /** Turns with the crankshaft; origin on its axis. */
   crankRot: THREE.Group;
@@ -56,7 +60,7 @@ export interface Drive {
 /** Angle (around the wheel centre) where the first wrapped belt tooth sits at zero travel. */
 function toothPhase(w: Wheel): number {
   const found: number[] = [];
-  for (let i = 0; i < 145; i++) {
+  for (let i = 0; i < BELT_TEETH; i++) {
     const p = BELT_PATH.at(i * BELT_PITCH);
     if (Math.abs(Math.hypot(p.x - w.x, p.y - w.y) - w.r) < 0.0001) found.push(Math.atan2(p.y - w.y, p.x - w.x));
   }
@@ -68,18 +72,15 @@ function toothOutline(w: Wheel): THREE.Shape {
   const pitch = (Math.PI * 2) / w.teeth;
   const phase = toothPhase(w);
   const outer = w.r - 0.00095;
-  const root = w.r - 0.0034;
+  const root = w.r - 0.00325;
   const half = (BELT_PITCH * 0.34) / w.r;
   const points: [number, number][] = [];
+  // Rounded valley flanks, with a short flat land between two teeth.
   const profile: [number, number][] = [
-    [-1.3, outer],
-    [-0.98, outer - 0.0004],
-    [-0.72, root + 0.0007],
-    [-0.4, root],
-    [0.4, root],
-    [0.72, root + 0.0007],
-    [0.98, outer - 0.0004],
-    [1.3, outer],
+    [-1.23, outer], [-1.03, outer - 0.00018], [-0.88, outer - 0.00062],
+    [-0.74, root + 0.00083], [-0.52, root + 0.00024], [-0.24, root],
+    [0.24, root], [0.52, root + 0.00024], [0.74, root + 0.00083],
+    [0.88, outer - 0.00062], [1.03, outer - 0.00018], [1.23, outer],
   ];
   for (let k = 0; k < w.teeth; k++) {
     const a = phase + k * pitch;
@@ -93,15 +94,15 @@ function toothOutline(w: Wheel): THREE.Shape {
 const pol = (radius: number, degrees: number): [number, number] => onCircle(0, 0, radius, degrees);
 
 /** Hub with the fork that the locking pin passes through; sits behind the sprocket web. */
-function forkHub(s: Sculpt, mats: Mats, angle: number, radius: number, hubRadius: number, pin: number): void {
+function forkHub(s: Sculpt, mats: Mats, angle: number, radius: number, hubRadius: number, pin: number, front = -0.004): void {
   s.lathe(
     [
       [0.0001, -0.03],
       [hubRadius * 0.7, -0.03],
       [hubRadius * 0.7, -0.017],
       [hubRadius, -0.016],
-      [hubRadius, -0.004],
-      [0.0001, -0.004],
+      [hubRadius, front],
+      [0.0001, front],
     ],
     mats.sinterDark,
   );
@@ -120,7 +121,7 @@ function forkHub(s: Sculpt, mats: Mats, angle: number, radius: number, hubRadius
   lug.quadraticCurveTo(tip, w, tip - 0.002, w);
   lug.lineTo(0, w * 1.15);
   lug.closePath();
-  s.add(extrudeG(lug, -0.014, -0.0045, 0.0007), mats.toolSteel, { rot: [0, 0, rad(angle)] });
+  s.add(extrudeG(lug, front - 0.01, front - 0.0005, 0.0007), mats.toolSteel, { rot: [0, 0, rad(angle)] });
 }
 
 export function buildDrive(
@@ -190,7 +191,7 @@ export function buildDrive(
   stud(TENS, 0.014, -0.034, 0.0042, 0.0315);
   stud(UPPER, 0.012, -0.0165, 0, 0);
   // recess boss that takes the nose of the tensioner base plate
-  const nose = onCircle(TENS.x, TENS.y, 0.042, 255);
+  const nose = onCircle(TENS.x, TENS.y, 0.055, 164);
   fixed.box(0.022, 0.018, -0.036 - W_BLOCK, mats.cast, [nose[0], nose[1] - 0.001, (-0.036 + W_BLOCK) / 2], 0.004);
   fixed.box(0.0075, 0.012, 0.0012, mats.screwRecess, [nose[0], nose[1] + 0.001, -0.0355]);
 
@@ -201,6 +202,31 @@ export function buildDrive(
     const [u, v] = onCircle(WP.x, WP.y, 0.05, a);
     fixed.add(cylG(0.0105, 0.012, 0.004, 'z', 18), mats.blockPad, { at: [u, v, W_BLOCK + 0.001] });
     fixed.add(cylG(0.0042, 0.0042, 0.0006, 'z', 12), mats.screwRecess, { at: [u, v, W_BLOCK + 0.0031] });
+  }
+  // Reinforced timing face. The cast webs stay behind the moving loop.
+  const ribs: [number, number, number, number][] = [
+    [CAM.x, CAM.y + 0.027, -0.027, 0.383],
+    [CAM.x, CAM.y - 0.032, TENS.x, TENS.y],
+    [-0.027, 0.383, UPPER.x, UPPER.y],
+    [UPPER.x, UPPER.y, HPP.x, HPP.y],
+    [UPPER.x, UPPER.y, 0.078, 0.271],
+    [WP.x, WP.y + 0.041, 0.078, 0.271],
+    [TENS.x, TENS.y, WP.x - 0.041, WP.y + 0.028],
+    [LOWER.x, LOWER.y, WP.x - 0.043, WP.y - 0.025],
+    [LOWER.x, LOWER.y, -0.071, 0.064],
+    [-0.066, 0.202, LOWER.x, LOWER.y],
+    [-0.066, 0.202, -0.094, 0.159],
+    [-0.094, 0.159, -0.087, 0.067],
+  ];
+  for (const [ax, ay, bx, by] of ribs) {
+    fixed.box(Math.hypot(bx - ax, by - ay), 0.006, 0.014, mats.castDark,
+      [(ax + bx) / 2, (ay + by) / 2, W_BLOCK + 0.006], 0.0016,
+      [0, 0, Math.atan2(by - ay, bx - ax)]);
+  }
+  for (const [u, v] of [[-0.027, 0.383], [-0.066, 0.202], [-0.094, 0.159], [-0.087, 0.067]]) {
+    fixed.cyl(0.0105, 0.016, mats.castDark, [u, v, W_BLOCK + 0.007], 'z', 20);
+    fixed.cyl(0.008, 0.001, mats.machined, [u, v, W_BLOCK + 0.015], 'z', 20);
+    fixed.cyl(0.0048, 0.0011, mats.screwRecess, [u, v, W_BLOCK + 0.0151], 'z', 14);
   }
   face.add(fixed.group('drive.static'));
 
@@ -217,20 +243,27 @@ export function buildDrive(
     rim.holes.push(circle(0.0215, 0, 0, true));
     s.add(extrudeG(rim, -0.0135, -0.009, 0.0004), mats.sinter);
     const web = toothOutline(CRANK);
+    const flange = ringShape(0.0296, 0.0148);
     web.holes.push(circle(0.0085, 0, 0, true));
+    for (const a of [45, 135, 225, 315]) {
+      const [x, y] = pol(0.0245, a);
+      web.holes.push(circle(0.004, x, y, true));
+      flange.holes.push(circle(0.004, x, y, true));
+    }
     s.add(extrudeG(web, -0.009, 0.0135, 0.0006), mats.sinter);
     // belt guide flange at the back, hub toward the engine
     s.add(extrudeG(ringShape(CRANK.r + 0.0036, 0.0215), -0.0166, -0.0136, 0.0008), mats.sinter);
     s.add(latheZ([[0.0215, -0.022], [0.0268, -0.022], [0.028, -0.02], [0.028, -0.0166], [0.0215, -0.0166]], 36), mats.sinter);
     // front face ring with the four threaded holes of the damper screws
-    s.add(extrudeG(ringShape(0.0288, 0.0148), 0.0135, 0.017, 0.0008), mats.sinterDark);
+    s.add(extrudeG(flange, 0.0135, 0.017, 0.0004, 18), mats.sinterDark);
     for (const a of [45, 135, 225, 315]) {
-      const [u, v] = pol(0.022, a);
+      const [u, v] = pol(0.0245, a);
       s.add(torusG(0.0046, 0.0009, 'z', 6, 18), mats.machined, { at: [u, v, 0.0171] });
-      s.add(cylG(0.004, 0.004, 0.0006, 'z', 14), mats.screwRecess, { at: [u, v, 0.0171] });
+      s.add(cylG(0.004, 0.004, 0.0006, 'z', 14), mats.screwRecess, { at: [u, v, -0.0088] });
     }
-    // recess for the guide peg and a punched mark
-    s.add(cylG(0.0033, 0.0033, 0.0008, 'z', 14), mats.screwRecess, { at: [0, 0.0225, 0.017] });
+    // A projecting dowel keys the damper to one position.
+    s.lathe([[0, 0.017], [0.00295, 0.017], [0.00295, 0.022], [0.00255, 0.0225], [0, 0.0225]],
+      mats.machined, [0, 0.0225, 0], 16);
     s.box(0.002, 0.006, 0.0006, mats.markWhite, [0, -0.0235, 0.0172]);
     crankObj.add(s.group('crankSprocket'));
   }
@@ -269,39 +302,47 @@ export function buildDrive(
   {
     const s = new Sculpt();
     const rim = toothOutline(CAM);
-    rim.holes.push(circle(0.0495, 0, 0, true));
-    s.add(extrudeG(rim, -0.0135, 0.0135, 0.0007), mats.sinter);
-    s.add(torusG(0.0525, 0.0013, 'z', 8, 64), mats.sinter, { at: [0, 0, 0.0132] });
-    // web with three windows, three holes for the counter holding tool and the adjuster slot
-    const web = ringShape(0.0505, 0.0085);
-    for (const c of [-120, 0, 120]) web.holes.push(arcSlot(0.022, 0.0452, c - 19, c + 19));
-    for (const c of [60, 180, 300]) {
-      const [u, v] = pol(0.0405, c);
-      web.holes.push(circle(0.0047, u, v, true));
+    rim.holes.push(circle(0.055, 0, 0, true));
+    s.add(extrudeG(rim, -0.0135, 0.0135, 0.00048, 36), mats.sinter);
+    s.add(torusG(0.057, 0.001, 'z', 8, 64), mats.machined, { at: [0, 0, 0.0132] });
+    // The stamped web has nine circular openings and one elongated opening
+    // above the cam drive dog. Both the fork and the oblong screw slot are visible.
+    const web = ringShape(0.0558, 0.0085);
+    for (let i = 1; i < 10; i++) {
+      const [u, v] = pol(CAM_LOCK.radius, CAM_LOCK.angle + i * 36);
+      web.holes.push(circle(0.0092, u, v, true));
     }
-    web.holes.push(arcSlot(0.0218, 0.0298, 50, 70));
-    s.add(extrudeG(web, -0.0015, 0.0045, 0.0009, 10), mats.sinter);
-    for (const c of [60, 180, 300]) {
-      const [u, v] = pol(0.0405, c);
-      s.add(torusG(0.0054, 0.001, 'z', 6, 18), mats.sinterDark, { at: [u, v, 0.0045] });
+    web.holes.push(arcSlot(0.0365, 0.0495, CAM_LOCK.angle - 6, CAM_LOCK.angle + 6));
+    for (const c of [30, 150, 270]) {
+      const [u, v] = pol(0.0232, c);
+      web.holes.push(circle(0.004, u, v, true));
+    }
+    web.holes.push(arcSlot(0.0216, 0.0296, CAM_LOCK.angle - 13, CAM_LOCK.angle + 12));
+    s.add(extrudeG(web, -0.0015, 0.0045, 0.00055, 19), mats.sinter);
+    for (const c of [30, 150, 270]) {
+      const [u, v] = pol(0.0232, c);
+      s.add(torusG(0.0044, 0.0005, 'z', 6, 18), mats.machined, { at: [u, v, 0.0045] });
     }
     // centre boss and machined seat of the central screw
     s.lathe([[0.0085, 0.0045], [0.019, 0.0045], [0.0182, 0.0078], [0.0085, 0.0078]], mats.machined);
     // timing mark on the rim
-    s.box(0.0025, 0.008, 0.0006, mats.markWhite, [0, 0.0535, 0.0143]);
+    s.box(0.0025, 0.008, 0.0006, mats.markWhite, [0, 0.0598, 0.0143]);
     camObj.add(s.group('camSprocket'));
     // darker inside of the rim so that the windows read as depth
-    camObj.add(new Sculpt().add(extrudeG(ringShape(0.0497, 0.0478), -0.0132, 0.0125, 0.0002), mats.sinterDark).group());
+    camObj.add(new Sculpt().add(extrudeG(ringShape(0.0551, 0.0536), -0.0132, 0.0125, 0.0002, 36), mats.sinterDark).group());
   }
-  camRot.add(camObj);
+  const camFloat = new THREE.Group();
+  camFloat.name = 'timing.camAdjuster';
+  camFloat.add(camObj);
+  camRot.add(camFloat);
   handle(parts, 'timing.camSprocket', camObj, {
-    anchor: [...pol(0.0545, 150), 0.0136],
+    anchor: [...pol(0.0585, 150), 0.0136],
     dir: [-0.82, 0.42, 0.39],
     distance: 0.52,
     remove: [0, 0, 0.09],
   });
 
-  const camBolt = screw(mats, { head: 0.0118, height: 0.0105, flange: 0.0162, drive: 'twelve', length: 0.04, thread: 0.0062 });
+  const camBolt = screw(mats, { head: 0.0118, height: 0.0105, flange: 0.0162, drive: 'hex', length: 0.04, thread: 0.0062 });
   camBolt.group.position.set(0, 0, 0.0079);
   camRot.add(camBolt.group);
   handle(parts, 'timing.camBolt', camBolt.group, {
@@ -312,16 +353,17 @@ export function buildDrive(
     spin: true,
   });
 
-  const fix = screw(mats, { head: 0.006, height: 0.0048, flange: 0.0072, drive: 'torx', length: 0.012, thread: 0.0034, material: mats.clip });
-  const fixAt = pol(0.0258, 60);
+  const fix = screw(mats, { head: 0.006, height: 0.0048, flange: 0.0072, drive: 'torx', length: 0.012, thread: 0.0034, singleUse: true });
+  const fixAt = pol(0.0256, CAM_LOCK.angle + 2);
   fix.group.position.set(fixAt[0], fixAt[1], 0.0046);
   camRot.add(fix.group);
   handle(parts, 'timing.camFixScrew', fix.group, {
     anchor: [0, 0, fix.top],
     dir: [-0.82, 0.42, 0.39],
     distance: 0.34,
-    remove: [0, 0, 0.05],
+    remove: [0, 0, 0.035],
     spin: true,
+    wear: fix.wear,
   });
 
   // -------------------------------------------------------------------------
@@ -332,70 +374,63 @@ export function buildDrive(
   face.add(hppRot);
   {
     const hub = new Sculpt();
-    forkHub(hub, mats, HPP_LOCK.angle, HPP_LOCK.radius, 0.015, 0.0038);
+    forkHub(hub, mats, HPP_LOCK.angle, HPP_LOCK.radius, 0.015, 0.0038, -0.013);
     hub.add(threadG(0.0068, 0.03, 0.0017, 14), mats.zinc, { at: [0, 0, 0.0268] });
     hppRot.add(hub.group('hppHub'));
   }
   const hppObj = new THREE.Group();
-  const hppRing = new THREE.Group();
   {
-    const ring = new Sculpt();
-    const rim = toothOutline(HPP);
-    rim.holes.push(circle(0.0336, 0, 0, true));
-    ring.add(extrudeG(rim, -0.0135, 0.0135, 0.0007), mats.sinter);
-    ring.add(torusG(0.0362, 0.0012, 'z', 8, 56), mats.sinter, { at: [0, 0, 0.0133] });
-    hppRing.add(ring.group('hppRing'));
-
+    // The locating fork lies to the left of the rim, not inside a drive hole.
+    // The web, tooth flanks and reference mark are a single rigid sprocket.
     const body = new Sculpt();
-    const disc = ringShape(0.0345, 0.0072);
+    const rim = toothOutline(HPP);
+    rim.holes.push(circle(0.0072, 0, 0, true));
     for (const c of [30, 150, 270]) {
       const [u, v] = pol(0.0232, c);
-      disc.holes.push(circle(0.0082, u, v, true));
+      rim.holes.push(circle(0.004, u, v, true));
     }
-    body.add(extrudeG(disc, -0.0012, 0.0058, 0.0009, 14), mats.sinterDark);
-    for (const c of [30, 150, 270]) {
-      const [u, v] = pol(0.0232, c);
-      body.add(torusG(0.0089, 0.0011, 'z', 6, 24), mats.sinterDark, { at: [u, v, 0.0058] });
-    }
-    body.lathe([[0.0072, 0.0058], [0.0172, 0.0058], [0.0165, 0.0088], [0.0072, 0.0088]], mats.machined);
-    // clamping screws of the adjustable ring
-    for (const c of [-30, 210]) {
-      const [u, v] = pol(0.0275, c);
-      body.cyl(0.0042, 0.003, mats.steel, [u, v, 0.0068], 'z', 6);
-    }
-    hppObj.add(body.group('hppBody'), hppRing);
+    body.add(extrudeG(rim, -0.0128, 0.0132, 0.0005, 14), mats.sinter);
+    body.lathe([[0.0072, 0.0132], [0.0172, 0.0132], [0.0165, 0.014], [0.0072, 0.014]], mats.machined);
+    body.torus(0.0186, 0.0005, mats.sinterDark, [0, 0, 0.0133], 'z', 40);
+    hppObj.add(body.group('hppSprocket'));
   }
-  hppRot.add(hppObj);
+  const hppFloat = new THREE.Group();
+  hppFloat.name = 'timing.hppAdjuster';
+  hppFloat.add(hppObj);
+  hppRot.add(hppFloat);
   handle(parts, 'timing.hppSprocket', hppObj, {
-    anchor: [...pol(0.0386, 160), 0.0136],
+    anchor: [...pol(0.0275, 120), 0.0133],
     dir: [-0.9, 0.43, 0.08],
-    distance: 0.46,
+    distance: 0.44,
     remove: [0, 0, 0.09],
   });
 
-  // stamped mounting mark above the pin
+  // The radial index on the disc points towards the fork in the hub.
   const markObj = new THREE.Group();
   {
     const s = new Sculpt();
-    s.add(extrudeG(polyShape([[-0.0042, 0.0332], [0.0042, 0.0332], [0, 0.026]]), 0.0058, 0.0067, 0), mats.markYellow);
-    s.box(0.0018, 0.0075, 0.001, mats.markYellow, [0, 0.0375, 0.0141]);
-    s.box(0.0026, 0.0033, 0.0008, mats.screwRecess, [0, 0.0225, 0.0062]);
+    const a = HPP_LOCK.angle;
+    for (const angle of [a - 10, a + 10]) {
+      s.box(0.0048, 0.001, 0.00055, mats.sinterDark, [...pol(0.0245, angle), 0.01335], 0, [0, 0, rad(angle)]);
+    }
+    s.box(0.008, 0.0013, 0.0005, mats.markWhite, [...pol(0.024, a), 0.01355], 0, [0, 0, rad(a)]);
+    s.box(0.0013, 0.0065, 0.0005, mats.markWhite, [...pol(0.024, a), 0.01358], 0, [0, 0, rad(a)]);
     markObj.add(s.group('hppMark'));
   }
   hppObj.add(markObj);
   handle(parts, 'timing.hppMark', markObj, {
-    anchor: [0, 0.033, 0.012],
+    anchor: [...pol(0.024, HPP_LOCK.angle), 0.0137],
     dir: [-0.93, 0.36, 0.07],
     distance: 0.3,
     keepVisible: true,
   });
 
   const hppNut = nut(mats, { head: 0.0136, height: 0.0112, flange: 0.0165, bore: 0.0069 });
-  hppNut.group.position.set(0, 0, 0.0089);
+  hppNut.group.position.set(0, 0, 0.0141);
   hppRot.add(hppNut.group);
   handle(parts, 'timing.hppNut', hppNut.group, {
     // on the end of the pump shaft, which stands proud of the nut
-    anchor: [0, 0, hppNut.top + 0.0085],
+    anchor: [0, 0, hppNut.top + 0.0015],
     dir: [-0.92, 0.39, 0.04],
     distance: 0.4,
     remove: [0, 0, 0.07],
@@ -446,7 +481,7 @@ export function buildDrive(
       dirt.add(boxG(0.0016 + random() * 0.003, 0.0012 + random() * 0.002, 0.0004), mats.grime, { at: [u, v, 0.0137], rot: [0, 0, random() * 3] });
     }
     const grime = dirt.group();
-    object.add(grime);
+    rotor.add(grime);
     const wearing = wear();
     wearing.swap(rotor, mats.pulleyOld, mats.pulleyNew);
     wearing.swap(rotor, mats.sealOld, mats.sealNew);
@@ -457,7 +492,7 @@ export function buildDrive(
 
   const lower = idler(LOWER);
   handle(parts, 'timing.lowerIdler', lower.object, {
-    anchor: [-0.0165, 0.003, 0.0136],
+    anchor: [-0.0146, 0.003, 0.0136],
     dir: [-0.97, 0.16, -0.18],
     distance: 0.42,
     remove: [0, 0, 0.085],
@@ -498,24 +533,23 @@ export function buildDrive(
   // -------------------------------------------------------------------------
   // Tensioner (type with alloy eccentric, pointer and notch window)
   // -------------------------------------------------------------------------
-  const POINTER_ANGLE = 205;
+  const POINTER_ANGLE = 14;
   const tensObj = new THREE.Group();
   tensObj.position.set(TENS.x, TENS.y, 0);
   const tensRotor = new THREE.Group();
   const eccentric = new THREE.Group();
+  eccentric.name = 'timing.eccentric';
   const tensWear = wear();
   {
     const r = smoothRadius(TENS);
     // base plate with nose
     const base = new Sculpt();
     base.add(extrudeG(ringShape(0.027, 0.0046), -0.0235, -0.017, 0.001), mats.darkSteel);
-    const lug = onCircle(0, 0, 0.042, 255);
-    base.add(extrudeG(polyShape([pol(0.02, 232), pol(0.043, 249), pol(0.043, 261), pol(0.02, 280)]), -0.0235, -0.019, 0.0006), mats.darkSteel);
+    const lug = onCircle(0, 0, 0.055, 164);
+    base.add(extrudeG(polyShape([pol(0.02, 139), pol(0.056, 159), pol(0.056, 169), pol(0.02, 188)]), -0.0235, -0.019, 0.0006), mats.darkSteel);
     base.box(0.0062, 0.0095, 0.019, mats.darkSteel, [lug[0], lug[1] + 0.001, -0.031], 0.0012);
     // arm that carries the window in front of the roller
-    base.add(extrudeG(polyShape([pol(0.018, 190), pol(0.0455, 199), pol(0.0455, 211), pol(0.018, 222)]), -0.0235, -0.019, 0.0006), mats.darkSteel);
-    const post = pol(0.0442, POINTER_ANGLE);
-    base.box(0.0045, 0.011, 0.037, mats.darkSteel, [post[0], post[1], -0.0015], 0.001, [0, 0, rad(POINTER_ANGLE)]);
+    base.add(extrudeG(polyShape([pol(0.018, -6), pol(0.0455, 3), pol(0.0455, 15), pol(0.018, 26)]), -0.0235, -0.019, 0.0006), mats.darkSteel);
     tensObj.add(base.group());
 
     const rotor = new Sculpt();
@@ -546,9 +580,14 @@ export function buildDrive(
     ecc.lathe([[0.0046, -0.017], [0.013, -0.017], [0.013, 0.011], [0.0162, 0.012], [0.0162, 0.0178], [0.0152, 0.0192], [0.0046, 0.0192]], mats.castDark);
     ecc.lathe([[0.0046, 0.019], [0.0118, 0.019], [0.0112, 0.0203], [0.0046, 0.0203]], mats.machined);
     // 6 mm hex socket for the adjusting key, with a bright collar
-    const socket = pol(0.0108, 80);
+    const socket = pol(TENSION_SOCKET.radius, TENSION_SOCKET.angle);
     ecc.lathe([[0.0036, 0.0188], [0.0062, 0.0188], [0.0058, 0.0214], [0.0036, 0.0214]], mats.clip, [socket[0], socket[1], 0], 6);
     ecc.cyl(0.0036, 0.0006, mats.screwRecess, [socket[0], socket[1], 0.0205], 'z', 6);
+    ecc.add(extrudeG(new THREE.Shape(arcSlot(0.011, 0.022, 207, 259).getPoints(10)), 0.0166, 0.0193, 0.0007), mats.castDark);
+    for (const angle of [211, 257]) {
+      ecc.cyl(0.00125, 0.0006, mats.screwRecess, [...pol(0.0166, angle), 0.0194], 'z', 12);
+    }
+    ecc.cyl(0.00225, 0.0006, mats.screwRecess, [...pol(TENSION_PIN.radius, TENSION_PIN.angle), 0.01945], 'z', 12);
     eccentric.add(ecc.group());
     tensObj.add(eccentric);
 
@@ -559,15 +598,15 @@ export function buildDrive(
       dirt.add(boxG(0.002 + random() * 0.004, 0.0014 + random() * 0.0024, 0.0004), mats.grime, { at: [u, v, 0.014], rot: [0, 0, random() * 3] });
     }
     const grime = dirt.group();
-    tensObj.add(grime);
+    tensRotor.add(grime);
     tensWear.swap(tensRotor, mats.pulleyOld, mats.pulleyNew);
     tensWear.swap(tensRotor, mats.sealOld, mats.sealNew);
     tensWear.swap(eccentric, mats.castDark, mats.cast);
     tensWear.only(grime, 'old');
   }
   face.add(tensObj);
-  const socketAt = pol(0.0108, 80);
-  handle(parts, 'timing.tensioner', tensObj, {
+  const socketAt = pol(TENSION_SOCKET.radius, TENSION_SOCKET.angle);
+  const tensionHandle = handle(parts, 'timing.tensioner', tensObj, {
     anchor: [socketAt[0], socketAt[1], 0.0215],
     dir: [-0.9, 0.4, -0.17],
     distance: 0.42,
@@ -584,23 +623,23 @@ export function buildDrive(
       const a = rad(POINTER_ANGLE);
       return [radial * Math.cos(a) - tangential * Math.sin(a), radial * Math.sin(a) + tangential * Math.cos(a)];
     };
-    // dark plate behind, two bright cheeks with the notch between them
-    const plate: [number, number][] = [at(0.0335, -0.0115), at(0.046, -0.0115), at(0.046, 0.0115), at(0.0335, 0.0115)];
-    window.add(extrudeG(polyShape(plate), 0.0145, 0.0172, 0.0006), mats.paintBlack);
+    // The two cheeks sit behind the belt. The index tip projects clear of its back.
+    const plate: [number, number][] = [at(0.0335, -0.0115), at(0.048, -0.0115), at(0.048, 0.0115), at(0.0335, 0.0115)];
+    window.add(extrudeG(polyShape(plate), -0.0192, -0.0168, 0.0006), mats.paintBlack);
     for (const side of [-1, 1]) {
       const cheek: [number, number][] = [
-        at(0.0368, side * 0.0024),
-        at(0.0452, side * 0.0024),
-        at(0.0452, side * 0.0082),
-        at(0.0368, side * 0.0058),
+        at(0.0407, side * 0.0024),
+        at(0.0475, side * 0.0024),
+        at(0.0475, side * 0.0082),
+        at(0.0407, side * 0.0058),
       ];
-      window.add(extrudeG(polyShape(side > 0 ? cheek : cheek.reverse()), 0.0172, 0.0196, 0.0003), mats.markWhite);
+      window.add(extrudeG(polyShape(side > 0 ? cheek : cheek.reverse()), -0.0168, -0.0143, 0.0003), mats.machined);
     }
     pointerObj.add(window.group());
 
     const s = new Sculpt();
     s.add(
-      extrudeG(polyShape([[0.011, -0.0024], [0.036, -0.0017], [0.0442, -0.00095], [0.0442, 0.00095], [0.036, 0.0017], [0.011, 0.0024]]), 0.0198, 0.0214, 0.0003),
+      extrudeG(polyShape([[0.015, -0.0024], [0.039, -0.0028], [0.0468, -0.0005], [0.0468, 0.0005], [0.039, 0.0028], [0.015, 0.0024]]), -0.0166, -0.0136, 0.0003),
       mats.markYellow,
       { rot: [0, 0, rad(POINTER_ANGLE)] },
     );
@@ -609,7 +648,7 @@ export function buildDrive(
   }
   tensObj.add(pointerObj);
   handle(parts, 'timing.tensionPointer', pointerObj, {
-    anchor: [...pol(0.0415, POINTER_ANGLE), 0.022],
+    anchor: [...pol(0.045, POINTER_ANGLE), -0.0136],
     dir: [-0.96, 0.24, -0.1],
     distance: 0.27,
     keepVisible: true,
@@ -695,7 +734,7 @@ export function buildDrive(
       vanes.add(boxG(0.022, 0.0025, 0.016), mats.steel, { at: [...pol(0.019, a), W_BLOCK - 0.03], rot: [0, 0, rad(a + 35)] });
     }
     vanes.add(cylG(0.008, 0.012, 0.02, 'z', 16), mats.steel, { at: [0, 0, W_BLOCK - 0.03] });
-    pumpObj.add(vanes.group());
+    pumpRotor.add(vanes.group());
 
     // solenoid valve N489
     const valve = new Sculpt();
@@ -814,19 +853,26 @@ export function buildDrive(
       const t = rad(degrees);
       crankRot.rotation.z = -t;
       camRot.rotation.z = -t / 2;
-      // the pump hub turns at crankshaft speed, its ring stays in mesh with the belt
-      hppRot.rotation.z = -t;
-      hppRing.rotation.z = -t * (CRANK.r / HPP.r) + t;
+      hppRot.rotation.z = (-t * CRANK.r) / HPP.r;
       lower.rotor.rotation.z = (t * CRANK.r) / LOWER.r;
       upper.rotor.rotation.z = (t * CRANK.r) / UPPER.r;
       tensRotor.rotation.z = (t * CRANK.r) / TENS.r;
       pumpRotor.rotation.z = (t * CRANK.r) / WP.r;
       belt.setTravel(-t * CRANK.r);
     },
+    setAdjustment(value) {
+      // Only the toothed discs move in the available play. The drive dogs,
+      // locking pins, screws and shaft centres must not follow the rim.
+      const offset = -THREE.MathUtils.clamp(value, 0, 1) * 0.0043;
+      camFloat.rotation.z = offset / CAM.r;
+      hppFloat.rotation.z = offset / HPP.r;
+      belt.setAdjustment(offset);
+    },
     setPointer(value) {
       const a = THREE.MathUtils.clamp(value, -1, 1) * 0.27;
       needle.rotation.z = a;
-      eccentric.rotation.z = a;
+      eccentric.rotation.z = -THREE.MathUtils.clamp(value, -1, 1) * 0.53;
+      tensionHandle.anchor.set(socketAt[0], socketAt[1], 0.0215).applyQuaternion(eccentric.quaternion);
     },
     setBeltProgress(progress) {
       belt.setLaid(progress);

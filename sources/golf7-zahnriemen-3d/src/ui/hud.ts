@@ -52,6 +52,7 @@ export class Hud {
   private readonly warnCount = h('span', {});
   private readonly task = h('p', { class: 'g7-task' });
   private readonly how = h('p', { class: 'g7-how' });
+  private readonly route = h('div', { class: 'g7-route', hidden: true, 'aria-hidden': 'true' });
   private readonly targetName = h('p', { class: 'g7-target-name' });
   private readonly toolLine = h('div', { class: 'g7-tool-line' });
   private readonly toolOk = h('span', { class: 'g7-tool-ok' });
@@ -167,6 +168,7 @@ export class Hud {
       this.now,
       h('div', { class: 'g7-now-head' }, this.kicker, this.count, this.warnChip),
       h('div', { class: 'g7-now-live', 'aria-live': 'polite' }, this.task, this.how),
+      this.route,
       this.targetName,
       this.toolLine,
       this.restBtn,
@@ -363,6 +365,7 @@ export class Hud {
       view.recommendedTool,
       view.mode,
       view.restCount ?? 0,
+      view.moving,
       this.layout,
     ].join('|');
     if (key === this.keys.now) return;
@@ -373,9 +376,18 @@ export class Hud {
 
     const warnings = step.warnings?.length ?? 0;
     this.warnChip.hidden = !warnings;
-    setText(this.warnCount, warnings === 1 ? 'Achtung' : `Achtung · ${warnings}`);
-    this.warnChip.setAttribute('aria-label', `${warnings} Warnhinweis${warnings === 1 ? '' : 'e'} anzeigen`);
+    setText(this.warnCount, warnings === 1 ? 'Hinweis' : `${warnings} Hinweise`);
+    this.warnChip.setAttribute('aria-label', `${warnings} Hinweis${warnings === 1 ? '' : 'e'} anzeigen`);
 
+    this.route.hidden = task?.interaction.type !== 'route' || view.mode !== 'guide';
+    if (!this.route.hidden && task) {
+      const current = task.targets.find(id => !view.handled.has(id));
+      fill(this.route, ...task.targets.map((id, i) => {
+        const name = this.model.partLabel(id) ?? '';
+        const status = view.handled.has(id) ? 'is-done' : id === current ? 'is-next' : '';
+        return h('span', { class: status, title: name }, String(i + 1));
+      }));
+    }
     const exam = view.mode === 'exam';
     const narrow = this.layout !== 'desk';
     const free = Boolean(task && !task.targets.length);
@@ -386,7 +398,8 @@ export class Hud {
     const skipText = exam ? 'Überspringen (zählt als Fehler)' : 'Mach es für mich: nächsten Handgriff übernehmen lassen';
     this.skipBtn.title = skipText;
     this.skipBtn.setAttribute('aria-label', skipText);
-    this.showBtn.disabled = this.skipBtn.disabled = !task;
+    this.showBtn.disabled = this.skipBtn.disabled = this.goBtn.disabled = !task || !!view.moving;
+    setText(this.kicker, view.moving ? 'Gleich danach' : 'Jetzt');
 
     if (!task) {
       setText(this.task, 'Einen Moment …');
@@ -428,7 +441,7 @@ export class Hud {
     this.goBtn.hidden = !free;
     if (free) {
       const type = task.interaction.type;
-      const label = type === 'click' ? 'Erledigt – bestätigen' : type === 'choice' ? 'Frage öffnen' : 'Starten';
+      const label = type === 'click' ? 'Bestätigen' : type === 'choice' ? 'Frage öffnen' : 'Starten';
       fill(this.goBtn, icon(type === 'click' ? ICONS.check : ICONS.play), h('span', {}, label));
     }
     if (tool && !free) {
@@ -508,7 +521,7 @@ export class Hud {
       this.warnFold = fold(
         'warn',
         ICONS.warn,
-        step.warnings.length === 1 ? 'Achtung' : `Achtung (${step.warnings.length})`,
+        'Darauf kommt es an',
         h('ul', {}, ...step.warnings.map((w) => h('li', {}, w))),
       );
       parts.push(this.warnFold);

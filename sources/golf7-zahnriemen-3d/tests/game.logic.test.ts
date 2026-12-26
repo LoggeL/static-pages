@@ -203,6 +203,13 @@ describe('checking a tap', () => {
 });
 
 describe('completion', () => {
+  it('resets the belt instantly before the first lay-on point', () => {
+    const world = initialWorld(rules);
+    expect(enterTask(world, task('s2.route'))).toEqual([
+      { kind: 'effect', effect: 'timingBeltProgress', value: 0, seconds: 0 },
+    ]);
+  });
+
   it('drives the route effect per target and reports changes', () => {
     const world = replay(rules, indexOf('s2.route'));
     const route = task('s2.route');

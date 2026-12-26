@@ -139,7 +139,6 @@ export function instruction(model: Model, task: Task, view: GameView): Instructi
     case 'tension':
       return { text: `${tap} ${what} und stelle den Zeiger in die Kerbe.`, target };
     case 'route':
-      // Timing belt and oil pump belt: the stations are not always wheels.
-      return { text: `${tap} die Teile in der richtigen Reihenfolge.`, target };
+      return { text: `${tap} das nächste markierte Rad.`, target };
   }
 }

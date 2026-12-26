@@ -1,8 +1,8 @@
 /**
  * Two post lift. Nothing of it may reach into x -2.35..-1.45, z -0.45..0.45: another module puts a
  * service table there. Columns at x = ±1.35, z = 0; the carriages with their four swivel arms follow the
- * lift height, the rubber pads reach the sill points (±0.78, 0.17, ±0.85) at height 0. The control
- * box on the passenger side column is the clickable part "workshop.liftButton".
+ * lift height, the rubber pads reach the sill points (±0.78, 0.17, ±0.85) at height 0. The active
+ * pushbutton on the passenger side column is the clickable part "workshop.liftButton".
  */
 import * as THREE from 'three';
 import type { Materials } from '../../core/materials';
@@ -41,7 +41,7 @@ function hazardMaterial(): THREE.MeshStandardMaterial {
 
 function columns(materials: Materials): THREE.Group {
   const root = new THREE.Group();
-  const shell = paint(0x3a424e, 0.38, 0.55);
+  const shell = paint(0x414955, 0.46, 0.32);
   const inner = paint(0x171a1f, 0.65, 0.4);
   const hazard = hazardMaterial();
 
@@ -53,6 +53,11 @@ function columns(materials: Materials): THREE.Group {
       root.add(box([0.018, COLUMN_H, 0.052], [x - s * 0.09, COLUMN_H / 2, t * 0.092], shell));
     }
     root.add(box([0.012, COLUMN_H, 0.23], [x + s * 0.068, COLUMN_H / 2, 0], inner));
+    // Guides, chrome lift rod and rack behind the moving carriage.
+    for (const t of [-1, 1]) {
+      root.add(box([0.019, 2.73, 0.015], [x - s * 0.081, 1.41, t * 0.069], materials.steel));
+      root.add(cyl(0.01, 2.73, [x + s * 0.022, 1.41, t * 0.07], materials.zinc, 'y', 10));
+    }
     // safety latch rack visible inside the slot
     for (let y = 0.18; y < 2.3; y += 0.095) {
       root.add(box([0.02, 0.028, 0.05], [x + s * 0.052, y, 0], materials.darkSteel));
@@ -68,6 +73,18 @@ function columns(materials: Materials): THREE.Group {
         root.add(cyl(0.017, 0.018, [plateX + bx, 0.031, bz], materials.zinc, 'y', 6));
         root.add(cyl(0.008, 0.01, [plateX + bx, 0.045, bz], materials.steel, 'y', 8));
       }
+    }
+    for (const t of [-1, 1]) {
+      // Triangular gussets tie the welded column to its foundation plate.
+      const rib = new THREE.Shape();
+      rib.moveTo(0, 0);
+      rib.lineTo(0.11, 0);
+      rib.lineTo(0, 0.14);
+      rib.closePath();
+      const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(rib, { depth: 0.009, bevelEnabled: false }), shell);
+      mesh.position.set(x - s * 0.068, 0.016, t * 0.149);
+      mesh.rotation.y = -t * Math.PI / 2;
+      root.add(mesh);
     }
     // hazard marking at the foot
     for (const t of [-1, 1]) {
@@ -131,10 +148,14 @@ function columns(materials: Materials): THREE.Group {
 /** Crossbar between the column heads. Casts no shadow: it would only stripe the car. */
 function overhead(materials: Materials): THREE.Group {
   const root = new THREE.Group();
-  const shell = paint(0x3a424e, 0.38, 0.55);
+  const shell = paint(0x414955, 0.46, 0.32);
   // overhead crossbar with the equalising lines
   root.add(rbox([2 * COLUMN_X + 0.2, 0.1, 0.12], [0, COLUMN_H + 0.12, 0], shell, 0.02));
   root.add(rbox([2.3, 0.035, 0.05], [0, COLUMN_H + 0.02, 0], materials.rubber, 0.017));
+  for (const s of [-1, 1]) {
+    root.add(box([0.025, 0.08, 0.036], [s * 1.13, COLUMN_H + 0.048, 0], shell));
+    root.add(cyl(0.012, 0.06, [s * 1.13, COLUMN_H + 0.022, 0], materials.zinc, 'z', 8));
+  }
   root.add(
     pipe(
       [
@@ -160,9 +181,13 @@ function carriages(materials: Materials): THREE.Group {
   const dark = paint(0x23272e, 0.45, 0.6);
 
   for (const s of [-1, 1]) {
-    root.add(rbox([0.085, 0.46, 0.2], [s * 1.255, 0.29, 0], dark, 0.012));
+    // Narrow web through the guide slot, with a wider shoe inside the column.
+    root.add(rbox([0.085, 0.46, 0.12], [s * 1.255, 0.29, 0], dark, 0.012));
+    root.add(box([0.035, 0.46, 0.21], [s * 1.297, 0.29, 0], dark));
     root.add(rbox([0.04, 0.5, 0.29], [s * 1.2, 0.3, 0], red, 0.012));
-    root.add(rbox([0.1, 0.07, 0.34], [s * 1.205, 0.09, 0], red, 0.015));
+    root.add(rbox([0.095, 0.07, 0.34], [s * 1.2, 0.09, 0], red, 0.015));
+    // Resilient bumper on the post facing the car door.
+    root.add(rbox([0.026, 0.29, 0.14], [s * 1.168, 0.325, 0], materials.rubber, 0.009, 1));
     for (const y of [0.18, 0.46]) {
       for (const t of [-1, 1]) {
         root.add(cyl(0.012, 0.012, [s * 1.177, y, t * 0.11], materials.zinc, 'x', 10));
@@ -188,27 +213,44 @@ function carriages(materials: Materials): THREE.Group {
       for (let i = 0; i < 4; i++) {
         arm.add(cyl(0.007, 0.002, [0.56 + i * 0.055, 0.111, 0], materials.blackPlastic, 'y', 10));
       }
+      // Folded flanges protect the telescopic channel. Narrow stripes mark the sweep.
+      for (const side of [-1, 1]) {
+        arm.add(box([0.398, 0.009, 0.008], [0.296, 0.065, side * 0.046], red));
+        arm.add(box([0.11, 0.016, 0.002], [0.429, 0.091, side * 0.046], materials.zinc));
+      }
+      arm.add(cyl(0.059, 0.012, [0, 0.134, 0], dark, 'y', 22));
       // toothed arm lock at the pivot
       for (let i = -3; i <= 3; i++) {
         const a = i * 0.2;
-        arm.add(box([0.014, 0.014, 0.012], [Math.cos(a) * 0.072, 0.128, Math.sin(a) * 0.072], materials.zinc));
+        arm.add(box([0.014, 0.014, 0.012], [Math.cos(a) * 0.059, 0.134, Math.sin(a) * 0.059], materials.zinc));
       }
       // pad
       arm.add(cyl(0.052, 0.066, [length, 0.087, 0], dark, 'y', 24));
       arm.add(cyl(0.025, 0.036, [length, 0.136, 0], materials.zinc, 'y', 16));
       for (let i = 0; i < 4; i++) arm.add(cyl(0.028, 0.004, [length, 0.124 + i * 0.008, 0], materials.steel, 'y', 16));
       arm.add(cyl(0.066, 0.012, [length, PAD.top - 0.02, 0], materials.darkSteel, 'y', 28));
-      arm.add(cyl(0.06, 0.014, [length, PAD.top - 0.007, 0], materials.rubber, 'y', 28));
+      // Rubber cap with raised ribs. The rib tops mate with the sill reinforcements.
+      arm.add(cyl(0.06, 0.011, [length, PAD.top - 0.0085, 0], materials.rubber, 'y', 28));
+      for (let k = -3; k <= 3; k++) {
+        const offset = k * 0.015;
+        arm.add(box([0.01, 0.003, 2 * Math.sqrt(0.055 ** 2 - offset ** 2)], [length + offset, PAD.top - 0.0015, 0], materials.rubber));
+      }
+      arm.add(cyl(0.019, 0.01, [length, 0.05, 0], materials.steel, 'y', 6));
       root.add(arm);
     }
   }
   return root;
 }
 
-function controlBox(materials: Materials): { object: THREE.Group; led: THREE.MeshStandardMaterial } {
+function controlBox(materials: Materials) {
   const object = new THREE.Group();
-  object.name = 'workshop.liftButton';
+  object.name = 'workshop.liftPanel';
+  const target = new THREE.Group();
+  target.name = 'workshop.liftButton';
+  object.add(target);
   const yellow = paint(0xe2ac17, 0.45, 0.2);
+  // The standoff keeps the backplate outside the moving arm pivot's sweep.
+  object.add(box([0.14, 0.29, 0.034], [0, 0, -0.063], materials.darkSteel));
   object.add(rbox([0.21, 0.39, 0.01], [0, 0, -0.042], yellow, 0.004));
   object.add(rbox([0.18, 0.32, 0.07], [0, 0, -0.004], paint(0x585f69, 0.42, 0.5), 0.016, 3));
 
@@ -216,7 +258,7 @@ function controlBox(materials: Materials): { object: THREE.Group; led: THREE.Mes
     0.16,
     0.3,
     (c, w, h) => {
-      c.fillStyle = '#d4d7dc';
+      c.fillStyle = '#d9dde1';
       c.fillRect(0, 0, w, h);
       c.strokeStyle = '#3a4048';
       c.lineWidth = 4;
@@ -226,11 +268,16 @@ function controlBox(materials: Materials): { object: THREE.Group; led: THREE.Mes
       c.textBaseline = 'middle';
       c.font = `800 ${w * 0.1}px ${FONT}`;
       c.fillText('HEBEBÜHNE', w / 2, h * 0.075);
-      c.font = `700 ${w * 0.085}px ${FONT}`;
-      c.fillText('NOT-HALT', w / 2, h * 0.355);
+      c.font = `800 ${w * 0.074}px ${FONT}`;
+      c.fillStyle = '#8e241e';
+      c.fillText('NOT-HALT', w / 2, h * 0.423);
+      c.fillStyle = '#252b33';
+      c.font = `700 ${w * 0.078}px ${FONT}`;
       c.textAlign = 'left';
       c.fillText('▲ HEBEN', w * 0.5, h * 0.56);
       c.fillText('▼ SENKEN', w * 0.5, h * 0.79);
+      c.font = `700 ${w * 0.055}px ${FONT}`;
+      c.fillText('IN BETRIEB', w * 0.405, h * 0.937);
     },
     1600,
     0.5,
@@ -239,25 +286,41 @@ function controlBox(materials: Materials): { object: THREE.Group; led: THREE.Mes
   object.add(face);
 
   // emergency stop
-  object.add(cyl(0.036, 0.008, [0, 0.069, 0.036], yellow, 'z', 28));
-  object.add(cyl(0.017, 0.016, [0, 0.069, 0.046], materials.darkSteel, 'z', 18));
+  const stop = new THREE.Group();
+  stop.add(cyl(0.036, 0.008, [0, 0.069, 0.036], yellow, 'z', 28));
+  stop.add(cyl(0.017, 0.016, [0, 0.069, 0.046], materials.darkSteel, 'z', 18));
   const red = paint(0xd01f17, 0.3, 0.15);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), red);
   dome.rotation.x = Math.PI / 2;
   dome.scale.y = 0.55;
   dome.position.set(0, 0.069, 0.056);
-  object.add(dome, cyl(0.03, 0.006, [0, 0.069, 0.053], red, 'z', 24));
+  stop.add(dome, cyl(0.03, 0.006, [0, 0.069, 0.053], red, 'z', 24));
+  for (const piece of stop.children) piece.userData.blockAssist = true;
+  object.add(stop);
 
-  const button = (y: number, color: number): void => {
-    object.add(cyl(0.028, 0.01, [-0.036, y, 0.036], materials.chrome, 'z', 24));
-    object.add(cyl(0.022, 0.018, [-0.036, y, 0.046], paint(color, 0.32, 0.1), 'z', 24));
+  const button = (y: number, color: number) => {
+    const group = new THREE.Group();
+    group.add(cyl(0.028, 0.009, [-0.036, y, 0.036], materials.steel, 'z', 24));
+    group.add(cyl(0.025, 0.009, [-0.036, y, 0.037], materials.blackPlastic, 'z', 24));
+    const cap = cyl(0.022, 0.018, [-0.036, y, 0.046], paint(color, 0.38, 0.1), 'z', 24, 0.0205);
+    group.add(cap);
+    return { group, cap };
   };
-  button(-0.018, 0x21a24a);
-  button(-0.087, 0x262a31);
+  const keys = { up: button(-0.018, 0x21a24a), down: button(-0.087, 0x262a31) };
+  // Recessed plate screws and a strain relief at the end of the cable.
+  const screws = new THREE.Group();
+  for (const x of [-0.069, 0.069]) {
+    for (const y of [-0.14, 0.139]) {
+      screws.add(cyl(0.0038, 0.002, [x, y, 0.032], materials.zinc, 'z', 10));
+      screws.add(box([0.0048, 0.0008, 0.001], [x, y, 0.033], materials.darkSteel));
+    }
+  }
+  screws.add(cyl(0.016, 0.02, [0.04, -0.9, -0.076], materials.blackPlastic, 'z', 12));
+  object.add(bake(screws, 'lift.hardware'));
 
   const led = new THREE.MeshStandardMaterial({ color: 0x331f05, emissive: 0xffa514, emissiveIntensity: 0.25 });
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.01, 14, 10), led);
-  lamp.position.set(0.058, -0.133, 0.035);
+  lamp.position.set(0.053, -0.132, 0.034);
   object.add(lamp);
   // cable gland and lead
   object.add(cyl(0.016, 0.03, [0, -0.17, -0.01], materials.blackPlastic));
@@ -266,15 +329,29 @@ function controlBox(materials: Materials): { object: THREE.Group; led: THREE.Mes
       [
         [0, -0.18, -0.01],
         [0.01, -0.32, -0.015],
-        [0.045, -0.55, -0.045],
-        [0.04, -0.9, -0.045],
+        [0.045, -0.55, -0.068],
+        [0.04, -0.9, -0.076],
       ],
       0.008,
       materials.hose,
     ),
   );
-  object.position.set(-COLUMN_X + 0.012, 1.22, 0.198);
-  return { object, led };
+  object.position.set(-COLUMN_X, 1.22, 0.229);
+  const anchor = new THREE.Vector3();
+  const setLiftDirection = (direction: keyof typeof keys): void => {
+    // Both groups share the panel's frame. Only the requested key belongs to
+    // the picked part, so the outline never suggests pressing the emergency stop.
+    const active = keys[direction];
+    const other = keys[direction === 'up' ? 'down' : 'up'];
+    for (const piece of active.group.children) piece.userData.blockAssist = false;
+    for (const piece of other.group.children) piece.userData.blockAssist = true;
+    target.add(active.group);
+    object.add(other.group);
+    anchor.set(active.cap.position.x, active.cap.position.y, 0.055);
+  };
+  setLiftDirection('up');
+  target.userData.setLiftDirection = setLiftDirection;
+  return { object, target, led, keys, anchor };
 }
 
 export function buildLift(materials: Materials): Lift {
@@ -283,25 +360,38 @@ export function buildLift(materials: Materials): Lift {
   const fixed = bake(columns(materials), 'workshop.liftColumns');
   const moving = bake(carriages(materials), 'workshop.liftArms');
   const control = controlBox(materials);
+  const directions = ['up', 'down'] as const;
   group.add(fixed, bake(overhead(materials), 'workshop.liftBridge'), moving, control.object);
 
   let height = 0;
   let active = 0;
+  let movingUp = true;
   return {
     group,
     button: {
       id: 'workshop.liftButton',
-      object: control.object,
-      anchor: new THREE.Vector3(0, 0, 0.06),
-      view: { dir: new THREE.Vector3(-0.38, 0.14, 0.91).normalize(), distance: 0.95 },
+      object: control.target,
+      anchor: control.anchor,
+      view: { dir: new THREE.Vector3(-0.38, 0.14, 0.91).normalize(), distance: 0.76 },
     },
     setHeight(metres) {
-      if (Math.abs(metres - height) > 1e-5) active = 0.25;
+      const delta = metres - height;
+      if (Math.abs(delta) > 0.1) active = 0; // restoring a saved or selected step
+      else if (Math.abs(delta) > 1e-5) {
+        movingUp = delta > 0;
+        active = 0.12;
+      }
       height = metres;
       moving.position.y = metres;
     },
     update(dt, time) {
       active = Math.max(0, active - dt);
+      const blend = 1 - Math.exp(-dt * 36);
+      for (const dir of directions) {
+        const pressed = active > 0 && movingUp === (dir === 'up');
+        const key = control.keys[dir].cap;
+        key.position.z = THREE.MathUtils.lerp(key.position.z, pressed ? 0.039 : 0.046, blend);
+      }
       control.led.emissiveIntensity = active > 0 ? (Math.sin(time * 12) > 0 ? 3 : 0.4) : 0.25;
     },
   };

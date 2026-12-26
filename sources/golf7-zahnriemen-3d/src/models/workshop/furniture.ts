@@ -9,7 +9,7 @@ import { latheZ, mesh } from '../../core/geometry';
 import type { Materials } from '../../core/materials';
 import { posters } from './posters';
 import { ROOM, SIDES, wallFrame, type Side } from './room';
-import { createToolModel, spanner } from './tools';
+import { createToolModel } from './tools';
 import { bake, box, canvasTexture, cyl, FONT, noShadow, paint, pipe, random, rbox, sign, type Vec3 } from './util';
 
 interface Palette {
@@ -43,8 +43,8 @@ function palette(materials: Materials): Palette {
     for (let i = 1; i < 4; i++) c.fillRect(0, (h / 4) * i, w, 1.5);
   });
   return {
-    red: paint(0xa8231d, 0.32, 0.4),
-    blue: paint(0x285a94, 0.38, 0.4),
+    red: paint(0xa12523, 0.39, 0.23),
+    blue: paint(0x294e73, 0.42, 0.27),
     grey: paint(0x868d96, 0.42, 0.55),
     dark: paint(0x30353d, 0.5, 0.5),
     yellow: paint(0xdfa615, 0.45, 0.2),
@@ -64,9 +64,9 @@ function put(object: THREE.Object3D, at: Vec3, rotationY = 0): THREE.Object3D {
 
 function caster(materials: Materials, at: Vec3): THREE.Group {
   const g = new THREE.Group();
-  g.add(cyl(0.04, 0.032, [0, 0.04, 0], materials.rubber, 'x', 18));
-  g.add(cyl(0.017, 0.038, [0, 0.04, 0], materials.zinc, 'x', 12));
-  g.add(box([0.05, 0.05, 0.012], [0, 0.065, 0.026], materials.zinc));
+  g.add(cyl(0.04, 0.032, [0, 0.04, 0], materials.rubber, 'x', 16));
+  g.add(cyl(0.01, 0.049, [0, 0.04, 0], materials.zinc, 'x', 10));
+  for (const side of [-1, 1]) g.add(box([0.004, 0.058, 0.035], [side * 0.02, 0.061, 0], materials.zinc));
   g.add(box([0.06, 0.012, 0.06], [0, 0.092, 0], materials.zinc));
   g.position.set(...at);
   return g;
@@ -88,9 +88,9 @@ function parcel(p: Palette, size: Vec3, title: string, subtitle: string): THREE.
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${Math.min(h * 0.24, (w / title.length) * 1.55)}px ${FONT}`;
-      c.fillText(title, w / 2, h * 0.46);
+      c.fillText(title, w / 2, h * 0.46, 0.9 * w);
       c.font = `500 ${Math.min(h * 0.17, (w / subtitle.length) * 1.7)}px ${FONT}`;
-      c.fillText(subtitle, w / 2, h * 0.74);
+      c.fillText(subtitle, w / 2, h * 0.74, 0.9 * w);
       for (let i = 0; i < 34; i++) c.fillRect(w * 0.2 + i * w * 0.018, h * 0.86, w * (i % 3 ? 0.006 : 0.012), h * 0.1);
     },
     1100,
@@ -111,17 +111,54 @@ function canister(p: Palette, materials: Materials, body: THREE.Material, scale 
 
 // ---------------------------------------------------------------------------
 
+/** Static spanners on the wall and cart do not need the playable tool's bevels and teeth. */
+function rackSpanner(size: number, materials: Materials): THREE.Group {
+  const scale = size / 17;
+  const length = 0.21 * (0.45 + 0.55 * scale);
+  const g = new THREE.Group();
+  const end = (y: number, outer: number, inner: number, gap: number): void => {
+    const shape = new THREE.Shape();
+    const a = Math.PI / 2 + gap;
+    const b = Math.PI * 2.5 - gap;
+    shape.absarc(0, 0, outer * scale, a, b, false);
+    shape.absarc(0, 0, inner * scale, b, a, true);
+    shape.closePath();
+    const head = mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.009 * scale, bevelEnabled: false, curveSegments: 7 }), materials.zinc);
+    head.position.set(0, y, -0.0045 * scale);
+    head.rotation.z = y ? -0.24 : 0;
+    g.add(head);
+  };
+  end(0, 0.014, 0.008, 0);
+  end(length, 0.018, 0.01, 0.54);
+  g.add(box([0.013 * scale, length - 0.022 * scale, 0.006 * scale], [0, length / 2, 0], materials.zinc));
+  g.add(box([0.005 * scale, length / 2, 0.0063 * scale], [0, length / 2, 0], materials.steel));
+  return g;
+}
+
+/** The extension and offset ring are animation accessories. Omit them in the static bake. */
+function parkedTool(id: string, materials: Materials): THREE.Object3D | null {
+  const tool = createToolModel(id, materials)?.object;
+  if (!tool) return null;
+  tool.getObjectByName('tool.extension')?.removeFromParent();
+  tool.getObjectByName('tool.deepRing')?.removeFromParent();
+  return tool;
+}
+
 function toolTrolley(p: Palette, materials: Materials): THREE.Group {
   const g = new THREE.Group();
   const w = 0.76;
   const d = 0.46;
-  g.add(rbox([w, 0.76, d], [0, 0.49, 0], p.red, 0.02));
+  g.add(rbox([w, 0.775, d], [0, 0.4825, 0], p.red, 0.02));
+  g.add(box([w - 0.055, 0.714, 0.005], [0, 0.5, d / 2], p.dark));
+  for (const x of [-1, 1]) g.add(rbox([0.021, 0.75, d + 0.016], [x * 0.37, 0.49, 0], p.black, 0.006, 1));
   const heights = [0.07, 0.07, 0.09, 0.09, 0.13, 0.19];
   let y = 0.86;
   for (const h of heights) {
     y -= h + 0.008;
     g.add(rbox([w - 0.07, h, 0.012], [0, y + h / 2, d / 2], p.red, 0.004, 1));
-    g.add(box([w - 0.09, 0.016, 0.018], [0, y + h - 0.012, d / 2 + 0.012], materials.machinedAluminium));
+    g.add(box([w - 0.09, 0.026, 0.014], [0, y + h - 0.019, d / 2 + 0.012], p.dark));
+    g.add(box([w - 0.09, 0.013, 0.02], [0, y + h - 0.01, d / 2 + 0.018], materials.machinedAluminium));
+    g.add(box([0.067, 0.011, 0.002], [-0.276, y + h - 0.024, d / 2 + 0.019], p.white));
   }
   g.add(cyl(0.007, 0.01, [w / 2 - 0.06, 0.835, d / 2 + 0.008], materials.chrome, 'z', 12));
   g.add(rbox([w + 0.03, 0.045, d + 0.03], [0, 0.893, 0], materials.blackPlastic, 0.012));
@@ -143,29 +180,32 @@ function toolTrolley(p: Palette, materials: Materials): THREE.Group {
   );
   for (const x of [-0.31, 0.31]) for (const z of [-0.16, 0.16]) g.add(caster(materials, [x, 0, z]));
 
-  // tools lying on the mat
-  const lay = (id: string, x: number, z: number, angle: number, lift = 0.025): void => {
-    const model = createToolModel(id, materials);
-    if (!model) return;
-    const flat = new THREE.Group();
-    model.object.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-    flat.add(model.object);
-    flat.position.set(x, 0.921 + lift, z);
-    flat.rotation.y = angle;
-    g.add(flat);
+  // Rack sockets at the back, four spanners in the middle, long wrench in front.
+  const lay = (id: string, x: number, z: number, tilt: number): void => {
+    const tool = parkedTool(id, materials);
+    if (!tool) return;
+    tool.rotation.z = -Math.PI / 2 - tilt;
+    const bounds = new THREE.Box3().setFromObject(tool, true);
+    tool.position.set(x, 0.921 - bounds.min.y, z);
+    g.add(tool);
   };
-  lay('ratchet', -0.2, -0.1, 0.15);
-  lay('torqueWrench', -0.27, 0.09, Math.PI);
+  // Head and last grip ridge both rest on the mat.
+  lay('ratchet', -0.303, -0.174, 0.038);
+  lay('torqueWrench', -0.303, 0.095, 0.016);
   for (let i = 0; i < 4; i++) {
-    const s = spanner(10 + i * 3, materials);
+    const size = 10 + i * 3;
+    const s = rackSpanner(size, materials);
     s.rotation.x = -Math.PI / 2;
-    s.position.set(0.08 + i * 0.055, 0.927, 0.12);
+    s.position.set(0.094 + i * 0.068, 0.921 + 0.0045 * size / 17, 0.072);
     g.add(s);
   }
-  const rail = rbox([0.28, 0.022, 0.05], [0.18, 0.932, -0.11], materials.darkSteel, 0.006, 1);
-  g.add(rail);
+  g.add(rbox([0.302, 0.018, 0.042], [-0.186, 0.93, -0.02], p.dark, 0.005, 1));
   for (let i = 0; i < 7; i++) {
-    g.add(cyl(0.011 + i * 0.0007, 0.04, [0.07 + i * 0.037, 0.96, -0.11], materials.chrome, 'y', 14));
+    const x = -0.3 + i * 0.038;
+    const r = 0.011 + i * 0.0007;
+    g.add(cyl(r, 0.04, [x, 0.959, -0.02], materials.zinc, 'y', 14));
+    g.add(cyl(r * 0.68, 0.001, [x, 0.979, -0.02], p.black, 'y', 6));
+    g.add(cyl(r * 1.03, 0.003, [x, 0.95, -0.02], p.dark, 'y', 12));
   }
   return g;
 }
@@ -188,20 +228,20 @@ function partsTrolley(p: Palette, materials: Materials): THREE.Group {
   const add = (o: THREE.Object3D, x: number, y: number, z: number, r = 0): void => {
     g.add(put(o, [x, y, z], r));
   };
-  add(parcel(p, [0.36, 0.17, 0.28], 'ZAHNRIEMENSATZ', 'Riemen · Rollen · Schrauben'), -0.22, 0.89, 0.04, 0.06);
-  add(parcel(p, [0.24, 0.2, 0.22], 'WASSERPUMPE', 'mit Dichtung'), 0.2, 0.89, 0.02, -0.1);
-  add(parcel(p, [0.3, 0.1, 0.26], 'ÖLPUMPENRIEMEN', 'ölbadtauglich'), -0.18, 0.57, 0.05, -0.04);
-  add(parcel(p, [0.26, 0.09, 0.26], 'DICHTFLANSCH', 'Kurbelwelle · vorn'), 0.22, 0.57, 0.04, 0.08);
+  add(parcel(p, [0.36, 0.17, 0.28], 'MOTORSTÜTZE', 'Schraubensatz'), -0.22, 0.89, 0.04, 0.06);
+  add(parcel(p, [0.24, 0.2, 0.22], 'MOTORLAGER', 'Schraubensatz'), 0.2, 0.89, 0.02, -0.1);
+  add(parcel(p, [0.3, 0.146, 0.26], 'KLEINTEILE', 'Muttern und Scheiben'), -0.18, 0.57, 0.05, -0.04);
+  add(parcel(p, [0.26, 0.145, 0.26], 'CLIPS', 'Radhausschale'), 0.22, 0.57, 0.04, 0.08);
   // tray with old fasteners
   g.add(rbox([0.34, 0.035, 0.24], [-0.2, 0.268, 0], materials.zinc, 0.012, 1));
-  const rnd = random(5);
-  for (let i = 0; i < 16; i++) {
-    const bolt = cyl(0.006, 0.05, [-0.33 + rnd() * 0.26, 0.292, -0.08 + rnd() * 0.16], materials.darkSteel, 'x', 8);
-    bolt.rotation.y = rnd() * Math.PI;
-    g.add(bolt);
+  for (let i = 0; i < 10; i++) {
+    const x = -0.322 + (i % 5) * 0.06;
+    const z = i < 5 ? -0.056 : 0.046;
+    g.add(cyl(0.006, 0.05, [x, 0.294, z], materials.darkSteel, 'z', 8));
+    g.add(cyl(0.01, 0.009, [x, 0.294, z + 0.028], materials.zinc, 'z', 6));
   }
-  add(canister(p, materials, p.pink), 0.18, 0.25, 0.03, -0.2);
-  add(canister(p, materials, p.dark), 0.35, 0.25, -0.05, 0.15);
+  add(canister(p, materials, p.blue), 0.12, 0.25, 0.03, -0.2);
+  add(canister(p, materials, p.dark), 0.325, 0.25, -0.05, 0.15);
   return g;
 }
 
@@ -247,7 +287,7 @@ function workbench(p: Palette, materials: Materials): THREE.Group {
     g.add(cyl(0.033, 0.19, [x, 1.023, 0.17], m, 'y', 16));
     g.add(cyl(0.014, 0.035, [x, 1.135, 0.17], materials.blackPlastic, 'y', 10));
   }
-  g.add(put(parcel(p, [0.3, 0.14, 0.22], 'DICHTMITTEL', 'für Ölwanne'), [0.15, 0.928, 0.24], -0.15));
+  g.add(put(parcel(p, [0.3, 0.14, 0.22], 'STECKNÜSSE', 'Vielzahn'), [0.15, 0.928, 0.24], -0.15));
   g.add(rbox([0.34, 0.025, 0.24], [0.62, 0.941, 0.42], materials.blackPlastic, 0.01, 1));
   g.add(rbox([0.2, 0.012, 0.16], [0.64, 0.96, 0.42], p.red, 0.005, 1));
   // gooseneck lamp
@@ -275,56 +315,94 @@ function workbench(p: Palette, materials: Materials): THREE.Group {
     2.5,
     1.05,
     (c, cw, ch) => {
-      c.fillStyle = '#c9ccd1';
+      const face = c.createLinearGradient(0, 0, 0, ch);
+      face.addColorStop(0, '#4d5966');
+      face.addColorStop(0.14, '#657382');
+      face.addColorStop(1, '#4d5866');
+      c.fillStyle = face;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#5b626c';
-      for (let x = 14; x < cw; x += 28) for (let y = 14; y < ch; y += 28) c.fillRect(x - 3, y - 3, 6, 6);
-      // shadow outlines show where each tool belongs
-      c.fillStyle = 'rgba(55,60,70,0.28)';
-      const px = (m: number): number => (m / 2.5) * cw;
-      for (let i = 0; i < 6; i++) c.fillRect(px(1.62 + i * 0.12), ch * 0.56, px(0.035), ch * (0.34 - i * 0.025));
-      c.beginPath();
-      c.arc(px(0.28), ch * 0.7, px(0.14), 0, Math.PI * 2);
-      c.arc(px(0.28), ch * 0.7, px(0.09), 0, Math.PI * 2, true);
-      c.fill();
+      for (let x = 10; x < cw; x += 21) {
+        for (let y = 10; y < ch; y += 21) {
+          c.fillStyle = '#78828d';
+          c.fillRect(x - 2, y - 1, 4, 5);
+          c.fillStyle = '#283444';
+          c.fillRect(x - 2, y - 2, 4, 5);
+        }
+      }
+      c.fillStyle = '#182535';
+      c.fillRect(0.02 * cw, ch * 0.044, cw * 0.32, ch * 0.048);
+      c.fillStyle = '#f2efe8';
+      c.font = `700 ${ch * 0.034}px ${FONT}`;
+      c.textAlign = 'center';
+      for (let i = 0; i < 8; i++) c.fillText(String(8 + i * 2), (0.15 + i * 0.1) * cw / 2.5, ch * 0.081);
     },
     420,
     0.6,
   );
   holes.position.set(0, 1.72, 0.025);
   g.add(holes);
-  g.add(box([2.56, 0.035, 0.05], [0, 2.265, 0.025], p.dark));
+  g.add(box([2.53, 1.08, 0.024], [0, 1.72, 0.012], p.dark));
+  g.add(box([2.56, 0.035, 0.065], [0, 2.265, 0.0325], p.dark));
+  g.add(box([2.51, 0.032, 0.09], [0, 1.204, 0.045], p.dark));
   for (let i = 0; i < 8; i++) {
-    const s = spanner(8 + i * 2, materials);
+    const x = -1.1 + i * 0.1;
+    const s = rackSpanner(8 + i * 2, materials);
     s.rotation.z = Math.PI;
-    s.position.set(-1.1 + i * 0.1, 2.13, 0.05);
-    g.add(s);
+    s.position.set(x, 2.105 + 0.008 * (8 + i * 2) / 17, 0.044);
+    g.add(s, cyl(0.003, 0.032, [x, 2.108, 0.039], materials.steel, 'z', 8));
   }
-  const hang = (id: string, x: number, y: number): void => {
-    const model = createToolModel(id, materials);
-    if (!model) return;
-    // head up, handle down, flat against the board
-    const holder = new THREE.Group();
-    model.object.rotation.y = Math.PI / 2;
-    holder.add(model.object);
-    holder.rotation.z = Math.PI;
-    holder.position.set(x, y, 0.07);
-    g.add(holder);
+  // Spring clips support the tool shanks with their working ends facing out.
+  g.add(box([0.92, 0.036, 0.026], [0.145, 2.016, 0.037], p.dark));
+  const hang = (id: string, x: number, z: number): void => {
+    const tool = parkedTool(id, materials);
+    if (!tool) return;
+    tool.rotation.set(0, Math.PI, Math.PI);
+    tool.position.set(x, 2.11, z);
+    const depth = z - (id === 'ratchet' ? 0.057 : id === 'crankSocket' ? 0.086 : id === 'counterHold' ? 0.012 : 0);
+    g.add(tool, box([0.04, 0.02, depth - 0.032], [x, 2.016, (depth + 0.032) / 2], p.black));
+    for (const side of [-1, 1]) g.add(box([0.005, 0.015, 0.019], [x + side * 0.02, 2.016, depth + 0.004], materials.zinc));
+    g.add(box([0.048, 0.015, 0.009], [x, 2.016, depth + 0.014], materials.zinc));
   };
-  hang('ratchet', -0.2, 2.15);
-  hang('counterHold', 0.05, 2.16);
-  hang('crankSocket', 0.25, 2.16);
-  hang('clampPliers', 0.5, 2.1);
-  // hammers
+  hang('ratchet', -0.2, 0.121);
+  hang('counterHold', 0.04, 0.078);
+  hang('crankSocket', 0.27, 0.152);
+  hang('clampPliers', 0.49, 0.064);
+  // Hammer heads sit on paired pegs.
   for (let i = 0; i < 2; i++) {
-    const x = 0.75 + i * 0.17;
-    g.add(rbox([0.1, 0.035, 0.035], [x, 2.08, 0.055], i ? p.black : materials.darkSteel, 0.008, 1));
-    g.add(cyl(0.013, 0.3, [x, 1.93, 0.055], p.wood, 'y', 10));
+    const x = 0.75 + i * 0.2;
+    g.add(rbox([0.13, 0.045, 0.045], [x, 2.08, 0.068], i ? p.black : materials.darkSteel, 0.006, 1));
+    g.add(cyl(0.015, 0.306, [x, 1.907, 0.068], p.wood, 'y', 10));
+    for (const side of [-1, 1]) g.add(cyl(0.006, 0.063, [x + side * 0.034, 2.052, 0.055], materials.zinc, 'z', 8));
   }
-  // coiled hose
-  const coil = mesh(new THREE.TorusGeometry(0.115, 0.018, 8, 36), p.yellow);
-  coil.position.set(-0.97, 1.46, 0.055);
-  g.add(coil);
+  // Stocked screwdriver holder and a row of parts bins on the lower rail.
+  g.add(box([0.66, 0.024, 0.083], [0.644, 1.527, 0.065], p.dark));
+  for (let i = 0; i < 7; i++) {
+    const x = 0.37 + i * 0.09;
+    const len = 0.175 - 0.01 * i;
+    g.add(cyl(0.019, 0.107, [x, 1.5925, 0.075], i < 4 ? p.red : p.blue, 'y', 10));
+    g.add(cyl(0.0195, 0.016, [x, 1.578, 0.075], p.black, 'y', 10));
+    g.add(cyl(0.0045, len + 0.025, [x, 1.527 - len / 2, 0.075], materials.zinc, 'y', 8));
+    g.add(cyl(0.017, 0.019, [x, 1.652, 0.075], p.black, 'y', 10));
+  }
+  g.add(box([1.0, 0.035, 0.018], [-0.26, 1.453, 0.033], materials.steel));
+  for (let i = 0; i < 5; i++) {
+    const x = -0.66 + i * 0.2;
+    const color = i < 3 ? p.blue : p.red;
+    g.add(box([0.184, 0.101, 0.012], [x, 1.414, 0.046], color));
+    g.add(box([0.184, 0.011, 0.136], [x, 1.37, 0.109], color));
+    g.add(box([0.184, 0.06, 0.01], [x, 1.395, 0.179], color));
+    for (const side of [-1, 1]) g.add(box([0.011, 0.101, 0.13], [x + side * 0.087, 1.414, 0.113], color));
+    g.add(box([0.075, 0.023, 0.002], [x, 1.399, 0.185], p.white));
+  }
+  // Coiled air line on a hook.
+  g.add(cyl(0.013, 0.093, [-0.97, 1.568, 0.069], materials.steel, 'z', 12));
+  for (let i = 0; i < 3; i++) {
+    const coil = mesh(new THREE.TorusGeometry(0.115, 0.011, 6, 32), p.yellow);
+    coil.position.set(-0.97, 1.477, 0.045 + i * 0.022);
+    g.add(coil);
+  }
+  g.add(cyl(0.009, 0.12, [-0.859, 1.417, 0.088], p.yellow, 'y', 10));
+  g.add(cyl(0.012, 0.035, [-0.859, 1.34, 0.088], materials.brass, 'y', 10));
   return g;
 }
 
@@ -341,7 +419,7 @@ function shelving(p: Palette, materials: Materials, seed: number, width = 1.8): 
     let x = -width / 2 + 0.05;
     while (x < width / 2 - 0.2) {
       const pick = rnd();
-      const w = 0.17 + rnd() * 0.2;
+      const w = Math.min(0.17 + rnd() * 0.2, width / 2 - x - 0.035);
       const base = y + 0.0125;
       if (pick < 0.42) {
         const h = 0.14 + rnd() * 0.2;
@@ -404,11 +482,12 @@ function tyreRack(p: Palette, materials: Materials): THREE.Group {
     for (const z of [0.08, 0.5]) g.add(box([0.045, 1.9, 0.045], [x, 0.95, z], p.dark));
   }
   for (const y of [0.18, 1.12]) {
+    for (const x of [-0.65, 0.65]) g.add(box([0.044, 0.06, 0.42], [x, y, 0.29], p.dark));
     for (const z of [0.16, 0.42]) g.add(cyl(0.022, 1.35, [0, y, z], p.grey, 'x', 10));
     for (let i = 0; i < (y < 1 ? 5 : 4); i++) {
       const t = tyre(materials, i % 2 === 0);
       t.rotation.y = Math.PI / 2;
-      t.position.set(-0.46 + i * 0.23, y + 0.295, 0.29);
+      t.position.set(-0.46 + i * 0.23, y + 0.311, 0.29);
       g.add(t);
     }
   }
@@ -457,7 +536,11 @@ function drum(p: Palette, materials: Materials, body: THREE.Material, label: str
   g.add(cyl(0.2, 0.012, [0, 0.705, 0], materials.darkSteel, 'y', 32));
   // dolly
   g.add(box([0.46, 0.03, 0.46], [0, 0.085, 0], p.dark));
-  for (const x of [-0.18, 0.18]) for (const z of [-0.18, 0.18]) g.add(caster(materials, [x, -0.02, z]));
+  for (const x of [-0.18, 0.18]) for (const z of [-0.18, 0.18]) {
+    const wheel = caster(materials, [x, 0, z]);
+    wheel.scale.setScalar(0.74);
+    g.add(wheel);
+  }
   // hand pump and delivery spout
   g.add(cyl(0.028, 0.3, [0.07, 0.86, 0], materials.zinc, 'y', 14));
   g.add(rbox([0.09, 0.07, 0.07], [0.07, 1.04, 0], p.red, 0.015));
@@ -538,6 +621,8 @@ function oilCollector(p: Palette, materials: Materials): THREE.Group {
 
 function extinguisher(p: Palette, materials: Materials): THREE.Group {
   const g = new THREE.Group();
+  g.add(box([0.07, 0.34, 0.018], [0, 0.25, 0.009], p.dark));
+  g.add(cyl(0.082, 0.025, [0, 0.138, 0.09], p.dark, 'y', 20));
   g.add(cyl(0.08, 0.46, [0, 0.23, 0.09], p.red, 'y', 20));
   const dome = mesh(new THREE.SphereGeometry(0.08, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), p.red);
   dome.scale.y = 0.6;
@@ -585,7 +670,9 @@ function stool(p: Palette, materials: Materials): THREE.Group {
     const leg = box([0.2, 0.025, 0.04], [Math.cos(a) * 0.1, 0.1, Math.sin(a) * 0.1], p.dark);
     leg.rotation.y = -a;
     g.add(leg);
-    g.add(cyl(0.032, 0.028, [Math.cos(a) * 0.2, 0.034, Math.sin(a) * 0.2], materials.rubber, 'x', 12));
+    const wheel = caster(materials, [Math.cos(a) * 0.19, 0, Math.sin(a) * 0.19]);
+    wheel.rotation.y = -a;
+    g.add(wheel);
   }
   return g;
 }
@@ -674,12 +761,12 @@ export function buildFurniture(materials: Materials): Furniture {
   near.front.add(put(drum(p, materials, p.blue, 'MOTORÖL 5W-30|60 l · 507 00'), [2.7, 0, 4.85], Math.PI + 0.3));
   near.front.add(put(drum(p, materials, p.red, 'GETRIEBEÖL|60 l'), [3.35, 0, 4.7], Math.PI + 0.7));
   near.front.add(put(oilCollector(p, materials), [1.65, 0, 4.85], Math.PI));
-  near.front.add(put(shelving(p, materials, 31, 2.1), [-0.8, 0, ROOM.z1 - 0.01], Math.PI));
+  near.front.add(put(shelving(p, materials, 31, 2.1), [-0.8, 0, ROOM.z1 - 0.155], Math.PI));
   near.back.add(put(compressor(p, materials), [-4.3, 0, -4.35], 0.25));
-  near.back.add(put(tyreRack(p, materials), [3.0, 0, ROOM.z0 + 0.02]));
-  near.right.add(put(shelving(p, materials, 8), [ROOM.x1 - 0.01, 0, -2.9], -Math.PI / 2));
+  near.back.add(put(tyreRack(p, materials), [3.0, 0, ROOM.z0 + 0.145]));
+  near.right.add(put(shelving(p, materials, 8), [ROOM.x1 - 0.15, 0, -2.9], -Math.PI / 2));
   near.right.add(put(workbench(p, materials), [ROOM.x1, 0, 0.6], -Math.PI / 2));
-  near.left.add(put(lockers(p), [ROOM.x0, 0, -0.65], Math.PI / 2));
+  near.left.add(put(lockers(p), [ROOM.x0 + 0.15, 0, -0.65], Math.PI / 2));
 
   // ---- on the walls (wall frame: x along the wall, z into the room) ----------
   const hangOn = (wall: THREE.Group, object: THREE.Object3D, x: number, y: number, z = 0.02): void => {
@@ -698,6 +785,7 @@ export function buildFurniture(materials: Materials): Furniture {
   hangOn(right, print.calendar, 3.5 - CZ, 1.75);
   // wall mounted hose reel
   const reel = new THREE.Group();
+  reel.add(box([0.095, 0.23, 0.158], [0, 0, -0.021], p.dark));
   reel.add(cyl(0.2, 0.12, [0, 0, 0.12], p.red, 'z', 28));
   reel.add(cyl(0.24, 0.015, [0, 0, 0.055], p.dark, 'z', 28));
   reel.add(cyl(0.24, 0.015, [0, 0, 0.19], p.dark, 'z', 28));

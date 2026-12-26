@@ -59,7 +59,7 @@ export function tensionGame(): Minigame {
       knob,
     );
 
-    let knobAngle = 6 + Math.random() * 10;
+    let knobAngle = (1 + clamp(ctx.hooks.initialPointer ?? -0.55, -1, 1)) * DEG_TO_NOTCH;
     const wanted = (): number => clamp(-1 + knobAngle / DEG_TO_NOTCH, -1, 1);
     let shown = wanted();
     let inside = false;

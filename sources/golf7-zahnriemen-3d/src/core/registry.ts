@@ -106,8 +106,8 @@ export class PartRegistry {
     return null;
   }
 
-  effect(id: EffectId, value: number): void {
-    for (const module of this.modules) module.effects?.[id]?.(value);
+  effect(id: EffectId, value: number, restoring = false): void {
+    for (const module of this.modules) module.effects?.[id]?.(value, restoring);
   }
 
   get busy(): boolean {
@@ -118,7 +118,7 @@ export class PartRegistry {
   update(dt: number, time: number): void {
     for (const entry of this.entries.values()) {
       if (entry.t === entry.goal) continue;
-      const step = dt / 0.7;
+      const step = dt / (entry.handle.duration ?? 0.7);
       entry.t = entry.goal > entry.t ? Math.min(entry.goal, entry.t + step) : Math.max(entry.goal, entry.t - step);
       this.apply(entry);
     }
@@ -132,9 +132,18 @@ export class PartRegistry {
       handle.pose(eased);
     } else {
       handle.object.position.copy(entry.home);
-      if (handle.removeOffset) handle.object.position.addScaledVector(handle.removeOffset, eased);
       handle.object.quaternion.copy(entry.homeQuat);
-      if (handle.spinAxis) handle.object.rotateOnAxis(handle.spinAxis, eased * Math.PI * 8);
+      if (handle.spinAxis) {
+        // Seat the socket, break loose, spin out the thread and finally
+        // withdraw the fastener. Refit traverses the same motion in reverse.
+        const turn = THREE.MathUtils.smoothstep(t, 0.15, 0.4);
+        const spin = THREE.MathUtils.smoothstep(t, 0.48, 0.77);
+        const pull = THREE.MathUtils.smoothstep(t, 0.71, 0.99);
+        handle.object.rotateOnAxis(handle.spinAxis, 0.65 * turn + (Math.PI * 6 - 0.65) * spin);
+        if (handle.removeOffset) handle.object.position.addScaledVector(handle.removeOffset, 0.01 * turn + 0.24 * spin + 0.75 * pull);
+      } else if (handle.removeOffset) {
+        handle.object.position.addScaledVector(handle.removeOffset, eased);
+      }
     }
     handle.object.visible = !(t === 1 && (handle.hideWhenRemoved ?? true));
   }

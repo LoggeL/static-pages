@@ -31,14 +31,14 @@ interface Quality {
 }
 
 const QUALITY: readonly Quality[] = [
-  { dpr: 1.1, pixels: 1.3e6, samples: 2, ao: false, shadowSize: 1024, shadowEvery: 3, contactEvery: 30 },
-  { dpr: 1.5, pixels: 2.4e6, samples: 4, ao: false, shadowSize: 1536, shadowEvery: 1, contactEvery: 10 },
-  { dpr: 2, pixels: 4.4e6, samples: 4, ao: true, shadowSize: 2048, shadowEvery: 1, contactEvery: 6 },
+  { dpr: 1.1, pixels: 1.3e6, samples: 2, ao: false, shadowSize: 1024, shadowEvery: 3, contactEvery: 36 },
+  { dpr: 1.5, pixels: 2.4e6, samples: 4, ao: false, shadowSize: 1536, shadowEvery: 1, contactEvery: 24 },
+  { dpr: 2, pixels: 4.4e6, samples: 4, ao: true, shadowSize: 2048, shadowEvery: 1, contactEvery: 15 },
 ];
 
 /** Median frame time above this (milliseconds) lowers the quality. */
 const SLOW_FRAME = 24;
-const LAMP_INTENSITY = 2.4;
+const LAMP_INTENSITY = 1.15;
 
 export const createStage: CreateStage = (container) => {
   const renderer = new THREE.WebGLRenderer({
@@ -48,7 +48,7 @@ export const createStage: CreateStage = (container) => {
     powerPreference: 'high-performance',
   });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -59,7 +59,7 @@ export const createStage: CreateStage = (container) => {
   scene.background = new THREE.Color(0x1a1f29);
   let environment = createEnvironment(renderer);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 1.05;
+  scene.environmentIntensity = 0.96;
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 60);
   camera.position.set(-3.1, 1.9, 3.6);
@@ -68,25 +68,25 @@ export const createStage: CreateStage = (container) => {
   // ---- lights --------------------------------------------------------------
   const rig = new THREE.Group();
   rig.name = 'stage.lights';
-  const hemisphere = new THREE.HemisphereLight(0xdfe9ff, 0x8d8072, 0.32);
+  const hemisphere = new THREE.HemisphereLight(0xdfe9ff, 0x8d8072, 0.26);
 
-  const key = new THREE.DirectionalLight(0xfff1df, 1.55);
-  key.position.set(-2.2, 5.0, 2.4);
+  // One broad, shadow-casting pool from the overhead bank. The lift and the
+  // back wall receive less light than the working area at the nose of the car.
+  const key = new THREE.SpotLight(0xfff9f2, 60, 10.1, 0.87, 0.6, 2);
+  key.position.set(-1.85, 5.3, 2.5);
   key.target.position.set(0, 0.4, 0.2);
   key.castShadow = true;
-  Object.assign(key.shadow.camera, { left: -3.3, right: 3.3, top: 3.5, bottom: -3.5, near: 1.5, far: 9.5 });
-  key.shadow.bias = -0.00025;
-  key.shadow.normalBias = 0.012;
-  key.shadow.radius = 4;
+  key.shadow.camera.near = 1.5;
+  key.shadow.bias = -0.00009;
 
   // Light bounced off the floor: keeps the underside and wheel arches readable.
-  const bounce = new THREE.DirectionalLight(0xe8dccb, 0.9);
+  const bounce = new THREE.DirectionalLight(0xe6d9cd, 0.32);
   bounce.position.set(-1.4, -3, 0.9);
 
   // Weak light travelling with the viewer, so whatever is looked at never turns into a black blob.
-  const viewLight = new THREE.DirectionalLight(0xe9f0ff, 0.74);
+  const viewLight = new THREE.DirectionalLight(0xe7eeff, 0.39);
 
-  const lamp = new THREE.SpotLight(0xfff1da, 0, 3.2, 0.6, 0.7, 2);
+  const lamp = new THREE.SpotLight(0xfff8ef, 0, 1.85, 0.68, 0.85, 2);
 
   rig.add(hemisphere, key, key.target, bounce, bounce.target, viewLight, viewLight.target, lamp, lamp.target);
   scene.add(rig);
@@ -142,6 +142,10 @@ export const createStage: CreateStage = (container) => {
     }
     if (key.shadow.mapSize.x !== quality.shadowSize) {
       key.shadow.mapSize.setScalar(quality.shadowSize);
+      // The light frustum spans about 12 m at the car. Offset one texel,
+      // with the same physical filter width at all quality levels.
+      key.shadow.normalBias = 12 / quality.shadowSize;
+      key.shadow.radius = (0.014 * quality.shadowSize) / 12;
       key.shadow.map?.dispose();
       key.shadow.map = null;
     }
@@ -202,7 +206,9 @@ export const createStage: CreateStage = (container) => {
     const blend = 1 - Math.exp(-dt * 9);
     if (lampTarget) {
       tmp.copy(camera.position).sub(lampTarget).normalize();
-      tmp.multiplyScalar(0.5).add(lampTarget).addScaledVector(up, 0.17).addScaledVector(right, 0.2);
+      // Offset the work light from the line of sight. A broad, feathered pool
+      // reveals the shapes of the teeth and sockets without bleaching nearby metal.
+      tmp.multiplyScalar(0.59).add(lampTarget).addScaledVector(up, 0.24).addScaledVector(right, 0.21);
       if (lamp.intensity < 0.01) {
         lampAim.copy(lampTarget);
         lampHome.copy(tmp);
@@ -240,6 +246,25 @@ export const createStage: CreateStage = (container) => {
   renderer.domElement.addEventListener('webglcontextlost', onLost);
   renderer.domElement.addEventListener('webglcontextrestored', onRestored);
 
+  // The footprint changes quickly while the lift moves, but remains almost
+  // constant when orbiting the vehicle. Do not recapture every few frames
+  // just because the camera moved. Still pick up tools and displaced parts.
+  let vehicle: THREE.Object3D | undefined;
+  let shadowHeight = 0;
+  let previousHeight = 0;
+  let lastCapture = 0;
+  const updateContact = (): void => {
+    if (frame === 1) vehicle = scene.children.find((child) => child.name === 'game.car');
+    const height = vehicle?.position.y ?? 0;
+    const distance = Math.abs(height - shadowHeight);
+    const settled = height === previousHeight && distance > 0.001;
+    previousHeight = height;
+    if (frame > 1 && !settled && distance < 0.05 && frame - lastCapture < quality.contactEvery) return;
+    contact.update(renderer, scene);
+    lastCapture = frame;
+    shadowHeight = height;
+  };
+
   // ---- stage ---------------------------------------------------------------
   const render = (dt: number): void => {
     watchFrameTime();
@@ -251,9 +276,9 @@ export const createStage: CreateStage = (container) => {
     const warmup = frame <= 4;
 
     renderer.shadowMap.needsUpdate = false;
-    if (warmup || frame % quality.contactEvery === 0) contact.update(renderer, scene);
+    updateContact();
 
-    renderer.shadowMap.needsUpdate = warmup || frame % quality.shadowEvery === 0;
+    renderer.shadowMap.needsUpdate = warmup || !key.shadow.map || frame % quality.shadowEvery === 0;
     renderer.setRenderTarget(sceneTarget);
     renderer.clear();
     renderer.render(scene, camera);
@@ -264,7 +289,9 @@ export const createStage: CreateStage = (container) => {
     u.tScene.value = sceneTarget.texture;
     if (quality.ao) {
       u.tAO.value = occlusion.render(renderer, depth, camera);
-      u.aoStrength.value = 0.85;
+      u.tDepth.value = depth;
+      (u.depthRange.value as THREE.Vector2).set(camera.near, camera.far);
+      u.aoStrength.value = 0.96;
     } else {
       u.aoStrength.value = 0;
     }
@@ -276,7 +303,7 @@ export const createStage: CreateStage = (container) => {
     } else {
       u.highlight.value = 0;
     }
-    const outline = Math.max(2, 2.6 * renderer.getPixelRatio());
+    const outline = Math.max(1.7, 2.1 * renderer.getPixelRatio());
     (u.outline.value as THREE.Vector2).set(outline / buffer.x, outline / buffer.y);
     u.pixelRatio.value = renderer.getPixelRatio();
     u.time.value = time;

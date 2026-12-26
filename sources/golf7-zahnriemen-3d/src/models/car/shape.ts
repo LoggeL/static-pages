@@ -73,11 +73,14 @@ export const noseZ = soften(
   curve([
     // Golf VII: an upright, blunt face; bonnet edge only slightly behind the bumper
     [0.14, 2.07],
-    [0.19, 2.135],
-    [0.235, 2.168],
-    [0.27, 2.17],
-    [0.33, 2.172],
-    [0.42, 2.19],
+    [0.19, 2.138],
+    [0.224, 2.163],
+    [0.244, 2.168],
+    [0.263, 2.161],
+    [0.288, 2.14],
+    [0.325, 2.143],
+    [0.42, 2.175],
+    [0.46, 2.196],
     [0.5, CAR.noseZ],
     [0.58, 2.197],
     [0.65, 2.188],
@@ -164,6 +167,10 @@ export function sideX(y: number, z: number): number {
   if (y <= LOWER_CREASE) x = sillProfile(y);
   else if (y <= yt) x = doorProfile((y - LOWER_CREASE) / (yt - LOWER_CREASE));
   else x = shoulderProfile(y - yt);
+  // The door crease dies into the fender before the headlamp lens. Carrying that
+  // sharp edge across the nose kinks the glass and folds the recessed lamp walls.
+  const blend = smoothstep(1.75, 1.975, z);
+  x = lerp(x, 0.898 - 0.28 * (y - 0.56) ** 2, blend);
   x += flare(y, z, CAR.frontAxleZ, ARCH.front) + flare(y, z, CAR.rearAxleZ, ARCH.rear);
   x -= 0.01 * smoothstep(1.15, 1.75, z) + 0.024 * smoothstep(-1.2, -1.9, z);
   return x;
@@ -371,6 +378,11 @@ export function skinRows(u: number): number[] {
   for (let k = 1; k <= 5; k++) {
     rows.push(lerp(filletStart, top, Math.sin((FILLET_ANGLE * k) / 5) / Math.sin(FILLET_ANGLE)));
   }
+  // Support the bumper's horizontal breaks. Clamp at the arches to keep columns aligned.
+  for (const y of [0.224, 0.244, 0.263, 0.273, 0.28, 0.288, 0.325, 0.46, 0.5]) {
+    rows.push(u < FRONT_JOINT ? bottom : clamp(y, bottom, top));
+  }
+  rows.sort((a, b) => a - b);
   return rows;
 }
 

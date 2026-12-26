@@ -145,7 +145,7 @@ export function cabinParts(m: CarMaterials, root: THREE.Group): Cabin {
         hideWhenRemoved: false,
         anchor: vec(0, 0, 0.05),
         // from the right of the wheel rim, otherwise a spoke covers the lock
-        view: view(-0.76, 0.3, -0.58, 0.45),
+        view: view(-0.9, 0.2, -0.38, 0.45),
       },
     ],
     setRunning(on) {

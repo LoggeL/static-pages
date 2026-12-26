@@ -18,6 +18,9 @@ export const CAR = {
   trackHalf: 0.775,
   wheelRadius: 0.316,
   tyreWidth: 0.205,
+  /** Wheel laid face up beside the trolley, in workshop coordinates. */
+  storedWheelX: -1.91,
+  storedWheelZ: 1.02,
 } as const;
 
 /** Engine placement (transverse EA288, timing drive on the -X side). */

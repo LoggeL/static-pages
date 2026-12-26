@@ -1,18 +1,11 @@
 /** Special tools that stay on the engine: crankshaft stop and locking pins. Face coordinates. */
 import * as THREE from 'three';
 import type { PartHandle } from '../../core/types';
-import { CAM, CAM_LOCK, CRANK_BORE, HPP, HPP_LOCK, onCircle, TENS } from './dims';
+import { CAM, CAM_LOCK, CRANK_BORE, HPP, HPP_LOCK, onCircle, TENS, TENSION_PIN } from './dims';
 import type { Mats } from './mats';
-import { capsule, circle, extrudeG, handle, label, rad, Sculpt } from './util';
+import { capsule, circle, extrudeG, handle, label, ringShape, Sculpt } from './util';
 
-/** Knurled grip: a many sided cylinder with grooves. */
-function knurl(s: Sculpt, material: THREE.Material, at: [number, number], radius: number, w0: number, w1: number): void {
-  s.cyl(radius, w1 - w0, material, [at[0], at[1], (w0 + w1) / 2], 'z', 14);
-  const n = 3;
-  for (let i = 1; i <= n; i++) s.torus(radius, 0.00075, material, [at[0], at[1], w0 + ((w1 - w0) * i) / (n + 1)], 'z', 24);
-}
-
-export function buildLocks(mats: Mats, face: THREE.Group, parts: PartHandle[]): void {
+export function buildLocks(mats: Mats, face: THREE.Group, parts: PartHandle[]): (pointer: number) => void {
   // -------------------------------------------------------------------------
   // T10490: plate on the crankshaft sprocket, pin into the bore of the sealing flange
   // -------------------------------------------------------------------------
@@ -21,107 +14,86 @@ export function buildLocks(mats: Mats, face: THREE.Group, parts: PartHandle[]): 
     const { u, v, w } = CRANK_BORE;
     const s = new Sculpt();
     const plate = capsule(0, 0, 0.0292, u, v, 0.0115);
-    plate.holes.push(circle(0.0152, 0, 0, true));
+    plate.holes.push(circle(0.0162, 0, 0, true), circle(0.00345, 0, 0.0225, true));
     s.add(extrudeG(plate, 0.0176, 0.027, 0.0016, 24), mats.toolBlack);
-    // pins into the threaded holes of the sprocket, with knurled thumb screws
-    for (const a of [135, 315]) {
-      const at = onCircle(0, 0, 0.022, a);
-      s.cyl(0.0034, 0.016, mats.toolSteel, [at[0], at[1], 0.01], 'z', 12);
-      knurl(s, mats.toolSteel, at, 0.0064, 0.027, 0.035);
+    // Toothed finger grip around the central socket opening.
+    s.add(extrudeG(ringShape(0.023, 0.0179), 0.027, 0.041, 0.001, 32), mats.toolSteel);
+    for (let i = 0; i < 28; i++) {
+      const [x, y] = onCircle(0, 0, 0.0229, i * 360 / 28);
+      s.cyl(0.001, 0.012, mats.toolSteel, [x, y, 0.034], 'z', 8);
     }
-    // sleeve and locking pin
-    s.cyl(0.0098, 0.014, mats.toolSteel, [u, v, 0.031], 'z', 20);
-    s.cyl(0.0046, 0.036 - w + 0.006, mats.toolSteel, [u, v, (0.036 + w - 0.006) / 2], 'z', 16);
-    knurl(s, mats.toolRed, [u, v], 0.0105, 0.039, 0.056);
-    s.cyl(0.0075, 0.004, mats.toolSteel, [u, v, 0.058], 'z', 16);
+    for (const a of [135, 315]) {
+      const at = onCircle(0, 0, 0.0245, a);
+      s.cyl(0.0034, 0.016, mats.toolSteel, [at[0], at[1], 0.01], 'z', 12);
+      s.cyl(0.0046, 0.011, mats.toolBlack, [at[0], at[1], 0.032], 'z', 16);
+      s.cyl(0.002, 0.0007, mats.screwRecess, [at[0], at[1], 0.0377], 'z', 6);
+    }
+    // Sliding pin with a ball knob. The small end engages the sealing flange.
+    s.cyl(0.0098, 0.019, mats.toolSteel, [u, v, 0.029], 'z', 24);
+    s.cyl(0.0046, 0.059 - w + 0.006, mats.toolSteel, [u, v, (0.059 + w - 0.006) / 2], 'z', 20);
+    s.add(new THREE.SphereGeometry(0.012, 24, 16), mats.toolRed, { at: [u, v, 0.063] });
     crank.add(s.group('crankLock'));
-    const text = label(['T10490'], 0.034, 0.01, { color: '#f4f4f4' });
-    text.position.set(u * 0.55, v * 0.55, 0.0272);
-    text.rotation.z = rad(45);
+    const text = label(['T10490'], 0.022, 0.006, { color: '#f4f4f4' });
+    text.position.set(u * 0.535, v * 0.535, 0.0272);
+    text.rotation.z = Math.atan2(v, u) - Math.PI / 2;
     crank.add(text);
   }
   face.add(crank);
   handle(parts, 'timing.crankLock', crank, {
-    anchor: [CRANK_BORE.u, CRANK_BORE.v, 0.058],
+    anchor: [CRANK_BORE.u, CRANK_BORE.v, 0.074],
     dir: [-0.92, 0.16, 0.36],
     distance: 0.42,
     remove: [0, 0, 0.11],
   });
 
   // -------------------------------------------------------------------------
-  // 3359: camshaft locking pin
-  // -------------------------------------------------------------------------
-  const cam = new THREE.Group();
-  {
-    const [u, v] = onCircle(CAM.x, CAM.y, CAM_LOCK.radius, CAM_LOCK.angle);
-    cam.position.set(u, v, 0);
-    const s = new Sculpt();
-    s.cyl(0.0041, 0.066, mats.toolSteel, [0, 0, -0.016], 'z', 16);
-    s.cyl(0.0078, 0.005, mats.toolSteel, [0, 0, 0.019], 'z', 20);
-    knurl(s, mats.toolRed, [0, 0], 0.0088, 0.0215, 0.05);
-    s.cyl(0.0062, 0.006, mats.toolSteel, [0, 0, 0.053], 'z', 16);
-    s.torus(0.0092, 0.002, mats.toolSteel, [0, 0, 0.0645], 'y', 24);
-    cam.add(s.group('camLock'));
-    const text = label(['3359'], 0.022, 0.0085, { color: '#ffffff' });
-    text.position.set(-0.0089, 0, 0.036);
-    text.rotation.set(0, -Math.PI / 2, 0);
-    cam.add(text);
-  }
-  face.add(cam);
-  handle(parts, 'timing.camLock', cam, {
-    anchor: [0, 0, 0.05],
-    dir: [-0.8, 0.58, -0.16],
-    distance: 0.46,
-    remove: [0, 0, 0.09],
-  });
-
-  // -------------------------------------------------------------------------
-  // T10492: high pressure pump locking pin
-  // -------------------------------------------------------------------------
-  const pump = new THREE.Group();
-  {
-    const [u, v] = onCircle(HPP.x, HPP.y, HPP_LOCK.radius, HPP_LOCK.angle);
-    pump.position.set(u, v, 0);
-    const s = new Sculpt();
-    s.cyl(0.0036, 0.064, mats.toolSteel, [0, 0, -0.015], 'z', 16);
-    s.cyl(0.0068, 0.005, mats.toolSteel, [0, 0, 0.019], 'z', 20);
-    knurl(s, mats.toolBlue, [0, 0], 0.0076, 0.0215, 0.046);
-    s.cyl(0.0048, 0.008, mats.toolSteel, [0, 0, 0.05], 'z', 14);
-    // cross handle
-    s.cyl(0.0033, 0.034, mats.toolSteel, [0, 0, 0.054], 'x', 10);
-    for (const side of [-1, 1]) s.cyl(0.0045, 0.005, mats.toolBlue, [side * 0.017, 0, 0.054], 'x', 12);
-    pump.add(s.group('pumpLock'));
-    const text = label(['T10492'], 0.022, 0.0068, { color: '#ffffff' });
-    text.position.set(0, 0.0078, 0.034);
-    text.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-    pump.add(text);
-  }
-  face.add(pump);
-  handle(parts, 'timing.pumpLock', pump, {
-    anchor: [0, 0, 0.05],
-    dir: [-0.82, 0.55, 0.16],
-    distance: 0.44,
-    remove: [0, 0, 0.09],
-  });
-
-  // -------------------------------------------------------------------------
-  // T10265: pin that holds the tensioner eccentric
-  // -------------------------------------------------------------------------
-  const pin = new THREE.Group();
-  {
-    const [u, v] = onCircle(TENS.x, TENS.y, 0.0185, 285);
+  // The same stepped T10492 pin is used at the cam dog and at the pump hub.
+  for (const [id, wheel, lock, camera] of [
+    ['timing.camLock', CAM, CAM_LOCK, [-0.8, 0.58, -0.16]],
+    ['timing.pumpLock', HPP, HPP_LOCK, [-0.82, 0.55, 0.16]],
+  ] as const) {
+    const [u, v] = onCircle(wheel.x, wheel.y, lock.radius, lock.angle);
+    const pin = new THREE.Group();
     pin.position.set(u, v, 0);
     const s = new Sculpt();
-    s.cyl(0.0021, 0.04, mats.toolSteel, [0, 0, 0.02], 'z', 12);
-    s.cyl(0.0038, 0.01, mats.toolYellow, [0, 0, 0.038], 'z', 14);
-    s.torus(0.0078, 0.0018, mats.toolYellow, [0, -0.0072, 0.0445], 'x', 24);
-    pin.add(s.group('tensionerPin'));
+    s.lathe([[0, -0.048], [0.0029, -0.048], [0.00355, -0.0473], [0.00355, -0.007],
+      [0.00375, -0.0066], [0.00375, 0.026], [0, 0.026]], mats.toolSteel);
+    s.lathe([[0, 0.025], [0.0094, 0.025], [0.0105, 0.026], [0.0105, 0.047],
+      [0.0097, 0.048], [0, 0.048]], mats.toolBlack);
+    s.torus(0.01045, 0.00045, mats.toolSteel, [0, 0, 0.029], 'z', 28);
+    s.cyl(0.0023, 0.0212, mats.screwRecess, [0, 0, 0.0415], 'y', 16);
+    pin.add(s.group('lockingPin'));
+    const text = label(['T10492'], 0.016, 0.0052, {color: '#e9e9e7'});
+    text.position.z = 0.0483;
+    pin.add(text);
+    face.add(pin);
+    handle(parts, id, pin, {
+      anchor: [0, 0, 0.048], dir: [...camera], distance: 0.4,
+      remove: [0, 0, 0.074],
+    });
   }
-  face.add(pin);
+
+  // T10265 comes out along the bore. Its long handle stays to the right,
+  // leaving the socket on the bottom left accessible to the angle key.
+  const pin = new THREE.Group();
+  const carrier = new THREE.Group();
+  carrier.position.set(TENS.x, TENS.y, 0);
+  face.add(carrier);
+  const [u, v] = onCircle(0, 0, TENSION_PIN.radius, TENSION_PIN.angle);
+  pin.position.set(u, v, 0);
+  const s = new Sculpt();
+  s.tube([[0, 0, 0.005], [0, 0, 0.073], [0.004, -0.0016, 0.078],
+    [0.019, -0.0078, 0.078], [0.036, -0.0147, 0.078]], 0.00155, mats.toolSteel, 22, 8);
+  s.rod([0.03, -0.0122, 0.078], [0.084, -0.0343, 0.078], 0.0032, mats.toolYellow, 12);
+  pin.add(s.group('tensionerPin'));
+  carrier.add(pin);
   handle(parts, 'timing.tensionerPin', pin, {
-    anchor: [0, -0.008, 0.046],
+    anchor: [0.04, -0.0163, 0.078],
     dir: [-0.93, 0.28, -0.22],
-    distance: 0.3,
-    remove: [0, 0, 0.065],
+    distance: 0.34,
+    remove: [0, 0, 0.063],
   });
+  return (pointer) => {
+    carrier.rotation.z = -THREE.MathUtils.clamp(pointer, -1, 1) * 0.53;
+  };
 }

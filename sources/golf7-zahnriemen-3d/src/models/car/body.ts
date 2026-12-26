@@ -31,7 +31,8 @@ import {
 } from './shape';
 import { inset, outline, rounded, strip, tessellate, walls, type P2, type Poly, type SurfaceFn } from './surface';
 import { topPanel } from './top';
-import { addPair, add, merge, tubeGeo, vec } from './util';
+import { addOptics } from './optics';
+import { addPair, add, Batch, merge, tubeGeo, vec } from './util';
 
 // ---------------------------------------------------------------------------
 // Skin helpers
@@ -111,24 +112,24 @@ export const GRILLE: Poly = [
 
 const LOWER_GRILLE: Poly = rounded(
   [
-    [uAtX(0.532, 0.45), 0.449],
-    [uAtX(0.3, 0.44), 0.44],
-    [CENTRE_FRONT, 0.44],
-    [CENTRE_FRONT, 0.325],
-    [uAtX(0.3, 0.327), 0.327],
-    [uAtX(0.445, 0.34), 0.34],
+    [uAtX(0.548, 0.45), 0.45],
+    [uAtX(0.3, 0.444), 0.444],
+    [CENTRE_FRONT, 0.444],
+    [CENTRE_FRONT, 0.279],
+    [uAtX(0.3, 0.28), 0.28],
+    [uAtX(0.474, 0.287), 0.287],
   ],
   0.016,
 );
 
 const FOG: Poly = rounded(
   front([
-    [0.615, 0.452],
-    [0.69, 0.498],
-    [0.768, 0.514],
-    [0.772, 0.44],
-    [0.695, 0.418],
-    [0.628, 0.428],
+    [0.594, 0.446],
+    [0.686, 0.469],
+    [0.79, 0.491],
+    [0.78, 0.307],
+    [0.699, 0.297],
+    [0.549, 0.29],
   ]),
   0.012,
 );
@@ -550,6 +551,7 @@ export function buildHood(m: CarMaterials): THREE.Group {
   const point: SurfaceFn = (z, x, out) => out.set(x, topY(x, z), z);
   for (const pocket of pockets) rim.push(walls(point, pocket, -0.007, -0.016, 1, 0.06));
   addPair(hood, merge(rim), m.innerPaint, 'hoodPocketWalls');
+  addHoodLiner(hood, m);
   // flange along the side edges so the open hood has thickness
   const flange: THREE.Vector3[] = [];
   for (const z of range(cowlZ(0.72) + SCUTTLE + 0.016, 2.0, 0.07)) flange.push(vec(hoodEdgeX(z) - 0.006, topY(hoodEdgeX(z) - 0.006, z) - 0.009, z));
@@ -557,12 +559,56 @@ export function buildHood(m: CarMaterials): THREE.Group {
   const back: THREE.Vector3[] = range(-0.72, 0.72, 0.1).map((x) => vec(x, topY(x, cowlZ(x) + SCUTTLE + 0.01) - 0.009, cowlZ(x) + SCUTTLE + 0.01));
   add(hood, tubeGeo(back, 0.0085, 30, 6), m.innerPaint, 'hoodRearFlange');
   // striker and washer nozzles
-  add(hood, new THREE.TorusGeometry(0.018, 0.004, 8, 16).rotateY(Math.PI / 2).translate(0, topY(0, 1.98) - 0.03, 1.98), m.steel);
+  const latchY = topY(0, 1.98) - 0.019;
+  const latch = [
+    new THREE.BoxGeometry(0.084, 0.007, 0.073).rotateX(0.32).translate(0, latchY, 1.98),
+    tubeGeo([
+      vec(0, latchY + 0.004, 1.963), vec(0, latchY - 0.058, 1.963), vec(0, latchY - 0.061, 1.989),
+      vec(0, latchY - 0.01, 1.995),
+    ], 0.004, 14, 8),
+  ];
+  for (const x of [-0.029, 0.029]) latch.push(new THREE.CylinderGeometry(0.007, 0.007, 0.007, 6)
+    .rotateX(0.32).translate(x, latchY - 0.006, 1.978));
+  add(hood, merge(latch), m.steel, 'hoodLatch');
   for (const x of [-0.34, 0.34]) {
     const z = cowlZ(x) + SCUTTLE + 0.07;
     add(hood, new THREE.CapsuleGeometry(0.008, 0.022, 4, 8).rotateZ(Math.PI / 2).translate(x, topY(x, z) + 0.003, z), m.blackTrim);
   }
   return hood;
+}
+
+/** Moulded insulation, thin pressed perimeter and retaining buttons on the movable bonnet. */
+function addHoodLiner(hood: THREE.Group, m: CarMaterials): void {
+  // A full-width patch avoids a centre join under the open hood. Parameter order
+  // (z, x) matches the pressings on the reinforcement panel, viewed from below.
+  const half: P2[] = [
+    [1.095, 0.615], [1.34, 0.615], [1.57, 0.572], [1.68, 0.532], [1.82, 0.49],
+    [1.896, 0.375], [1.90, 0.129], [1.86, 0.082],
+  ];
+  const contour = rounded([...half, ...half.slice().reverse().map(([z, x]): P2 => [z, -x])], 0.045);
+  const height = (z: number, x: number): number =>
+    topY(x, z) - 0.0205 - 0.002 * Math.sin((z - 1.09) * 7.7) ** 2 * Math.cos(x * 5) ** 2;
+  const surface: SurfaceFn = (z, x, out) => out.set(x, height(z, x), z);
+  const pad = tessellate({
+    columns: range(1.09, 1.91, 0.045), rows: () => range(-0.63, 0.63, 0.04),
+    point: surface, sign: -1, only: [contour],
+  });
+  const felt = new THREE.MeshStandardMaterial({ color: 0x383a3d, roughness: 0.97, side: THREE.DoubleSide });
+  add(hood, merge([pad, walls(surface, contour, 0, 0.01, -1)]), felt, 'hoodFelt');
+  const trim: THREE.BufferGeometry[] = [];
+  const edge = inset(contour, 0.014);
+  const path = [...edge, edge[0]].map(([z, x]) => vec(x, height(z, x), z));
+  trim.push(tubeGeo(path, 0.0024, 120, 5));
+  for (const s of [-1, 1]) {
+    const crease = [[1.14, 0.36], [1.36, 0.38], [1.55, 0.345], [1.806, 0.22]];
+    trim.push(tubeGeo(crease.map(([z, x]) => vec(s * x, height(z, x), z)), 0.002, 22, 6));
+    for (const [z, x] of [[1.135, 0.14], [1.145, 0.54], [1.505, 0.547], [1.81, 0.428], [1.839, 0.104]]) {
+      const y = height(z, x);
+      trim.push(new THREE.CylinderGeometry(0.014, 0.012, 0.004, 12).rotateX(0.19).translate(s * x, y - 0.001, z));
+      trim.push(new THREE.CylinderGeometry(0.006, 0.005, 0.002, 10).rotateX(0.19).translate(s * x, y - 0.003, z));
+    }
+  }
+  add(hood, merge(trim), m.blackTrim, 'hoodRetainers');
 }
 
 // ---------------------------------------------------------------------------
@@ -619,8 +665,8 @@ function buildNose(shell: THREE.Group, m: CarMaterials): void {
   addPair(nose, strips(mid + 0.006, mid + 0.0095, 0.0004), m.lampSilver, 'chromeHigh');
 
   // ---- headlights: recessed reflector housing behind a clear lens
-  addPair(nose, skinPanel({ only: [HEADLIGHT], offset: -0.044 }), m.lampSilver, 'lampBack');
-  addPair(nose, skinWalls(HEADLIGHT, -0.001, -0.046), m.lampShade, 'lampWalls');
+  addPair(nose, skinPanel({ only: [HEADLIGHT], offset: -0.053 }), m.blackTrim, 'lampBack');
+  addPair(nose, skinWalls(HEADLIGHT, -0.001, -0.054), m.lampShade, 'lampWalls');
   const ringOuter = inset(HEADLIGHT, -0.001);
   const bezel = tessellate({
     columns,
@@ -652,47 +698,33 @@ function buildNose(shell: THREE.Group, m: CarMaterials): void {
   const seal = outline(HEADLIGHT, 0.0038);
   addPair(nose, skinPanel({ only: seal, offset: 0.0008 }), m.blackTrim, 'lampSeal');
 
-  // reflector chambers and the angular ridges between them
-  const chamber = (outline2d: P2[], depth: number, material: THREE.Material, name: string): void => {
-    addPair(nose, skinPanel({ only: [rounded(front(outline2d), 0.018)], offset: depth }), material, name);
-  };
-  chamber(
-    [
-      [0.615, 0.69],
-      [0.615, 0.762],
-      [0.668, 0.805],
-      [0.718, 0.805],
-      [0.726, 0.74],
-      [0.682, 0.702],
-    ],
-    -0.03,
-    m.lampMid,
-    'lampChamber',
-  );
-  chamber(
-    [
-      [0.478, 0.684],
-      [0.482, 0.724],
-      [0.535, 0.752],
-      [0.556, 0.715],
-      [0.53, 0.68],
-    ],
-    -0.032,
-    m.lampMid,
-    'lampChamberInner',
-  );
-  const ridge = (points: P2[], width: number, depth: number, name: string): void => {
-    addPair(nose, skinPanel({ only: strip(front(points), width), offset: depth }), m.reflector, name);
-  };
-  ridge([[0.525, 0.668], [0.578, 0.745], [0.622, 0.682]], 0.009, -0.017, 'lampRidge');
-  ridge([[0.578, 0.745], [0.64, 0.782], [0.69, 0.815]], 0.006, -0.019, 'lampRidgeUp');
-  ridge([[0.49, 0.748], [0.575, 0.789], [0.67, 0.825], [0.72, 0.828]], 0.005, -0.013, 'lampBrow');
+  addOptics(nose, m, noseFrame);
+  // The stepped daytime-running light guide and chrome brow follow the actual outer cover.
+  const guide = [
+    ...strip(front([[0.577, 0.758], [0.592, 0.701], [0.605, 0.69], [0.656, 0.696], [0.691, 0.71], [0.71, 0.734], [0.72, 0.793]]), 0.009),
+    ...strip(front([[0.459, 0.727], [0.468, 0.69], [0.481, 0.681], [0.53, 0.682], [0.546, 0.69], [0.562, 0.748]]), 0.006),
+  ];
+  addPair(nose, skinPanel({ only: guide, offset: -0.008 }), m.lightGuide, 'lampGuide');
+  const brow = front([[0.48, 0.745], [0.573, 0.785], [0.675, 0.819], [0.71, 0.819]]);
+  addPair(nose, skinPanel({ only: strip(brow, 0.012), offset: -0.013 }), m.reflector, 'lampBrow');
+  const indicator: Poly[] = [];
+  for (let i = 0; i < 8; ++i) {
+    const x = 0.58 + 0.016 * i;
+    const y = 0.785 + 0.32 * (x - 0.58);
+    indicator.push(...strip(front([[x, y], [x + 0.011, y + 0.0035]]), 0.0045));
+  }
+  addPair(nose, skinPanel({ only: indicator, offset: -0.01 }), m.amber, 'lampIndicator');
+
+  const washerCover = rounded(front([
+    [0.536, 0.618], [0.643, 0.628], [0.64, 0.595], [0.536, 0.589],
+  ]), 0.008);
+  addPair(nose, skinPanel({ only: outline(washerCover, 0.0019), offset: 0.0012 }), m.seam, 'washerCover');
 
   // ---- lower grille: deep opening with slats
   addPair(nose, skinPanel({ only: [LOWER_GRILLE], offset: -0.05 }), m.gap, 'lowerGrilleBack');
   addPair(nose, skinWalls(LOWER_GRILLE, 0.0005, -0.052), m.grille, 'lowerGrilleWalls');
   const slat = (y: number, depth: number, h: number, material: THREE.Material): void => {
-    const uEnd = uAtX(y < 0.36 ? 0.45 : y < 0.4 ? 0.485 : 0.51, y);
+    const uEnd = uAtX(0.47 + (y - 0.28) * 0.44, y);
     addPair(
       nose,
       skinPanel({
@@ -710,29 +742,53 @@ function buildNose(shell: THREE.Group, m: CarMaterials): void {
       'lowerSlat',
     );
   };
-  slat(0.345, -0.015, 0.011, m.grille);
-  slat(0.373, -0.013, 0.011, m.grille);
-  slat(0.401, -0.012, 0.011, m.grille);
-  slat(0.427, -0.012, 0.01, m.grille);
-  slat(0.387, -0.008, 0.005, m.chrome);
+  const crossbars: Poly[] = [];
+  for (let x = 0.031; x <= 0.46; x += 0.062) {
+    crossbars.push(...strip(front([[x, 0.284], [x, 0.442]]), 0.006));
+  }
+  addPair(nose, skinPanel({ only: crossbars, offset: -0.031 }), m.grille, 'grilleRibs');
+  for (const y of [0.301, 0.332, 0.364, 0.396, 0.427]) slat(y, -0.016, 0.013, m.grille);
+  slat(0.332, -0.012, 0.0055, m.chrome);
+  const lip: Poly = [[CENTRE_FRONT, 0.23], [uAtX(0.59, 0.23), 0.23], [uAtX(0.78, 0.231), 0.231],
+    [uAtZ(1.81, 0.218), 0.218], [uAtZ(1.75, 0.179), 0.179], [uAtZ(1.75, 0.12), 0.12], [CENTRE_FRONT, 0.12]];
+  addPair(nose, skinPanel({ only: [lip], offset: 0.0018 }), m.blackTrim, 'bumperChin');
 
   // ---- fog lamps in black surrounds
   addPair(nose, skinPanel({ only: [FOG], offset: -0.02 }), m.blackTrim, 'fogBack');
   addPair(nose, skinWalls(FOG, 0.0005, -0.022), m.blackTrim, 'fogWalls');
   const lampArea = rounded(
     front([
-      [0.645, 0.452],
-      [0.695, 0.483],
-      [0.748, 0.493],
-      [0.75, 0.455],
-      [0.69, 0.438],
+      [0.627, 0.426],
+      [0.699, 0.451],
+      [0.762, 0.456],
+      [0.762, 0.414],
+      [0.694, 0.399],
+      [0.619, 0.397],
     ]),
     0.008,
   );
   addPair(nose, skinPanel({ only: [lampArea], offset: -0.012 }), m.reflector, 'fogReflector');
   addPair(nose, skinPanel({ only: [lampArea], offset: -0.001 }), m.lens, 'fogLens');
-  const fogBulb = noseFrame(0.71, 0.466, -0.011);
+  const fogBulb = noseFrame(0.711, 0.428, -0.012);
+  const fogSlats = [
+    ...strip(front([[0.561, 0.321], [0.692, 0.327], [0.776, 0.337]]), 0.009),
+    ...strip(front([[0.574, 0.353], [0.691, 0.36], [0.775, 0.372]]), 0.009),
+  ];
+  addPair(nose, skinPanel({ only: fogSlats, offset: -0.006 }), m.blackGloss, 'fogSlats');
+  addPair(nose, skinPanel({
+    only: strip(front([[0.581, 0.378], [0.696, 0.385], [0.781, 0.399]]), 0.006), offset: -0.004,
+  }), m.chrome, 'fogBlade');
   addPair(nose, new THREE.SphereGeometry(0.011, 10, 8).translate(fogBulb.p.x, fogBulb.p.y, fogBulb.p.z), m.bulb, 'fogBulb');
+
+  // Ribs, optics and their housings are fixed together. Batch by opaque material
+  // while retaining individually sortable clear lenses and the separate fenders.
+  const batch = new Batch();
+  for (const child of [...nose.children]) {
+    if (!(child instanceof THREE.Mesh) || child.material.transparent) continue;
+    batch.add(child.material, child.geometry);
+    nose.remove(child);
+  }
+  batch.into(nose, 'noseTrim');
 }
 
 // ---------------------------------------------------------------------------
@@ -762,6 +818,14 @@ function buildTail(shell: THREE.Group, m: CarMaterials): void {
     ...strip([[-2.15, 0.944], [-2.24, 0.936], [-2.31, 0.918]], 0.011),
   ];
   addPair(tail, skinPanel({ only: graphic, holes: split, offset: 0.0054 }), m.tailDark, 'tailInner');
+  // Prismatic outer light guides, each cut at the hatch seam.
+  const flutes: Poly[] = [];
+  for (let i = 0; i < 17; ++i) {
+    const u = -1.913 - i * 0.022;
+    const y = 0.919 - Math.max(0, -u - 2.084) * 0.17;
+    flutes.push(...strip([[u, y - 0.017], [u - 0.008, y + 0.011]], 0.011));
+  }
+  addPair(tail, skinPanel({ only: flutes, holes: split, offset: 0.0065 }), m.tailPrism, 'tailFlutes');
   const reflectorStrip = strip(
     [
       [-1.887, 0.386],
@@ -851,6 +915,9 @@ function buildArches(shell: THREE.Group, m: CarMaterials): void {
     m.underfloor,
     'sillUnder',
   );
+  // Doubled pinch weld at the four lift points, aligned with the workshop pads.
+  const jacks = [-0.85, 0.85].map(z => new THREE.BoxGeometry(0.029, 0.011, 0.133).translate(0.78, 0.1755, z));
+  addPair(shell, jacks, m.darkSteel, 'sillReinforcement');
   // lower lips of the bumpers
   for (const [list, name] of [
     [columns.filter((u) => u >= uAtZ(CAR.frontAxleZ + ARCH.front + 0.004, 0.3)), 'lipFront'],

@@ -103,11 +103,48 @@ function frontEnd(root: THREE.Group, batch: Batch, m: CarMaterials): void {
       batch.add(m.greyPlastic, blade);
     }
   }
+  // Fan harness and retaining clips, following the top edge of the shroud.
+  batch.add(m.blackTrim, tubeGeo([vec(-0.358, 0.637, 1.751), vec(-0.329, 0.702, 1.74), vec(-0.24, 0.72, 1.731), vec(0.021, 0.714, 1.721), vec(0.147, 0.688, 1.73), vec(0.16, 0.535, 1.805)], 0.009, 32, 8));
+  for (const x of [-0.258, -0.062, 0.07]) {
+    batch.add(m.greyPlastic, rbox(0.017, 0.034, 0.068, 0.005).translate(x, 0.712, 1.748));
+  }
   // upper radiator hose on the gearbox side
   batch.add(m.hose, tubeGeo([vec(0.34, 0.665, 1.845), vec(0.36, 0.72, 1.79), vec(0.34, 0.75, 1.73), vec(0.3, 0.74, 1.712)], 0.024, 30, 12));
   for (const p of [vec(0.345, 0.69, 1.822), vec(0.315, 0.745, 1.718)]) batch.add(m.zinc, new THREE.TorusGeometry(0.025, 0.0035, 8, 20).rotateX(1).translate(p.x, p.y, p.z));
   // spigot for the lower hose at the right radiator tank
   batch.add(m.blackPlastic, rod(vec(-0.418, 0.325, 1.86), vec(-0.41, 0.325, 1.792), 0.02));
+
+  // Front fresh-air collector over the radiator. A narrow central slot
+  // leaves the bonnet latch accessible behind the upper grille.
+  batch.add(m.blackPlastic, rbox(0.908, 0.069, 0.171, 0.024).translate(-0.02, 0.762, 1.823));
+  batch.add(m.bayBlack, rbox(0.921, 0.024, 0.175, 0.011).translate(-0.02, 0.793, 1.823));
+  batch.add(m.blackTrim, rbox(0.89, 0.008, 0.01, 0.003).translate(-0.02, 0.805, 1.889));
+  for (const x of [-0.454, 0.414]) {
+    for (const z of [1.772, 1.869]) {
+      batch.add(m.blackTrim, cyl(0.012, 0.014, 0.005, 18).translate(x, 0.806, z));
+      batch.add(m.darkSteel, cyl(0.0065, 0.0065, 0.004, 6).translate(x, 0.81, z));
+    }
+  }
+  for (const x of [-0.34, 0.32]) {
+    batch.add(m.blackPlastic, rbox(0.043, 0.09, 0.07, 0.015).translate(x, 0.702, 1.864));
+  }
+  const warning = canvasTexture(384, 120, (c, w, h) => {
+    c.fillStyle = '#181a1d';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e6c245';
+    c.fillRect(0, 0, w, 44);
+    c.fillStyle = '#181a1d';
+    c.font = 'bold 33px Arial, sans-serif';
+    c.fillText('ACHTUNG', 16, 34);
+    c.fillStyle = '#f3f4f3';
+    c.font = 'bold 22px Arial, sans-serif';
+    c.fillText('Lüfter kann auch bei', 16, 76);
+    c.fillText('Motorstillstand anlaufen', 16, 105);
+  });
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.137, 0.043), new THREE.MeshStandardMaterial({ map: warning, roughness: 0.55 }));
+  tag.rotation.x = -Math.PI / 2;
+  tag.position.set(-0.333, 0.8055, 1.84);
+  root.add(tag);
 
   // headlight housings seen from behind
   for (const s of [1, -1]) {
@@ -118,7 +155,7 @@ function frontEnd(root: THREE.Group, batch: Batch, m: CarMaterials): void {
   }
 }
 
-function firewall(batch: Batch, m: CarMaterials): void {
+function firewall(root: THREE.Group, batch: Batch, m: CarMaterials): void {
   batch.add(m.bayBlack, place(new THREE.BoxGeometry(1.42, 0.62, 0.016), 0, 0.615, 0.795));
   batch.add(m.innerPaint, place(rbox(1.44, 0.035, 0.07, 0.012), 0, 0.918, 0.815));
   // heat insulation and pressed ribs
@@ -131,6 +168,47 @@ function firewall(batch: Batch, m: CarMaterials): void {
     [0.56, 0.6],
   ]) {
     batch.add(m.rubber, new THREE.TorusGeometry(0.026, 0.008, 8, 20).translate(x, y, 0.808));
+  }
+  // Folded foil at the top of the bulkhead. Pressed dimples catch light
+  // across the shallow bend without a mesh per embossment.
+  const foil = canvasTexture(128, 128, (c, w, h) => {
+    c.fillStyle = '#90908b';
+    c.fillRect(0, 0, w, h);
+    for (let row = -1; row < 8; row++) {
+      for (let col = -1; col < 8; col++) {
+        const x = 8 + col * 16 + (row & 1) * 8;
+        const y = 8 + row * 16;
+        const highlight = c.createLinearGradient(x, y - 7, x, y + 7);
+        highlight.addColorStop(0, '#696a67');
+        highlight.addColorStop(0.46, '#adaca3');
+        highlight.addColorStop(0.87, '#c8c7c1');
+        highlight.addColorStop(1, '#82817e');
+        c.fillStyle = highlight;
+        c.beginPath();
+        c.arc(x, y, 7, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  });
+  foil.wrapS = foil.wrapT = THREE.RepeatWrapping;
+  foil.repeat.set(10, 4);
+  const shield = new THREE.PlaneGeometry(0.573, 0.222, 16, 8);
+  const points = shield.getAttribute('position');
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i);
+    const y = points.getY(i);
+    points.setZ(i, 0.028 * Math.cos(7 * x) + 0.048 * Math.max(0, 1 - (y + 0.11) * 12));
+  }
+  shield.computeVertexNormals();
+  shield.translate(-0.124, 0.722, 0.838);
+  add(root, shield, new THREE.MeshStandardMaterial({ map: foil, roughness: 0.59, metalness: 0.55 }), 'heatShield');
+  for (const x of [-0.32, -0.081, 0.124]) {
+    batch.add(m.darkSteel, cyl(0.012, 0.013, 0.006, 14).rotateX(Math.PI / 2).translate(x, 0.795, 0.841 + 0.028 * Math.cos(7 * (x + 0.124))));
+  }
+  // Rubber feed-through and ferrules for the filter lines.
+  batch.add(m.blackPlastic, rbox(0.078, 0.033, 0.066, 0.006).translate(-0.362, 0.84, 0.834));
+  for (const x of [-0.382, -0.362, -0.342]) {
+    batch.add(m.darkSteel, cyl(0.009, 0.009, 0.014, 12).rotateX(Math.PI / 2).translate(x, 0.84, 0.867));
   }
   // plenum cover below the windscreen
   batch.add(m.blackPlastic, place(rbox(1.38, 0.012, 0.075, 0.004), 0, 0.944, 0.832, 0.12));
@@ -176,7 +254,17 @@ function battery(root: THREE.Group, batch: Batch, m: CarMaterials): void {
   // positive terminal under its red cover with the cable to the fuse box
   const p = BATTERY.positive;
   batch.add(m.redPlastic, rbox(0.065, 0.036, 0.055, 0.014).translate(p.x, p.y + 0.016, p.z));
-  batch.add(m.redPlastic, tubeGeo([vec(p.x + 0.02, p.y + 0.02, p.z + 0.02), vec(0.42, 0.92, 1.05), vec(0.56, 0.9, 1.12), vec(0.65, 0.83, 1.14)], 0.011, 24, 8));
+  // Insulated positive feed routed beside the case, leaving both poles accessible.
+  batch.add(m.redPlastic, tubeGeo([vec(0.35, 0.882, 0.959), vec(0.313, 0.881, 0.96), vec(0.291, 0.856, 0.997)], 0.0095, 12, 8));
+  batch.add(m.blackTrim, tubeGeo([vec(0.292, 0.858, 0.995), vec(0.285, 0.806, 1.074), vec(0.32, 0.769, 1.12), vec(0.58, 0.773, 1.12), vec(0.62, 0.78, 1.14)], 0.012, 28, 8));
+  batch.add(m.batteryTop, rbox(0.011, 0.178, 0.188, 0.005).translate(min.x - 0.002, 0.766, cz));
+  batch.add(m.batteryTop, rbox(0.011, 0.178, 0.188, 0.005).translate(max.x + 0.002, 0.766, cz));
+  batch.add(m.batteryTop, rbox(0.274, 0.178, 0.013, 0.005).translate(cx, 0.766, max.z + 0.001));
+  for (const x of [min.x - 0.004, max.x + 0.004]) {
+    batch.add(m.blackTrim, rbox(0.012, 0.012, 0.18, 0.004).translate(x, 0.855, cz));
+  }
+  batch.add(m.blackTrim, rbox(0.277, 0.012, 0.011, 0.004).translate(cx, 0.855, max.z + 0.001));
+  batch.add(m.redPlastic, new THREE.BoxGeometry(0.022, 0.003, 0.004).translate(0.35, 0.906, 0.955), new THREE.BoxGeometry(0.004, 0.003, 0.022).translate(0.35, 0.906, 0.955));
   // ground point on the body
   batch.add(m.zinc, cyl(0.013, 0.013, 0.008, 12).rotateZ(Math.PI / 2).translate(0.6, 0.76, 0.915));
   // tray
@@ -213,17 +301,19 @@ function leftSide(batch: Batch, m: CarMaterials): void {
   batch.add(m.darkSteel, tubeGeo([vec(0.22, 0.81, 0.9), vec(0.3, 0.78, 0.9), vec(0.36, 0.62, 0.86), vec(0.44, 0.56, 0.82)], 0.004, 24, 5));
   // fuse box
   batch.add(m.blackPlastic, rbox(0.12, 0.1, 0.2, 0.022).translate(0.665, 0.78, 1.14));
-  batch.add(m.greyPlastic, rbox(0.105, 0.012, 0.18, 0.005).translate(0.665, 0.835, 1.14));
+  batch.add(m.blackPlastic, rbox(0.125, 0.024, 0.206, 0.01).translate(0.665, 0.835, 1.14));
+  batch.add(m.batteryTop, rbox(0.109, 0.004, 0.191, 0.002).translate(0.665, 0.846, 1.14));
+  for (const z of [1.08, 1.119, 1.158, 1.197]) {
+    batch.add(m.greyPlastic, rbox(0.026, 0.048, 0.016, 0.003).translate(0.605, 0.816, z));
+    batch.add(m.blackTrim, rbox(0.008, 0.041, 0.01, 0.002).translate(0.59, 0.816, z));
+  }
+  // Loom running down the inside of the fuse box and its mounting platform.
+  batch.add(m.blackTrim, tubeGeo([vec(0.6, 0.811, 1.185), vec(0.558, 0.802, 1.217), vec(0.52, 0.77, 1.23), vec(0.493, 0.69, 1.226), vec(0.465, 0.618, 1.251)], 0.012, 16, 8));
+  batch.add(m.bayBlack, rbox(0.25, 0.02, 0.14, 0.009).translate(0.589, 0.625, 1.231));
+  batch.add(m.innerPaint, rbox(0.065, 0.1, 0.188, 0.014).translate(0.67, 0.67, 1.195));
   // engine control unit
   batch.add(m.aluminium, rbox(0.045, 0.14, 0.17, 0.008).translate(0.7, 0.66, 1.0));
   for (let i = 0; i < 5; i++) batch.add(m.aluminium, new THREE.BoxGeometry(0.012, 0.12, 0.006).translate(0.672, 0.66, 0.94 + i * 0.03));
-  // air filter box with intake from the front
-  batch.add(m.blackPlastic, rbox(0.21, 0.17, 0.32, 0.045).translate(0.6, 0.65, 1.4));
-  batch.add(m.greyPlastic, rbox(0.19, 0.012, 0.28, 0.005).translate(0.6, 0.738, 1.4));
-  for (const z of [1.29, 1.51]) batch.add(m.zinc, rbox(0.016, 0.03, 0.018, 0.003).translate(0.495, 0.72, z));
-  batch.add(m.blackPlastic, tubeGeo([vec(0.6, 0.7, 1.55), vec(0.58, 0.745, 1.7), vec(0.47, 0.755, 1.84), vec(0.28, 0.74, 1.94)], 0.036, 36, 12));
-  batch.add(m.hose, tubeGeo([vec(0.53, 0.7, 1.29), vec(0.5, 0.72, 1.18), vec(0.47, 0.69, 1.08), vec(0.46, 0.62, 1.0)], 0.032, 30, 10));
-  for (const z of [1.62, 1.8]) batch.add(m.zinc, new THREE.TorusGeometry(0.037, 0.004, 8, 24).rotateX(0.35).translate(z < 1.7 ? 0.594 : 0.51, z < 1.7 ? 0.725 : 0.753, z));
 }
 
 function looms(batch: Batch, m: CarMaterials): void {
@@ -244,7 +334,7 @@ export function buildBay(m: CarMaterials): THREE.Group {
   const root = new THREE.Group();
   root.name = 'car.bay';
   const batch = new Batch();
-  firewall(batch, m);
+  firewall(root, batch, m);
   innerFenders(batch, m);
   strutTower(batch, m, 1);
   strutTower(batch, m, -1);
@@ -253,7 +343,7 @@ export function buildBay(m: CarMaterials): THREE.Group {
   looms(batch, m);
   frontEnd(root, batch, m);
   // washer reservoir hidden under the right headlight, its filler tube is a part of its own
-  batch.add(m.tankPlastic, rbox(0.12, 0.13, 0.12, 0.03).translate(-0.69, 0.52, 1.815));
+  batch.add(m.tankPlastic, rbox(0.12, 0.13, 0.12, 0.03).translate(-0.664, 0.52, 1.775));
   batch.into(root, 'car.bay');
   return root;
 }

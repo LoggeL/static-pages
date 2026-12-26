@@ -46,7 +46,9 @@ export interface PartHandle {
   /** Axis in the object's local space it spins around while moving (bolts, nuts). */
   spinAxis?: THREE.Vector3;
   /** Custom animation that replaces removeOffset/spinAxis. t = 0 mounted, 1 removed. */
-  pose?(t: number): void;
+  pose?(t: number, preview?: boolean): void;
+  /** Time in seconds for the complete stroke, including travel away from the car. */
+  duration?: number;
   /** Hide the object once fully removed. Default true. */
   hideWhenRemoved?: boolean;
   /** Switch between worn and new appearance. */
@@ -61,6 +63,8 @@ export type EffectId =
   | 'crankAngle' // degrees, absolute, clockwise seen from the timing side; 0 = TDC
   | 'engineRunning' // 0 | 1
   | 'tensionerPointer' // -1..1, 0 = pointer exactly in the notch
+  | 'auxBeltMark' // direction arrow drawn on the existing belt
+  | 'sprocketAdjustment' // free movement relative to the locked hubs
   | 'timingBeltProgress' // 0..1, how much of the new camshaft belt has been laid on
   | 'oilBeltProgress' // 0..1
   | 'oilFlow' // 0 | 1 draining
@@ -82,7 +86,7 @@ export interface ModelModule {
   /** Static workshop content, in world space. */
   world?: THREE.Group;
   parts: PartHandle[];
-  effects?: Partial<Record<EffectId, (value: number) => void>>;
+  effects?: Partial<Record<EffectId, (value: number, restoring?: boolean) => void>>;
   update?(dt: number, time: number): void;
 }
 
@@ -197,6 +201,8 @@ export interface Procedure {
   vehicle: { name: string; engine: string; note: string };
   phases: { id: string; title: string }[];
   steps: Step[];
+  /** Step to resume when a saved task no longer exists, keyed by former task prefix. */
+  resumeSteps?: Record<string, string>;
   tools: ToolDef[];
   sources: { id: string; title: string; url?: string }[];
   /** part -> parts that must be removed first before it can be removed (and refitted before they can be). */
@@ -235,6 +241,8 @@ export interface GameView {
   canResume: boolean;
   /** How many targets of a series "Rest erledigen" would take over now; 0 or missing = not offered. */
   restCount?: number;
+  /** A large part or the lift is still moving. Delay the next operation until it settles. */
+  moving?: boolean;
 }
 
 export interface UiCallbacks {
@@ -266,6 +274,10 @@ export interface MinigameHooks {
    * hold -> 0..1, torque -> Nm, angle -> degrees, crank -> total degrees turned, tension -> -1..1.
    */
   progress(value: number): void;
+  /** Extra rotation in degrees after reaching torque on a two-stage fastener. */
+  angleAfterTorque?(degrees: number): void;
+  /** Start the magnified tension gauge at the same position as the eccentric in the scene. */
+  initialPointer?: number;
 }
 
 export interface MinigameResult {

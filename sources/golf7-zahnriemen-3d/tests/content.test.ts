@@ -8,6 +8,7 @@ import { PROCEDURE } from '../src/content/procedure';
 import { PARTS, TOOL_IDS } from '../src/core/manifest';
 import type { EffectId, PartId, Step, Task, TaskAction } from '../src/core/types';
 import { createRules, validate } from '../src/game/logic';
+import { createSaves } from '../src/game/save';
 
 const parts = new Map(PARTS.map((p) => [p.id, p]));
 const blockedBy = PROCEDURE.blockedBy;
@@ -18,15 +19,12 @@ const numbered = (base: string, n: number): PartId[] => Array.from({ length: n }
 const LOCKS = ['timing.crankLock', 'timing.camLock', 'timing.pumpLock'];
 const TOOL_PARTS = PARTS.filter((p) => p.kind === 'tool').map((p) => p.id);
 const DRAIN_PANS = ['workshop.oilDrainPan', 'workshop.coolantPan'];
-/** Old sealant that is scraped off and of course never comes back. */
-const GONE_FOR_GOOD = new Set(['bottom.residueBlock', 'bottom.residueSump']);
-/** 'use' tasks that deliberately point at a part that is currently off (shown as a preview). */
-const USE_WHILE_REMOVED = new Set(['oilPumpOn.route', 'fillOil.pour']);
-
 const DEFAULTS: Record<EffectId, number> = {
   crankAngle: 0,
   engineRunning: 0,
   tensionerPointer: 0,
+  auxBeltMark: 0,
+  sprocketAdjustment: 0,
   timingBeltProgress: 1,
   oilBeltProgress: 1,
   oilFlow: 0,
@@ -96,7 +94,7 @@ function replay(): { before: Snapshot[]; end: Snapshot; problems: string[] } {
     for (const target of task.targets) {
       if (task.each === 'remove') remove(target, task.id);
       else if (task.each === 'install') install(target, task.condition, task.id);
-      else if (!mounted.has(target) && !USE_WHILE_REMOVED.has(task.id)) {
+      else if (!mounted.has(target)) {
         problems.push(`${task.id}: arbeitet an ausgebautem Teil ${target}`);
       }
     }
@@ -139,15 +137,16 @@ const firstRemoval = (part: PartId): string => {
 };
 
 describe('Aufbau', () => {
-  it('hat 30 bis 50 Schritte in zusammenhängenden Phasen', () => {
-    expect(PROCEDURE.steps.length).toBeGreaterThanOrEqual(30);
-    expect(PROCEDURE.steps.length).toBeLessThanOrEqual(50);
+  it('führt in 33 Schritten durch acht zusammenhängende Phasen', () => {
+    expect(PROCEDURE.steps).toHaveLength(33);
+    expect(PROCEDURE.phases).toHaveLength(8);
     const order = PROCEDURE.steps.map((s) => s.phase).filter((p, i, all) => p !== all[i - 1]);
     expect(order).toEqual(PROCEDURE.phases.map((p) => p.id));
   });
 
   it('hat eindeutige Ids', () => {
     for (const ids of [
+      PARTS.map((p) => p.id),
       flat.map((f) => f.task.id),
       PROCEDURE.steps.map((s) => s.id),
       PROCEDURE.tools.map((t) => t.id),
@@ -179,19 +178,25 @@ describe('Aufbau', () => {
 
   it('beschreibt jedes benutzte Werkzeug mit eigenem Symbol', () => {
     const used = new Set(flat.map((f) => f.task.tool));
-    for (const tool of used) expect(PROCEDURE.tools.map((t) => t.id)).toContain(tool);
+    expect(new Set(PROCEDURE.tools.map((t) => t.id))).toEqual(used);
     const icons = PROCEDURE.tools.map((t) => t.icon);
     expect(new Set(icons).size).toBe(icons.length);
     for (const icon of icons) expect(icon.startsWith('M')).toBe(true);
   });
 
-  it('benutzt jedes Teil des Manifests', () => {
-    const used = new Set<PartId>();
-    for (const { task } of flat) {
-      task.targets.forEach((t) => used.add(t));
-      for (const a of task.then ?? []) if (a.do === 'install' || a.do === 'remove') used.add(a.part);
+  it('beschränkt den Auftrag auf den Zahnriemensatz und die dafür nötigen Nebenarbeiten', () => {
+    const bottom = new Set(flat.flatMap(({ task }) => task.targets).filter(id => id.startsWith('bottom.')));
+    expect(bottom).toEqual(new Set(['bottom.timingKit', 'bottom.undertray', ...numbered('bottom.undertrayScrew', 6)]));
+    for (const part of ['timing.waterPump', 'timing.crankBolt', 'bottom.oilBelt', 'bottom.oilPump', 'bottom.sump']) {
+      expect(tasksWhere(task => removesPart(task, part)), part).toEqual([]);
+      expect(run.end.fresh.has(part), part).toBe(false);
     }
-    expect(PARTS.map((p) => p.id).filter((id) => !used.has(id))).toEqual([]);
+    for (const state of [...run.before, run.end]) {
+      for (const pan of DRAIN_PANS) expect(state.mounted.has(pan), pan).toBe(false);
+      for (const id of ['oilFlow', 'oilPanFill', 'oilBeltProgress', 'coolantFlow', 'coolantPanFill'] as const) {
+        expect(state.effects[id], id).toBe(DEFAULTS[id]);
+      }
+    }
   });
 
   it('hat 8 bis 10 sinnvolle Wissensfragen', () => {
@@ -224,21 +229,21 @@ describe('Durchlauf', () => {
   });
 
   it('endet im Ausgangszustand', () => {
-    const wrong = PARTS.filter((p) => !GONE_FOR_GOOD.has(p.id))
+    const wrong = PARTS
       .filter((p) => run.end.mounted.has(p.id) !== (p.initial === 'mounted'))
       .map((p) => p.id);
     expect(wrong).toEqual([]);
-    for (const id of GONE_FOR_GOOD) expect(run.end.mounted.has(id)).toBe(false);
     expect(run.end.lift).toBe('down');
     for (const [effect, value] of Object.entries(run.end.effects)) {
-      if (effect === 'crankAngle') expect(value % 360).toBe(0);
+      if (effect === 'crankAngle') expect(value % 720).toBe(0);
+      else if (effect === 'auxBeltMark') expect(value).toBe(1);
       else expect(value, effect).toBe(DEFAULTS[effect as EffectId]);
     }
   });
 
   it('erneuert jedes Einwegteil, das ausgebaut wurde', () => {
     for (const part of PARTS.filter((p) => p.singleUse)) {
-      firstRemoval(part.id);
+      if (!flat.some(({ task }) => removesPart(task, part.id))) continue;
       expect(run.end.mounted.has(part.id), part.id).toBe(true);
       expect(run.end.fresh.has(part.id), part.id).toBe(true);
     }
@@ -270,16 +275,6 @@ describe('Durchlauf', () => {
     }
   });
 
-  it('lässt das Auto nie auf eine Auffangwanne herunter', () => {
-    flat.forEach(({ task }, i) => {
-      if (!(task.then ?? []).some((a) => a.do === 'lift' && a.to === 'down')) return;
-      for (const pan of DRAIN_PANS) expect(run.before[i].mounted.has(pan), `${task.id}: ${pan}`).toBe(false);
-    });
-    expectMounted('waterPump.off', 'workshop.coolantPan');
-    expectMounted('sumpOff.sump', 'workshop.oilDrainPan');
-    expectMounted('oilDrain.plug', 'workshop.oilDrainPan');
-  });
-
   it('löst und zieht die Radschrauben mit dem Rad am Boden', () => {
     expect(when('wheelLoosen.bolts').lift).toBe('down');
     expect(when('bayOn.wheel').lift).toBe('down');
@@ -288,193 +283,132 @@ describe('Durchlauf', () => {
   });
 });
 
-describe('Reihenfolge Steuertrieb', () => {
-  it('steckt alles ab, bevor am Trieb etwas gelöst wird', () => {
-    for (const id of ['sprockets.fixScrew', 'sprockets.camBolt', 'sprockets.hppNut', 'relax.nut', 'beltOff.belt']) {
-      expectMounted(id, ...LOCKS);
-    }
-  });
-
-  it('fängt den Motor ab, solange Lager oder Ölwanne fehlen', () => {
+describe('Zugang und Steuertrieb', () => {
+  it('stützt den Motor vor dem Lösen des Lagers und bis zur vollständigen Montage ab', () => {
     flat.forEach(({ task }, i) => {
-      const s = run.before[i];
-      const hanging =
-        numbered('timing.mountBolt', 5).some((b) => !s.mounted.has(b)) || !s.mounted.has('bottom.sump');
-      if (hanging) expect(s.mounted.has('timing.supportBridge'), task.id).toBe(true);
+      const mounted = run.before[i].mounted;
+      if ([...numbered('timing.mountBolt', 5), ...numbered('timing.bracketBolt', 3)].some(id => !mounted.has(id))) {
+        expect(mounted.has('timing.supportBridge'), task.id).toBe(true);
+      }
     });
-    expectOrder('mountOff.bridge', 'mountOff.mountBolts', 'mountOff.mount', 'mountOff.bracket', 'beltOff.belt');
-    expectOrder('mountOn.rail', 'mountOn.side', 'mountOn.toBracket', 'mountOn.bridge');
+    expectOrder('undertrayOff.cover', 'room.tankPlug', 'room.tank', 'room.filter', 'mountOff.bridge',
+      'mountOff.tension', 'mountOff.mountBolts', 'mountOff.mount', 'sensors.cover',
+      'mountOff.bracketBolts', 'mountOff.bracket', 'auxBelt.mark');
+    expectOrder('mountOn.bracket', 'mountOn.bracketBolts', 'mountOn.bracketStage1',
+      'mountOn.bracketStage2', 'mountOn.bracketStage3', 'bayOn.cover', 'mountOn.mount',
+      'mountOn.bolts', 'mountOn.tighten', 'mountOn.bridge', 'topOn.filter', 'topOn.tank', 'topOn.tankPlug');
   });
 
-  it('nimmt den Riemen erst bei entspanntem Spanner, gelösten Rädern und ohne Motorstütze ab', () => {
-    expectOrder('sprockets.camBolt', 'relax.back', 'relax.pin', 'beltOff.belt');
-    expectOrder('sprockets.hppNut', 'relax.back');
-    expectMounted('beltOff.belt', 'timing.tensionerPin');
-    expectRemoved('beltOff.belt', 'timing.mountBracket', 'timing.upperCover', 'timing.lowerCover', 'timing.damper');
+  it('markiert den Nebenriemen und legt ihn mit derselben Laufrichtung wieder auf', () => {
+    expectOrder('auxBelt.mark', 'auxBelt.swing', 'auxBelt.pin', 'auxBelt.off', 'damper.hold', 'damper.bolts',
+      'damper.off', 'damper.auxBolts', 'damper.auxBracket', 'damper.cover', 'tdc.turn');
+    expect(firstRemoval('timing.auxBelt')).toBe('auxBelt.off');
+    expect(when('auxBelt.mark').effects.auxBeltMark).toBe(0);
+    for (const id of ['auxBelt.off', 'auxOn.belt']) {
+      expectMounted(id, 'timing.auxLockPin');
+      expect(when(id).effects.auxBeltMark).toBe(1);
+    }
+    expectOrder('coversDamper.cover', 'coversDamper.auxBracket', 'coversDamper.auxTorque',
+      'coversDamper.damper', 'coversDamper.torque', 'auxOn.belt', 'auxOn.pin', 'auxOn.release', 'mountOn.bracket');
+    expect(run.end.fresh.has('timing.auxBelt')).toBe(false);
   });
 
-  it('wechselt die Wasserpumpe erst nach abgelassenem Kühlmittel', () => {
-    expectOrder('coolantDrain.flow', 'room.tank');
-    expectOrder('coolantDrain.flow', 'beltOff.belt', 'waterPump.off', 'waterPump.on', 'waterPump.torque');
-    expectOrder('waterPump.torque', 'wheelOn.hose', 'fillCoolant.suck');
-    expectOrder('waterPump.torque', 'crankSprocketOff.lock');
+  it('entspannt bei arretierter Kurbelwelle und steckt die beiden Naben nach der Riemenabnahme ab', () => {
+    expectOrder('tdc.turn', 'tdc.crankLock', 'relax.nut', 'relax.back', 'relax.pin', 'relax.stop',
+      'beltOff.camHold', 'beltOff.camBolt', 'beltOff.belt', 'sprockets.camLock', 'sprockets.fixScrew',
+      'sprockets.fixNew', 'sprockets.hppHold', 'sprockets.hppNut', 'sprockets.align', 'sprockets.pumpLock',
+      'beltOff.pin', 'beltOff.tensioner', 'rollers.torque', 'rollers.pin', 'beltOn.locks');
+    expectMounted('beltOff.belt', 'timing.crankLock', 'timing.tensionerPin');
+    expectRemoved('beltOff.belt', 'timing.camLock', 'timing.pumpLock', 'timing.mountBracket',
+      'timing.upperCover', 'timing.lowerCover', 'timing.damper');
+    expectMounted('beltOff.tensioner', ...LOCKS);
   });
 
-  it('dreht den Motor nur mit Riemen und ohne Werkzeuge im Trieb', () => {
-    const cranks = tasksWhere((t) => t.interaction.type === 'crank');
-    expect(cranks.length).toBe(3);
+  it('legt den Riemen bei festgesetzten Naben auf und prüft das Spiel der Räder', () => {
+    const route = flat[at('beltOn.route')].task;
+    expect(route.interaction).toEqual({ type: 'route', drives: 'timingBeltProgress' });
+    expect(route.targets).toEqual(['timing.crankSprocket', 'timing.tensioner', 'timing.camSprocket',
+      'timing.upperIdler', 'timing.hppSprocket', 'timing.waterPump']);
+    expectOrder('beltOn.locks', 'beltOn.stops', 'beltOn.route', 'beltOn.cam', 'beltOn.slot', 'beltOn.mark',
+      'tension.pin', 'tension.set', 'tension.torque', 'preTorque.camHold', 'preTorque.cam', 'preTorque.hpp');
+    expectMounted('beltOn.route', ...LOCKS, 'timing.waterPump', 'timing.tensionerPin', 'timing.lowerIdler');
+    expectRemoved('beltOn.route', 'timing.belt');
+    expect(when('beltOn.route').effects.sprocketAdjustment).toBe(1);
+    expect(when('beltOn.slot').effects.sprocketAdjustment).toBe(0);
+    for (const id of ['timing.belt', 'timing.camFixScrew', 'timing.upperIdler', 'timing.lowerIdler', 'timing.tensioner']) {
+      expect(when('beltOn.cam').fresh.has(id), id).toBe(true);
+    }
+  });
+
+  it('dreht den Motor ausschließlich mit Riemen und freien Wellen', () => {
+    const cranks = tasksWhere(t => t.interaction.type === 'crank');
+    expect(cranks.map(t => t.id)).toEqual(['tdc.turn', 'turnCheck.turn', 'repeatCheck.turn', 'finalCheck.turn']);
     for (const task of cranks) {
+      expect(task.interaction).toMatchObject({ turns: task.id === 'tdc.turn' ? 1.5 : 2 });
       expectMounted(task.id, 'timing.belt', 'timing.crankSprocket');
-      expectRemoved(task.id, ...LOCKS, 'timing.tensionerPin', 'bottom.guideSleeve');
+      expectRemoved(task.id, ...LOCKS, 'timing.tensionerPin');
     }
   });
 
-  it('legt den neuen Riemen erst auf, wenn Pumpe, Ölseite und Kurbelwellenrad fertig sind', () => {
-    expectMounted(
-      'beltOn.route',
-      ...LOCKS,
-      'bottom.sump',
-      'bottom.frontFlange',
-      'bottom.oilPump',
-      'bottom.oilBelt',
-      'bottom.drainPlug',
-      'timing.crankSprocket',
-      'timing.crankBolt',
-      'timing.waterPump',
-      'timing.upperIdler',
-      'timing.lowerIdler',
-      'timing.tensioner',
-      'timing.tensionerNut',
-      'timing.tensionerPin',
-    );
-    for (const id of ['timing.waterPump', 'timing.crankBolt', 'bottom.frontFlange', 'bottom.sump']) {
-      expect(when('beltOn.route').fresh.has(id) || id === 'bottom.sump', id).toBe(true);
+  it('prüft dreimal und hält beim Endanzug jeweils am zugehörigen Rad gegen', () => {
+    for (const id of ['turnCheck', 'repeatCheck', 'finalCheck']) {
+      expectOrder(id + '.turn', id + '.crank', id + '.cam', id + '.pump', id + '.pointer');
+      expectMounted(id + '.pointer', 'timing.crankLock', 'timing.camLock');
+      expectRemoved(id + '.pointer', 'timing.pumpLock');
+      expect(when(id + '.turn').effects.tensionerPointer).toBe(0);
     }
-    expectOrder(
-      'waterPump.torque',
-      'oilPumpOn.torque',
-      'flangeOn.torque',
-      'sumpTorque.stage3',
-      'crankSprocketOn.torque',
-      'crankSprocketOn.lock',
-      'rollers.torque',
-      'beltOn.route',
-      'beltOn.mark',
-    );
+    expectOrder('preTorque.hpp', 'turnCheck.unlock', 'turnCheck.turn', 'turnCheck.pointer', 'repeatCheck.unlock',
+      'repeatCheck.turn', 'repeatCheck.pointer', 'finalTorque.unlock', 'finalTorque.camHold', 'finalTorque.cam',
+      'finalTorque.hppHold', 'finalTorque.hpp', 'finalTorque.crank', 'finalCheck.turn', 'finalCheck.pointer',
+      'finalCheck.unlock', 'finalTorque.fix', 'finalCheck.count', 'coversDamper.cover');
+    for (const id of ['finalTorque.cam', 'finalTorque.hpp']) {
+      expectRemoved(id, 'timing.camLock', 'timing.pumpLock');
+      expectMounted(id, 'timing.crankLock');
+    }
+    expectRemoved('finalTorque.fix', ...LOCKS);
   });
 
-  it('spannt, zieht vor, dreht, prüft, zieht fest und prüft noch einmal', () => {
-    expectOrder(
-      'beltOn.route',
-      'tension.pin',
-      'tension.set',
-      'tension.torque',
-      'preTorque.cam',
-      'preTorque.hpp',
-      'turnCheck.unlock',
-      'turnCheck.turn',
-      'turnCheck.crank',
-      'turnCheck.cam',
-      'turnCheck.pump',
-      'finalTorque.unlock',
-      'finalTorque.cam',
-      'finalTorque.hpp',
-      'finalTorque.fix',
-      'finalCheck.turn',
-      'finalCheck.lock',
-      'finalCheck.unlock',
-      'mountOn.bracket',
-      'mountOn.mount',
-      'coversDamper.cover',
-      'coversDamper.damper',
-      'auxOn.belt',
-    );
-    // the locking pins never serve as counter-holders
-    for (const id of ['finalTorque.cam', 'finalTorque.hpp']) expectRemoved(id, ...LOCKS);
-    expect(when('turnCheck.turn').effects.tensionerPointer).toBe(0);
+  it('zieht die Motorstütze in drei geordneten Durchgängen und das Rad über Kreuz an', () => {
+    const stages = [{ type: 'torque', nm: 7 }, { type: 'torque', nm: 40 }, { type: 'angle', degrees: 180 }];
+    stages.forEach((interaction, i) => {
+      const stage = flat[at('mountOn.bracketStage' + (i + 1))].task;
+      expect(stage.ordered).toBe(true);
+      expect(stage.targets).toEqual(numbered('timing.bracketBolt', 3));
+      expect(stage.interaction).toEqual(interaction);
+    });
+    expectOrder('undertrayOn.cover', 'wheelOn.liner', 'wheelOn.wheel', 'wheelOn.bolts', 'wheelOn.snug',
+      'wheelOn.lift', 'bayOn.wheel');
+    for (const id of ['wheelOn.snug', 'bayOn.wheel']) {
+      expect(flat[at(id)].task.ordered).toBe(true);
+      expect(flat[at(id)].task.targets).toEqual([1, 3, 5, 2, 4].map(n => 'car.wheelBolt' + n));
+    }
   });
 });
 
-describe('Reihenfolge Ölseite', () => {
-  it('lässt das Öl ab, bevor die Wanne kommt', () => {
-    expectOrder('oilDrain.plug', 'oilDrain.flow', 'sumpOff.gearbox', 'sumpOff.bolts', 'sumpOff.sump', 'sumpOff.baffle');
+describe('Spielstände', () => {
+  const rules = createRules(PROCEDURE, PARTS);
+  const load = (taskId: string, handled: string[]) => createSaves(rules, () => ({
+    getItem: () => JSON.stringify({ v: 1, taskId, handled, tool: 'funnel', mode: 'guide', elapsed: 125 }),
+    setItem() {}, removeItem() {},
+  })).load();
+
+  it('nimmt alte Spielstände an einem gültigen Schritt mit passendem Werkzeug wieder auf', () => {
+    const loaded = load('oilPumpOff.belt', ['bottom.oilBelt']);
+    expect(loaded?.index).toBe(at('rollers.upper'));
+    expect(loaded?.data).toMatchObject({ taskId: 'rollers.upper', handled: [], elapsed: 125, tool: 'hand' });
+    expect(load('unknown.part', [])).toBeNull();
   });
 
-  it('baut in der richtigen Reihenfolge aus', () => {
-    expectOrder(
-      'beltOff.belt',
-      'crankSprocketOff.lock',
-      'crankSprocketOff.bolt',
-      'sumpOff.sump',
-      'flangeOff.flange',
-      'oilPumpOff.pump',
-      'oilPumpOff.belt',
-      'clean.block',
-      'oilPumpOn.route',
-    );
-    // 3359 and T10492 stay in while the oil side is open
-    for (const id of ['crankSprocketOff.bolt', 'sumpOff.sump', 'oilPumpOn.route', 'crankSprocketOn.torque']) {
-      expectMounted(id, 'timing.camLock', 'timing.pumpLock');
-    }
-  });
-
-  it('baut Riemen und Pumpe, dann Flansch, dann Wanne ein', () => {
-    expectOrder(
-      'oilPumpOn.seals',
-      'oilPumpOn.route',
-      'oilPumpOn.torque',
-      'flangeOn.sleeve',
-      'flangeOn.bead',
-      'flangeOn.take',
-      'flangeOn.flange',
-      'flangeOn.sleeveOff',
-      'flangeOn.torque',
-      'sumpOn.baffle',
-      'sumpOn.bead',
-      'sumpOn.sump',
-      'sumpOn.gearbox',
-      'sumpTorque.stage1',
-      'sumpTorque.stage2',
-      'sumpTorque.stage3',
-      'sumpFinish.drain',
-      'sumpFinish.cure',
-      'crankSprocketOn.sprocket',
-      'crankSprocketOn.torque',
-      'crankSprocketOn.lock',
-    );
-    expectOrder('clean.block', 'flangeOn.bead');
-    expectOrder('clean.sump', 'sumpOn.bead');
-    expectMounted('flangeOn.flange', 'bottom.guideSleeve');
-    expect(when('flangeOn.take').effects.flangeBead).toBe(1);
-    expect(when('sumpOn.sump').effects.sealantBead).toBe(1);
-    expectRemoved('sumpOn.sump', 'bottom.benchSump', 'bottom.residueSump', 'bottom.residueBlock');
-    expectRemoved('crankSprocketOn.sprocket', 'bottom.guideSleeve');
-  });
-
-  it('zieht die Wanne in Stufen und in Schraubenreihenfolge an', () => {
-    const sump = numbered('bottom.sumpBolt', 18);
-    for (const [id, nm] of [
-      ['sumpTorque.stage1', 5],
-      ['sumpTorque.stage3', 13],
-    ] as const) {
-      const task = flat[at(id)].task;
-      expect(task.ordered).toBe(true);
-      expect(task.targets).toEqual(sump);
-      expect(task.interaction).toEqual({ type: 'torque', nm });
-    }
-    expect(flat[at('sumpTorque.stage2')].task.interaction).toEqual({ type: 'torque', nm: 40 });
-  });
-
-  it('füllt Öl erst nach der Aushärtezeit ein', () => {
-    expectOrder('sumpTorque.stage3', 'sumpFinish.cure', 'fillOil.pour', 'firstStart.start');
-    expectOrder('sumpFinish.drainTorque', 'fillOil.pour');
-    expectOrder('oilFilter.capTorque', 'fillOil.pour');
-    expectMounted('fillOil.pour', 'bottom.sump', 'bottom.drainPlug', 'bottom.filterCap', 'bottom.filterElement');
+  it('übernimmt beim Auflegen nur eine lückenlose Folge bereits bearbeiteter Räder', () => {
+    const route = flat[at('beltOn.route')].task.targets;
+    expect(load('beltOn.route', [route[0], route[2], route[4]])?.data.handled).toEqual(route.slice(0, 1));
+    expect(load('beltOn.route', route.slice(0, 4))?.data.handled).toEqual(route.slice(0, 4));
+    expect(load('beltOn.route', route)?.data.handled).toEqual([]);
   });
 });
 
 describe('Motorstart und Abschluss', () => {
-  it('startet den Motor genau einmal und nur fertig, befüllt und ohne Werkzeug', () => {
+  it('startet den Motor genau einmal und mit geschlossenen Abdeckungen und ohne Werkzeug', () => {
     const starts = tasksWhere((t) => (t.then ?? []).some((a) => a.do === 'effect' && a.effect === 'engineRunning' && a.to > 0));
     expect(starts.map((t) => t.id)).toEqual(['firstStart.start']);
     expectRemoved('firstStart.start', ...TOOL_PARTS, ...DRAIN_PANS);
@@ -495,9 +429,10 @@ describe('Motorstart und Abschluss', () => {
       'bottom.sump',
     );
     expect(when('firstStart.start').lift).toBe('down');
-    expectOrder('finalCheck.unlock', 'fillCoolant.suck', 'fillOil.pour', 'firstStart.start', 'firstStart.stop');
-    expectOrder('bayOn.wheel', 'firstStart.start');
-    expectOrder('firstStart.stop', 'leakCheck.look', 'leakCheck.undertray', 'handover.drive', 'handover.document');
+    expectOrder('finalCheck.unlock', 'bayOn.wheel', 'firstStart.sweep', 'firstStart.start', 'firstStart.run',
+      'firstStart.stop', 'handover.engineCover', 'handover.fender', 'handover.hood', 'handover.document');
+    expect(when('firstStart.run').effects.engineRunning).toBe(1);
+    expect(when('handover.engineCover').effects.engineRunning).toBe(0);
   });
 
   it('entfernt alle Werkzeuge, Wannen und Schoner wieder', () => {

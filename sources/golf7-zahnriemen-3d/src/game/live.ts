@@ -19,6 +19,7 @@ export class LiveInteraction implements MinigameHooks {
   private holding = false;
   private clicks = 0;
   private active = true;
+  private angleStage = false;
 
   constructor(
     private readonly world: SceneWorld,
@@ -115,6 +116,18 @@ export class LiveInteraction implements MinigameHooks {
         break;
     }
     this.value = value;
+  }
+
+  angleAfterTorque(degrees: number): void {
+    const it = this.task.interaction;
+    if (!this.active || it.type !== 'torque' || !it.degrees || !Number.isFinite(degrees)) return;
+    if (!this.angleStage) {
+      this.angleStage = true;
+      this.clicks = 0;
+    }
+    const startAngle = THREE.MathUtils.clamp(this.value / it.nm, 0, 1.4) * 0.8;
+    this.tool.setTurn(startAngle + THREE.MathUtils.degToRad(degrees));
+    this.tick(degrees, 15, 'ratchet');
   }
 
   update(dt: number): void {

@@ -3,6 +3,7 @@
  * auxiliary drive, timing belt drive, covers, engine mount and the special tools that stay fitted.
  */
 import * as THREE from 'three';
+import { EngineRun, IDLE_RPM } from '../../core/engineRun';
 import { ENGINE, faceGroup } from '../../core/layout';
 import type { BuildModule, PartHandle } from '../../core/types';
 import { buildAux } from './aux';
@@ -14,9 +15,6 @@ import { createMats } from './mats';
 import { buildMount } from './mount';
 import { buildSensors } from './sensors';
 import { VIEWS } from './views';
-
-/** Crankshaft degrees per second while the engine idles (slowed down so the wheels stay readable). */
-const IDLE_SPEED = 560;
 
 export const build: BuildModule = ({ materials }) => {
   const mats = createMats(materials);
@@ -36,7 +34,7 @@ export const build: BuildModule = ({ materials }) => {
   buildCovers(mats, face, parts);
   const aux = buildAux(mats, materials, face, drive.crankRot, parts);
   buildMount(mats, face, engine, root, parts);
-  buildLocks(mats, face, parts);
+  const setLockAngle = buildLocks(mats, face, parts);
   buildSensors(mats, engine, parts);
   for (const part of parts) {
     const view = VIEWS[part.id];
@@ -44,11 +42,10 @@ export const build: BuildModule = ({ materials }) => {
   }
 
   let angle = 0;
-  let running = false;
-  let spun = 0;
+  const run = new EngineRun();
   const turn = (): void => {
-    drive.setCrank(angle + spun);
-    aux.setCrank(angle + spun);
+    drive.setCrank(angle + run.angle);
+    aux.setCrank(run.angle);
   };
   turn();
 
@@ -61,26 +58,33 @@ export const build: BuildModule = ({ materials }) => {
         angle = value;
         turn();
       },
-      engineRunning(value) {
-        running = value > 0.5;
-        if (!running) {
-          spun = 0;
+      engineRunning(value, restoring) {
+        run.setRunning(value > 0.5, restoring);
+        if (restoring) {
           engine.position.set(0, 0, 0);
           turn();
         }
       },
       tensionerPointer(value) {
         drive.setPointer(value);
+        setLockAngle(value);
+      },
+      auxBeltMark(value) {
+        aux.setMark(value);
+      },
+      sprocketAdjustment(value) {
+        drive.setAdjustment(value);
       },
       timingBeltProgress(value) {
         drive.setBeltProgress(value);
       },
     },
-    update(dt, time) {
-      if (!running) return;
-      spun = (spun + dt * IDLE_SPEED) % 7200;
+    update(dt) {
+      if (!run.update(dt)) return;
       turn();
-      engine.position.set(0, Math.sin(time * 87) * 0.0005, Math.sin(time * 61) * 0.0004);
+      const phase = THREE.MathUtils.degToRad(run.angle);
+      const amplitude = Math.min(1, run.speed / (IDLE_RPM * 6));
+      engine.position.set(0, Math.sin(2 * phase) * amplitude * 0.0005, Math.sin(phase) * amplitude * 0.0004);
     },
   };
 };

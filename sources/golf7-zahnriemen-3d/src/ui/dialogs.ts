@@ -151,12 +151,7 @@ export class Dialogs {
     this.open({
       title: 'Quellen und Hinweise',
       content: [
-        h(
-          'p',
-          {},
-          'Dies ist ein Lernspiel und keine Reparaturanleitung. Alle Angaben ohne Gewähr – für Arbeiten am echten Auto zählen die Unterlagen des Herstellers und eine Fachwerkstatt.',
-        ),
-        h('p', { class: 'g7-muted' }, 'Kein Angebot der Volkswagen AG und nicht mit ihr verbunden.'),
+        h('p', { class: 'g7-muted' }, 'Unabhängige Simulation ohne Beteiligung der Volkswagen AG.'),
         procedure.vehicle.note ? h('p', { class: 'g7-muted' }, procedure.vehicle.note) : null,
         h('h3', {}, 'Quellen'),
         h(
