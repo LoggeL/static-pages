@@ -4,6 +4,8 @@ A growing collection of ambitious static web experiments and interface studies.
 
 ## Published pages
 
+- **[Golf VII · Schrauberbox](https://loggel.github.io/static-pages/golf7-schrauberbox/)** is a German 3D workshop game for desktop and mobile. Take apart a Golf VII 1.6 TDI, inspect components in cross section, try different paint finishes and photograph the result. The sandbox and the 33-step timing belt course have separate local saves. The course also offers individual exercises and an exam. The simulation assumes an EA288 with engine code CLHA and uses example values for some torques. [Source and tests](sources/golf7-schrauberbox/). Run `npm ci && npm run build` there, then `npm run build` at the repository root.
+
 - **[Laptop-Turm](https://loggel.github.io/static-pages/laptop-rack/)** is a German design page for a 3D-printable, stackable tower that holds seven laptops and tablets, one module per device. Add storeys in the 3D view, pull devices out, move the dock cable, check whether another laptop fits and download every part as STL or STEP. Includes a structural analysis (FEM) with stated targets. Calculated only, not printed yet. Parametric model, analysis, Blender scene and page: `sources/laptop-rack/`.
 
 - **[Claude Opus 5.6 · Selbstporträt in fünf Räumen](https://loggel.github.io/static-pages/opus-5-6-selbstportraet/)** is an unofficial five-slide German presentation in which Claude Opus 5.6 introduces itself. A single printed paper ribbon runs through five rooms and becomes a number, a hand, a mountain, a shadow and finally a blank page. Every scene is modelled in code, rendered in Blender and loops as a video. Move with the arrow keys, press `F` for full screen and `N` for speaker notes with sources. Built by Claude, not published by Anthropic. Scene scripts, player and build: `sources/opus-5-6-selbstportraet/`.
@@ -43,8 +45,6 @@ A growing collection of ambitious static web experiments and interface studies.
 - **[Sozialpädagogik RLP · Interaktive Lernplattform](https://loggel.github.io/static-pages/sozialpaedagogik-lernen/)**: German study material for the social pedagogy modules in Rheinland-Pfalz. The lessons explain pedagogical concepts through examples from childcare, after-school care, and youth services, with practice cases, flashcards, quizzes, and references. The state curriculum provides the topic outline. App source: `sources/sozialpaedagogik-lernen/`.
 
 - **[Kindenheim 3D · Pfälzer Traktor-Welt](https://loggel.github.io/static-pages/kindenheim-3d/)**: an interactive 3D digital twin and playable tractor-driving game for Kindenheim (Rheinland-Pfalz, Germany), built from official 2026 LVermGeo RLP DGM1 LiDAR terrain, DOP20 orthophoto imagery, 5 handcrafted Blender 5.2 PBR landmarks (Evangelische Martinskirche, Rathaus, Weingut Kreutzenberger, Winzerhof &amp; Agri-Halle), 1,093 village buildings calibrated street-by-street across all 22 village streets (1,098 buildings total incl. 70 DOP20-verified infills, 290 smooth terrain-sloping stone walls/hedges/gates/cypresses &amp; drivable Kinderbach bridge), 69 aerial-matched GPU-instanced agricultural fields with breeze-sway animation (wheat, stubble, corn, sugar beets, sunflowers, meadows, wildflower strips, hedgerows, vineyard rose posts, straw stacks, Hochsitze &amp; Wegekreuze), Web Audio diesel engine, 6-checkpoint *Pfälzer Weinlese-Tour*, and a 78-shot Reality-vs.-3D benchmark suite with live perceptual diff heatmap. Editable source &amp; Blender scripts live in `sources/kindenheim-3d/`; static production bundle is published in `public/kindenheim-3d/` and `docs/kindenheim-3d/`.
-
-- **[VW Golf VII · 3D-Zahnriemen-Werkstatt](https://loggel.github.io/static-pages/golf7-zahnriemen-3d/)** is a German 3D learning game about the timing-belt job on a blue Golf VII 1.6 TDI (EA288, engine code CLHA assumed), with 33 steps, guided practice, selectable chapters and an exam mode on desktop and phone. Players remove the accessory belt for access and refit it afterwards. Some torque values are examples for the simulation. Source in `sources/golf7-zahnriemen-3d/`. Run `npm ci && npm run build` there, then `npm run build` at the repository root.
 
 - **[AQUALITH · Master of the Living Tide](https://loggel.github.io/static-pages/aqualith/)**: a 2.5D singleplayer water-physics puzzle game built around a real-time 128×72 FLIP/MAC fluid simulation and multi-pass WebGL2 optical water rendering (Snell refraction, animated underwater caustics, Beer-Lambert absorption, Schlick Fresnel speculars, and procedural Web Audio foley). Features Surge wave slinging, freehand Ice sculpting & simultaneous Shatter flash floods, Vortex Cannons, clickable Brass Diverter Valves, two-way Hydraulic Seesaws, floating Hydro-Mines, Hydro-Portals, water-conducted electric Hydro-Relays, Geyser Pumps, Buoyant Relic Arks, and Magma-to-Obsidian quenching across 7 campaign chapters and a Tide Lab sandbox (DE/EN). Source: `sources/aqualith/`.
 
@@ -117,6 +117,7 @@ The editable source for the Creepshow rehearsal planner lives in
 
 ## Live site
 
+- [Golf VII · Schrauberbox](https://loggel.github.io/static-pages/golf7-schrauberbox/)
 - [Claude Opus 5.6 · Selbstporträt in fünf Räumen](https://loggel.github.io/static-pages/opus-5-6-selbstportraet/)
 - [Lichtkegel · Ein Museum lernt hinschauen](https://loggel.github.io/static-pages/future-skills-3d-opus/)
 - [Welches Grau war’s? · Future Skills 3D](https://loggel.github.io/static-pages/future-skills-3d/)
@@ -131,7 +132,6 @@ The editable source for the Creepshow rehearsal planner lives in
 - Dein erster Lernpodcast: <https://loggel.github.io/static-pages/notebooklm-praxisanleitung/>
 - Creepshow · Die Villa Falkenstein: <https://loggel.github.io/static-pages/creepshow-villa/>
 - Sozialpädagogik RLP Interaktive Lernplattform: <https://loggel.github.io/static-pages/sozialpaedagogik-lernen/>
-- VW Golf VII 3D-Zahnriemen-Werkstatt: <https://loggel.github.io/static-pages/golf7-zahnriemen-3d/>
 - AQUALITH · Master of the Living Tide: <https://loggel.github.io/static-pages/aqualith/>
 - Cathrin Raasch Atelier website: <https://atelier.logge.top/>
 - Premiere game design plan: <https://loggel.github.io/static-pages/premiere-tcg/>

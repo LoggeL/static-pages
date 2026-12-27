@@ -1,0 +1,174 @@
+.g7-inspector {
+  --amber: #ffbc37;
+  --line: #ffffff21;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(1050px, 94vw);
+  height: min(850px, 91vh);
+  height: min(850px, 91dvh);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #838f9f66;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 49%, #3c4654 0, #26303a 38%, #171f29 67%, #101620 90%);
+  box-shadow: 0 30px 90px #0008, 0 2px 6px #0006;
+  color-scheme: dark;
+  color: #f2f6fb;
+  font: 14px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+}
+.g7-inspector::backdrop { background: #070b12ad; backdrop-filter: blur(7px); }
+.g7-inspector *, .g7-inspector *::before { box-sizing: border-box; }
+.g7-inspector .gi-track[hidden], .g7-inspector:not([open]) { display: none; }
+.g7-inspector header, .g7-inspector footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px 28px 0;
+  gap: 12px;
+}
+.g7-inspector .gi-icon {
+  fill: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.g7-inspector .gi-kicker, .g7-inspector .gi-readout span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.g7-inspector .gi-kicker .gi-icon { width: 17px; height: 17px; stroke-width: 2.2; }
+.g7-inspector h2 { margin: 6px 0 0; font-size: clamp(24px, 3.2vw, 36px); letter-spacing: -0.04em; line-height: 1.09; overflow-wrap: anywhere; }
+.g7-inspector p { margin: 7px 0 0; color: #c5d0dc; font-size: 14px; }
+.g7-inspector .gi-view { position: relative; min-height: 0; }
+.g7-inspector canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline-offset: -3px;
+  cursor: grab;
+  background: none;
+}
+.g7-inspector canvas:active { cursor: grabbing; }
+.g7-inspector button {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #edf2f7;
+  background: #ffffff0d;
+  font: 650 14px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.g7-inspector :focus-visible { outline: 3px solid #8cc6ff; outline-offset: 2px; }
+.g7-inspector button:disabled { opacity: 0.33; cursor: default; }
+@media (hover: hover) {
+  .g7-inspector button:enabled:hover { background-color: #ffffff20; border-color: #ffffff4d; }
+}
+.g7-inspector button[aria-pressed="true"], .g7-inspector button[aria-pressed="true"]:enabled:hover {
+  color: #221802;
+  background-color: var(--amber);
+  border-color: #ffcc66;
+}
+.g7-inspector .gi-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: min(370px, 94%);
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  background: #0e1621ef;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.g7-inspector input { flex: 1; min-width: 0; height: 36px; cursor: ew-resize; accent-color: var(--amber); touch-action: none; }
+.g7-inspector .gi-readout, .g7-inspector .gi-actions, .g7-inspector .gi-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.g7-inspector .gi-readout { padding: 8px 28px 20px; gap: 13px; font-size: 13px; }
+.g7-inspector .gi-readout span { color: #b6c4d2; letter-spacing: 0.075em; }
+.g7-inspector .gi-readout strong { font: 600 14px ui-monospace, Menlo, monospace; }
+.g7-inspector footer { padding: 14px 28px; background: #0c111a99; border-top: 1px solid var(--line); }
+.g7-inspector .gi-zoom button, .g7-inspector header button { padding: 0; }
+.g7-inspector .gi-zoom output { min-width: 54px; text-align: center; font-size: 14px; font-weight: 620; font-variant-numeric: tabular-nums; }
+.g7-inspector .gi-zoom button:last-child { margin-left: 9px; }
+@media (max-width: 744px), (max-height: 560px) {
+  .g7-inspector {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .g7-inspector header { padding: 16px 16px 0; }
+  .g7-inspector .gi-readout { justify-content: center; padding: 8px 0 14px; gap: 10px; }
+  .g7-inspector .gi-readout strong { font-size: 12px; }
+  .g7-inspector footer { padding: 10px 12px; }
+  .g7-inspector button { font-size: 13px; padding: 0 8px; gap: 5px; }
+  .g7-inspector .gi-actions, .g7-inspector .gi-zoom { gap: 5px; }
+  .g7-inspector .gi-zoom button:last-child { margin-left: 2px; }
+}
+@media (max-width: 608px) and (min-height: 501px) {
+  .g7-inspector footer { flex-direction: column; align-items: center; gap: 8px; }
+  .g7-inspector .gi-actions, .g7-inspector .gi-zoom { width: min(100%, 380px); gap: 7px; }
+  .g7-inspector .gi-zoom { justify-content: center; }
+  .g7-inspector .gi-actions button { min-width: unset; flex: 1; }
+  .g7-inspector .gi-zoom button { flex: 1; }
+  .g7-inspector .gi-zoom output { width: 24%; }
+}
+@media (max-width: 365px) {
+  .g7-inspector .gi-actions .gi-icon { width: 17px; height: 17px; }
+  .g7-inspector .gi-actions button { font-size: 12px; padding: 0 4px; }
+  .g7-inspector .gi-readout { gap: 7px; }
+  .g7-inspector .gi-readout span { font-size: 10px; }
+}
+@media (max-height: 500px) {
+  .g7-inspector header { padding: 8px 12px 0; }
+  .g7-inspector h2 { font-size: 21px; margin-top: 1px; }
+  .g7-inspector p { display: none; }
+  .g7-inspector footer { padding: 5px 10px; gap: 4px; }
+  .g7-inspector .gi-readout { padding: 0 0 6px; justify-content: center; }
+  .g7-inspector .gi-zoom button { min-height: 38px; min-width: 38px; }
+  .g7-inspector .gi-actions button { min-height: 38px; }
+}
+@media (max-width: 604px) and (max-height: 500px) {
+  .g7-inspector .gi-actions span { display: none; }
+  .g7-inspector .gi-zoom output { min-width: 42px; }
+  .g7-inspector button { min-width: 36px; }
+}
