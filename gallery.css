@@ -89,6 +89,7 @@ nav .icon { width: 19px; height: 19px; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip;
   display: flex;
   align-items: center;
   min-height: clamp(390px, 31.4vw, 595px);
@@ -103,6 +104,27 @@ nav .icon { width: 19px; height: 19px; }
   transform: translate(-50%, -50%);
 }
 .sky { width: 100%; height: auto; }
+.valley, .world canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world:not(.animated) .valley { display: none; }
+.world canvas { z-index: 1; }
+.motion {
+  position: absolute;
+  z-index: 3;
+  right: max(12px, 1.4vw);
+  bottom: 13px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #100e24a6;
+  border: 1px solid #fff3;
+  color: #fffc;
+}
+.motion:hover, .motion:focus-visible { color: white; background: #362856; }
+.motion .icon { width: 14px; fill: currentColor; stroke: none; }
+.motion:not(.paused) .play, .motion.paused .pause, .animated .bot::before { display: none; }
+.world.still .stars i, .world.still .bot::before { animation-play-state: paused; }
 .world::after, .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .world::after { background: linear-gradient(90deg, #0d0a29a8, #0d0a29ab 32%, transparent 51%); }
 .hero::after { background: linear-gradient(0deg, var(--bg) 0%, #0c0b165c 11%, transparent 26%); }
@@ -133,6 +155,14 @@ nav .icon { width: 19px; height: 19px; }
 .car { left: 82%; top: 37%; width: 16%; height: 22%; }
 .planet { left: 55%; top: 14%; width: 14%; height: 38%; }
 .ship { left: 44%; top: 21%; width: 6%; height: 9%; min-height: 35px; }
+.animated .ship {
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: clamp(44px, 5%, 104px);
+  height: clamp(44px, 7.5%, 62px);
+  will-change: transform;
+}
 .castle { left: 61%; top: 52%; width: 6%; height: 10%; }
 .bot { left: 71%; top: 36%; width: 9%; height: 37%; }
 .bot::before {
@@ -175,6 +205,11 @@ nav .icon { width: 19px; height: 19px; }
 }
 .spot:is(:focus-visible, :hover) { z-index: 3; }
 .spot:is(:focus-visible, :hover) span { opacity: 1; transform: translate(-50%, -10px); }
+.animated .ship:not(.caught) span { opacity: 0; }
+.world.animated .ship span { left: calc(50% + var(--shift, 0px)); }
+.world.animated .ship span::after { left: calc(50% - 6px - var(--shift, 0px)); }
+.animated .ship.below span { top: 100%; bottom: auto; transform: translate(-50%, 10px); }
+.animated .ship.below span::after { top: auto; bottom: 100%; border-color: transparent transparent var(--ink); }
 
 .intro { position: relative; z-index: 2; padding-block: 42px 0; pointer-events: none; }
 .intro > * { width: fit-content; pointer-events: auto; }

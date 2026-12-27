@@ -54,6 +54,7 @@
       <section class="hero" aria-labelledby="headline">
         <div class="world">
           <img class="sky" src="./gallery/panorama.webp" alt="" width="2172" height="724" fetchpriority="high" />
+          <canvas width="2172" height="724" aria-hidden="true" hidden></canvas>
           <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <a class="spot car" href="./golf7-schrauberbox/"><span>Golf VII · Schrauberbox ↗</span></a>
           <a class="spot planet" href="./mondflut/"><span>Mondflut ↗</span></a>
@@ -61,6 +62,12 @@
           <a class="spot castle" href="./gassenkrone/"><span>Gassenkrone ↗</span></a>
           <button type="button" class="spot bot interactive" data-roll aria-label="Roboter würfeln lassen"><span>Eine Runde würfeln?</span></button>
         </div>
+        <button type="button" class="motion" hidden aria-label="Animation pausieren" title="Animation pausieren">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+            <path class="play" d="M3 2v12l11-6z"/>
+          </svg>
+        </button>
         <div class="intro wrap">
           <h1 id="headline">Static <span>Pages</span></h1>
           <p>Mein Spielplatz für KI-Projekte. Schraub am Golf, bau Burgen oder spiel den Mond.</p>

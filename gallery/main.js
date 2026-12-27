@@ -1,3 +1,5 @@
+import { mountWorld } from "./world.js";
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const list = $("#projects");
@@ -199,3 +201,4 @@ dialog.onclick = event => {
 setView(read(viewKey) === "list" ? "list" : "grid");
 render();
 document.documentElement.classList.add("ready");
+mountWorld($(".hero"), dialog);

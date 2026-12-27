@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test gallery/render.test.js"
+    "test": "node --test gallery/*.test.js"
   },
   "devDependencies": {
     "sharp": "^0.35.6",
