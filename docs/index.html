@@ -1,840 +1,709 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07090d" />
-    <meta
-      name="description"
-      content="A growing collection of ambitious static web experiments, interactive concepts, and interface studies."
-    />
-    <title>Static Pages — Interface Experiments</title>
-    <link rel="stylesheet" crossorigin href="./assets/index-BmTfkAwS.css">
+    <meta name="theme-color" content="#0c0b16" />
+    <meta name="description" content="LoggeLs KI-Spielplatz. Schraub am Golf, spiel den Mond oder bau eine Lichtshow. Spiele, 3D-Modelle und Tools direkt im Browser." />
+    <title>Static Pages · LoggeLs KI-Spielplatz</title>
+    <link rel="icon" href="./assets/robot-1PTByMLx.svg" type="image/svg+xml" />
+    <link rel="preload" href="./gallery/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./gallery/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/index-AcFSE-GI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ct2rVaF7.css">
   </head>
-  <body>
-    <div class="noise" aria-hidden="true"></div>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="gamepad" viewBox="0 0 24 24"><path d="M8.2 6h7.6c3 0 4 2.2 4.8 5.2l1.2 5.1c.7 3.2-2 4.6-4.1 2.5L15 16H9l-2.7 2.8c-2.1 2.1-4.8.7-4.1-2.5l1.2-5.1C4.2 8.2 5.2 6 8.2 6Z"/><path d="M6.5 11h4m-2-2v4m6-1h.1m2.3-2h.1"/></symbol>
+      <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+      <symbol id="tools" viewBox="0 0 24 24"><path d="M21 5a6.1 6.1 0 0 1-7.5 7.8L6 20.3a2.3 2.3 0 0 1-3.3-3.2l7.5-7.5A6.1 6.1 0 0 1 18 2l-4.1 4.1 3 3z"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+      <symbol id="browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1m2.9 0h.1"/></symbol>
+      <symbol id="stories" viewBox="0 0 24 24"><path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="m10 11 8.5-8.5a2.1 2.1 0 0 1 3 3L13 14l-4 1Z"/></symbol>
+      <symbol id="spark" viewBox="0 0 24 24"><path d="m10 4 2.5 7 6.5 2-6.5 2.5L10 22l-2.5-6.5L1 13l6.5-2Zm9-3v6m-3-3h6"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M20.35 5.7a5.6 5.6 0 0 0-7.95 0L12 6.1l-.4-.4a5.62 5.62 0 0 0-7.96 7.94L12 21.3l8.35-7.66a5.6 5.6 0 0 0 0-7.94Z"/></symbol>
+      <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.26.8-.57v-2.15c-3.24.71-3.92-1.37-3.92-1.37-.52-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.39.96.1-.75.4-1.26.74-1.56-2.58-.3-5.3-1.3-5.3-5.75 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .99-.32 3.2 1.19a10.94 10.94 0 0 1 5.84 0c2.23-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.45-5.32 5.74.42.37.79 1.08.79 2.17v3.18c0 .31.2.68.8.57A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+      <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="2.9" d="M8 8h.02M16 8h.02M12 12h.02M8 16h.02M16 16h.02"/></symbol>
+    </svg>
 
-    <header class="site-header">
-      <a class="wordmark" href="./" aria-label="Static Pages home">
-        <span class="wordmark__signal" aria-hidden="true"></span>
-        <span>STATIC / PAGES</span>
+    <a class="skip" href="#projekte">Zu den Projekten</a>
+    <header class="masthead wrap">
+      <a class="brand" href="./" aria-label="LoggeL, Startseite">
+        <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%238974ce'%20d='M15%205h2v5h-2zM0%2016h4v8H0zm28%200h4v8h-4zM7%2025h18v5H7z'/%3e%3cpath%20fill='%23ffb571'%20d='M14%201h4v1h1v4h-1v1h-4V6h-1V2h1z'/%3e%3cpath%20fill='%23ffeccb'%20d='M14%202h2v2h-2z'/%3e%3cpath%20fill='%23fcf5ff'%20d='M7%209h18v2h3v3h1v11h-2v2h-3v1H8v-1H5v-2H3V14h1v-3h3z'/%3e%3cpath%20fill='%23c2abff'%20d='M25%2011h3v3h1v11h-2v2h-3v1H8v-1H5v-2h19v-2h2V13h-1zM1%2017h2v4H1zm28%200h2v4h-2z'/%3e%3cpath%20fill='%23191433'%20d='M8%2013h16v2h2v8h-2v2H8v-2H6v-8h2z'/%3e%3cpath%20fill='%2370fff1'%20d='M10%2016h3v6h-3zm9%200h3v6h-3z'/%3e%3cpath%20fill='%23f3ffff'%20d='M10%2016h3v2h-3zm9%200h3v2h-3z'/%3e%3c/svg%3e" width="38" height="38" alt="" />LoggeL
       </a>
-      <div class="header-meta">
-        <span>COLLECTION <b>052</b></span>
-        <a href="https://github.com/LoggeL/static-pages" target="_blank" rel="noreferrer">GITHUB ↗</a>
-      </div>
+      <nav aria-label="Navigation">
+        <button type="button" class="favorites interactive" aria-pressed="false" aria-controls="projects">
+          <svg class="icon" aria-hidden="true"><use href="#heart"/></svg>
+          Favoriten<span class="favorite-count" hidden></span>
+        </button>
+        <a class="github" href="https://github.com/LoggeL/static-pages" target="_blank" rel="noreferrer" aria-label="GitHub-Repository öffnen">
+          <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
+          <span>GitHub</span>
+          <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+        </a>
+      </nav>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow"><span>OPEN CABINET</span> // STATIC WEB EXPERIMENTS</p>
-        <h1 id="hero-title">Small pages.<br /><em>Unreasonable</em><br />ambition.</h1>
-        <div class="hero__bottom">
-          <p>
-            A growing shelf of interactive websites, speculative interfaces, and polished one-off ideas.
-            Every page is built to be explored.
-          </p>
-          <div class="hero__count" aria-label="Fifty-two published pages"><strong>52</strong><span>PUBLISHED<br />EXPERIMENTS</span></div>
+      <section class="hero" aria-labelledby="headline">
+        <div class="world">
+          <img class="sky" src="./assets/panorama-JFwJ6tT1.webp" alt="" width="2172" height="724" fetchpriority="high" />
+          <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <a class="spot car" href="./golf7-schrauberbox/"><span>Golf VII · Schrauberbox ↗</span></a>
+          <a class="spot planet" href="./mondflut/"><span>Mondflut ↗</span></a>
+          <a class="spot ship" href="./hullbreach/"><span>Hullbreach ↗</span></a>
+          <a class="spot castle" href="./gassenkrone/"><span>Gassenkrone ↗</span></a>
+          <button type="button" class="spot bot interactive" data-roll aria-label="Roboter würfeln lassen"><span>Eine Runde würfeln?</span></button>
+        </div>
+        <div class="intro wrap">
+          <h1 id="headline">Static <span>Pages</span></h1>
+          <p>Mein Spielplatz für KI-Projekte. Schraub am Golf, bau Burgen oder spiel den Mond.</p>
+          <div class="actions">
+            <button type="button" class="primary interactive" data-roll>
+              <svg class="icon" aria-hidden="true"><use href="#dice"/></svg>Zufallsprojekt
+            </button>
+            <a class="secondary" href="#projekte">Alle Projekte<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          </div>
         </div>
       </section>
 
-      <section class="collection" aria-labelledby="collection-title">
-        <div class="section-heading">
-          <h2 id="collection-title"><span>001</span> THE COLLECTION</h2>
-          <p>Newest first</p>
+      <section class="collection wrap" aria-labelledby="collection-title" id="projekte" tabindex="-1">
+        <div class="section-head">
+          <h2 id="collection-title"><span>Projekte</span> <span class="count">52</span></h2>
+          <div class="toolbar interactive">
+            <div class="search">
+              <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+              <input type="search" id="query" placeholder="Projekte suchen" aria-label="Projekte durchsuchen" aria-controls="projects" autocomplete="off" spellcheck="false" />
+              <kbd>/</kbd>
+              <button type="button" aria-label="Suche löschen" class="clear" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+            </div>
+            <div class="views" role="group" aria-label="Ansicht">
+              <button type="button" aria-label="Kachelansicht" title="Kachelansicht" data-view="grid" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg></button>
+              <button type="button" aria-label="Listenansicht" title="Listenansicht" data-view="list" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#list"/></svg></button>
+            </div>
+          </div>
         </div>
-
-        <a class="project-card" href="./golf7-schrauberbox/" lang="de" aria-label="Golf VII Schrauberbox öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/golf7-schrauberbox-C7V0ZfvV.webp" style="object-position: right top" alt="Ein gelber Golf VII mit schwarzen Streifen steht in der 3D-Werkstatt auf der Hebebühne." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">052</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D-WERKSTATT / SANDBOX / 2026</p><h3>Golf VII · Schrauberbox</h3></div>
-            <p>Heb den Golf an, bau das Vorderrad ab und sieh dir den Bremssattel im Schnitt an. Unter Lack &amp; Licht gestaltest du deinen eigenen Golf. Den Zahnriemenwechsel kannst du in 33 Schritten üben oder als Prüfung spielen.</p>
-            <ul aria-label="Funktionen"><li>287 AKTIONEN</li><li>3D-WERKBANK</li><li>FOTOMODUS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./laptop-rack/" lang="de" aria-label="Laptop-Turm öffnen, ein druckbarer, stapelbarer Halter für Laptops und Tablets">
-          <div class="project-card__visual">
-            <img src="./assets/laptop-rack-AG8zJuy2.webp" alt="Sieben zugeklappte Laptops und Tablets liegen übereinander in einem dunklen Turm mit orangen Kabelhaltern auf einem Holztisch." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">051</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D-DRUCK / KONSTRUKTION / 2026</p><h3>Laptop-Turm</h3></div>
-            <p>Ein Modul je Gerät, nach oben erweiterbar. Setz in der 3D-Ansicht Etagen auf, zieh Geräte heraus, steck das Dock-Kabel um und rechne nach, ob dein eigener Laptop hineinpasst.</p>
-            <ul aria-label="Funktionen"><li>3D-ANSICHT</li><li>STAPELBAR</li><li>STL + STEP</li><li>UNGEDRUCKT</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./opus-5-6-selbstportraet/" lang="de" aria-label="Präsentation Claude Opus 5.6, ein Selbstporträt in fünf Räumen, öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/opus-5-6-selbstportraet-DA0H0wim.webp" alt="Ein bedrucktes Papierband formt in einem ultramarinblauen Raum die Zahl 5.6. Daneben steht: Hallo, ich bin Claude Opus." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">050</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PRÄSENTATION / 3D / 2026</p><h3>Opus 5.6 · Selbstporträt in fünf Räumen</h3></div>
-            <p>Ein Sprachmodell stellt sich selbst vor. Ein einziges Papierband voller Text läuft durch fünf Räume und wird zur Zahl, zur Hand, zum Berg, zum Schatten und am Ende zum leeren Blatt.</p>
-            <ul aria-label="Funktionen"><li>5 FOLIEN</li><li>BLENDER</li><li>SPRECHNOTIZEN</li><li>INOFFIZIELL</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./hullbreach/" lang="de" aria-label="Hullbreach spielen, ein Weltraumschlacht-Simulator mit begehbaren Schiffen">
-          <div class="project-card__visual">
-            <img src="./assets/hullbreach-B9zN8XEC.webp" alt="Ein grauer Kreuzer über einem blauen Planeten. Aus Löchern im Bug strömt Luft, abgerissene Platten treiben davon." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">049</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WELTRAUM / PHYSIK / 2026</p><h3>Hullbreach</h3></div>
-            <p>Führe ein Kriegsschiff ins Gefecht und geh währenddessen durch seine Gänge. Treffer reißen Bauteile ab, aus den Löchern strömt die Atemluft, und irgendwann bricht der Rumpf auseinander.</p>
-            <ul aria-label="Zum Spiel"><li>7 SCHIFFE</li><li>1.605 RÄUME</li><li>7 KARTEN</li><li>TASTATUR + MAUS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./future-skills-3d-opus/" lang="de" aria-label="Vortragsfolien zu Lichtkegel · Wie ein Museum hinschauen lernt öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/future-skills-3d-opus-BzDAmXEB.webp" alt="Eine Museumsbüste im Lichtkegel" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">048</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>FUTURE SKILLS / VORTRAG / 2026</p><h3>Lichtkegel · Wie ein Museum hinschauen lernt</h3></div>
-            <p>Die Schulklasse löst das Arbeitsblatt, ohne die Exponate anzusehen. Wie bringt eine Suchkarte die Kinder dazu, die Amphore genauer zu betrachten?</p>
-            <ul aria-label="Funktionen"><li>10 FOLIEN</li><li>3D</li><li>SPRECHNOTIZEN</li><li>OFFLINE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./future-skills-3d/" lang="de" aria-label="Vortragsfolien zu Welches Grau war’s? öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/future-skills-3d-CDllOLbA.webp" alt="Drei anthrazitgraue Folien im Streiflicht" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">047</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>FUTURE SKILLS / VORTRAG / 2026</p><h3>Welches Grau war’s?</h3></div>
-            <p>Zwei Folien haben denselben Farbton und verschiedene Prägungen. Wie findet eine Kundin zu Hause genau das Muster wieder, das sie im Studio gewählt hat?</p>
-            <ul aria-label="Funktionen"><li>10 FOLIEN</li><li>3D</li><li>SPRECHNOTIZEN</li><li>OFFLINE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./im-regen/" lang="de" aria-label="Vortragsfolien zu Warum steht Lea im Regen? öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/im-regen-C26LMZgo.webp" alt="Lea wartet im gelben Regenmantel an einer beleuchteten Haltestelle auf den Werksbus" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">046</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>FUTURE SKILLS / VORTRAG / 2026</p><h3>Warum steht Lea im Regen?</h3></div>
-            <p>Nach der Spätschicht wartet Lea im Regen, obwohl die Bank unter dem Dach frei ist. Ein Blick von ihrem Sitzplatz erklärt, warum.</p>
-            <ul aria-label="Funktionen"><li>10 FOLIEN</li><li>3D</li><li>SPRECHNOTIZEN</li><li>OFFLINE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./grundstueck-3d/" lang="de" aria-label="Grundstück mit geplantem Haus in 2D, 2,5D und 3D öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/grundstueck-3d-D38KYizd.webp" alt="Geplantes Haus mit rotem Ziegeldach, Sandsteingewänden und Garten in isometrischer 2,5D-Ansicht" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">045</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>HAUSPLANUNG / 2D, 2,5D UND 3D / 2026</p><h3>Grundstück · Haus im Entwurf</h3></div>
-            <p>Sieh dir den Entwurf im Lageplan und in bemaßten Grundrissen an, schneide die Geschosse in 2,5D auf, dreh das Haus in 3D oder stell es in den Scan des Gartens. Strecken, Flächen und Höhen misst du direkt im Bild.</p>
-            <ul aria-label="Funktionen"><li>THREE.JS</li><li>GAUSSIAN SPLAT</li><li>SVG-PLÄNE</li><li>MESSWERKZEUGE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./stoop-reimagined/" aria-label="Open the Stoop redesign concept, a 3D scroll story about a home board for Discord servers">
-          <div class="project-card__visual">
-            <img src="./assets/stoop-reimagined-Djbpyylm.webp" alt="Board blocks for an example server float above a lit front step at night, next to the headline" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">044</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>DISCORD / SCROLL STORY / REDESIGN CONCEPT</p><h3>Stoop · On the front step</h3></div>
-            <p>Pins, reaction roles and forgotten commands collapse into one board. Drag blocks in a mini editor, check who sees which view, edit a bot block as JSON and climb three setup steps in 3D.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>CSS 3D</li><li>LIVE EDITOR</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./golf-1-cabrio-akr/" lang="de" aria-label="Schaltplan für den AKR-Umbau im Golf 1 Cabrio in 2D und 3D öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/golf-1-cabrio-akr-DRZR27vC.webp" alt="Rotes Golf 1 Cabrio in 3D mit den markierten Leitungswegen zu den beiden Scheinwerfern und zum Lenkstockschalter" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">043</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>KFZ-ELEKTRIK / 2D UND 3D / 2026</p><h3>Golf 1 Cabrio · AKR mit CE2</h3></div>
-            <p>Verfolge die Leitungen im Cabrio, drehe die Zentralelektrik und wähle einen Pin am Tacho aus. Der 2D-Plan zeigt die alten und neuen Anschlüsse für den AKR-Umbau und markiert offene Prüfpunkte.</p>
-            <ul aria-label="Funktionen"><li>27 SCHALTBILDER</li><li>97 KONTAKTE</li><li>3D-MODELL</li><li>CSV-EXPORT</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./bruchwerk/" lang="de" aria-label="Bruchwerk spielen, ein 3D-Abrissspiel mit 36 Aufträgen">
-          <div class="project-card__visual">
-            <img src="./assets/bruchwerk-6AERFiUN.webp" alt="Wasser reißt Betonblöcke aus der Mitte der Staumauer. Oben stehen noch beide Kabinen." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">042</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D / PHYSIK / 2026</p><h3>Bruchwerk</h3></div>
-            <p>Öffne die Staumauer und beobachte in Zeitlupe, wie die Flut den Beton mitreißt. Im Westhafen musst du eine Brücke abtragen, bevor der Lastkahn mit seiner Fracht darunter stecken bleibt.</p>
-            <ul aria-label="Zum Spiel"><li>36 AUFTRÄGE</li><li>FREIES SPIEL</li><li>REPLAY</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./aschenschwur/" lang="de" aria-label="Aschenschwur spielen, ein Tower-Defense-Rollenspiel mit endlosen Wellen und Offline-Fortschritt">
-          <div class="project-card__visual">
-            <img src="./assets/aschenschwur-BmvSd5cY.webp" alt="In der Totengracht nimmt Orun in Welle 15 seine zweite Gestalt an. Die Sturmspule und der Scheiterhain stehen am Weg." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">041</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>TOWER DEFENSE / ROGUELITE / 2026</p><h3>Aschenschwur</h3></div>
-            <p>Alle fünf Wellen tritt dir ein Boss entgegen. Pariere seinen Schlag und binde seinen Geist an den Aschenhof. Der Vogt kann die Wacht übernehmen, während deine Trupps auch offline Glut und Seelen sammeln.</p>
-            <ul aria-label="Zum Spiel"><li>3 GEBIETE</li><li>6 BOSSE</li><li>39 RELIKTE</li><li>IDLE</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./spielbericht-obersuelzen/" lang="de" aria-label="Spielbericht und Videoanalyse zum 1:2 des SV Horchheim gegen den SV Obersülzen öffnen">
-          <div class="project-card__visual">
-            <img src="./assets/spielbericht-obersuelzen-wUNQvzTM.webp" alt="Limpert schießt vor dem Strafraum. Der eingezeichnete Laufweg zeigt, wie Naainiaa zum Tor startet." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">040</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>FUSSBALL / BEZIRKSLIGA RHEINHESSEN / 08.11.2026</p><h3>SV Horchheim 1:2 SV Obersülzen</h3></div>
-            <p>Alle drei Tore fallen in gut fünf Minuten. Der Spielbericht zeigt, wie Gaschott seinen Treffer selbst einleitet, Artan sofort ausgleicht und Naainiaa bis zur Torlinie durchläuft.</p>
-            <ul aria-label="Zum Spielbericht"><li>100 VIDEOSZENEN</li><li>TAKTIK</li><li>ZEITLUPE</li><li>PDF</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./gassenkrone/" lang="de" aria-label="Gassenkrone spielen, ein Aufbauspiel mit vier Zeitaltern">
-          <div class="project-card__visual">
-            <img src="./assets/gassenkrone-C9FShAmU.webp" alt="Am Fluss stehen sechs Hütten. Vor der Stammeshütte sitzen die Bewohner am Lagerfeuer." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">039</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>AUFBAU / STRATEGIE / 2026</p><h3>Gassenkrone</h3></div>
-            <p>Deine Siedlung lebt noch vom Sammeln und Jagen. Hinter dem Pass stehen schon Burgen. Verteile die Arbeit, baue dein Viertel aus und führe dein Heer durch vier Zeitalter bis zum Splittergrat.</p>
-            <ul aria-label="Zum Spiel"><li>THREE.JS</li><li>24 ERFINDUNGEN</li><li>ECHTZEIT</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./fabelhain/" lang="de" aria-label="Fabelhain spielen, ein PvE-Autobattler mit 24 Monsterarten">
-          <div class="project-card__visual">
-            <img src="./assets/fabelhain-DTcY7DkB.webp" alt="Ein Team aus fünf Monstern trifft auf dem Hexfeld im Smaragdforst auf den Wurzelkönig und seine Wächter." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">038</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>TAKTIK / PVE / 2026</p><h3>Fabelhain · Monster-Arena</h3></div>
-            <p>Stelle dein Team aus 24 Monsterarten zusammen. Drei gleiche Monster entwickeln sich, zwei Bauteile ergeben neue Ausrüstung. Meistere 15 Wellen und entscheide dann, wie weit du dich im Endlosmodus traust.</p>
-            <ul aria-label="Technologien"><li>CANVAS 2D</li><li>WEB AUDIO</li><li>6 BOSSE</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./urspur/" lang="de" aria-label="Urspur spielen, eine Dinosaurierjagd im Nebeltal">
-          <div class="project-card__visual">
-            <img src="./assets/urspur-vS7zzzGQ.webp" alt="Ein Triceratops grast im Morgenlicht am Bernsteinsee. Über dem See kreisen Flugsaurier." />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">037</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>DINOSAURIER / 3D-SPIEL / 2026</p><h3>Urspur · Jagd im Nebeltal</h3></div>
-            <p>Während du am Bernsteinsee einer Fährte folgst, taucht vor dir ein Plesiosaurus auf. Ein Schuss scheucht die Herde auf. Im Trophäenraum kannst du jeden Treffer in 3D nachverfolgen.</p>
-            <ul aria-label="Technik"><li>THREE.JS</li><li>WEBGL2</li><li>WEB AUDIO</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./dam-patrol/" aria-label="Play Dam Patrol, a river tower defense game">
-          <div class="project-card__visual">
-            <img src="./assets/dam-patrol-CZ5WhUF7.webp" alt="A flood splits around a wooded island as a pump and a thirsty grove drain the two channels" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">036</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>TOWER DEFENSE / GAME / 2026</p><h3>Dam Patrol</h3></div>
-            <p>Hold back 36 floods across three rivers. Time your gate turns, power a pump with a mill, or shatter a frozen crest with a tail slap. Choose between two upgrade paths for every tower and earn stars for permanent abilities.</p>
-            <ul aria-label="Technologies"><li>CANVAS 2D</li><li>FLUID SIM</li><li>WEB AUDIO</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./bodycam-demo/" aria-label="Open Bodycam Demo, a first-person shooter seen through a chest camera">
-          <div class="project-card__visual">
-            <img src="./assets/bodycam-demo-CjBReVY9.webp" alt="Chest camera view: rifle raised in a derelict living room with GET OUT painted on the wall and an armed man ahead" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">035</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>TACTICAL SHOOTER / GAME / 2026</p><h3>Bodycam Demo · House Raid</h3></div>
-            <p>A derelict house, a chest camera, no health or ammo readout. Clear it room by room with rifle and pistol, by day or at night with a flashlight. Enemies search for you, flank and take cover. Unofficial fan demo.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>WEBGL2</li><li>WEB AUDIO</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./mondflut/" lang="de" aria-label="MONDFLUT, ein Wasserphysik-Spiel, in dem du der Mond bist">
-          <div class="project-card__visual">
-            <img src="./assets/mondflut-CMzKwGZ1.webp" alt="MONDFLUT: Der Mond hebt eine leuchtende Wasserkugel samt Wal und Ente von einem winzigen Planeten" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">034</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WASSERPHYSIK / SPIEL / 2026</p><h3>MONDFLUT · Du bist der Mond</h3></div>
-            <p>Deine Schwerkraft zieht das Meer an. Heb Wasserkugeln von winzigen Planeten, schleudere sie, trag Regen als Wolke und friere Dämme. Acht Welten mit Gärten, Bränden, Booten, einem gestrandeten Wal und einem Sonnenwurm, dazu ein freies Spiel. Das Wasser ist eine echte Partikelflüssigkeit.</p>
-            <ul aria-label="Technologies"><li>FLUID SIM</li><li>WEBGL2</li><li>8 WELTEN</li><li>TOUCH</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./notebooklm-praxisanleitung/" lang="de" aria-label="Dein erster Lernpodcast mit NotebookLM, Anleitung für die Pflege">
-          <div class="project-card__visual">
-            <img src="./assets/notebooklm-praxisanleitung-NMmncbQv.webp" alt="Dein erster Lernpodcast mit orangefarbenen Kopfhörern und einer Hörprobe aus dem Frühdienst" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">033</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PRAXISANLEITUNG / NOTEBOOKLM / 2026</p><h3>Dein erster Lernpodcast</h3></div>
-            <p>Im Frühdienst fällt die Anleitung aus. Was jetzt? In acht Schritten machst du mit NotebookLM aus dieser Frage einen Podcast und Folien. Mit echten Bildschirmfotos, zuschaltbarer Stimme und vier Themenkarten für die Pflegeausbildung.</p>
-            <ul aria-label="Inhalte"><li>8 SCHRITTE</li><li>HÖRPROBE</li><li>FOLIEN</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./creepshow-villa/" aria-label="Open Creepshow — Die Villa Falkenstein, an interactive paper theatre">
-          <div class="project-card__visual">
-            <img src="./assets/creepshow-villa-CLZO-d7g.svg" alt="Die Villa Falkenstein bei Vollmond, davor die gezeichneten Figuren aus dem Stück Creepshow" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">032</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>THEATER / INTERACTIVE STORY / 2026</p><h3>Creepshow — Die Villa Falkenstein</h3></div>
-            <p>Ein begehbares Papiertheater zum Sommerstück 2026 des Kolpingtheaters Ramsen. Neun Schlüsselszenen zum Mitspielen, vom Waisenhaus bis zur Geburtstagsfeier, komplett in SVG gezeichnet.</p>
-            <ul aria-label="Technologies"><li>SVG</li><li>WEB AUDIO</li><li>9 SCENES</li><li>RESPONSIVE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./sozialpaedagogik-lernen/" aria-label="Open Sozialpädagogik RLP — Interaktive Lernplattform">
-          <div class="project-card__visual">
-            <img src="./assets/sozialpaedagogik-lernen-BoJmM4M6.webp" alt="Startseite mit Einstieg in die Fachmodule und Übersicht über den Lernfortschritt" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">031</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / INTERACTIVE GUIDE / 2026</p><h3>Sozial&shy;pädagogik RLP · Interaktive Lernplattform</h3></div>
-            <p>Fachwissen für die Sozialpädagogik-Ausbildung in Rheinland-Pfalz. Lerne an Beispielen aus Kita, Hort und Jugendhilfe, wie du Beziehungen gestaltest, Kinder beobachtest und sie an Entscheidungen beteiligst. Mit Fallaufgaben, Lernkarten und Quiz.</p>
-            <ul aria-label="Technologies"><li>REACT + TS</li><li>50 UNITS</li><li>SVG VISUALS</li><li>LOCALSTORAGE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./kindenheim-3d/" aria-label="Open Kindenheim 3D — Pfälzer Traktor-Welt">
-          <div class="project-card__visual">
-            <img src="./assets/kindenheim-3d-DcpXx2dJ.webp" alt="Kindenheim 3D: Grüner Pfälzer Traktor mit Traubenanhänger auf der Hauptstraße vor der Evangelischen Martinskirche und Weinbergen" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">030</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D WORLD / DRIVING SIM / 2026</p><h3>Kindenheim 3D · Pfälzer Traktor-Welt</h3></div>
-            <p>Befahre das komplette Kindenheim (Rheinland-Pfalz) im 3D-Traktor mit Traubenanhänger: offizielles 2026er DGM1-Höhenmodell &amp; DOP20-Luftbild, 5 Blender-5.2-Wahrzeichen, 1.098 Gebäude über alle 22 Dorfstraßen (inkl. 70 DOP20-Infills, 290 Hanggärten/Hecken/Mauern &amp; Kinderbach-Brücke), 69 windanimierte 3D-Felder (Weizen, Mais, Zuckerrüben, Sonnenblumen, Blühstreifen &amp; Hochsitze), Pfälzer Weinlese-Tour, Diesel-Web-Audio und 78-Shot Realität-vs.-3D-Benchmark mit Live-Differenz-Heatmap.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>BLENDER 5.2</li><li>RLP DGM1 / DOP20</li><li>WEB AUDIO</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./aqualith/" aria-label="Open AQUALITH, a WebGL2 FLIP water-physics puzzle game">
-          <div class="project-card__visual">
-            <img src="./assets/aqualith-D9eazgYd.webp" alt="AQUALITH live FLIP water-physics scene showing cyan electric water arcs, a pressurized geyser launching a hydro-mine explosion, brass seesaw, and rising relic ark" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">029</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WATER PHYSICS / WEBGL2 GAME / 2026</p><h3>AQUALITH · Master of the Living Tide</h3></div>
-            <p>A 2.5D singleplayer fluid-physics puzzle game powered by a real-time 128×72 staggered-MAC FLIP solver and multi-pass WebGL2 optical water rendering (Snell refraction, animated caustics, Beer-Lambert depth absorption, whitewater foam). Sculpt ice dams and shatter flash floods, fire vortex cannons, flip diverter valves, bridge electric hydro-relays, tip seesaws, detonate buoyant mines, route hydro-portals, and quench magma into obsidian across seven campaign sanctuaries and a free Tide Lab sandbox with procedural Web Audio foley.</p>
-            <ul aria-label="Technologies"><li>WEBGL2 SHADERS</li><li>FLIP FLUID SIM</li><li>WEB AUDIO FOLEY</li><li>TYPESCRIPT</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="https://atelier.logge.top/" aria-label="Open the website for the seamstress shop Cathrin Raasch Atelier">
-          <div class="project-card__visual">
-            <img src="./assets/floraundgrete-DH8FI12Q.webp" alt="Dark, cinematic website for Cathrin Raasch Atelier with her white script logo next to a black-and-white portrait of Cathrin" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">028</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WEB DESIGN / SMALL BUSINESS / 2026</p><h3>Cathrin Raasch Atelier · Website</h3></div>
-            <p>Website for a seamstress in Ramsen (Pfalz), built from her real Etsy shop: a dark, warm, cinematic night-atelier design (chosen from five concepts) with a scroll-driven making-of story, product galleries, a profile, dates, links, a fitting-appointment planner, a two-click Google map and local-business JSON-LD, plus a small shop with animated cart and checkout prototype, all driven by a small CMS that syncs live across tabs.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>LOCALSTORAGE CMS</li><li>JSON-LD SEO</li><li>BROADCASTCHANNEL</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./stemstage/" aria-label="Open StemStage, a 3D band stem mixer for music lessons">
-          <div class="project-card__visual">
-            <img src="./assets/stemstage-ON5HSlKI.svg" alt="A toy band on a neon stage next to colored instrument waveform lanes, one musician muted and asleep" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">027</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / MUSIC / 2026</p><h3>StemStage</h3></div>
-            <p>Tap the bassist and the bass drops out mid-song; he greys out and dozes off. A classroom stem mixer with a dancing toy band, a crowd that jumps on the beat, waveform lanes with mute and solo, four real songs split on a GPU with RoFormer models, and a projector QR code that unlocks them for the class.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>WEB AUDIO</li><li>ROFORMER STEMS</li><li>WEBCRYPTO</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./bandmixer-3d/" aria-label="Open BandMixer 3D, an interactive classroom stem mixer">
-          <div class="project-card__visual">
-            <img src="./assets/bandmixer-3d-BBJPU6U9.svg" alt="Five colored spotlights over a band stage next to multi-track instrument waveforms" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">026</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / MUSIC &amp; 3D AUDIO / 2026</p><h3>BandMixer 3D</h3></div>
-            <p>Mute the bass, solo the drums or click a musician on stage to toggle their part mid-song. A classroom stem mixer for phones and projectors with a Three.js band and crowd, synchronized Web Audio tracks, waveform lanes and a projector QR code.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>WEB AUDIO</li><li>DEMUCS STEMS</li><li>MOBILE FIRST</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./nachhilfe-parabelschnittpunkte/" aria-label="Open the visual tutoring lesson on intersecting parabolas">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgODAwIDQ1MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJQYXJhYmVsbiBrcmV1emVuIHNpY2ggYmVpIFMgZWlucywgdmllciI+CjxkZWZzPjxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0yOCAwSDBWMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2NjYzlkZiIvPjwvcGF0dGVybj48Y2xpcFBhdGggaWQ9InBsb3QiPjxyZWN0IHg9IjM5OSIgeT0iNzMiIHdpZHRoPSIzNjAiIGhlaWdodD0iMjkzIiByeD0iMTUiLz48L2NsaXBQYXRoPjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9IiMyMDFjM2IiLz48ZyBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiPgo8dGV4dCB4PSI0MiIgeT0iMTA2IiBmaWxsPSIjYzViOGZiIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzUwIiBsZXR0ZXItc3BhY2luZz0iMiI+TkFDSEhJTEZFIMK3IEtMQVNTRSA5PC90ZXh0Pgo8dGV4dCB4PSI0MCIgeT0iMTgyIiBmaWxsPSIjZmZmIiBmb250LXNpemU9IjQ1IiBmb250LXdlaWdodD0iNzkwIj5XbyB0cmVmZmVuIHNpY2g8L3RleHQ+PHRleHQgeD0iNDAiIHk9IjI0MCIgZmlsbD0iI2M1YjhmYiIgZm9udC1zaXplPSI0NyIgZm9udC13ZWlnaHQ9Ijc5MCI+ZGllIFBhcmFiZWxuPzwvdGV4dD4KPHRleHQgeD0iNDIiIHk9IjMwNyIgZmlsbD0iI2ViZTZmZiIgZm9udC1zaXplPSIyMiI+OTAgTWludXRlbiBhbSBHcmFwaGVuPC90ZXh0Pgo8ZyBjbGlwLXBhdGg9InVybCgjcGxvdCkiPjxyZWN0IHg9IjM5OSIgeT0iNzMiIHdpZHRoPSIzNjAiIGhlaWdodD0iMjkzIiBmaWxsPSIjZjdmNWZmIi8+PHJlY3QgeD0iMzk5IiB5PSI3MyIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIyOTMiIGZpbGw9InVybCgjZ3JpZCkiLz4KPHBhdGggZD0iTTM5OSAyNzNINzU5TTU3OSA3M1YzNjYiIHN0cm9rZT0iIzg1ODE5OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0zOTkgMzIxUTU3OSAzOTMgNzU5IDMzIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNDU5YzQiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMzk5IDMzUTU3OSAzMjEgNzU5IDE3NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjU0ODI4IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1kYXNoYXJyYXk9IjkgNSIvPjxwYXRoIGQ9Ik01NzkgMjI1SDYzOVYyNzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyNDRiYSIgc3Ryb2tlLWRhc2hhcnJheT0iNCAzIi8+PGNpcmNsZSBjeD0iNjM5IiBjeT0iMjI1IiByPSI3IiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjNjI0NGJhIiBzdHJva2Utd2lkdGg9IjMiLz48dGV4dCB4PSI2NDkiIHk9IjIwNiIgZmlsbD0iIzQ5Mzc4MiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIxOCI+UygxfDQpPC90ZXh0PjwvZz4KPC9nPjwvc3ZnPg==" alt="Two parabolas crossing at S(1|4) beside the lesson title" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">025</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / MATHEMATICS / 2026</p><h3>Wo treffen sich die Parabeln?</h3></div>
-            <p>Slide a ruler across two parabolas, remove matching terms from both sides of an equation and step through subtraction on a number line. A German 90-minute tutoring lesson based on two notebook examples.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>INTERACTIVE GRAPHS</li><li>LESSON TIMER</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./pbt-anlage/" aria-label="Explore the interactive 3D model of a PBT plant">
-          <div class="project-card__visual">
-            <img src="./assets/pbt-anlage-DeAo0sGj.webp" alt="Aerial view of a model polymer plant with a steel process building, storage tanks and silos" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">024</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D / CHEMICAL ENGINEERING / 2026</p><h3>PBT-Anlage</h3></div>
-            <p>Follow the production of polybutylene terephthalate through a schematic 3D plant. Select a vessel to look inside, move a section plane through the building or turn on the animated material flows.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>BLENDER</li><li>WEBGL</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./premiere-tcg/" aria-label="Open the game design plan for Premiere, a trading card game built from theatre roles">
-          <div class="project-card__visual">
-            <img src="./assets/premiere-tcg-B6iy7VrP.webp" alt="A theatre stage with red curtains and glowing fantasy cards, the title Premiere above a fan of five character cards and four key numbers" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">023</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>GAME DESIGN / TCG / 2026</p><h3>Premiere · Theater-Sammel&shy;karten&shy;spiel</h3></div>
-            <p>A game design plan for a Magic-style trading card game made from the roles of an amateur theatre. Card costs and keywords are computed from the scripts, each colour is a set from one of the plays, and the page shows it with an animated sample turn, a booster opening, a script-to-card pipeline, a colour wheel, data charts and generated art.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>SVG CHARTS</li><li>WEB ANIMATIONS</li><li>AI ART</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./crownward/" aria-label="Play Crownward, a side-scrolling kingdom strategy game">
-          <div class="project-card__visual">
-            <img src="./assets/crownward-8GHnYQr4.png" alt="A mounted sovereign rides through a pixel-art forest settlement in Crownward" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>PLAY</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">022</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>GAME / STRATEGY / 2026</p><h3>Crownward · Die erste Insel</h3></div>
-            <p>Ride through Morgenrand, recruit villagers, build defenses and survive the night. An original side-scrolling kingdom strategy game with generated pixel art, a day-and-night cycle, local two-player co-op, touch controls and browser saves.</p>
-            <ul aria-label="Technologies"><li>CANVAS 2D</li><li>PIXEL ART</li><li>LOCAL CO-OP</li><li>WEB AUDIO</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./kolping-ramsen-prototyp/" aria-label="Open the clickable website and CMS prototype for Kolpingsfamilie Ramsen">
-          <div class="project-card__visual">
-            <img src="./assets/kolping-ramsen-prototyp-BluZVAFD.webp" alt="The Kolpingsfamilie Ramsen homepage with an orange call to action, overlapped by the admin dashboard greeting Maria with large tiles for adding events, writing news and uploading photos" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">021</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PROTOTYPE / CMS / 2026</p><h3>Kolping Ramsen · Klick-Prototyp</h3></div>
-            <p>A clickable relaunch prototype for a local Kolping association: a public site with events, calendar export and a photo review, plus a deliberately calm admin area for volunteers. Switch between four demo roles to see what an admin, the board, the editor and a member may do, from large-tile tasks and in-browser photo compression to a board file store, live meeting minutes and an audit log. A guided tour walks through it all.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>ROLE-BASED ACCESS</li><li>SENIOR-FRIENDLY UX</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./peel-p50/" aria-label="Open the procedural 3D model of the Peel P50">
-          <div class="project-card__visual">
-            <img src="./assets/peel-p50-Bv8nEkB7.webp" alt="A red Peel P50 microcar rendered in 3D from the front three-quarter view, with its single headlight, PEEL 50 number plate and knobbly tyres" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">020</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D / AUTOMOTIVE / 2026</p><h3>Peel P50 · 3D</h3></div>
-            <p>The world's smallest production car, modelled entirely in code with no image generation: a signed-distance-field body meshed with surface nets, windows and the door seam cut along exact iso-lines, and parametric wheels, lamps, trim and cabin. Orbit it, switch between the factory paints and download the GLB.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>SDF + SURFACE NETS</li><li>GLB</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./nachhilfe-quadratische-gleichungen/" aria-label="Open the 90-minute tutoring plan on quadratic equations">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgODAwIDQ1MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFiMTY0MCIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjMGUxMDMwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4MWEyYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8cGF0aCBkPSJNMjAgMEgwVjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDYiLz4KICAgIDwvcGF0dGVybj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZ3JpZCkiLz4KICA8ZyBmb250LWZhbWlseT0iTnVuaXRvLCB1aS1yb3VuZGVkLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiPgogICAgPHRleHQgeD0iNTYiIHk9IjkyIiBmaWxsPSIjYTlhNmMyIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iMyI+TkFDSEhJTEZFIMK3IEtMQVNTRSA5PC90ZXh0PgogICAgPHRleHQgeD0iNTYiIHk9IjE1MCIgZmlsbD0iI2VkZWNmNiIgZm9udC1zaXplPSI0OCIgZm9udC13ZWlnaHQ9IjkwMCI+OTAgTWludXRlbiw8L3RleHQ+CiAgICA8dGV4dCB4PSI1NiIgeT0iMjA0IiBmaWxsPSIjZmY5YTQ1IiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iOTAwIj5kcmVpIFdlZ2U8L3RleHQ+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDI2MCkiIGZvbnQtZmFtaWx5PSJOdW5pdG8sIHVpLXJvdW5kZWQsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSIxNSI+CiAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNzYiIGhlaWdodD0iNDYiIHJ4PSI4IiBmaWxsPSIjNTY2MjdhIi8+CiAgICA8cmVjdCB4PSI4MCIgeT0iMCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iIzZiOWJmZiIvPgogICAgPHJlY3QgeD0iMTYwIiB5PSIwIiB3aWR0aD0iMTE0IiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iI2E0OGRmZiIvPgogICAgPHJlY3QgeD0iMjc4IiB5PSIwIiB3aWR0aD0iOTkiIGhlaWdodD0iNDYiIHJ4PSI4IiBmaWxsPSIjM2ZjZjhlIi8+CiAgICA8cmVjdCB4PSIzODEiIHk9IjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0NiIgcng9IjgiIGZpbGw9IiM0NjQzNWYiLz4KICAgIDxyZWN0IHg9IjQxNSIgeT0iMCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSI0NiIgcng9IjgiIGZpbGw9IiNmZjlhNDUiLz4KICAgIDxyZWN0IHg9IjU5NCIgeT0iMCIgd2lkdGg9IjUzIiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iIzZiOWJmZiIvPgogICAgPHJlY3QgeD0iNjUxIiB5PSIwIiB3aWR0aD0iNDUiIGhlaWdodD0iNDYiIHJ4PSI4IiBmaWxsPSIjNTY2MjdhIi8+CiAgICA8dGV4dCB4PSIzOCIgeT0iMjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPkhlZnQ8L3RleHQ+CiAgICA8dGV4dCB4PSIyMTciIHk9IjI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj4oMikg4oiaPC90ZXh0PgogICAgPHRleHQgeD0iMzI3IiB5PSIyOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiI+KDMpIDA8L3RleHQ+CiAgICA8dGV4dCB4PSI1MDIiIHk9IjI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj4oMSkgRXJnw6RuenVuZzwvdGV4dD4KICA8L2c+CiAgPGcgZm9udC1mYW1pbHk9Ik51bml0bywgdWktcm91bmRlZCwgc3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZWRlY2Y2IiBmaWxsLW9wYWNpdHk9Ii44NSI+CiAgICA8dGV4dCB4PSI1NiIgeT0iMzcwIj54wrIgKyAxMXggKyAzMCA9IDA8L3RleHQ+CiAgICA8dGV4dCB4PSI1NiIgeT0iNDA0Ij4oeCArIDUsNSnCsiA9IDAsMjU8L3RleHQ+CiAgICA8dGV4dCB4PSIzMzAiIHk9IjQwNCIgZmlsbD0iIzNmY2Y4ZSIgZm9udC13ZWlnaHQ9IjkwMCI+TCA9IHviiJI2OyDiiJI1fTwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjIwIDEyMCkiPgogICAgPGNpcmNsZSByPSI2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmUyYzQ1IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8Y2lyY2xlIHI9IjY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjlhNDUiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0iNDAyIDQwMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwKSIvPgogICAgPHRleHQgeT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMzQiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNlZGVjZjYiPjkwOjAwPC90ZXh0PgogIDwvZz4KPC9zdmc+Cg==" alt="A colored timeline of lesson phases under the title 90 Minuten, drei Wege, with a worked completing-the-square example and a timer ring" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">019</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / NACHHILFE / 2026</p><h3>Nachhilfe: 90 Minuten, drei Wege</h3></div>
-            <p>A 90-minute tutoring plan for quadratic equations, matched to the student's notebook (completing the square, square roots, zero-product property): a live lesson timer that highlights the current phase, word-for-word prompts, notebook corrections, worked exercises with hidden solutions, a printable worksheet and deep links into the learning page.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>LESSON TIMER</li><li>PRINT CSS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./quadratische-gleichungen/" aria-label="Open the learning page on solving quadratic equations without the formula">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgODAwIDQ1MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFiMTY0MCIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjMGUxMDMwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4MWEyYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3VydmUiIHgxPSIwIiB4Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRjOGRmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMmZkM2EwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOGEzZCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuOTUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiNmZmQ4NGQiIHN0b3Atb3BhY2l0eT0iLjciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkODRkIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjIyIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSI1NjAiIHk9IjIwMCI+CiAgICAgIDxwYXRoIGQ9Ik0zMiAwSDBWMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8L3BhdHRlcm4+CiAgICA8Y2xpcFBhdGggaWQ9InBsb3QiPjxyZWN0IHg9IjQwMCIgeT0iMCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0NTAiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSI0MDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2dyaWQpIi8+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI3Bsb3QpIj4KICAgIDxwYXRoIGQ9Ik00MDAgMjAwSDc5MiIgc3Ryb2tlPSIjY2ZkNmZmIiBzdHJva2Utb3BhY2l0eT0iLjU1IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxwYXRoIGQ9Ik03OTIgMjAwbC0xMC01djEweiIgZmlsbD0iI2NmZDZmZiIgZmlsbC1vcGFjaXR5PSIuNTUiLz4KICAgIDxwYXRoIGQ9Ik01NjAgNDQwVjgiIHN0cm9rZT0iI2NmZDZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii41NSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNNTYwIDhsLTUgMTBoMTB6IiBmaWxsPSIjY2ZkNmZmIiBmaWxsLW9wYWNpdHk9Ii41NSIvPgogICAgPHBhdGggZD0iTTQ1Ny42IDkuOVE1OTIgNzg2LjEgNzI2LjQgOS45IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY3VydmUpIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iNDk2IiBjeT0iMjAwIiByPSIzMCIgZmlsbD0idXJsKCNnbG93KSIvPgogICAgPGNpcmNsZSBjeD0iNjg4IiBjeT0iMjAwIiByPSIzMCIgZmlsbD0idXJsKCNnbG93KSIvPgogICAgPGNpcmNsZSBjeD0iNDk2IiBjeT0iMjAwIiByPSI3IiBmaWxsPSIjZmZmIi8+CiAgICA8Y2lyY2xlIGN4PSI2ODgiIGN5PSIyMDAiIHI9IjciIGZpbGw9IiNmZmYiLz4KICAgIDx0ZXh0IHg9IjQ5NiIgeT0iMjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSGVsdmV0aWNhIE5ldWUsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj7iiJIyPC90ZXh0PgogICAgPHRleHQgeD0iNjg4IiB5PSIyMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EgTmV1ZSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjQ8L3RleHQ+CiAgICA8Y2lyY2xlIGN4PSI1OTIiIGN5PSIzOTgiIHI9IjYiIGZpbGw9IiNmZjhhM2QiLz4KICAgIDx0ZXh0IHg9IjYwNiIgeT0iNDI4IiBmb250LWZhbWlseT0iSGVsdmV0aWNhIE5ldWUsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjZmZiMjdhIj5TKDEgfCDiiJI5KTwvdGV4dD4KICA8L2c+CiAgPGcgZm9udC1mYW1pbHk9IkhlbHZldGljYSBOZXVlLCBBcmlhbCwgc2Fucy1zZXJpZiI+CiAgICA8dGV4dCB4PSI0OCIgeT0iNzQiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjUiIGZpbGw9IiNhN2IwZmYiPk1BVEhFIMK3IEtMQVNTRSA5IMK3IEjDnC1UUkFJTklORzwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2IiB5PSIxMzgiIGZvbnQtc2l6ZT0iNTAiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmZmZmYiPlF1YWRyYXRpc2NoZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2IiB5PSIxOTIiIGZvbnQtc2l6ZT0iNTAiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmZmZmYiPkdsZWljaHVuZ2VuPC90ZXh0PgogICAgPHRleHQgeD0iNDgiIHk9IjIzMiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI2ZmZDg0ZCI+ZHJlaSBXZWdlLCBvaG5lIEZvcm1lbDwvdGV4dD4KICAgIDxnIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPgogICAgICA8cmVjdCB4PSI0OCIgeT0iMjYyIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjM2IiByeD0iMTgiIGZpbGw9IiM0YzhkZmYiLz4KICAgICAgPHRleHQgeD0iMTAwIiB5PSIyODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPkdyYWZpc2NoPC90ZXh0PgogICAgICA8cmVjdCB4PSIxNjIiIHk9IjI2MiIgd2lkdGg9IjE0MCIgaGVpZ2h0PSIzNiIgcng9IjE4IiBmaWxsPSIjMTdiMzg2Ii8+CiAgICAgIDx0ZXh0IHg9IjIzMiIgeT0iMjg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj5GYWt0b3Jpc2llcmVuPC90ZXh0PgogICAgICA8cmVjdCB4PSI0OCIgeT0iMzA4IiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjM2IiByeD0iMTgiIGZpbGw9IiNmZjdhMWEiLz4KICAgICAgPHRleHQgeD0iMTQ4IiB5PSIzMzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPlF1YWRyLiBFcmfDpG56dW5nPC90ZXh0PgogICAgPC9nPgogICAgPHRleHQgeD0iNDgiIHk9IjM5OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zdHlsZT0iaXRhbGljIiBmaWxsPSIjZThlYmZmIj54wrIg4oiSIDJ4IOKIkiA4ID0gMDwvdGV4dD4KICAgIDx0ZXh0IHg9IjIzNiIgeT0iMzk4IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmZkM2EwIj7ih5IgTCA9IHviiJIyOyA0fTwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="A parabola crossing the x-axis at minus two and four next to the title Quadratische Gleichungen and three method chips" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">018</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / MATHE KLASSE 9 / 2026</p><h3>Quadratische Gleichungen: drei Wege, ohne Formel</h3></div>
-            <p>A mobile-first German learning app for a grade-9 quiz: solve quadratic equations graphically, by factoring and by completing the square — with interactive parabola labs, an area model, step-by-step solutions, checked exercises, an endless trainer, two timed practice quizzes, a cheat sheet and a tutor's lesson guide.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>SVG PLOTS</li><li>MOBILE FIRST</li><li>PRINT CSS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./lumen/" aria-label="Open LUMEN, a browser-based lighting design studio">
-          <div class="project-card__visual">
-            <img src="./assets/lumen-B87o-n_z.svg" alt="A stage with an overhead truss and colored light beams fanning through haze" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">017</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>3D / LICHTDESIGN / 2026</p><h3>LUMEN: Lichtdesign-Studio</h3></div>
-            <p>A lighting console in the browser: 83 fixtures from moving heads to lasers, sparkulars, CO2 jets and flames, cues, executors and a beat-synced timeline, beams cutting through haze with bloom on a live 3D stage — and an epic demo show for a two-piece band (drums, vocals and piano) plus live touring band (bass, guitar, synth) with an automatic show camera, programmed hit for hit to a drum-heavy track at 164 BPM.</p>
-            <ul aria-label="Technologies"><li>THREE.JS</li><li>BLOOM</li><li>WEB AUDIO</li><li>DMX</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./haaraesthetik-bernhardt/" aria-label="Open Haarästhetik · Quelle der Entspannung, an elegant salon redesign concept">
-          <div class="project-card__visual">
-            <img src="./assets/haaraesthetik-bernhardt-PB7_-8fS.webp" alt="A pastel watercolour of a travertine courtyard with an arch, an olive tree and a fountain pouring into a shallow pool, with the word Haarästhetik on the wall" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">016</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WEB DESIGN / REDESIGN CONCEPT / 2026</p><h3>Haarästhetik · Quelle der Entspannung</h3></div>
-            <p>A second, quieter redesign concept for Haarästhetik Christian Bernhardt: a fountain hero that paints itself from sketch to pastel, a day in the salon told through light, and interactive chapters with AI-generated imagery.</p>
-            <ul aria-label="Technologies"><li>WEBGL</li><li>SCROLL EFFECTS</li><li>AI IMAGERY</li><li>VANILLA JS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./haaraesthetik-edition/" aria-label="Open Haarästhetik · Die Chroma Edition, a futuristic salon redesign concept">
-          <div class="project-card__visual">
-            <img src="./assets/haaraesthetik-edition-zijhsiH0.svg" alt="A thin violet frame on obsidian black with the words Die Chroma Edition, a list of Roman numerals I to VIII and a glowing particle ring" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">015</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>WEB DESIGN / REDESIGN CONCEPT / 2026</p><h3>Haarästhetik · Die Chroma Edition</h3></div>
-            <p>A futuristic redesign concept for the salon Haarästhetik Christian Bernhardt in Kirchheim an der Weinstraße, staged like the Shopify Editions Winter '26: eight chapters in obsidian and violet, scroll-driven effects and AI-generated imagery.</p>
-            <ul aria-label="Technologies"><li>SCROLL EFFECTS</li><li>AI IMAGERY</li><li>VANILLA JS</li><li>RESPONSIVE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./was-der-berg-behaelt/" aria-label="Open Was der Berg behält, a novel about the Celtic hillfort on the Donnersberg">
-          <div class="project-card__visual">
-            <img src="./assets/was-der-berg-behaelt-D2dawJPl.webp" alt="A woman with a long braid stands on a stone-and-timber rampart above the Rhine plain as a thunderstorm gathers" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">014</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>LITERATURE / NOVEL / 2026</p><h3>Was der Berg behält: Roman vom Donnersberg</h3></div>
-            <p>A full German historical novel with a veil of low fantasy: Celts on the Donnersberg, 54–51 BC, a glassmaker whose deaf ear sings before storms, a courteous Roman prefect who has already sold her people, and the real riddle of why the great hillfort was abandoned. Prologue, 23 chapters, epilogue and an afterword on what is fact and fiction.</p>
-            <ul aria-label="Technologies"><li>113K WORDS</li><li>READER</li><li>AI ILLUSTRATION</li><li>VANILLA JS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./bildbeschreibung-klasse5/" aria-label="Open the Bildbeschreibung teaching unit for grade 5">
-          <div class="project-card__visual">
-            <img src="./assets/bildbeschreibung-klasse5-9iJfbyRR.webp" alt="Picture-book illustration of a summer day at a lake next to the title Bildbeschreibung and Lupo the detective owl" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">013</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>EDUCATION / TEACHING UNIT / 2026</p><h3>Bild&shy;beschrei&shy;bung: Schritt für Schritt zum Bilddetektiv</h3></div>
-            <p>A complete German grade-5 unit on describing pictures: lesson plan, 14 detailed lessons, 18 printable worksheets with solutions, homework checks, a method kit, ten interactive learning games, a projector mode and a full class test — guided by Lupo, the detective owl.</p>
-            <ul aria-label="Technologies"><li>PRINT CSS</li><li>AI ILLUSTRATION</li><li>VANILLA JS</li><li>A4 WORKSHEETS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./dopamin/" aria-label="Open DOPAMIN, an interactive night on cocaine">
-          <div class="project-card__visual">
-            <img src="./assets/dopamin-IK-O4zYx.svg" alt="A white line on a mirror with a rolled banknote under cold club lasers" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">012</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>AUDIOVISUAL / SIMULATION / 2026</p><h3>DOPAMIN: Eine Nacht auf Koks</h3></div>
-            <p>Draw the line, then chase it: a kick, shrinking highs, the same question again and again, a heart that keeps stacking the bill — plus voice messages you'll regret on Sunday and a recap of every line you took.</p>
-            <ul aria-label="Technologies"><li>WEBGL</li><li>WEB AUDIO</li><li>PHARMACOKINETICS</li><li>SAFER USE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./serotonin/" aria-label="Open SEROTONIN, an interactive night on ecstasy">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgODAwIDQ1MCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iMzglIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YTFhNmUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxYzBiMmMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNjBiIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJwaWxsIiBjeD0iMzglIiBjeT0iMzIlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUzZjIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjg2YzQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjUyYTczIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYWxvIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjNmYjQiIHN0b3Atb3BhY2l0eT0iLjciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmYzZmI0IiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InR4dCIgeDE9IjAiIHgyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmYzZmI0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjZmZkMjNmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiMzZmYwZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGE1Y2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNiZykiLz4KICA8ZyBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii43NSI+CiAgICA8bGluZSB4MT0iNDAwIiB5MT0iLTEwIiB4Mj0iLTQwIiB5Mj0iNDcwIiBzdHJva2U9IiNmZjNmYjQiLz4KICAgIDxsaW5lIHgxPSI0MDAiIHkxPSItMTAiIHgyPSIxMjAiIHkyPSI0NzAiIHN0cm9rZT0iI2ZmZDIzZiIvPgogICAgPGxpbmUgeDE9IjQwMCIgeTE9Ii0xMCIgeDI9IjMwMCIgeTI9IjQ3MCIgc3Ryb2tlPSIjM2ZmMGZmIi8+CiAgICA8bGluZSB4MT0iNDAwIiB5MT0iLTEwIiB4Mj0iNTAwIiB5Mj0iNDcwIiBzdHJva2U9IiM4YTVjZmYiLz4KICAgIDxsaW5lIHgxPSI0MDAiIHkxPSItMTAiIHgyPSI2ODAiIHkyPSI0NzAiIHN0cm9rZT0iIzlkZmY1YyIvPgogICAgPGxpbmUgeDE9IjQwMCIgeTE9Ii0xMCIgeDI9Ijg0MCIgeTI9IjQ3MCIgc3Ryb2tlPSIjZmYzZmI0Ii8+CiAgICA8bGluZSB4MT0iMTQwIiB5MT0iLTEwIiB4Mj0iNTYwIiB5Mj0iNDcwIiBzdHJva2U9IiMzZmYwZmYiIG9wYWNpdHk9Ii42Ii8+CiAgICA8bGluZSB4MT0iNjYwIiB5MT0iLTEwIiB4Mj0iMjQwIiB5Mj0iNDcwIiBzdHJva2U9IiNmZmQyM2YiIG9wYWNpdHk9Ii42Ii8+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjUiPgogICAgPGNpcmNsZSBjeD0iNDAwIiBjeT0iMTgwIiByPSIxMjAiIHN0cm9rZT0iIzNmZjBmZiIgc3Ryb2tlLWRhc2hhcnJheT0iNCA4Ii8+CiAgICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIxODAiIHI9IjE2MCIgc3Ryb2tlPSIjZmYzZmI0IiBzdHJva2UtZGFzaGFycmF5PSIyIDEwIi8+CiAgICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIxODAiIHI9IjIwNSIgc3Ryb2tlPSIjZmZkMjNmIiBzdHJva2UtZGFzaGFycmF5PSIxIDEyIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjE4MCIgcj0iMTUwIiBmaWxsPSJ1cmwoI2hhbG8pIi8+CiAgPGNpcmNsZSBjeD0iNDAwIiBjeT0iMTg0IiByPSI4MCIgZmlsbD0iIzhlMWQ1OCIvPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjE4MCIgcj0iODAiIGZpbGw9InVybCgjcGlsbCkiLz4KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIxODAiIHI9IjcyIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjMpIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNNDAwIDIxOCBDMzYwIDE5MCAzNTIgMTY4IDM2NCAxNTQgQzM3NiAxNDAgMzk0IDE0NiA0MDAgMTYwIEM0MDYgMTQ2IDQyNCAxNDAgNDM2IDE1NCBDNDQ4IDE2OCA0NDAgMTkwIDQwMCAyMTggWiIgZmlsbD0icmdiYSgyNTUsMTIwLDE5MCwuMjUpIiBzdHJva2U9InJnYmEoMjU1LDI0MCwyNDgsLjgpIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZWxsaXBzZSBjeD0iMzcyIiBjeT0iMTQwIiByeD0iMjQiIHJ5PSIxMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMzUpIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjggMzcyIDE0MCkiLz4KICA8ZyBmaWxsPSIjMDUwNDA5Ij4KICAgIDxjaXJjbGUgY3g9IjYwIiBjeT0iMzcyIiByPSIyNCIvPjxwYXRoIGQ9Ik0yOCA0MDAgUTYwIDM4NCA5MiA0MDAgTDkyIDQ1MCBMMjggNDUwWiIvPgogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMzYyIiByPSIyNiIvPjxwYXRoIGQ9Ik0xMTQgMzkyIFExNTAgMzc2IDE4NiAzOTIgTDE4NiA0NTAgTDExNCA0NTBaIi8+CiAgICA8cGF0aCBkPSJNMTI4IDM4MCBMMTA2IDMyMCBMMTEyIDMwMCIgc3Ryb2tlPSIjMDUwNDA5IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjI1MCIgY3k9IjM3OCIgcj0iMjIiLz48cGF0aCBkPSJNMjIwIDQwNCBRMjUwIDM5MCAyODAgNDA0IEwyODAgNDUwIEwyMjAgNDUwWiIvPgogICAgPGNpcmNsZSBjeD0iNTUwIiBjeT0iMzc2IiByPSIyMyIvPjxwYXRoIGQ9Ik01MTggNDAyIFE1NTAgMzg4IDU4MiA0MDIgTDU4MiA0NTAgTDUxOCA0NTBaIi8+CiAgICA8Y2lyY2xlIGN4PSI2NTAiIGN5PSIzNjQiIHI9IjI2Ii8+PHBhdGggZD0iTTYxNCAzOTQgUTY1MCAzNzggNjg2IDM5NCBMNjg2IDQ1MCBMNjE0IDQ1MFoiLz4KICAgIDxwYXRoIGQ9Ik02NzIgMzgyIEw2OTIgMzIyIEw2ODYgMzAwIiBzdHJva2U9IiMwNTA0MDkiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgPGNpcmNsZSBjeD0iNzQ1IiBjeT0iMzc0IiByPSIyMyIvPjxwYXRoIGQ9Ik03MTMgNDAwIFE3NDUgMzg2IDc3NyA0MDAgTDc3NyA0NTAgTDcxMyA0NTBaIi8+CiAgPC9nPgogIDx0ZXh0IHg9IjQwMCIgeT0iMzMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwgQmxhY2ssIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSI2NCIgbGV0dGVyLXNwYWNpbmc9Ii0yIiBmaWxsPSJ1cmwoI3R4dCkiPlNFUk9UT05JTjwvdGV4dD4KICA8dGV4dCB4PSI0MDAiIHk9IjM2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiNmNGYwZmYiPkVpbmUgTmFjaHQgYXVmIFhUQy4gT2huZSBYVEMuPC90ZXh0Pgo8L3N2Zz4K" alt="Pink ecstasy pill with a heart stamp under rainbow club lasers" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">011</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>AUDIOVISUAL / SIMULATION / 2026</p><h3>SEROTONIN: Eine Nacht auf XTC</h3></div>
-            <p>Swallow a pill, then live through wait, come-up, peak, plateau, comedown and the Tuesday after — shader visuals, generative techno, a body HUD, synapse animations and a recap of your own choices.</p>
-            <ul aria-label="Technologies"><li>WEBGL</li><li>WEB AUDIO</li><li>CANVAS</li><li>SAFER USE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./lino-heardle/" aria-label="Open the Lino Heardle song quiz">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiB2aWV3Qm94PSIwIDAgODAwIDQ1MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBiMGUxYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxYjEwMzUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJhciIgeDE9IjAiIHkxPSIxIiB4Mj0iMCIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YzNhZWQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjJkM2VlIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNiZykiLz4KICA8ZyBmaWxsPSJ1cmwoI2JhcikiIG9wYWNpdHk9IjAuOSI+CiAgICA8cmVjdCB4PSI2MCIgeT0iMjUwIiB3aWR0aD0iMzQiIGhlaWdodD0iMTIwIiByeD0iOCIvPgogICAgPHJlY3QgeD0iMTEwIiB5PSIxOTAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxODAiIHJ4PSI4Ii8+CiAgICA8cmVjdCB4PSIxNjAiIHk9IjI4MCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjkwIiByeD0iOCIvPgogICAgPHJlY3QgeD0iMjEwIiB5PSIxNTAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyMjAiIHJ4PSI4Ii8+CiAgICA8cmVjdCB4PSIyNjAiIHk9IjIzMCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjE0MCIgcng9IjgiLz4KICAgIDxyZWN0IHg9IjMxMCIgeT0iMTEwIiB3aWR0aD0iMzQiIGhlaWdodD0iMjYwIiByeD0iOCIvPgogICAgPHJlY3QgeD0iMzYwIiB5PSIyMDAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxNzAiIHJ4PSI4Ii8+CiAgICA8cmVjdCB4PSI0MTAiIHk9IjI2MCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjExMCIgcng9IjgiLz4KICAgIDxyZWN0IHg9IjQ2MCIgeT0iMTcwIiB3aWR0aD0iMzQiIGhlaWdodD0iMjAwIiByeD0iOCIvPgogICAgPHJlY3QgeD0iNTEwIiB5PSIyNDAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxMzAiIHJ4PSI4Ii8+CiAgICA8cmVjdCB4PSI1NjAiIHk9IjE0MCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjIzMCIgcng9IjgiLz4KICAgIDxyZWN0IHg9IjYxMCIgeT0iMjEwIiB3aWR0aD0iMzQiIGhlaWdodD0iMTYwIiByeD0iOCIvPgogICAgPHJlY3QgeD0iNjYwIiB5PSIyNzAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxMDAiIHJ4PSI4Ii8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjIyNSIgcj0iNzIiIGZpbGw9IiMwYjBlMWEiIHN0cm9rZT0iIzIyZDNlZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIzODUsMTc1IDQ0NSwyMjUgMzg1LDI3NSIgZmlsbD0iIzIyZDNlZSIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+TElOTyBIRUFSRExFPC90ZXh0PgogIDx0ZXh0IHg9IjQwMCIgeT0iNDEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZmlsbD0iI2E1YjRmYyI+MC4xcyDigKYgZXJrZW5uc3QgZHUgZGVuIFNvbmc/PC90ZXh0Pgo8L3N2Zz4K" alt="Lino Heardle song quiz cover with audio bars" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">010</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>MUSIC GAME / DAILY QUIZ / 2026</p><h3>Lino Heardle: Erkenne den Song</h3></div>
-            <p>Five Lostboi Lino songs a day, starting from a 0.1-second snippet that grows with every skip or wrong guess — guess early for max points.</p>
-            <ul aria-label="Technologies"><li>VANILLA JS</li><li>WEB AUDIO</li><li>DAILY SEED</li><li>OFFLINE-READY</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./veil/" aria-label="Open the Veil face redaction studio">
-          <div class="project-card__visual">
-            <img src="./assets/veil-BsAjovrL.webp" alt="Veil landing page showing a live before-and-after face redaction demo" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">009</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PRIVACY TOOL / ON-DEVICE ML / 2026</p><h3>Veil: Face redaction that never uploads</h3></div>
-            <p>Two BlazeFace models run on your own machine to find every face, then blur, mosaic, ink or glyph them out and export at full resolution — metered at one credit per redacted face.</p>
-            <ul aria-label="Technologies"><li>REACT</li><li>MEDIAPIPE</li><li>WASM</li><li>CANVAS</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./rectify-trennkolonne/" aria-label="Open the Rectify distillation column simulator">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDY3NSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPgogIDx0aXRsZSBpZD0idGl0bGUiPlJFQ1RJRlkgVHJlbm5rb2xvbm5lbi1TaW11bGF0b3I8L3RpdGxlPgogIDxkZXNjIGlkPSJkZXNjIj5EYXJrIHByb2Nlc3MtY29udHJvbCBpbnRlcmZhY2Ugd2l0aCBhIGJsdWUgYW5kIG9yYW5nZSBkaXN0aWxsYXRpb24gY29sdW1uIGRpYWdyYW0uPC9kZXNjPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMwYjExMTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMTFkMmEiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdGVlbCIgeDE9IjAiIHgyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMjYzODRhIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiM2MDdkOWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxYTI5MzgiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIzNCIgaGVpZ2h0PSIzNCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9IiM0MDUyNjgiLz48L3BhdHRlcm4+CiAgICA8ZmlsdGVyIGlkPSJnbG93Ij48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMCIgcmVzdWx0PSJibHVyIi8+PGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2NzUiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjc1IiBmaWxsPSJ1cmwoI2dyaWQpIiBvcGFjaXR5PSIuMzUiLz4KICA8ZyBmb250LWZhbWlseT0iSW50ZXIsU2Vnb2UgVUksc2Fucy1zZXJpZiI+CiAgICA8dGV4dCB4PSI2NCIgeT0iNzYiIGZpbGw9IiM4MGI3ZmYiIGZvbnQtc2l6ZT0iMTgiIGxldHRlci1zcGFjaW5nPSI2IiBmb250LXdlaWdodD0iNzAwIj5SRUNUSUZZPC90ZXh0PgogICAgPHRleHQgeD0iNjQiIHk9IjEzMiIgZmlsbD0iI2U3ZWRmNSIgZm9udC1zaXplPSI0OCIgZm9udC13ZWlnaHQ9IjY1MCI+VHJlbm5rb2xvbm5lPC90ZXh0PgogICAgPHRleHQgeD0iNjQiIHk9IjE2NCIgZmlsbD0iIzk1YTRiOSIgZm9udC1zaXplPSIxNyI+UmVhbGUgU3RvZmZkYXRlbiDCtyBFbmVyZ2llIMK3IEh5ZHJhdWxpazwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAwIDYyKSI+CiAgICA8cGF0aCBkPSJNMTIwIDcyVjI4SDI0OFY3Mk0yNDggMTE4djU0SDM2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODBiN2ZmIiBzdHJva2Utd2lkdGg9IjUiIGZpbHRlcj0idXJsKCNnbG93KSIvPgogICAgPHBhdGggZD0iTTEyMCA0NjR2NTRIMzYwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmM2I1NzQiIHN0cm9rZS13aWR0aD0iNSIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+CiAgICA8cGF0aCBkPSJNMCAyOTRoNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2IzYzFkMSIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgICA8cmVjdCB4PSI1NCIgeT0iNzIiIHdpZHRoPSIxMzIiIGhlaWdodD0iMzkyIiByeD0iNTAiIGZpbGw9InVybCgjc3RlZWwpIiBzdHJva2U9IiM4YWE4YzkiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPGcgc3Ryb2tlPSIjODBiN2ZmIiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii44Ij4KICAgICAgPHBhdGggZD0iTTcwIDEyOGgxMDAiLz48cGF0aCBkPSJNNzAgMTc4aDEwMCIvPjxwYXRoIGQ9Ik03MCAyMjhoMTAwIi8+PHBhdGggZD0iTTcwIDI3OGgxMDAiLz48cGF0aCBkPSJNNzAgMzI4aDEwMCIvPjxwYXRoIGQ9Ik03MCAzNzhoMTAwIi8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNzAgNDI4aDEwMCIgc3Ryb2tlPSIjZjNiNTc0IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxjaXJjbGUgY3g9IjI0OCIgY3k9Ijk0IiByPSIyNSIgZmlsbD0iIzE1MmU0OSIgc3Ryb2tlPSIjODBiN2ZmIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxjaXJjbGUgY3g9IjI0OCIgY3k9IjQyMCIgcj0iMzMiIGZpbGw9IiMzNjI5MWYiIHN0cm9rZT0iI2YzYjU3NCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8ZyBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiI+CiAgICAgIDx0ZXh0IHg9IjM4MiIgeT0iMTc3IiBmaWxsPSIjODBiN2ZmIj5BIDk4LDQ2IG1vbC0lPC90ZXh0PgogICAgICA8dGV4dCB4PSIzODIiIHk9IjUyMyIgZmlsbD0iI2YzYjU3NCI+QiA5OSwwOSBtb2wtJTwvdGV4dD4KICAgICAgPHRleHQgeD0iLTIiIHk9IjI4NSIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iIzk1YTRiOSI+RkVFRDwvdGV4dD4KICAgIDwvZz4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgMjI2KSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxtb25vc3BhY2UiPgogICAgPHJlY3Qgd2lkdGg9IjMzMCIgaGVpZ2h0PSI3NiIgcng9IjEyIiBmaWxsPSIjMTExYTI1IiBzdHJva2U9IiMyNjMyNDQiLz4KICAgIDx0ZXh0IHg9IjIwIiB5PSIyNyIgZmlsbD0iIzk1YTRiOSIgZm9udC1zaXplPSIxMyI+S09QRlJFSU5IRUlUIMK3IEJFTlpPTDwvdGV4dD48dGV4dCB4PSIyMCIgeT0iNTkiIGZpbGw9IiM4MGI3ZmYiIGZvbnQtc2l6ZT0iMjgiPjk4LDQ2IG1vbC0lPC90ZXh0PgogICAgPHJlY3QgeT0iOTQiIHdpZHRoPSIzMzAiIGhlaWdodD0iNzYiIHJ4PSIxMiIgZmlsbD0iIzExMWEyNSIgc3Ryb2tlPSIjMjYzMjQ0Ii8+CiAgICA8dGV4dCB4PSIyMCIgeT0iMTIxIiBmaWxsPSIjOTVhNGI5IiBmb250LXNpemU9IjEzIj5TVU1QRlJFSU5IRUlUIMK3IFRPTFVPTDwvdGV4dD48dGV4dCB4PSIyMCIgeT0iMTUzIiBmaWxsPSIjZjNiNTc0IiBmb250LXNpemU9IjI4Ij45OSwwOSBtb2wtJTwvdGV4dD4KICAgIDxyZWN0IHk9IjE4OCIgd2lkdGg9IjMzMCIgaGVpZ2h0PSIxMjgiIHJ4PSIxMiIgZmlsbD0iIzExMWEyNSIgc3Ryb2tlPSIjMjYzMjQ0Ii8+CiAgICA8dGV4dCB4PSIyMCIgeT0iMjIxIiBmaWxsPSIjOTVhNGI5IiBmb250LXNpemU9IjEzIj4zIFNUT0ZGU1lTVEVNRSDCtyA4IEVYUEVSSU1FTlRFPC90ZXh0PgogICAgPHRleHQgeD0iMjAiIHk9IjI1NiIgZmlsbD0iIzgwYjdmZiIgZm9udC1zaXplPSIyNCI+TlJUTCArIEVORVJHSUVCSUxBTlpFTjwvdGV4dD4KICAgIDx0ZXh0IHg9IjIwIiB5PSIyODkiIGZpbGw9IiM5NWE0YjkiIGZvbnQtc2l6ZT0iMTMiPkFubmFobWVuICZhbXA7IFF1ZWxsZW4gb2ZmZW5nZWxlZ3Q8L3RleHQ+CiAgPC9nPgogIDx0ZXh0IHg9IjExMzgiIHk9IjYzMiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iIzY5N2M5NCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiPlJFQ1RJRlkgMiDCtyBBREFQVElWRSBJTlRFR1JBVElPTiDCtyBMT0tBTEUgQkVSRUNITlVORzwvdGV4dD4KPC9zdmc+Cg==" alt="Rectify distillation column process simulator" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">008</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PROCESS ENGINEERING / SIMULATION / 2026</p><h3>RECTIFY: Trennkolonnen-Simulator</h3></div>
-            <p>A dynamic distillation lab with real-fluid properties, NRTL thermodynamics, coupled energy and material balances, eight experiments, and a guide to the model's assumptions.</p>
-            <ul aria-label="Technologies"><li>REAL FLUIDS</li><li>NRTL</li><li>8 EXPERIMENTS</li><li>LOCAL COMPUTE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./xenon-reimagined/" aria-label="Open the Xenon server control redesign">
-          <div class="project-card__visual" style="background:#060a12;color:#0090ff;display:flex;align-items:center;padding:8%">
-            <img src="./xenon-reimagined/logomark.svg" alt="Xenon logo" style="position:absolute;width:42px;height:42px;top:24px;right:24px;object-fit:contain" /><div style="font-size:clamp(32px,5vw,72px);line-height:1;font-weight:800;letter-spacing:-.06em">Your community.<br>Protected.</div>
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">007</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PRODUCT REDESIGN / DISCORD / 2026</p><h3>Xenon: Your community. Protected.</h3></div>
-            <p>A professional Xenon redesign with clear backup and sync illustrations, an interactive backup walkthrough, and the complete homepage content.</p>
-            <ul aria-label="Technologies"><li>REACT</li><li>INTERACTIVE</li><li>RESPONSIVE</li><li>DARK / LIGHT</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./sharex-capture-reimagined/" aria-label="Open the ShareX Capture without limits redesign">
-          <div class="project-card__visual">
-            <img src="./assets/sharex-capture-reimagined-BIsyVC8U.svg" alt="Original ShareX logo in blue, red, yellow and green" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">006</div>
-          </div>
-          <div class="project-card__content">
-            <div><p>PRODUCT REDESIGN / INTERACTIVE / 2026</p><h3>ShareX: Capture without limits</h3></div>
-            <p>A real-time 3D capture playground in the original ShareX colors, with animated light effects, region selection, and downloadable PNG captures.</p>
-            <ul aria-label="Technologies"><li>REACT</li><li>THREE.JS</li><li>INTERACTIVE</li><li>RESPONSIVE</li></ul>
-          </div>
-        </a>
-
-        <a class="project-card" href="./theater-probenplan-prototyp/" aria-label="Open the Creepshow rehearsal planner prototype">
-          <div class="project-card__visual">
-            <img src="./assets/theater-probenplan-prototyp-DBXjXhY7.webp" alt="Creepshow rehearsal planner dashboard for Kolpingtheater Ramsen" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">005</div>
-          </div>
-          <div class="project-card__content">
-            <div>
-              <p>THEATER / PRODUCT PROTOTYPE / 2026</p>
-              <h3>Creepshow — Probenplan</h3>
+        <div class="filter-row interactive">
+          <div class="filters" role="group" aria-label="Kategorie">
+            <button type="button" data-category="" aria-pressed="true">Alle</button>
+            <button type="button" data-category="Spiele" aria-pressed="false"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span></button>
+            <button type="button" data-category="3D" aria-pressed="false"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span></button>
+            <button type="button" data-category="Tools" aria-pressed="false"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span></button>
+            <button type="button" data-category="Wissen" aria-pressed="false"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span></button>
+            <button type="button" data-category="Webdesign" aria-pressed="false"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span></button>
+            <button type="button" data-category="Storys" aria-pressed="false"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span></button>
+          </div>
+          <button type="button" class="show-all" hidden>Alle Projekte anzeigen</button>
+        </div>
+        <div class="sr-only" role="status"></div>
+        <!-- Add projects in projects.json. Vite renders the list below. -->
+        <ul class="projects" id="projects">
+          <li class="project" data-slug="golf7-schrauberbox" data-categories="Spiele|3D" data-tags="3D-Werkstatt, Sandbox, VW, Golf 7, EA288, Lack, Fotomodus, 33 Schritte">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/golf7-schrauberbox-Cjjm9IVt.webp" alt="" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#052</span></div>
+              <h3><a class="project-link" href="./golf7-schrauberbox/" aria-describedby="desc-golf7-schrauberbox">Golf VII · Schrauberbox</a></h3>
+              <p id="desc-golf7-schrauberbox">Zerleg den Golf auf der Hebebühne oder wag dich an den Zahnriemenwechsel.</p>
             </div>
-            <p>
-              A clickable planning prototype for rehearsals, attendance, reminders, polls, statistics,
-              and calendar coordination at Kolpingtheater Ramsen.
-            </p>
-            <ul aria-label="Technologies">
-              <li>REACT</li>
-              <li>RESPONSIVE</li>
-              <li>INTERACTIVE</li>
-              <li>ACCESSIBLE</li>
-            </ul>
           </div>
-        </a>
-
-        <a class="project-card" href="./bewegungserziehung-uw1/" aria-label="Open the Bewegungserziehung lesson report">
-          <div class="project-card__visual">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPgogIDx0aXRsZSBpZD0idGl0bGUiPlNwaWVsLiBCZXdlZ3VuZy4gSGFsdHVuZy48L3RpdGxlPgogIDxkZXNjIGlkPSJkZXNjIj5FZGl0b3JpYWwgcHJldmlldyBpbiBibGFjaywgd2hpdGUsIG5lb24gZ3JlZW4sIGN5YW4sIGFuZCBtYWdlbnRhLjwvZGVzYz4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2xvdyIgeDE9IjAiIHgyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGVlOWZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNjOGZmNDgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY0ZGI4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJjeWFuQmxvb20iPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0ZWU5ZmYiIHN0b3Atb3BhY2l0eT0iLjIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRlZTlmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxwYXRoIGQ9Ik01NiAwSDBWNTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4wNTUiLz4KICAgIDwvcGF0dGVybj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjMDkwYTEyIi8+CiAgPHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSJ1cmwoI2dyaWQpIi8+CiAgPGNpcmNsZSBjeD0iMjUwIiBjeT0iNjQwIiByPSI0MzAiIGZpbGw9InVybCgjY3lhbkJsb29tKSIvPgogIDxyZWN0IHg9IjgwIiB5PSI1OCIgd2lkdGg9IjE0NDAiIGhlaWdodD0iNyIgcng9IjMuNSIgZmlsbD0idXJsKCNnbG93KSIvPgogIDxnIGZvbnQtZmFtaWx5PSJJbnRlcixBcmlhbCxzYW5zLXNlcmlmIj4KICAgIDx0ZXh0IHg9Ijg2IiB5PSIxNDUiIGZpbGw9IiNjOGZmNDgiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSI3Ij5FUkdFQk5JU1BST1RPS09MTCDCtyBVVyAwMTwvdGV4dD4KICAgIDx0ZXh0IHg9IjgwIiB5PSIzNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3ZjRlYiIgc3Ryb2tlLXdpZHRoPSIyIiBmb250LXNpemU9IjIwNSIgZm9udC13ZWlnaHQ9IjkwMCIgbGV0dGVyLXNwYWNpbmc9Ii0xMSI+U3BpZWwuPC90ZXh0PgogICAgPHRleHQgeD0iNzIiIHk9IjU2MCIgZmlsbD0iI2M4ZmY0OCIgZm9udC1zaXplPSIyMTgiIGZvbnQtd2VpZ2h0PSI5NTAiIGxldHRlci1zcGFjaW5nPSItMTMiPkJld2VndW5nLjwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc2IiB5PSI3NjAiIGZpbGw9IiNmN2Y0ZWIiIGZvbnQtc2l6ZT0iMjE4IiBmb250LXdlaWdodD0iOTUwIiBsZXR0ZXItc3BhY2luZz0iLTEzIj5IYWx0dW5nLjwvdGV4dD4KICAgIDx0ZXh0IHg9IjExMTAiIHk9IjgwNCIgZmlsbD0iI2M3YzhkNyIgZm9udC1zaXplPSIyNyIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjMiPjE4IC8gMTggwrcgMTQuMDguMjAyNjwvdGV4dD4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIwNSAxMTUpIj4KICAgIDxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMTcwIiByeD0iMjYiIGZpbGw9IiMxNTE5MmEiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xNiIvPgogICAgPHRleHQgeD0iMzAiIHk9IjU0IiBmaWxsPSIjNGVlOWZmIiBmb250LWZhbWlseT0iSW50ZXIsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjQiPktFUk5TSUdOQUw8L3RleHQ+CiAgICA8dGV4dCB4PSIzMCIgeT0iMTI1IiBmaWxsPSIjZmY0ZGI4IiBmb250LWZhbWlseT0iSW50ZXIsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NyIgZm9udC13ZWlnaHQ9Ijk1MCI+MSDiiaAgMTwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="Neon green Bewegungserziehung lesson report cover" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">004</div>
-          </div>
-          <div class="project-card__content">
-            <div>
-              <p>EDUCATION / EDITORIAL / 2026</p>
-              <h3>Spiel. Bewegung. Haltung.</h3>
+          <button type="button" class="save interactive" aria-label="Favorit: Golf VII · Schrauberbox" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="laptop-rack" data-categories="3D|Tools" data-tags="Konstruktion, STL, STEP, FEM, Tablet, ungedruckt">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/laptop-rack-BFOPZBac.webp" alt="" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="related">· Tools</span><span class="serial">#051</span></div>
+              <h3><a class="project-link" href="./laptop-rack/" aria-describedby="desc-laptop-rack">Laptop-Turm</a></h3>
+              <p id="desc-laptop-rack">Prüf, ob dein Laptop in den Turm passt, und lade die Teile für den 3D-Druck herunter.</p>
             </div>
-            <p>
-              A gloriously overbuilt, source-labeled lesson report about movement education, role-model behavior,
-              safety, participation, and the difference between sport and movement.
-            </p>
-            <ul aria-label="Technologies">
-              <li>VANILLA JS</li>
-              <li>RESPONSIVE</li>
-              <li>PRINT CSS</li>
-              <li>ACCESSIBLE</li>
-            </ul>
           </div>
-        </a>
-
-        <a class="project-card" href="https://loggel.github.io/sharex-win98/" aria-label="Open the ShareX Windows 98 desktop redesign">
-          <div class="project-card__visual">
-            <img src="./assets/sharex-win98-TJKgjnWR.svg" alt="ShareX 98 interactive Windows desktop concept" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">003</div>
-          </div>
-          <div class="project-card__content">
-            <div>
-              <p>OPERATING SYSTEM / INTERACTIVE / 2026</p>
-              <h3>ShareX — Windows 98 Edition</h3>
+          <button type="button" class="save interactive" aria-label="Favorit: Laptop-Turm" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="opus-5-6-selbstportraet" data-categories="Storys|3D" data-tags="KI, Präsentation, Blender, Folien, Sprechnotizen, inoffiziell">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/opus-5-6-selbstportraet-BfmaqxFL.webp" alt="" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="related">· 3D</span><span class="serial">#050</span></div>
+              <h3><a class="project-link" href="./opus-5-6-selbstportraet/" aria-describedby="desc-opus-5-6-selbstportraet">Opus 5.6 · Selbstporträt</a></h3>
+              <p id="desc-opus-5-6-selbstportraet">Ein Papierband zieht sich durch fünf Räume. So stellt sich Claude Opus selbst vor.</p>
             </div>
-            <p>
-              A complete desktop simulation where ShareX lives inside draggable windows, capture wizards,
-              upload queues, Start menus, and unapologetically chunky pixels.
-            </p>
-            <ul aria-label="Technologies">
-              <li>WIN98 UI</li>
-              <li>VANILLA JS</li>
-              <li>INTERACTIVE</li>
-              <li>RESPONSIVE</li>
-            </ul>
           </div>
-        </a>
-
-        <a class="project-card" href="https://loggel.github.io/sharex-afterimage-lab/" aria-label="Open the ShareX Afterimage Lab redesign">
-          <div class="project-card__visual">
-            <img src="./assets/sharex-afterimage-lab-VSysWaCF.webp" alt="ShareX Afterimage Lab bio-digital editorial redesign" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">002</div>
-          </div>
-          <div class="project-card__content">
-            <div>
-              <p>EDITORIAL REDESIGN / IMAGEGEN / 2026</p>
-              <h3>ShareX — Afterimage Lab</h3>
+          <button type="button" class="save interactive" aria-label="Favorit: Opus 5.6 · Selbstporträt" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="hullbreach" data-categories="Spiele|3D" data-tags="Weltraum, Physik, Simulator, 7 Schiffe, 1.605 Räume, Tastatur und Maus">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/hullbreach-DjRVlDjb.webp" alt="" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#049</span></div>
+              <h3><a class="project-link" href="./hullbreach/" aria-describedby="desc-hullbreach">Hullbreach</a></h3>
+              <p id="desc-hullbreach">Führe ein Raumschiff ins Gefecht und lauf durch die Gänge, während die Luft entweicht.</p>
             </div>
-            <p>
-              A bio-digital editorial redesign where capture workflows bloom through original imagegen artwork,
-              reactive specimens, and luminous motion.
-            </p>
-            <ul aria-label="Technologies">
-              <li>IMAGEGEN</li>
-              <li>THREE.JS</li>
-              <li>WEBGL</li>
-              <li>RESPONSIVE</li>
-            </ul>
           </div>
-        </a>
-
-        <a class="project-card" href="https://loggel.github.io/sharex-capture-engine/" aria-label="Open the ShareX Capture Engine redesign">
-          <div class="project-card__visual">
-            <img src="./assets/sharex-capture-engine-DfCjUo90.jpg" alt="ShareX Capture Engine redesign hero" />
-            <div class="project-card__grid" aria-hidden="true"></div>
-            <div class="project-card__open" aria-hidden="true"><span>OPEN</span><b>↗</b></div>
-            <div class="project-card__number" aria-hidden="true">001</div>
-          </div>
-          <div class="project-card__content">
-            <div>
-              <p>PRODUCT REDESIGN / THREE.JS / 2026</p>
-              <h3>ShareX — The Capture Engine</h3>
+          <button type="button" class="save interactive" aria-label="Favorit: Hullbreach" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="future-skills-3d-opus" data-categories="Wissen|3D" data-tags="Wie ein Museum hinschauen lernt, Future Skills, Design Thinking, Vortrag, Folien">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/future-skills-3d-opus-Cu74F1l1.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="related">· 3D</span><span class="serial">#048</span></div>
+              <h3><a class="project-link" href="./future-skills-3d-opus/" aria-describedby="desc-future-skills-3d-opus">Lichtkegel</a></h3>
+              <p id="desc-future-skills-3d-opus">Wie bringt eine Suchkarte eine Schulklasse dazu, die Amphore im Museum genauer anzusehen?</p>
             </div>
-            <p>
-              A cinematic, interactive reinvention of ShareX where every capture becomes a kinetic workflow reactor.
-            </p>
-            <ul aria-label="Technologies">
-              <li>THREE.JS</li>
-              <li>WEBGL</li>
-              <li>VANILLA JS</li>
-              <li>RESPONSIVE</li>
-            </ul>
           </div>
-        </a>
-
-        <div class="empty-slot" aria-hidden="true">
-          <span>045</span><i></i><p>NEXT EXPERIMENT LOADING</p>
+          <button type="button" class="save interactive" aria-label="Favorit: Lichtkegel" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="future-skills-3d" data-categories="Wissen|3D" data-tags="Future Skills, Design Thinking, Vortrag, Folien">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/future-skills-3d-BW06eISz.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="related">· 3D</span><span class="serial">#047</span></div>
+              <h3><a class="project-link" href="./future-skills-3d/" aria-describedby="desc-future-skills-3d">Welches Grau war’s?</a></h3>
+              <p id="desc-future-skills-3d">Gleiche Farbe, andere Prägung. Wie findet eine Kundin zu Hause ihr Muster wieder?</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Welches Grau war’s?" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="im-regen" data-categories="Wissen|3D" data-tags="Future Skills, Design Thinking, Vortrag, Haltestelle, Folien">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/im-regen-BYHhpbyP.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="related">· 3D</span><span class="serial">#046</span></div>
+              <h3><a class="project-link" href="./im-regen/" aria-describedby="desc-im-regen">Warum steht Lea im Regen?</a></h3>
+              <p id="desc-im-regen">Lea steht im Regen, obwohl die Bank überdacht ist. Setz dich hin und sieh selbst.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Warum steht Lea im Regen?" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="grundstueck-3d" data-categories="3D|Tools" data-tags="Hausplanung, Grundriss, 2D, 2,5D, Three.js, Gaussian Splat, SVG, Messwerkzeuge">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/grundstueck-3d-Bp1ympmF.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="related">· Tools</span><span class="serial">#045</span></div>
+              <h3><a class="project-link" href="./grundstueck-3d/" aria-describedby="desc-grundstueck-3d">Haus im Entwurf</a></h3>
+              <p id="desc-grundstueck-3d">Schneide Stockwerke auf und stell das Haus in den 3D-Scan des Grundstücks.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Haus im Entwurf" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="stoop-reimagined" data-categories="Webdesign|3D" data-tags="Redesign, Scroll Story, Editor, Three.js, CSS, Bot, JSON">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/stoop-reimagined-xrPeuHOl.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="related">· 3D</span><span class="serial">#044</span></div>
+              <h3><a class="project-link" href="./stoop-reimagined/" aria-describedby="desc-stoop-reimagined">Stoop · On the front step</a></h3>
+              <p id="desc-stoop-reimagined">Bau ein Board für deinen Discord-Server und teste, wer welche Blöcke sehen darf.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Stoop · On the front step" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="golf-1-cabrio-akr" data-categories="3D|Tools" data-tags="KFZ-Elektrik, 27 Schaltbilder, 97 Kontakte, Tacho, CSV, 2D">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/golf-1-cabrio-akr-DpBhVZjz.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="related">· Tools</span><span class="serial">#043</span></div>
+              <h3><a class="project-link" href="./golf-1-cabrio-akr/" aria-describedby="desc-golf-1-cabrio-akr">Golf 1 Cabrio · AKR mit CE2</a></h3>
+              <p id="desc-golf-1-cabrio-akr">Folge dem Kabelbaum im Cabrio und vergleich die Pinbelegung vor und nach dem Umbau.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Golf 1 Cabrio · AKR mit CE2" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="bruchwerk" data-categories="Spiele|3D" data-tags="Abriss, Physik, 36 Aufträge, Sandbox, Replay, WebGL, WebAssembly">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/bruchwerk-DpJW_ilG.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#042</span></div>
+              <h3><a class="project-link" href="./bruchwerk/" aria-describedby="desc-bruchwerk">Bruchwerk</a></h3>
+              <p id="desc-bruchwerk">Öffne die Staumauer und schau dir in Zeitlupe an, wie die Flut den Beton mitreißt.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Bruchwerk" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="aschenschwur" data-categories="Spiele" data-tags="Tower Defense, Roguelite, RPG, Aschenhof, Idle, 6 Bosse">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/aschenschwur-DlSuZ2lQ.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#041</span></div>
+              <h3><a class="project-link" href="./aschenschwur/" aria-describedby="desc-aschenschwur">Aschenschwur</a></h3>
+              <p id="desc-aschenschwur">Pariere den nächsten Boss. Besiegst du ihn, kämpft sein Geist fortan an deiner Seite.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Aschenschwur" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="spielbericht-obersuelzen" data-categories="Storys" data-tags="SV Horchheim, SV Obersülzen, Fußball, Bezirksliga Rheinhessen, Spielbericht, Taktik, PDF">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/spielbericht-obersuelzen-DHVY9qp0.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="serial">#040</span></div>
+              <h3><a class="project-link" href="./spielbericht-obersuelzen/" aria-describedby="desc-spielbericht-obersuelzen">Horchheim 1:2 Obersülzen</a></h3>
+              <p id="desc-spielbericht-obersuelzen">Drei Tore in gut fünf Minuten. Spring aus der Spielanalyse direkt in die Videoszenen.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Horchheim 1:2 Obersülzen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="gassenkrone" data-categories="Spiele|3D" data-tags="Aufbau, Strategie, 24 Erfindungen, Echtzeit, Three.js">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/gassenkrone-qa7av4rA.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#039</span></div>
+              <h3><a class="project-link" href="./gassenkrone/" aria-describedby="desc-gassenkrone">Gassenkrone</a></h3>
+              <p id="desc-gassenkrone">Führe eine Siedlung aus der Steinzeit ins Mittelalter und erobere neue Gebiete.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Gassenkrone" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="fabelhain" data-categories="Spiele" data-tags="Taktik, PvE, Auto Battler, 24 Arten, 6 Bosse, Canvas, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/fabelhain-HDNM6haw.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#038</span></div>
+              <h3><a class="project-link" href="./fabelhain/" aria-describedby="desc-fabelhain">Fabelhain · Monster-Arena</a></h3>
+              <p id="desc-fabelhain">Kombiniere Monster, schmiede Ausrüstung und schick dein Team in die nächste Welle.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Fabelhain · Monster-Arena" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="urspur" data-categories="Spiele|3D" data-tags="Dinos, Quad, Jagd, Three.js, WebGL, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/urspur-F75WQG58.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#037</span></div>
+              <h3><a class="project-link" href="./urspur/" aria-describedby="desc-urspur">Urspur · Jagd im Nebeltal</a></h3>
+              <p id="desc-urspur">Finde die Fährte eines Dinosauriers und folge ihr durch das Tal bis zum Bernsteinsee.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Urspur · Jagd im Nebeltal" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="dam-patrol" data-categories="Spiele" data-tags="Tower Defense, Wasser, Physik, Fluid Sim, Canvas, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/dam-patrol-BDKQouWm.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#036</span></div>
+              <h3><a class="project-link" href="./dam-patrol/" aria-describedby="desc-dam-patrol">Dam Patrol</a></h3>
+              <p id="desc-dam-patrol">Der Fluss ist dein Gegner. Steuere Schleusen und halte 36 Flutwellen zurück.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Dam Patrol" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="bodycam-demo" data-categories="Spiele|3D" data-tags="Tactical Shooter, Fan-Demo, Three.js, WebGL, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/bodycam-demo-CODYFfsK.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="related">· 3D</span><span class="serial">#035</span></div>
+              <h3><a class="project-link" href="./bodycam-demo/" aria-describedby="desc-bodycam-demo">Bodycam Demo · House Raid</a></h3>
+              <p id="desc-bodycam-demo">Durchsuche ein verlassenes Haus mit der Taschenlampe. Du siehst nur, was die Brustkamera zeigt.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Bodycam Demo · House Raid" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="mondflut" data-categories="Spiele" data-tags="Wasserphysik, Fluid Sim, 8 Welten, WebGL, Sandbox">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/mondflut-CpQ2Fce2.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#034</span></div>
+              <h3><a class="project-link" href="./mondflut/" aria-describedby="desc-mondflut">Mondflut</a></h3>
+              <p id="desc-mondflut">Du bist der Mond. Zieh das Meer zu dir heran und rette einen gestrandeten Wal.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Mondflut" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="notebooklm-praxisanleitung" data-categories="Wissen" data-tags="Praxisanleitung, Hörprobe, KI, Folien, 8 Schritte">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/notebooklm-praxisanleitung-CsqBCNiP.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#033</span></div>
+              <h3><a class="project-link" href="./notebooklm-praxisanleitung/" aria-describedby="desc-notebooklm-praxisanleitung">Dein erster Lernpodcast</a></h3>
+              <p id="desc-notebooklm-praxisanleitung">Mach mit NotebookLM aus einem Fall aus dem Frühdienst einen Podcast für die Pflegeausbildung.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Dein erster Lernpodcast" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="creepshow-villa" data-categories="Storys|Spiele" data-tags="Die Villa Falkenstein, Kolpingtheater Ramsen, Papiertheater, SVG, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/creepshow-villa-CLZO-d7g.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="related">· Spiele</span><span class="serial">#032</span></div>
+              <h3><a class="project-link" href="./creepshow-villa/" aria-describedby="desc-creepshow-villa">Creepshow · Villa Falkenstein</a></h3>
+              <p id="desc-creepshow-villa">Spiel neun Szenen des Ramsener Sommerstücks auf einer gezeichneten Papierbühne nach.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Creepshow · Villa Falkenstein" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="sozialpaedagogik-lernen" data-categories="Wissen" data-tags="Lernplattform, Rheinland-Pfalz, Ausbildung, Pädagogik, React, TypeScript">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/sozialpaedagogik-lernen-D6kZMvZR.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#031</span></div>
+              <h3><a class="project-link" href="./sozialpaedagogik-lernen/" aria-describedby="desc-sozialpaedagogik-lernen">Sozialpädagogik RLP</a></h3>
+              <p id="desc-sozialpaedagogik-lernen">Übe mit Fällen aus Kita, Hort und Jugendhilfe und teste dich mit Lernkarten und Quizfragen.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Sozialpädagogik RLP" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="kindenheim-3d" data-categories="3D|Spiele" data-tags="Pfälzer Traktor-Welt, Weinlese, Dorf, Fahrsimulator, Three.js, Blender, DGM1, DOP20">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/kindenheim-3d-Bk79l0Zo.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="related">· Spiele</span><span class="serial">#030</span></div>
+              <h3><a class="project-link" href="./kindenheim-3d/" aria-describedby="desc-kindenheim-3d">Kindenheim 3D</a></h3>
+              <p id="desc-kindenheim-3d">Fahr mit dem Traktor durch die Pfalz und hol die Trauben im Weinberg ab.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Kindenheim 3D" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="aqualith" data-categories="Spiele" data-tags="Master of the Living Tide, Wasserphysik, Puzzle, FLIP, WebGL, TypeScript">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/aqualith-ConLfDCe.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#029</span></div>
+              <h3><a class="project-link" href="./aqualith/" aria-describedby="desc-aqualith">Aqualith</a></h3>
+              <p id="desc-aqualith">Bau Dämme aus Eis, lenk die Strömung um und bring das Wasser bis zur Lava.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Aqualith" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="floraundgrete" data-categories="Webdesign" data-tags="Flora und Grete, Mode, Etsy, Shop, Handarbeit, CMS">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/floraundgrete-C-_mbU_b.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="serial">#028</span></div>
+              <h3><a class="project-link" href="https://atelier.logge.top/" aria-describedby="desc-floraundgrete">Cathrin Raasch Atelier</a></h3>
+              <p id="desc-floraundgrete">Schau der Ramsener Schneiderin bei der Arbeit zu und stöbere durch ihre Kollektion.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Cathrin Raasch Atelier" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="stemstage" data-categories="Tools|Wissen|3D" data-tags="Musik, Band, Unterricht, Stem Mixer, RoFormer, Web Audio, Three.js, Klassenzugang">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/stemstage-ON5HSlKI.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="related">· Wissen · 3D</span><span class="serial">#027</span></div>
+              <h3><a class="project-link" href="./stemstage/" aria-describedby="desc-stemstage">StemStage</a></h3>
+              <p id="desc-stemstage">Tipp auf den Bassisten. Die Bassspur verstummt und die Spielfigur schläft ein.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: StemStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="bandmixer-3d" data-categories="Tools|3D|Wissen" data-tags="Musik, Unterricht, Stem Mixer, Demucs, Three.js, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/bandmixer-3d-BBJPU6U9.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="related">· 3D · Wissen</span><span class="serial">#026</span></div>
+              <h3><a class="project-link" href="./bandmixer-3d/" aria-describedby="desc-bandmixer-3d">BandMixer 3D</a></h3>
+              <p id="desc-bandmixer-3d">Hör nur das Schlagzeug oder hol die ganze Band Spur für Spur zurück auf die Bühne.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: BandMixer 3D" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="nachhilfe-parabelschnittpunkte" data-categories="Wissen" data-tags="Mathe, Nachhilfe, Unterricht, Gleichungen, 90 Minuten">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/nachhilfe-parabelschnittpunkte-DXDAb1gu.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#025</span></div>
+              <h3><a class="project-link" href="./nachhilfe-parabelschnittpunkte/" aria-describedby="desc-nachhilfe-parabelschnittpunkte">Wo treffen sich die Parabeln?</a></h3>
+              <p id="desc-nachhilfe-parabelschnittpunkte">Verschieb das Lineal über zwei Parabeln und rechne die Schnittpunkte selbst aus.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Wo treffen sich die Parabeln?" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="pbt-anlage" data-categories="3D|Wissen" data-tags="Verfahrenstechnik, Chemie, Polybutylenterephthalat, Kunststoff, Blender, Three.js, WebGL">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/pbt-anlage-acrHKiaM.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="related">· Wissen</span><span class="serial">#024</span></div>
+              <h3><a class="project-link" href="./pbt-anlage/" aria-describedby="desc-pbt-anlage">PBT-Anlage</a></h3>
+              <p id="desc-pbt-anlage">Schneide die Anlage auf und folge dem Stoffstrom durch die einzelnen Behälter.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: PBT-Anlage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="premiere-tcg" data-categories="Storys|Spiele" data-tags="Theater-Sammelkartenspiel, Konzept, Game Design, TCG, Booster, SVG">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/premiere-tcg-Cg_GtJD5.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="related">· Spiele</span><span class="serial">#023</span></div>
+              <h3><a class="project-link" href="./premiere-tcg/" aria-describedby="desc-premiere-tcg">Premiere · Sammelkarten</a></h3>
+              <p id="desc-premiere-tcg">Was wäre, wenn aus den Rollen einer Theatergruppe ein Sammelkartenspiel würde?</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Premiere · Sammelkarten" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="crownward" data-categories="Spiele" data-tags="Strategie, Pixel Art, 2D, lokaler Koop, zu zweit, Canvas, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/crownward-B8dhfhSX.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#022</span></div>
+              <h3><a class="project-link" href="./crownward/" aria-describedby="desc-crownward">Crownward · Die erste Insel</a></h3>
+              <p id="desc-crownward">Reite durch Morgenrand und bau die Verteidigung aus, bevor die Nacht hereinbricht.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Crownward · Die erste Insel" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="kolping-ramsen-prototyp" data-categories="Webdesign|Tools" data-tags="Kolpingsfamilie, Verein, CMS, Kalender, Fotos, Relaunch">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/kolping-ramsen-prototyp-DhiNuFPL.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="related">· Tools</span><span class="serial">#021</span></div>
+              <h3><a class="project-link" href="./kolping-ramsen-prototyp/" aria-describedby="desc-kolping-ramsen-prototyp">Kolping Ramsen</a></h3>
+              <p id="desc-kolping-ramsen-prototyp">Wechsle im Klick-Prototyp zwischen Mitglied und Vorstand und plane den nächsten Termin.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Kolping Ramsen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="peel-p50" data-categories="3D" data-tags="Auto, Three.js, SDF, Surface Nets">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/peel-p50-Ci6nLnUt.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category cube"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D</span><span class="serial">#020</span></div>
+              <h3><a class="project-link" href="./peel-p50/" aria-describedby="desc-peel-p50">Peel P50</a></h3>
+              <p id="desc-peel-p50">Dreh den winzigen Einsitzer, wechsle den Lack und lade das Modell als GLB herunter.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Peel P50" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="nachhilfe-quadratische-gleichungen" data-categories="Wissen|Tools" data-tags="Mathe, Unterricht, quadratische Ergänzung, Arbeitsblatt, Wurzeln, Satz vom Nullprodukt">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/nachhilfe-quadratische-gleichungen-CIM2ahJ-.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="related">· Tools</span><span class="serial">#019</span></div>
+              <h3><a class="project-link" href="./nachhilfe-quadratische-gleichungen/" aria-describedby="desc-nachhilfe-quadratische-gleichungen">90 Minuten, drei Wege</a></h3>
+              <p id="desc-nachhilfe-quadratische-gleichungen">Ein Nachhilfeplan für quadratische Gleichungen mit Timer, Aufgaben und Lösungen.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: 90 Minuten, drei Wege" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="quadratische-gleichungen" data-categories="Wissen" data-tags="Mathe, drei Wege ohne Formel, Parabel, Klasse 9, Trainer, Quiz">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/quadratische-gleichungen-IjPFCt8d.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#018</span></div>
+              <h3><a class="project-link" href="./quadratische-gleichungen/" aria-describedby="desc-quadratische-gleichungen">Quadratische Gleichungen</a></h3>
+              <p id="desc-quadratische-gleichungen">Löse die Gleichung am Graphen, durch Ausklammern oder durch quadratische Ergänzung.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Quadratische Gleichungen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="lumen" data-categories="Tools|3D" data-tags="Lichtpult, Konzert, Musik, Laser, DMX, Three.js, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/lumen-B87o-n_z.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="related">· 3D</span><span class="serial">#017</span></div>
+              <h3><a class="project-link" href="./lumen/" aria-describedby="desc-lumen">Lumen · Lichtdesign-Studio</a></h3>
+              <p id="desc-lumen">Programmier eine Lichtshow mit 83 Scheinwerfern und Effekten auf der virtuellen Bühne.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Lumen · Lichtdesign-Studio" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="haaraesthetik-bernhardt" data-categories="Webdesign" data-tags="Quelle der Entspannung, Friseur, Christian Bernhardt, Redesign, WebGL">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/haaraesthetik-bernhardt-CL8yMZRv.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="serial">#016</span></div>
+              <h3><a class="project-link" href="./haaraesthetik-bernhardt/" aria-describedby="desc-haaraesthetik-bernhardt">Haarästhetik · Quelle</a></h3>
+              <p id="desc-haaraesthetik-bernhardt">Eine Bleistiftskizze wird zum Aquarell. Am Brunnen beginnt ein Tag im Salon.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Haarästhetik · Quelle" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="haaraesthetik-edition" data-categories="Webdesign" data-tags="Die Chroma Edition, Friseur, Christian Bernhardt, Redesign, Scroll">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/haaraesthetik-edition-zijhsiH0.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="serial">#015</span></div>
+              <h3><a class="project-link" href="./haaraesthetik-edition/" aria-describedby="desc-haaraesthetik-edition">Haarästhetik · Chroma</a></h3>
+              <p id="desc-haaraesthetik-edition">Ein zweiter Entwurf für den Friseursalon, diesmal in Schwarz und Violett.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Haarästhetik · Chroma" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="was-der-berg-behaelt" data-categories="Storys" data-tags="Historischer Roman, Kelten, Fantasy, Pfalz, Reader, Literatur">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/was-der-berg-behaelt-g639G4Vz.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="serial">#014</span></div>
+              <h3><a class="project-link" href="./was-der-berg-behaelt/" aria-describedby="desc-was-der-berg-behaelt">Was der Berg behält</a></h3>
+              <p id="desc-was-der-berg-behaelt">Ein Roman vom Donnersberg. Vor jedem Gewitter singt das taube Ohr einer Glasmacherin.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Was der Berg behält" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="bildbeschreibung-klasse5" data-categories="Wissen" data-tags="Bilddetektiv, Deutsch, Klasse 5, Unterricht, Arbeitsblätter, Lernspiele">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/bildbeschreibung-klasse5-8YyNi7x-.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#013</span></div>
+              <h3><a class="project-link" href="./bildbeschreibung-klasse5/" aria-describedby="desc-bildbeschreibung-klasse5">Bildbeschreibung</a></h3>
+              <p id="desc-bildbeschreibung-klasse5">Geh mit der Eule Lupo auf Spurensuche und übe, ein Bild genau zu beschreiben.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Bildbeschreibung" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="dopamin" data-categories="Storys|Wissen" data-tags="Kokain, Aufklärung, Safer Use, WebGL, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/dopamin-IK-O4zYx.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="related">· Wissen</span><span class="serial">#012</span></div>
+              <h3><a class="project-link" href="./dopamin/" aria-describedby="desc-dopamin">Dopamin · Eine Nacht auf Koks</a></h3>
+              <p id="desc-dopamin">Eine interaktive Simulation zeigt, wie die Wirkung nachlässt und der Puls weiter steigt.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Dopamin · Eine Nacht auf Koks" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="serotonin" data-categories="Storys|Wissen" data-tags="Ecstasy, MDMA, Aufklärung, Safer Use, WebGL, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/serotonin-CQkSK_Nf.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category stories"><svg class="icon" aria-hidden="true"><use href="#stories"/></svg>Storys</span><span class="related">· Wissen</span><span class="serial">#011</span></div>
+              <h3><a class="project-link" href="./serotonin/" aria-describedby="desc-serotonin">Serotonin · Eine Nacht auf XTC</a></h3>
+              <p id="desc-serotonin">Verfolge in der Simulation, wie sich eine Clubnacht bis zum Dienstag danach auswirkt.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Serotonin · Eine Nacht auf XTC" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="lino-heardle" data-categories="Spiele" data-tags="Musik, Hörquiz, Erkenne den Song, Web Audio">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/lino-heardle-DyGtiKIs.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category gamepad"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Spiele</span><span class="serial">#010</span></div>
+              <h3><a class="project-link" href="./lino-heardle/" aria-describedby="desc-lino-heardle">Lino Heardle</a></h3>
+              <p id="desc-lino-heardle">Erkennst du den Song von Lostboi Lino an der ersten Zehntelsekunde?</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Lino Heardle" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="veil" data-categories="Tools" data-tags="Face redaction that never uploads, Datenschutz, Bilder, KI, MediaPipe, React, WASM">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/veil-CezybZSM.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="serial">#009</span></div>
+              <h3><a class="project-link" href="./veil/" aria-describedby="desc-veil">Veil</a></h3>
+              <p id="desc-veil">Erkenne und verpixle Gesichter im Browser. Das Foto bleibt auf deinem Gerät.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Veil" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="rectify-trennkolonne" data-categories="Tools|Wissen" data-tags="Trennkolonnen-Simulator, Destillation, Verfahrenstechnik, NRTL, 8 Experimente">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/rectify-trennkolonne-B8024hJ_.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="related">· Wissen</span><span class="serial">#008</span></div>
+              <h3><a class="project-link" href="./rectify-trennkolonne/" aria-describedby="desc-rectify-trennkolonne">Rectify</a></h3>
+              <p id="desc-rectify-trennkolonne">Regle eine Trennkolonne und beobachte, wie sich Temperatur und Zusammensetzung ändern.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Rectify" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="xenon-reimagined" data-categories="Webdesign" data-tags="Your community. Protected., Sync, React, Dark Mode">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/xenon-reimagined-BYYeG8DG.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="serial">#007</span></div>
+              <h3><a class="project-link" href="./xenon-reimagined/" aria-describedby="desc-xenon-reimagined">Xenon</a></h3>
+              <p id="desc-xenon-reimagined">Probiere im Redesign aus, wie ein Discord-Server aus einem Backup wiederhergestellt wird.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Xenon" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="sharex-capture-reimagined" data-categories="Webdesign|Tools|3D" data-tags="Screenshot, Redesign, React, Three.js">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/sharex-capture-reimagined-DCA7GLU_.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="related">· Tools · 3D</span><span class="serial">#006</span></div>
+              <h3><a class="project-link" href="./sharex-capture-reimagined/" aria-describedby="desc-sharex-capture-reimagined">ShareX · Capture without limits</a></h3>
+              <p id="desc-sharex-capture-reimagined">Zieh einen Rahmen um die 3D-Szene, markiere einen Bereich und exportiere ihn als PNG.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: ShareX · Capture without limits" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="theater-probenplan-prototyp" data-categories="Tools|Webdesign" data-tags="Kolpingtheater Ramsen, Kalender, Abstimmung, React">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/theater-probenplan-prototyp-Ec1S0Lul.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category tools"><svg class="icon" aria-hidden="true"><use href="#tools"/></svg>Tools</span><span class="related">· Webdesign</span><span class="serial">#005</span></div>
+              <h3><a class="project-link" href="./theater-probenplan-prototyp/" aria-describedby="desc-theater-probenplan-prototyp">Creepshow · Probenplan</a></h3>
+              <p id="desc-theater-probenplan-prototyp">Plane Theaterproben und prüfe im Prototyp, wer an welchem Termin Zeit hat.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Creepshow · Probenplan" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="bewegungserziehung-uw1" data-categories="Wissen" data-tags="Bewegungserziehung, Pädagogik, Sicherheit, Unterricht">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/bewegungserziehung-uw1-DrmbEIHZ.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category book"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Wissen</span><span class="serial">#004</span></div>
+              <h3><a class="project-link" href="./bewegungserziehung-uw1/" aria-describedby="desc-bewegungserziehung-uw1">Spiel. Bewegung. Haltung.</a></h3>
+              <p id="desc-bewegungserziehung-uw1">Was unterscheidet Sport von Bewegung? Ein Unterrichtsbericht über Vorbilder und Teilhabe.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: Spiel. Bewegung. Haltung." aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="sharex-win98" data-categories="Webdesign" data-tags="Windows 98 Edition, Win98, Retro, Redesign, Betriebssystem">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/sharex-win98-TJKgjnWR.svg" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="serial">#003</span></div>
+              <h3><a class="project-link" href="https://loggel.github.io/sharex-win98/" aria-describedby="desc-sharex-win98">ShareX · Windows 98</a></h3>
+              <p id="desc-sharex-win98">Öffne das Startmenü und nimm im nachgebauten Windows-Desktop einen Screenshot auf.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: ShareX · Windows 98" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="sharex-afterimage-lab" data-categories="Webdesign|3D" data-tags="Redesign, Imagegen, Three.js, WebGL">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/sharex-afterimage-lab-BusGm_5Y.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="related">· 3D</span><span class="serial">#002</span></div>
+              <h3><a class="project-link" href="https://loggel.github.io/sharex-afterimage-lab/" aria-describedby="desc-sharex-afterimage-lab">ShareX · Afterimage Lab</a></h3>
+              <p id="desc-sharex-afterimage-lab">Ein Entwurf für ShareX mit leuchtenden Organismen, die auf den Cursor reagieren.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: ShareX · Afterimage Lab" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        <li class="project" data-slug="sharex-capture-engine" data-categories="Webdesign|3D" data-tags="Redesign, Three.js, WebGL">
+          <div class="project-body">
+            <div class="cover"><img src="./assets/sharex-capture-engine-E5NUTMxT.webp" alt="" loading="lazy" decoding="async" /></div>
+            <div class="project-copy">
+              <div class="meta"><span class="category browser"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Webdesign</span><span class="related">· 3D</span><span class="serial">#001</span></div>
+              <h3><a class="project-link" href="https://loggel.github.io/sharex-capture-engine/" aria-describedby="desc-sharex-capture-engine">ShareX · The Capture Engine</a></h3>
+              <p id="desc-sharex-capture-engine">Verfolge den Weg eines Screenshots durch die animierte 3D-Maschine.</p>
+            </div>
+          </div>
+          <button type="button" class="save interactive" aria-label="Favorit: ShareX · The Capture Engine" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+        </li>
+        </ul>
+        <div class="empty" hidden>
+          <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%238974ce'%20d='M15%205h2v5h-2zM0%2016h4v8H0zm28%200h4v8h-4zM7%2025h18v5H7z'/%3e%3cpath%20fill='%23ffb571'%20d='M14%201h4v1h1v4h-1v1h-4V6h-1V2h1z'/%3e%3cpath%20fill='%23ffeccb'%20d='M14%202h2v2h-2z'/%3e%3cpath%20fill='%23fcf5ff'%20d='M7%209h18v2h3v3h1v11h-2v2h-3v1H8v-1H5v-2H3V14h1v-3h3z'/%3e%3cpath%20fill='%23c2abff'%20d='M25%2011h3v3h1v11h-2v2h-3v1H8v-1H5v-2h19v-2h2V13h-1zM1%2017h2v4H1zm28%200h2v4h-2z'/%3e%3cpath%20fill='%23191433'%20d='M8%2013h16v2h2v8h-2v2H8v-2H6v-8h2z'/%3e%3cpath%20fill='%2370fff1'%20d='M10%2016h3v6h-3zm9%200h3v6h-3z'/%3e%3cpath%20fill='%23f3ffff'%20d='M10%2016h3v2h-3zm9%200h3v2h-3z'/%3e%3c/svg%3e" width="56" height="56" alt="" />
+          <h3></h3>
+          <p></p>
+          <button class="secondary reset" type="button">Alle Projekte anzeigen</button>
         </div>
       </section>
     </main>
-
-    <footer>
-      <span>BUILT FOR THE STRANGE PART OF THE WEB</span>
-      <span>BERLIN / 2026</span>
+    <footer class="wrap">
+      <a href="./" class="brand"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%238974ce'%20d='M15%205h2v5h-2zM0%2016h4v8H0zm28%200h4v8h-4zM7%2025h18v5H7z'/%3e%3cpath%20fill='%23ffb571'%20d='M14%201h4v1h1v4h-1v1h-4V6h-1V2h1z'/%3e%3cpath%20fill='%23ffeccb'%20d='M14%202h2v2h-2z'/%3e%3cpath%20fill='%23fcf5ff'%20d='M7%209h18v2h3v3h1v11h-2v2h-3v1H8v-1H5v-2H3V14h1v-3h3z'/%3e%3cpath%20fill='%23c2abff'%20d='M25%2011h3v3h1v11h-2v2h-3v1H8v-1H5v-2h19v-2h2V13h-1zM1%2017h2v4H1zm28%200h2v4h-2z'/%3e%3cpath%20fill='%23191433'%20d='M8%2013h16v2h2v8h-2v2H8v-2H6v-8h2z'/%3e%3cpath%20fill='%2370fff1'%20d='M10%2016h3v6h-3zm9%200h3v6h-3z'/%3e%3cpath%20fill='%23f3ffff'%20d='M10%2016h3v2h-3zm9%200h3v2h-3z'/%3e%3c/svg%3e" width="27" height="27" alt="" />Static Pages</a>
+      <a href="#top">Nach oben<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
     </footer>
+
+    <dialog aria-labelledby="pick-title">
+      <article aria-live="polite">
+        <div class="cover"></div>
+        <div class="pick-copy">
+          <div class="meta"></div>
+          <h2 id="pick-title"></h2>
+          <p></p>
+        </div>
+      </article>
+      <div class="actions">
+        <a class="primary" href="./">Projekt öffnen<svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <button type="button" class="secondary" data-roll autofocus><svg class="icon" aria-hidden="true"><use href="#dice"/></svg>Noch mal</button>
+      </div>
+      <button type="button" class="dismiss" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </dialog>
   </body>
 </html>

@@ -1,0 +1,370 @@
+[
+  {
+    "slug": "golf7-schrauberbox",
+    "title": "Golf VII · Schrauberbox",
+    "categories": ["Spiele", "3D"],
+    "description": "Zerleg den Golf auf der Hebebühne oder wag dich an den Zahnriemenwechsel.",
+    "tags": "3D-Werkstatt, Sandbox, VW, Golf 7, EA288, Lack, Fotomodus, 33 Schritte"
+  },
+  {
+    "slug": "laptop-rack",
+    "title": "Laptop-Turm",
+    "categories": ["3D", "Tools"],
+    "description": "Prüf, ob dein Laptop in den Turm passt, und lade die Teile für den 3D-Druck herunter.",
+    "tags": "Konstruktion, STL, STEP, FEM, Tablet, ungedruckt"
+  },
+  {
+    "slug": "opus-5-6-selbstportraet",
+    "title": "Opus 5.6 · Selbstporträt",
+    "categories": ["Storys", "3D"],
+    "description": "Ein Papierband zieht sich durch fünf Räume. So stellt sich Claude Opus selbst vor.",
+    "tags": "KI, Präsentation, Blender, Folien, Sprechnotizen, inoffiziell"
+  },
+  {
+    "slug": "hullbreach",
+    "title": "Hullbreach",
+    "categories": ["Spiele", "3D"],
+    "description": "Führe ein Raumschiff ins Gefecht und lauf durch die Gänge, während die Luft entweicht.",
+    "tags": "Weltraum, Physik, Simulator, 7 Schiffe, 1.605 Räume, Tastatur und Maus"
+  },
+  {
+    "slug": "future-skills-3d-opus",
+    "title": "Lichtkegel",
+    "categories": ["Wissen", "3D"],
+    "description": "Wie bringt eine Suchkarte eine Schulklasse dazu, die Amphore im Museum genauer anzusehen?",
+    "tags": "Wie ein Museum hinschauen lernt, Future Skills, Design Thinking, Vortrag, Folien"
+  },
+  {
+    "slug": "future-skills-3d",
+    "title": "Welches Grau war’s?",
+    "categories": ["Wissen", "3D"],
+    "description": "Gleiche Farbe, andere Prägung. Wie findet eine Kundin zu Hause ihr Muster wieder?",
+    "tags": "Future Skills, Design Thinking, Vortrag, Folien"
+  },
+  {
+    "slug": "im-regen",
+    "title": "Warum steht Lea im Regen?",
+    "categories": ["Wissen", "3D"],
+    "description": "Lea steht im Regen, obwohl die Bank überdacht ist. Setz dich hin und sieh selbst.",
+    "tags": "Future Skills, Design Thinking, Vortrag, Haltestelle, Folien"
+  },
+  {
+    "slug": "grundstueck-3d",
+    "title": "Haus im Entwurf",
+    "categories": ["3D", "Tools"],
+    "description": "Schneide Stockwerke auf und stell das Haus in den 3D-Scan des Grundstücks.",
+    "tags": "Hausplanung, Grundriss, 2D, 2,5D, Three.js, Gaussian Splat, SVG, Messwerkzeuge"
+  },
+  {
+    "slug": "stoop-reimagined",
+    "title": "Stoop · On the front step",
+    "categories": ["Webdesign", "3D"],
+    "description": "Bau ein Board für deinen Discord-Server und teste, wer welche Blöcke sehen darf.",
+    "tags": "Redesign, Scroll Story, Editor, Three.js, CSS, Bot, JSON"
+  },
+  {
+    "slug": "golf-1-cabrio-akr",
+    "title": "Golf 1 Cabrio · AKR mit CE2",
+    "categories": ["3D", "Tools"],
+    "description": "Folge dem Kabelbaum im Cabrio und vergleich die Pinbelegung vor und nach dem Umbau.",
+    "tags": "KFZ-Elektrik, 27 Schaltbilder, 97 Kontakte, Tacho, CSV, 2D"
+  },
+  {
+    "slug": "bruchwerk",
+    "title": "Bruchwerk",
+    "categories": ["Spiele", "3D"],
+    "description": "Öffne die Staumauer und schau dir in Zeitlupe an, wie die Flut den Beton mitreißt.",
+    "tags": "Abriss, Physik, 36 Aufträge, Sandbox, Replay, WebGL, WebAssembly"
+  },
+  {
+    "slug": "aschenschwur",
+    "title": "Aschenschwur",
+    "categories": ["Spiele"],
+    "description": "Pariere den nächsten Boss. Besiegst du ihn, kämpft sein Geist fortan an deiner Seite.",
+    "tags": "Tower Defense, Roguelite, RPG, Aschenhof, Idle, 6 Bosse"
+  },
+  {
+    "slug": "spielbericht-obersuelzen",
+    "title": "Horchheim 1:2 Obersülzen",
+    "categories": ["Storys"],
+    "description": "Drei Tore in gut fünf Minuten. Spring aus der Spielanalyse direkt in die Videoszenen.",
+    "tags": "SV Horchheim, SV Obersülzen, Fußball, Bezirksliga Rheinhessen, Spielbericht, Taktik, PDF"
+  },
+  {
+    "slug": "gassenkrone",
+    "title": "Gassenkrone",
+    "categories": ["Spiele", "3D"],
+    "description": "Führe eine Siedlung aus der Steinzeit ins Mittelalter und erobere neue Gebiete.",
+    "tags": "Aufbau, Strategie, 24 Erfindungen, Echtzeit, Three.js"
+  },
+  {
+    "slug": "fabelhain",
+    "title": "Fabelhain · Monster-Arena",
+    "categories": ["Spiele"],
+    "description": "Kombiniere Monster, schmiede Ausrüstung und schick dein Team in die nächste Welle.",
+    "tags": "Taktik, PvE, Auto Battler, 24 Arten, 6 Bosse, Canvas, Web Audio"
+  },
+  {
+    "slug": "urspur",
+    "title": "Urspur · Jagd im Nebeltal",
+    "categories": ["Spiele", "3D"],
+    "description": "Finde die Fährte eines Dinosauriers und folge ihr durch das Tal bis zum Bernsteinsee.",
+    "tags": "Dinos, Quad, Jagd, Three.js, WebGL, Web Audio"
+  },
+  {
+    "slug": "dam-patrol",
+    "title": "Dam Patrol",
+    "categories": ["Spiele"],
+    "description": "Der Fluss ist dein Gegner. Steuere Schleusen und halte 36 Flutwellen zurück.",
+    "tags": "Tower Defense, Wasser, Physik, Fluid Sim, Canvas, Web Audio"
+  },
+  {
+    "slug": "bodycam-demo",
+    "title": "Bodycam Demo · House Raid",
+    "categories": ["Spiele", "3D"],
+    "description": "Durchsuche ein verlassenes Haus mit der Taschenlampe. Du siehst nur, was die Brustkamera zeigt.",
+    "tags": "Tactical Shooter, Fan-Demo, Three.js, WebGL, Web Audio"
+  },
+  {
+    "slug": "mondflut",
+    "title": "Mondflut",
+    "categories": ["Spiele"],
+    "description": "Du bist der Mond. Zieh das Meer zu dir heran und rette einen gestrandeten Wal.",
+    "tags": "Wasserphysik, Fluid Sim, 8 Welten, WebGL, Sandbox"
+  },
+  {
+    "slug": "notebooklm-praxisanleitung",
+    "title": "Dein erster Lernpodcast",
+    "categories": ["Wissen"],
+    "description": "Mach mit NotebookLM aus einem Fall aus dem Frühdienst einen Podcast für die Pflegeausbildung.",
+    "tags": "Praxisanleitung, Hörprobe, KI, Folien, 8 Schritte"
+  },
+  {
+    "slug": "creepshow-villa",
+    "title": "Creepshow · Villa Falkenstein",
+    "categories": ["Storys", "Spiele"],
+    "description": "Spiel neun Szenen des Ramsener Sommerstücks auf einer gezeichneten Papierbühne nach.",
+    "tags": "Die Villa Falkenstein, Kolpingtheater Ramsen, Papiertheater, SVG, Web Audio"
+  },
+  {
+    "slug": "sozialpaedagogik-lernen",
+    "title": "Sozialpädagogik RLP",
+    "categories": ["Wissen"],
+    "description": "Übe mit Fällen aus Kita, Hort und Jugendhilfe und teste dich mit Lernkarten und Quizfragen.",
+    "tags": "Lernplattform, Rheinland-Pfalz, Ausbildung, Pädagogik, React, TypeScript"
+  },
+  {
+    "slug": "kindenheim-3d",
+    "title": "Kindenheim 3D",
+    "categories": ["3D", "Spiele"],
+    "description": "Fahr mit dem Traktor durch die Pfalz und hol die Trauben im Weinberg ab.",
+    "tags": "Pfälzer Traktor-Welt, Weinlese, Dorf, Fahrsimulator, Three.js, Blender, DGM1, DOP20"
+  },
+  {
+    "slug": "aqualith",
+    "title": "Aqualith",
+    "categories": ["Spiele"],
+    "description": "Bau Dämme aus Eis, lenk die Strömung um und bring das Wasser bis zur Lava.",
+    "tags": "Master of the Living Tide, Wasserphysik, Puzzle, FLIP, WebGL, TypeScript"
+  },
+  {
+    "slug": "floraundgrete",
+    "title": "Cathrin Raasch Atelier",
+    "url": "https://atelier.logge.top/",
+    "categories": ["Webdesign"],
+    "description": "Schau der Ramsener Schneiderin bei der Arbeit zu und stöbere durch ihre Kollektion.",
+    "tags": "Flora und Grete, Mode, Etsy, Shop, Handarbeit, CMS"
+  },
+  {
+    "slug": "stemstage",
+    "title": "StemStage",
+    "categories": ["Tools", "Wissen", "3D"],
+    "description": "Tipp auf den Bassisten. Die Bassspur verstummt und die Spielfigur schläft ein.",
+    "tags": "Musik, Band, Unterricht, Stem Mixer, RoFormer, Web Audio, Three.js, Klassenzugang"
+  },
+  {
+    "slug": "bandmixer-3d",
+    "title": "BandMixer 3D",
+    "categories": ["Tools", "3D", "Wissen"],
+    "description": "Hör nur das Schlagzeug oder hol die ganze Band Spur für Spur zurück auf die Bühne.",
+    "tags": "Musik, Unterricht, Stem Mixer, Demucs, Three.js, Web Audio"
+  },
+  {
+    "slug": "nachhilfe-parabelschnittpunkte",
+    "title": "Wo treffen sich die Parabeln?",
+    "categories": ["Wissen"],
+    "description": "Verschieb das Lineal über zwei Parabeln und rechne die Schnittpunkte selbst aus.",
+    "tags": "Mathe, Nachhilfe, Unterricht, Gleichungen, 90 Minuten"
+  },
+  {
+    "slug": "pbt-anlage",
+    "title": "PBT-Anlage",
+    "categories": ["3D", "Wissen"],
+    "description": "Schneide die Anlage auf und folge dem Stoffstrom durch die einzelnen Behälter.",
+    "tags": "Verfahrenstechnik, Chemie, Polybutylenterephthalat, Kunststoff, Blender, Three.js, WebGL"
+  },
+  {
+    "slug": "premiere-tcg",
+    "title": "Premiere · Sammelkarten",
+    "categories": ["Storys", "Spiele"],
+    "description": "Was wäre, wenn aus den Rollen einer Theatergruppe ein Sammelkartenspiel würde?",
+    "tags": "Theater-Sammelkartenspiel, Konzept, Game Design, TCG, Booster, SVG"
+  },
+  {
+    "slug": "crownward",
+    "title": "Crownward · Die erste Insel",
+    "categories": ["Spiele"],
+    "description": "Reite durch Morgenrand und bau die Verteidigung aus, bevor die Nacht hereinbricht.",
+    "tags": "Strategie, Pixel Art, 2D, lokaler Koop, zu zweit, Canvas, Web Audio"
+  },
+  {
+    "slug": "kolping-ramsen-prototyp",
+    "title": "Kolping Ramsen",
+    "categories": ["Webdesign", "Tools"],
+    "description": "Wechsle im Klick-Prototyp zwischen Mitglied und Vorstand und plane den nächsten Termin.",
+    "tags": "Kolpingsfamilie, Verein, CMS, Kalender, Fotos, Relaunch"
+  },
+  {
+    "slug": "peel-p50",
+    "title": "Peel P50",
+    "categories": ["3D"],
+    "description": "Dreh den winzigen Einsitzer, wechsle den Lack und lade das Modell als GLB herunter.",
+    "tags": "Auto, Three.js, SDF, Surface Nets"
+  },
+  {
+    "slug": "nachhilfe-quadratische-gleichungen",
+    "title": "90 Minuten, drei Wege",
+    "categories": ["Wissen", "Tools"],
+    "description": "Ein Nachhilfeplan für quadratische Gleichungen mit Timer, Aufgaben und Lösungen.",
+    "tags": "Mathe, Unterricht, quadratische Ergänzung, Arbeitsblatt, Wurzeln, Satz vom Nullprodukt"
+  },
+  {
+    "slug": "quadratische-gleichungen",
+    "title": "Quadratische Gleichungen",
+    "categories": ["Wissen"],
+    "description": "Löse die Gleichung am Graphen, durch Ausklammern oder durch quadratische Ergänzung.",
+    "tags": "Mathe, drei Wege ohne Formel, Parabel, Klasse 9, Trainer, Quiz"
+  },
+  {
+    "slug": "lumen",
+    "title": "Lumen · Lichtdesign-Studio",
+    "categories": ["Tools", "3D"],
+    "description": "Programmier eine Lichtshow mit 83 Scheinwerfern und Effekten auf der virtuellen Bühne.",
+    "tags": "Lichtpult, Konzert, Musik, Laser, DMX, Three.js, Web Audio"
+  },
+  {
+    "slug": "haaraesthetik-bernhardt",
+    "title": "Haarästhetik · Quelle",
+    "categories": ["Webdesign"],
+    "description": "Eine Bleistiftskizze wird zum Aquarell. Am Brunnen beginnt ein Tag im Salon.",
+    "tags": "Quelle der Entspannung, Friseur, Christian Bernhardt, Redesign, WebGL"
+  },
+  {
+    "slug": "haaraesthetik-edition",
+    "title": "Haarästhetik · Chroma",
+    "categories": ["Webdesign"],
+    "description": "Ein zweiter Entwurf für den Friseursalon, diesmal in Schwarz und Violett.",
+    "tags": "Die Chroma Edition, Friseur, Christian Bernhardt, Redesign, Scroll"
+  },
+  {
+    "slug": "was-der-berg-behaelt",
+    "title": "Was der Berg behält",
+    "categories": ["Storys"],
+    "description": "Ein Roman vom Donnersberg. Vor jedem Gewitter singt das taube Ohr einer Glasmacherin.",
+    "tags": "Historischer Roman, Kelten, Fantasy, Pfalz, Reader, Literatur"
+  },
+  {
+    "slug": "bildbeschreibung-klasse5",
+    "title": "Bildbeschreibung",
+    "categories": ["Wissen"],
+    "description": "Geh mit der Eule Lupo auf Spurensuche und übe, ein Bild genau zu beschreiben.",
+    "tags": "Bilddetektiv, Deutsch, Klasse 5, Unterricht, Arbeitsblätter, Lernspiele"
+  },
+  {
+    "slug": "dopamin",
+    "title": "Dopamin · Eine Nacht auf Koks",
+    "categories": ["Storys", "Wissen"],
+    "description": "Eine interaktive Simulation zeigt, wie die Wirkung nachlässt und der Puls weiter steigt.",
+    "tags": "Kokain, Aufklärung, Safer Use, WebGL, Web Audio"
+  },
+  {
+    "slug": "serotonin",
+    "title": "Serotonin · Eine Nacht auf XTC",
+    "categories": ["Storys", "Wissen"],
+    "description": "Verfolge in der Simulation, wie sich eine Clubnacht bis zum Dienstag danach auswirkt.",
+    "tags": "Ecstasy, MDMA, Aufklärung, Safer Use, WebGL, Web Audio"
+  },
+  {
+    "slug": "lino-heardle",
+    "title": "Lino Heardle",
+    "categories": ["Spiele"],
+    "description": "Erkennst du den Song von Lostboi Lino an der ersten Zehntelsekunde?",
+    "tags": "Musik, Hörquiz, Erkenne den Song, Web Audio"
+  },
+  {
+    "slug": "veil",
+    "title": "Veil",
+    "categories": ["Tools"],
+    "description": "Erkenne und verpixle Gesichter im Browser. Das Foto bleibt auf deinem Gerät.",
+    "tags": "Face redaction that never uploads, Datenschutz, Bilder, KI, MediaPipe, React, WASM"
+  },
+  {
+    "slug": "rectify-trennkolonne",
+    "title": "Rectify",
+    "categories": ["Tools", "Wissen"],
+    "description": "Regle eine Trennkolonne und beobachte, wie sich Temperatur und Zusammensetzung ändern.",
+    "tags": "Trennkolonnen-Simulator, Destillation, Verfahrenstechnik, NRTL, 8 Experimente"
+  },
+  {
+    "slug": "xenon-reimagined",
+    "title": "Xenon",
+    "categories": ["Webdesign"],
+    "description": "Probiere im Redesign aus, wie ein Discord-Server aus einem Backup wiederhergestellt wird.",
+    "tags": "Your community. Protected., Sync, React, Dark Mode"
+  },
+  {
+    "slug": "sharex-capture-reimagined",
+    "title": "ShareX · Capture without limits",
+    "categories": ["Webdesign", "Tools", "3D"],
+    "description": "Zieh einen Rahmen um die 3D-Szene, markiere einen Bereich und exportiere ihn als PNG.",
+    "tags": "Screenshot, Redesign, React, Three.js"
+  },
+  {
+    "slug": "theater-probenplan-prototyp",
+    "title": "Creepshow · Probenplan",
+    "categories": ["Tools", "Webdesign"],
+    "description": "Plane Theaterproben und prüfe im Prototyp, wer an welchem Termin Zeit hat.",
+    "tags": "Kolpingtheater Ramsen, Kalender, Abstimmung, React"
+  },
+  {
+    "slug": "bewegungserziehung-uw1",
+    "title": "Spiel. Bewegung. Haltung.",
+    "categories": ["Wissen"],
+    "description": "Was unterscheidet Sport von Bewegung? Ein Unterrichtsbericht über Vorbilder und Teilhabe.",
+    "tags": "Bewegungserziehung, Pädagogik, Sicherheit, Unterricht"
+  },
+  {
+    "slug": "sharex-win98",
+    "title": "ShareX · Windows 98",
+    "url": "https://loggel.github.io/sharex-win98/",
+    "categories": ["Webdesign"],
+    "description": "Öffne das Startmenü und nimm im nachgebauten Windows-Desktop einen Screenshot auf.",
+    "tags": "Windows 98 Edition, Win98, Retro, Redesign, Betriebssystem"
+  },
+  {
+    "slug": "sharex-afterimage-lab",
+    "title": "ShareX · Afterimage Lab",
+    "url": "https://loggel.github.io/sharex-afterimage-lab/",
+    "categories": ["Webdesign", "3D"],
+    "description": "Ein Entwurf für ShareX mit leuchtenden Organismen, die auf den Cursor reagieren.",
+    "tags": "Redesign, Imagegen, Three.js, WebGL"
+  },
+  {
+    "slug": "sharex-capture-engine",
+    "title": "ShareX · The Capture Engine",
+    "url": "https://loggel.github.io/sharex-capture-engine/",
+    "categories": ["Webdesign", "3D"],
+    "description": "Verfolge den Weg eines Screenshots durch die animierte 3D-Maschine.",
+    "tags": "Redesign, Three.js, WebGL"
+  }
+]

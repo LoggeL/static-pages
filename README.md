@@ -1,6 +1,25 @@
 # Static Pages
 
-A growing collection of ambitious static web experiments and interface studies.
+[LoggeL's KI-Spielplatz](https://loggel.github.io/static-pages/) collects browser games, 3D experiments, tools, websites and stories. The gallery is built from [projects.json](projects.json). It works as a static page, with client-side search, a random project picker and favorites stored in the browser.
+
+## Add a project to the gallery
+
+1. Put the static export in `public/<slug>/index.html`. Use a short, unique lowercase slug. Keep editable source files under `sources/<slug>/`.
+2. Add one entry at the **top** of [projects.json](projects.json). For a site hosted elsewhere, add a full HTTPS `url` instead of a local export. A local entry looks like this.
+
+   ```json
+   {
+     "slug": "kleine-umlaufbahn",
+     "title": "Kleine Umlaufbahn",
+     "categories": ["Spiele", "3D"],
+     "description": "Steuere die Sonde mit einem einzigen Schub um den Planeten."
+   }
+   ```
+
+3. Optionally add a `tags` string for search and an image at `previews/<slug>.webp`. SVG, JPEG, PNG and AVIF also work. The build scales raster previews down to at most 800 px wide. Without a preview the card gets a category icon.
+4. Run `npm test` and `npm run build` at the repository root. Check the gallery and the project with `npm run preview`. Include the generated changes under `docs/` when publishing to GitHub Pages.
+
+The first category supplies the card icon. Every category becomes a filter, including new ones. Vite generates the links, numbers and totals. No manual edits to `index.html` are needed. Only entries in `projects.json` appear in the gallery. An unlisted page in `public/` is still accessible by URL.
 
 ## Published pages
 

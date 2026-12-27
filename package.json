@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test gallery/render.test.js"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^7.0.0"
   }
 }
