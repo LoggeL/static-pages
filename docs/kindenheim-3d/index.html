@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Kindenheim 3D — Pfälzer Traktor-Spiel &amp; Realitäts-Benchmark</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23e7b95a'/><path d='M8 21 L16 9 L24 21 Z' fill='%23162019'/></svg>" />
-    <script type="module" crossorigin src="./assets/index-CZeNtVBd.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-Bu70AnsO.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DblYZwud.css">
+    <script type="module" crossorigin src="./assets/index-CrrpwzxV.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-Dq0vilL8.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-hA4T-5hX.css">
     <meta data-model-pack="world" content="./assets/launch/world-81b6f4565e93.bin">
     <meta data-model-pack="village" content="./assets/launch/village-7a927a5813f3.bin">
     <meta data-model-pack="tractor" content="./assets/launch/tractor-5d9660a399e5.bin">
@@ -41,7 +41,7 @@
         <div class="loading-card">
           <div class="loading-eyebrow">RHEINLAND-PFALZ · LANDKREIS BAD DÜRKHEIM</div>
           <h1 class="loading-title">Kindenheim 3D</h1>
-          <p class="loading-subtitle">Spielbares Pfälzer Traktor-Erlebnis in echtem 3D-Kindenheim</p>
+          <p class="loading-subtitle">Weinlese mit dem Traktor oder Rundflug ab Jonnys Starthof</p>
 
           <div class="loading-bar-track">
             <div id="loading-bar-fill" class="loading-bar-fill" style="width: 4%"></div>
@@ -94,6 +94,12 @@
             <span class="tele-sep">·</span>
             <span id="tour-km">0,0 km</span>
           </div>
+          <button type="button" id="btn-atlas" aria-keyshortcuts="k" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/>
+            </svg>
+            <span>Jonnys Karte</span><kbd>K</kbd>
+          </button>
           <button type="button" id="btn-jonny" title="Jonny beim Hofboxen besuchen · Triftstraße 3 (J)" aria-keyshortcuts="j">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 16c-1-2-4-3-4-7V7a4 4 0 0 1 4-4h7a5 5 0 0 1 5 5v1m-4 3c1-3 3-4 5-3 2 2-1 6-3 7M7 16h10v5H7zM10 19h2"/>
@@ -104,6 +110,55 @@
         <button id="jonny-tag" type="button" class="panel-glass hidden" title="Jonny zum Boxen herausfordern">
           <strong>Bauer Jonny</strong><span>Triftstraße 3</span>
         </button>
+
+        <nav id="atlas-flight" class="panel-glass" hidden aria-label="Kartenflug">
+          <button id="atlas-prev" aria-label="Vorige Ansicht">‹</button>
+          <button id="atlas-reopen" title="Karte öffnen (K)">
+            <span id="atlas-view"></span><small id="atlas-detail"></small>
+          </button>
+          <button id="atlas-next" aria-label="Nächste Ansicht">›</button>
+          <div class="atlas-actions">
+            <button id="atlas-drive">Hier losfahren</button>
+            <button id="atlas-back" title="Zurück zum Traktor (Esc)">Zum Traktor</button>
+          </div>
+        </nav>
+
+        <dialog id="atlas" aria-labelledby="atlas-heading">
+          <header>
+            <div><small>KINDENHEIM 3D</small><h2 id="atlas-heading">Jonnys Karte</h2></div>
+            <button type="button" id="atlas-close" aria-label="Karte schließen">×</button>
+          </header>
+          <div class="atlas-body">
+            <div class="atlas-search">
+              <input id="atlas-query" type="search" aria-label="Karte durchsuchen" placeholder="Hof, Adresse oder Feld suchen" autocomplete="off" spellcheck="false">
+              <div id="atlas-tabs" role="group" aria-label="Ziele filtern">
+                <button data-tab="0" aria-pressed="true">Rundflug</button>
+                <button data-tab="1" aria-pressed="false">Straßen</button>
+                <button data-tab="2" aria-pressed="false">Häuser</button>
+                <button data-tab="3" aria-pressed="false">Felder</button>
+              </div>
+              <div id="atlas-count" role="status"></div>
+              <div id="atlas-results"></div>
+            </div>
+            <div class="atlas-map">
+              <canvas id="atlas-canvas" aria-label="Luftbild mit den wählbaren Zielen. Alle Ziele sind auch über die Liste erreichbar."></canvas>
+              <div class="atlas-zoom">
+                <button id="atlas-in" aria-label="Vergrößern">+</button>
+                <button id="atlas-out" aria-label="Verkleinern">−</button>
+                <button id="atlas-reset" aria-label="Ganze Karte anzeigen">⌖</button>
+              </div>
+              <div id="atlas-hover"></div>
+              <div class="atlas-credit">© GeoBasis-DE / LVermGeoRP 2026, bearbeitet ·
+                <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> ·
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <span id="atlas-note">Wähle ein Ziel auf dem Luftbild oder in der Liste.</span>
+            <button type="button" id="atlas-start">Am Hof losfahren</button>
+          </footer>
+        </dialog>
 
         <!-- Checkpoint / Completion Toast -->
         <div id="tour-toast" class="tour-toast panel-glass hidden"></div>
@@ -122,7 +177,7 @@
           <div class="segmented panel-glass" role="group" aria-label="Kameramodus">
             <button class="seg-btn active" data-cam-mode="chase" title="3rd-Person Verfolgerkamera (Taste C)">Verfolger</button>
             <button class="seg-btn" data-cam-mode="cab" title="1st-Person Traktor-Kabine (Taste C)">Kabine</button>
-            <button class="seg-btn" data-cam-mode="drone" title="Freie Drohne &amp; Benchmark-Ansichten (Taste C)">Drohne</button>
+            <button class="seg-btn" data-cam-mode="drone" title="Drohne (C) · WASD bewegen · Q sinken · E steigen">Drohne</button>
           </div>
 
           <!-- Reality vs 3D Benchmark Toggle -->
@@ -143,6 +198,13 @@
         <!-- Settings Popover -->
         <aside id="settings-popover" class="settings-popover panel-glass hidden">
           <div class="popover-title">Szene &amp; Spiel-Optionen</div>
+          <label class="control-row">
+            <span>3D-Karte</span>
+            <select id="sel-world" class="control-select" title="Karte wechseln und Spiel neu laden">
+              <option value="jonny">Jonny · Stand 208</option>
+              <option value="klassik">Klassik</option>
+            </select>
+          </label>
           <label class="control-row">
             <span>Sonnenhöhe</span>
             <span id="val-sun-elev" class="control-val">13°</span>
@@ -190,6 +252,9 @@
               <input id="chk-pins" type="checkbox" checked />
               <span>Referenz-Kamerapins (3D)</span>
             </label>
+          </div>
+          <div class="imagery-credit">Modelle, Shader und Karte von Jonny ·
+            <a href="./karte.txt" style="color:inherit" target="_blank" rel="noopener">Kartendaten und Quellen</a>
           </div>
           <div id="imagery-credit" class="imagery-credit hidden"></div>
           <div class="imagery-credit">

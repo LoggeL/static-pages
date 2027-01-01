@@ -32,12 +32,13 @@ async function fetchPack(url: string): Promise<Pack> {
   return pack;
 }
 
-export function startModelLoading(): void {
+export function startModelLoading(includeVillage = true): void {
   draco.preload();
   // A custom texture benchmark must see the unmodified source pixels.
   const params = new URLSearchParams(location.search);
   if (params.get('texBudget') === 'off' || params.has('texCaps')) return;
   for (const name of ['world', 'village', 'tractor', 'textures']) {
+    if (!includeVillage && name === 'village') continue;
     const url = urls.get(name);
     if (!url) continue;
     pending.set(name, fetchPack(url).catch((err) => {

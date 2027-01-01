@@ -864,15 +864,15 @@ export class TerrainSystem {
     this.mapSizeM = meta.mapSizeM || 2048;
     this.halfSizeM = this.mapSizeM * 0.5;
 
-    // One vertex per heightmap sample (512 x 512 cells of 4 m): the mesh is exactly the surface the physics samples.
-    const segs = Math.min(512, Math.max(128, this.gridSize - 1));
+    // One vertex per heightmap sample (2 m for Stand 208, otherwise 4 m): the mesh is exactly the surface the physics samples.
+    const segs = Math.min(1024, Math.max(128, this.gridSize - 1));
     this.segments = segs;
     const geom = new THREE.PlaneGeometry(this.mapSizeM, this.mapSizeM, segs, segs);
     geom.rotateX(-Math.PI / 2);
 
     const pos = geom.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
-      pos.setY(i, this.getTerrainHeight(pos.getX(i), pos.getZ(i)));
+      pos.setY(i, this.getTerrainHeight(pos.getX(i), pos.getZ(i)) - (this.gridSize === 1025 ? .036 : 0));
     }
     pos.needsUpdate = true;
     geom.computeVertexNormals();
@@ -1424,6 +1424,6 @@ ${FAR_FRAGMENT_COLOR}`);
   }
 
   public setWireframe(enabled: boolean): void {
-    this.material.wireframe = enabled;
+    (this.mesh.material as THREE.MeshStandardMaterial).wireframe = enabled;
   }
 }

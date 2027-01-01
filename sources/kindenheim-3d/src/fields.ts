@@ -1,3 +1,4 @@
+import { classic, inFarm } from './farm';
 import * as THREE from 'three';
 import { ExclusionGrid, rasterizePolygon } from './polygonGrid';
 import { RECREATION_EXCLUSION_POLYS } from './recreation';
@@ -395,7 +396,7 @@ export async function buildAgriculturalFields(
   const cropAssetsP = Promise.all(CROP_BUCKETS.map((b) => loadLod(CROP_KEYS[b])));
   const [cropAssets, cropFloorMats, wildflower, hedgerow, rose, strawStackProto, hochsitzProto, wegekreuzProto] = await Promise.all([
     cropAssetsP,
-    cropAssetsP.then((assets) =>
+    !classic ? null : cropAssetsP.then((assets) =>
       Promise.all(
         CROP_BUCKETS.map((b, i) => {
           const tint = FLOOR_FAR_TINT[b];
@@ -468,12 +469,13 @@ export async function buildAgriculturalFields(
     cropTile[bucket] = la.tileM;
   });
 
-  const floors = new FloorCarpetBuilder(terrain, 512);
+  // Stand 208 draws its own furrows and verges in the terrain shader.
+  const floors = classic ? new FloorCarpetBuilder(terrain, 512) : null;
   const parcels = (Array.isArray(layout.fields) ? layout.fields : []).filter(
     (f): f is FieldParcelRecord => Boolean(f && Array.isArray(f.points) && f.points.length >= 3)
   );
   stats.parcelCount = Array.isArray(layout.fields) ? layout.fields.length : 0;
-  const cropBlocked = (x: number, z: number): boolean => occupancy.isBlocked(x, z, FLAG_BUILDING | FLAG_ROAD | FLAG_VINEYARD);
+  const cropBlocked = (x: number, z: number): boolean => inFarm(x,z) || occupancy.isBlocked(x, z, FLAG_BUILDING | FLAG_ROAD | FLAG_VINEYARD);
 
   // Parcels that get crop cards, with their simplified outline and clip-map id. The cards are cut per fragment at the
   // outline (ParcelClipMap / VegClipConfig): tile strips run past oblique borders instead of stopping a whole tile
@@ -522,7 +524,7 @@ export async function buildAgriculturalFields(
     const { dirX, dirZ } = rowFrame(f, pts);
     const parcelTint = makeAerialTintColor(f.aerialTintHex, 'meadow', rand).multiplyScalar(CROP_ALBEDO.meadow);
     // no drill rows: an odd repeat length hides the 6 m tile rhythm
-    floors.addParcel('meadow', pts, dirX, dirZ, 9.7, 8.3, 0.5, 0.5, parcelTint, cropBlocked, 0.26);
+    floors?.addParcel('meadow', pts, dirX, dirZ, 9.7, 8.3, 0.5, 0.5, parcelTint, cropBlocked, 0.26);
     addGroundCoverPatch(pts, 'tall_grass');
     const area = Math.abs(pts.reduce((s, p, i) => s + p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1], 0)) * 0.5;
     stats.meadow += Math.round(area / 36);
@@ -538,7 +540,7 @@ export async function buildAgriculturalFields(
     const parcelTint = makeAerialTintColor(f.aerialTintHex, bucket, rand).multiplyScalar(CROP_ALBEDO[bucket]);
     // ground carpet on the terrain grid; tile centres sit on the global (tileU, tileV) grid -> texture offset 0.5;
     // all floors get cloud-like tonal variation, stubble also greener weed patches (aerial: volunteer cereal)
-    floors.addParcel(bucket, pts, dirX, dirZ, tileU, tileV, 0.5, 0.5, parcelTint, cropBlocked,
+    floors?.addParcel(bucket, pts, dirX, dirZ, tileU, tileV, 0.5, 0.5, parcelTint, cropBlocked,
       bucket === 'sugarbeet' || bucket === 'corn' || bucket === 'sunflower' ? 0.1 : bucket === 'stubble' ? 0.34 : 0.26,
       bucket === 'stubble' ? { tint: new THREE.Color(0.8, 0.9, 0.7), cover: 0.22, cellM: 26 } : undefined);
     // near-camera ground cover (src/scenery.ts): nothing inside the crops
@@ -609,10 +611,12 @@ export async function buildAgriculturalFields(
     }
   }
 
-  const fieldFloorGroup = floors.build('FieldFloors', Object.fromEntries(CROP_BUCKETS.map((b, i) => [b, cropFloorMats[i]])));
-  // low quality: floor chunks far away are dropped, the terrain's aerial (same parcels) shows instead
-  registerFloorCull(fieldFloorGroup, 650);
-  group.add(fieldFloorGroup);
+  if (floors && cropFloorMats) {
+    const fieldFloorGroup = floors.build('FieldFloors', Object.fromEntries(CROP_BUCKETS.map((b, i) => [b, cropFloorMats[i]])));
+    // low quality: floor chunks far away are dropped, the terrain's aerial (same parcels) shows instead
+    registerFloorCull(fieldFloorGroup, 650);
+    group.add(fieldFloorGroup);
+  }
   for (const bucket of CROP_BUCKETS) {
     const layer = cropLayers[bucket];
     group.add(layer.build());
@@ -636,7 +640,7 @@ export async function buildAgriculturalFields(
     if (!bayLen) throw new Error(`[fields] node "${la.key}_LOD0" lacks the alongRowM extra; rebuild the field assets`);
     const pushBay = (cx: number, cz: number, dirX: number, dirZ: number, scale: number) => {
       if (Math.abs(cx) > halfBound || Math.abs(cz) > halfBound) return;
-      if (occupancy.isBlocked(cx, cz, FLAG_BUILDING | FLAG_ROAD_CORE)) return;
+      if (inFarm(cx,cz) || occupancy.isBlocked(cx, cz, FLAG_BUILDING | FLAG_ROAD_CORE)) return;
       if (isNearSvCam(cx, cz, 4.8)) return;
       const halfB = bayLen * 0.5;
       const hA = terrain.getTerrainHeight(cx - dirX * halfB, cz - dirZ * halfB);

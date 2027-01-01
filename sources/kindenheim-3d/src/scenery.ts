@@ -1,3 +1,5 @@
+import { addGardens, loadGardens } from './gardens';
+import { classic, inFarm } from './farm';
 import * as THREE from 'three';
 import { ExclusionGrid } from './polygonGrid';
 import { loadModel } from './modelLoader';
@@ -1709,7 +1711,7 @@ class GroundCoverSystem {
         const r2 = rnd();
         const r3 = rnd();
         if (Math.abs(x) > half - 2 || Math.abs(z) > half - 2) continue;
-        if (this.exclusion.isBlocked(x, z, FLAG_BUILDING | FLAG_ROAD)) continue;
+        if (inFarm(x,z) || this.exclusion.isBlocked(x, z, FLAG_BUILDING | FLAG_ROAD)) continue;
         if (!this.carriageway.isClear(x, z, COVER_CLEAR_M)) continue;
         // crop / vineyard parcels carry their own carpet - except the strip along roads and tracks (the field margin)
         const margin = this.aux.isBlocked(x, z, AUX_VERGE);
@@ -2156,8 +2158,8 @@ export async function buildSceneryAndProps(
 
   // lane carpet: stops 1 m inside the parcel (grass headland), darkens where the rows no longer cast real shadows
   const [vineFloorMaterial, vineAsset, ortsschildProto, lampProto, hayProto, barrelProto, treeAssets,
-    layout, coverScene, hedgeAssets, shrubAssets, coniferAssets, wildHedge, landmarkSolids] = await Promise.all([
-    loadFloorMaterial(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', maxAnisotropy, { insetM: 2.2, farShade: true }),
+    layout, coverScene, hedgeAssets, shrubAssets, coniferAssets, wildHedge, landmarkSolids, gardenData] = await Promise.all([
+    !classic ? null : loadFloorMaterial(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', maxAnisotropy, { insetM: 2.2, farShade: true }),
     loadLodAsset(vineEntry.glbPath!, vineEntry.nodePrefix ?? 'vine_row', ['LOD0', 'LOD1'], 'FAR', maxAnisotropy),
     loadSimpleProp('ortsschild'),
     loadSimpleProp('streetlamp'),
@@ -2170,7 +2172,7 @@ export async function buildSceneryAndProps(
     Promise.all(SHRUB_KINDS.map((k) => loadUnitAsset(gardenUrl, k))),
     Promise.all(CONIFER_KINDS.map((k) => loadUnitAsset(gardenUrl, k))),
     loadUnitAsset(resolveAssetUrl('assets/models/fields/props/hedgerow_bay.glb'), 'hedgerow_bay', [5.0, 1.8, 2.4]),
-    loadLandmarkSolids(),
+    loadLandmarkSolids(), loadGardens(),
   ]);
   const splat = readGroundSplat(terrain.groundSplat);
   const trees = Object.fromEntries(TREE_SPECIES.map((k, i) => [k, treeAssets[i]])) as Record<TreeSpecies, { asset: LodAsset; heightM: number; crownM: number }>;
@@ -2202,6 +2204,9 @@ export async function buildSceneryAndProps(
     }
     return false;
   };
+  group.userData.gardens = addGardens(gardenData, layout, (x,z,r) =>
+    !exclusion.isBlocked(x,z,FLAG_BUILDING) && carriageway.isClear(x,z,r) &&
+    !inKeepClear(x,z) && !inLandmark(x,z,r) && !isNearSvCamera(x,z,2.1));
   const rand = mulberry32(496108);
 
   let villageMinX = Infinity;
@@ -2256,7 +2261,7 @@ export async function buildSceneryAndProps(
     wind: new THREE.Vector3(0.0, 0.012, 2.0),
     translucency: new THREE.Color(1.15, 1.1, 0.42),
   });
-  const vineFloors = new FloorCarpetBuilder(terrain, 256);
+  const vineFloors = classic ? new FloorCarpetBuilder(terrain, 256) : null;
   const vineFloorTint = new THREE.Color();
   const vineTint = new THREE.Color();
   vineFloorShadeBase = 34;
@@ -2288,7 +2293,7 @@ export async function buildSceneryAndProps(
       // Separate cultivation and soil tones across adjacent parcels without shifting the rows.
       const parcel = hash2(Math.round(pts[0][0]), Math.round(pts[0][1])) - 0.5;
       vineFloorTint.setRGB(0.80 + 0.26 * parcel, 0.86 + 0.14 * parcel, 0.82 + 0.11 * parcel);
-      vineFloors.addParcel('vine', pts, dirX, dirZ, VINE_BAY_M, VINE_ROW_SPACING_M * 2, parcel, 0, vineFloorTint, (x, z) => exclusion.isBlocked(x, z), 0.22);
+      vineFloors?.addParcel('vine', pts, dirX, dirZ, VINE_BAY_M, VINE_ROW_SPACING_M * 2, parcel, 0, vineFloorTint, (x, z) => exclusion.isBlocked(x, z), 0.22);
       let added = 0;
       let sumX = 0;
       let sumZ = 0;
@@ -2390,9 +2395,11 @@ export async function buildSceneryAndProps(
       }
     }
     if (vineLayer.count === 0) throw new Error('[scenery] no vine bay could be placed although vineyards exist in the scene data');
-    const vineFloorGroup = vineFloors.build('VineyardFloors', { vine: vineFloorMaterial });
-    registerFloorCull(vineFloorGroup, 600);
-    group.add(vineFloorGroup);
+    if (vineFloors && vineFloorMaterial) {
+      const vineFloorGroup = vineFloors.build('VineyardFloors', { vine: vineFloorMaterial });
+      registerFloorCull(vineFloorGroup, 600);
+      group.add(vineFloorGroup);
+    }
     group.add(vineLayer.build());
     registerVegLayer(vineLayer);
     stats.vineInstances = vineLayer.count;
@@ -2567,7 +2574,7 @@ export async function buildSceneryAndProps(
 
   /** Places one tree of `species` with a height in metres drawn from [hMin, hMax]. */
   const pushTree = (species: TreeSpecies, x: number, z: number, hMin: number, hMax: number, checkExclusion = true, yaw?: number): boolean => {
-    if (treeCount >= TREE_BUDGET) return false;
+    if (treeCount >= TREE_BUDGET || inFarm(x,z)) return false;
     if (Math.abs(x) > maxBound || Math.abs(z) > maxBound) return false;
     if (nearDetected(x, z, 4.0)) return false;
     if (inKeepClear(x, z)) return false;

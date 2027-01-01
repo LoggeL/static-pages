@@ -4,6 +4,9 @@ import { BoxingEntry } from './boxingEntry';
 import { YARD } from './boxingLocation';
 import { TractorAudio } from './audio';
 import { BenchmarkOverlay, type ReferencePoseOverride } from './benchmarkOverlay';
+import { installAtlas } from './atlas';
+import { classic, farmObstacles, HALL_ID, farmOutline, farmSpawn } from './farm';
+import { loadLand, loadWorld } from './jonnyWorld';
 import { addStreetscape } from './streetscape';
 import { loadAllBuildings } from './buildings';
 import { buildKindenheimBookmarks, CameraRig, isFormControlTarget } from './camera';
@@ -25,7 +28,7 @@ import {
 } from './renderQuality';
 import { buildRecreationAreas, makeRotatedRectPoly, type RecreationSystemResult } from './recreation';
 import { buildRoadNetwork } from './roads';
-import { buildSceneryAndProps, updateVegetationLod } from './scenery';
+import { buildSceneryAndProps, updateVegetationLod, excludeGroundCover } from './scenery';
 import { setTextureBudgetLevel, assertTextureDedupeConsistent } from './sharedAssets';
 import { TerrainSystem } from './terrain';
 import { PedestrianSystem } from './pedestrians'; // NPC pedestrians
@@ -157,7 +160,15 @@ declare global {
 }
 
 async function bootstrap(): Promise<void> {
-  startModelLoading();
+  const worldSelect = document.getElementById('sel-world') as HTMLSelectElement;
+  worldSelect.value = classic ? 'klassik' : 'jonny';
+  worldSelect.onchange = () => {
+    const url = new URL(location.href);
+    if (worldSelect.value === 'klassik') url.searchParams.set('welt', 'klassik');
+    else url.searchParams.delete('welt');
+    location.assign(url);
+  };
+  startModelLoading(classic);
   const loadTimings: Record<string, number> = {};
   let phaseStart = performance.now();
   const endPhase = (name: string): void => {
@@ -263,6 +274,8 @@ async function bootstrap(): Promise<void> {
   let tourGame: WeinleseTourGame | null = null;
   let recreationSystem: RecreationSystemResult | null = null;
   let boxing: BoxingEntry | undefined;
+  let atlas: ReturnType<typeof installAtlas> | undefined;
+  let world: Awaited<ReturnType<typeof loadWorld>> | undefined;
   let cleanCaptureActive = false;
   let pedestrians: PedestrianSystem | null = null; // NPC pedestrians
   let traffic: TrafficSystem | null = null; // NPC traffic
@@ -275,6 +288,7 @@ async function bootstrap(): Promise<void> {
    */
   const renderFrame = (dt: number, sync: boolean): void => {
     if (contextLost) return;
+    world?.update(camera, lighting, dt);
     // near shadows only need re-rendering while something that casts them moves
     const dynamic = (tractor ? Math.abs(tractor.speedMps) > 0.03 : false) || (pedestrians !== null && pedestrians.castsNearShadows); // NPC pedestrians: walkers in the near cascade
     const npcTrafficDynamic = traffic !== null && traffic.hasMovingNearCasters; // NPC traffic: moving cars in the near cascade
@@ -403,6 +417,7 @@ async function bootstrap(): Promise<void> {
       changeTimeOfDay(preset);
     },
     onCameraMode: (mode) => {
+      atlas?.leave();
       cameraRig?.setMode(mode);
       if (mode !== 'drone' && benchmarkOverlay?.active) {
         ui.setBenchmarkMode(false);
@@ -410,12 +425,14 @@ async function bootstrap(): Promise<void> {
       }
     },
     onBookmark: (index) => {
+      atlas?.leave();
       const bm = bookmarks[index];
       if (!bm || !cameraRig) return;
       ui.setActiveCameraMode('drone');
       cameraRig.flyTo(bm.position, bm.target, 1.0, bm.fovDeg);
     },
     onToggleBenchmarkMode: (enabled) => {
+      atlas?.leave();
       benchmarkOverlay?.setActive(enabled);
       if (enabled && cameraRig && cameraRig.mode !== 'drone') {
         ui.setActiveCameraMode('drone');
@@ -464,6 +481,7 @@ async function bootstrap(): Promise<void> {
     },
     onArrowToggle: (enabled) => {
       tourGame?.setArrowVisible(enabled);
+      if (atlas?.flying && tourGame) tourGame.arrowGroup.visible = false;
     },
     onMinimapClick: (clientX, clientY) => {
       const worldXZ = benchmarkOverlay?.minimapClickToWorld(clientX, clientY);
@@ -488,6 +506,7 @@ async function bootstrap(): Promise<void> {
     onHornEnd: () => audio.setHorn(false),
     onToggleMute: () => audio.setMuted(!audio.muted),
     onResetTractor: () => {
+      atlas?.leave();
       if (!tractor || !cameraRig) return;
       tractor.resetToHauptstrasse();
       if (cameraRig.mode === 'drone') {
@@ -523,11 +542,14 @@ async function bootstrap(): Promise<void> {
   const { references, keepClear } = dataset.braveRefs;
 
   ui.setLoadingProgress('terrain', 22, 'Höhenmodell bereit, erstelle Gelände…');
-  const map = new TerrainSystem(dataset.meta, dataset.heightmap);
+  const land = classic ? undefined : await loadLand();
+  const map = land
+    ? new TerrainSystem({ ...dataset.meta, gridSize: land.grid }, land.heights)
+    : new TerrainSystem(dataset.meta, dataset.heightmap);
   terrain = map;
   scene.add(map.mesh);
   cameraRig = new CameraRig(camera, canvas, map);
-  const collider = new BuildingCollider(dataset.scene.buildings, dataset.meta.mapSizeM);
+  const collider = new BuildingCollider(dataset.scene.buildings.filter(b => classic || b.id !== HALL_ID), dataset.meta.mapSizeM);
 
   // Only the roads need the ground texture arrays. Start the rest of the world as soon as the
   // height field exists. The tractor needs the road sampler before placing its wheels.
@@ -536,7 +558,7 @@ async function bootstrap(): Promise<void> {
     ui.setImageryAttribution(map.imageryAttribution);
     ui.setLoadingProgress('orthophoto', 48, 'Erstelle Straßennetz, Hauptstraße & Feldwege…');
     const roads = buildRoadNetwork(dataset.scene.roads, map, maxAnisotropy);
-    scene.add(roads);
+    if (classic) scene.add(roads);
     roadGroup = roads;
     endPhase('terrain');
 
@@ -548,23 +570,42 @@ async function bootstrap(): Promise<void> {
   };
 
   ui.setLoadingProgress('orthophoto', 36, 'Lade DOP20-Luftbild & Bodentexturen…');
-  const [buildingRes, { roads, vehicle }, fieldsRes, recreationRes] = await Promise.all([
+  const [buildingRes, { roads, vehicle }, fieldsRes, recreationRes, imported] = await Promise.all([
     loadAllBuildings(dataset.landmarksManifest, dataset.villageManifest, map, maxAnisotropy, (done, total, label) => {
       // Buildings may finish while the overlay is still on the terrain step.
       if (roadGroup) ui.setLoadingProgress('buildings', 56 + (done / total) * 24, label);
-    }, dataset.scene.buildings),
+    }, dataset.scene.buildings, classic),
     loadRoadsAndTractor(),
     buildAgriculturalFields(dataset.fieldsLayout, dataset.fieldsManifest, dataset.scene, map, maxAnisotropy, keepClear),
     buildRecreationAreas(map, collider, maxAnisotropy),
+    land ? loadWorld(scene, land.cells, label => ui.setLoadingProgress('buildings', 80, label)) : undefined,
     collider.loadLandmarkColliders(dataset.landmarksManifest),
   ]);
   tractor = vehicle;
-  addStreetscape(buildingRes.group);
-  scene.add(buildingRes.group, vehicle.group);
+  world = imported;
+  const occluders: THREE.Object3D[] = [...buildingRes.landmarks.values()].map(l => l.object);
+  if (world) {
+    // The existing landmark solids, traffic graph and vehicle controller remain authoritative.
+    // Only the imported meshes draw the buildings and roads.
+    world.apply(map);
+    qualityTargets.push(world);
+    roadGroup = world.roads;
+    scene.add(world.buildings, world.roads);
+    occluders.push(farmObstacles(map, collider));
+    excludeGroundCover(farmOutline);
+    if (location.hash === '#hofstart') {
+      vehicle.teleport(...farmSpawn);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } else {
+    addStreetscape(buildingRes.group);
+    scene.add(buildingRes.group);
+  }
+  scene.add(vehicle.group);
   // Reserve the fixed ring footprint before routing walkers, including while its meshes load.
   collider.addPolygon(makeRotatedRectPoly(YARD.x, YARD.z, YARD.heading, 1.65, 0.85), 1.2);
   collider.measureLandmarkSolidHeights(buildingRes.landmarks);
-  cameraRig.setObstacles(collider, [...buildingRes.landmarks.values()].map((l) => l.object));
+  cameraRig.setObstacles(collider, occluders);
   endPhase('buildingsAndTractor');
 
   // Field floors and ground-cover exclusions are now known, and all static colliders are in
@@ -647,7 +688,7 @@ async function bootstrap(): Promise<void> {
     dataset.scene.buildings.length
   );
   const fieldsLabel = fieldsSystem.stats.parcelCount > 0 ? ` · ${fieldsSystem.stats.parcelCount} Felder` : ` · ${collider.polyCount} Kollider`;
-  ui.setStatsText(
+  ui.setStatsText(world ? 'Jonnys Modelle · Stand 208' :
     `${bldgTotal} Gebäude · ${sceneryRes.stats.vineInstances.toLocaleString('de-DE')} Rebzeilen${fieldsLabel}`
   );
   ui.updateTractorHud(tractor.getTelemetry(), audio.muted);
@@ -677,6 +718,7 @@ async function bootstrap(): Promise<void> {
       source: s.ref.source,
     })),
     setBookmark: (index: number, instant = true) => {
+      atlas?.leave();
       const bm = bookmarks[index];
       if (!bm || !cameraRig) return;
       ui.setActiveBookmark(index);
@@ -686,6 +728,7 @@ async function bootstrap(): Promise<void> {
       renderNow();
     },
     setReferenceView: (idOrIndex: string | number, instant = true) => {
+      atlas?.leave();
       if (!benchmarkOverlay) return false;
       const shots = benchmarkOverlay.getShots();
       const idx = typeof idOrIndex === 'number' ? idOrIndex : shots.findIndex((s) => s.ref.id === idOrIndex);
@@ -698,6 +741,7 @@ async function bootstrap(): Promise<void> {
       return ok;
     },
     setBenchmarkMode: (enabled: boolean, layout?: BenchmarkLayout) => {
+      atlas?.leave();
       ui.setBenchmarkMode(enabled);
       benchmarkOverlay?.setActive(enabled);
       if (enabled && cameraRig && cameraRig.mode !== 'drone') {
@@ -727,8 +771,8 @@ async function bootstrap(): Promise<void> {
       ui.setCleanCaptureMode(enabled);
       if (tractor) tractor.group.visible = !enabled;
       if (tourGame) {
-        tourGame.group.visible = !enabled;
-        tourGame.arrowGroup.visible = !enabled && tourGame.arrowEnabled && !tourGame.completed;
+        tourGame.group.visible = !enabled && !atlas?.flying;
+        tourGame.arrowGroup.visible = tourGame.group.visible && tourGame.arrowEnabled && !tourGame.completed;
       }
       if (benchmarkOverlay) {
         benchmarkOverlay.setPinsVisible(!enabled);
@@ -751,6 +795,7 @@ async function bootstrap(): Promise<void> {
       return true;
     },
     setCameraMode: (requested: CameraMode) => {
+      atlas?.leave();
       // scripts/shot.mjs documents the cab camera as "cabin"; the rig calls it "cab"
       const mode: CameraMode = (requested as string) === 'cabin' ? 'cab' : requested;
       ui.setActiveCameraMode(mode);
@@ -768,6 +813,7 @@ async function bootstrap(): Promise<void> {
       renderNow();
     },
     flyTo: (pos, target, instant = true, fovDeg?: number) => {
+      atlas?.leave();
       if (!cameraRig) return;
       ui.setActiveCameraMode('drone');
       cameraRig.flyTo(pos, target, instant ? 0 : 0.8, fovDeg);
@@ -882,6 +928,8 @@ async function bootstrap(): Promise<void> {
       roadCount: dataset.scene.roads.length,
       sceneryStats: sceneryRes.stats,
       fieldsStats: fieldsSystem.stats,
+      gardens: sceneryRes.group.userData.gardens,
+      jonny: world?.status(),
       recreationStats: recreationRes.stats,
       referenceCount: allShots.length,
       tractor: tractor?.getTelemetry() ?? null,
@@ -954,7 +1002,7 @@ async function bootstrap(): Promise<void> {
   boxing = new BoxingEntry({
     camera, audio, groundY: heightAt(YARD.x, YARD.z),
     nightFactor: () => lighting.nightFactor,
-    available: () => !cleanCaptureActive && !benchmarkOverlay?.active && !contextLost,
+    available: () => !cleanCaptureActive && !benchmarkOverlay?.active && !contextLost && !atlas?.open && !atlas?.flying,
     addYard: (yard) => {
       scene.add(yard);
       lighting.shadows.refreshCasters(scene);
@@ -979,9 +1027,39 @@ async function bootstrap(): Promise<void> {
     },
     onError: () => ui.showToast('Der Hof konnte nicht geladen werden. Bitte noch einmal probieren.'),
   });
+  atlas = installAtlas({
+    map, scene, rig,
+    available: () => !cleanCaptureActive && !benchmarkOverlay?.active && !boxing?.active && !contextLost,
+    tractor: () => [vehicle.x, vehicle.z],
+    setFlying: (flying) => {
+      tour.group.visible = !flying && !cleanCaptureActive;
+      if (!flying) return;
+      tour.arrowGroup.visible = false;
+      driveKeys.clear();
+      audio.setHorn(false);
+      ui.setActiveBookmark(-1);
+      ui.setActiveCameraMode('drone');
+      document.getElementById('settings-popover')!.classList.add('hidden');
+    },
+    drive: (atFarm) => {
+      driveKeys.clear();
+      if (atFarm && classic) {
+        const url = new URL(location.href);
+        url.searchParams.delete('welt');
+        url.hash = 'hofstart';
+        location.assign(url);
+        return;
+      }
+      if (atFarm) vehicle.teleport(...farmSpawn);
+      rig.setMode('chase');
+      ui.setActiveCameraMode('chase');
+      ui.updateTractorHud(vehicle.getTelemetry(), audio.muted);
+    },
+    error: () => ui.showToast('Dieses Kartenziel konnte nicht geladen werden.'),
+  });
   window.__KINDENHEIM__ = debugApi;
   ui.hideLoadingOverlay();
-  terrain.startStreaming();
+  if (classic) terrain.startStreaming();
   void streamModelDetails(textures).then(() => performance.mark('kindenheim-model-details'));
 
   const clock = new THREE.Clock();
@@ -997,6 +1075,18 @@ async function bootstrap(): Promise<void> {
     if (startupFrames < 4) loadTimings[`frame${startupFrames++}`] = Math.round(dt * 1000);
     pipeline.reportFrameTime(dt * 1000);
 
+    if (atlas?.open || atlas?.flying) {
+      // Freeze the tractor, trailer and checkpoint clock, even when a flight starts at speed.
+      if (!atlas.open) {
+        rig.update(dt);
+        fieldsSystem.update(dt);
+        pedestrians?.update(dt, camera);
+        traffic?.update(dt, camera);
+      }
+      audio.updateEngine(vehicle, { throttle: 0, steer: 0, handbrake: true }, 'drone', camera, lighting.nightFactor);
+      renderFrame(dt, false);
+      return;
+    }
     if (boxing?.active && tractor && cameraRig) {
       boxing.update(dt);
       audio.updateEngine(tractor, { throttle: 0, steer: 0, handbrake: true }, cameraRig.mode, camera, lighting.nightFactor);

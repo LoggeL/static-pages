@@ -153,7 +153,8 @@ export async function loadAllBuildings(
   terrain: TerrainSystem,
   maxAnisotropy: number,
   onSubProgress?: (done: number, total: number, label: string) => void,
-  buildings: BuildingRecord[] = []
+  buildings: BuildingRecord[] = [],
+  includeVillage = true
 ): Promise<BuildingLoadResult> {
   const group = new THREE.Group();
   group.name = 'KindenheimBuildings';
@@ -185,7 +186,7 @@ export async function loadAllBuildings(
     throw new Error('[buildings] village manifest lists no chunks - the village cannot be built');
   }
   if (!Array.isArray(landmarkEntries)) throw new Error('[buildings] landmarks manifest has no "landmarks" array');
-  const totalJobs = landmarkEntries.length + chunkEntries.length;
+  const totalJobs = landmarkEntries.length + (includeVillage ? chunkEntries.length : 0);
   let finishedJobs = 0;
   let loadFailed = false;
   let landmarkCount = 0;
@@ -253,7 +254,7 @@ export async function loadAllBuildings(
     }
   });
 
-  const villageTasks = chunkEntries.map(async (chunk, idx) => {
+  const villageTasks = (includeVillage ? chunkEntries : []).map(async (chunk, idx) => {
     let url = chunk.glbPath;
     if (!url) throw new Error(`[buildings] village chunk #${idx} has no glbPath in the village manifest`);
     if (wipDir && /^[\w-]+$/.test(wipDir)) url = url.replace(/\/(village_[^/]+\.glb)$/, `/${wipDir}/$1`);

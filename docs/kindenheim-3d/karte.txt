@@ -1,0 +1,51 @@
+Kindenheim 3D
+
+Jonnys Karte, Stand 208 (3.2.3.12)
+3D-Modelle, Materialzuordnungen, Höhenraster, Dorfgrün, Rundflug,
+Straßenatlas und Feldflächen von Jonny. Die Geländedaten und Modelle sind
+für die Spielfläche von 2.048 × 2.048 m zugeschnitten und neu verpackt.
+Die Boden-, Wasser- und Betonshader aus motor29.js sind an die Beleuchtung
+und Geländedarstellung von Kindenheim 3D angepasst.
+
+DGM1, DOP20, ALKIS und LoD2
+© GeoBasis-DE / LVermGeoRP 2026, Daten bearbeitet
+https://lvermgeo.rlp.de/geodaten-geoshop/open-data
+Datenlizenz Deutschland, Namensnennung 2.0
+https://www.govdata.de/dl-de/by-2-0
+
+Straßen, Wege und ergänzende Geometrien
+© OpenStreetMap-Mitwirkende, ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Bearbeitete Straßenpunkte stehen unter der ODbL 1.0. Die Daten sind im
+Eintrag "streets" des Kartenexports enthalten.
+https://github.com/LoggeL/static-pages/blob/main/sources/kindenheim-3d/src/atlas/map.json
+
+Gewässernetz 2017, Landesamt für Umwelt Rheinland-Pfalz
+WFS, abgerufen am 07.12.2026, CC BY 4.0
+https://geodienste-wasser.rlp-umwelt.de/geoserver/gewaesser/wfs
+https://creativecommons.org/licenses/by/4.0/
+Räumlich zugeschnitten und für das Spiel bearbeitet.
+Abgeleitete Gewässerachsen unter CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Gebäude und Materialien
+Gebäudebestand, Einzelmodelle und lokale Texturen aus Kindenheim 3D
+https://github.com/LoggeL/static-pages/tree/main/sources/kindenheim-3d
+Für Jonnys LS25-Karte angepasste Modelle und Materialien, im Spiel
+aus den Geometriedaten der Flugansicht rekonstruiert.
+Baumaterialien von Poly Haven und ambientCG (CC0)
+Gravel Stones von Amal Kumar, https://polyhaven.com/a/gravel_stones
+Grass Path 2 von Rob Tuytel, https://polyhaven.com/a/grass_path_2
+
+Architekturvorlagen
+Ortsgemeinde Kindenheim, https://www.kindenheim-macht-geschichte.de/
+Martinskirche, Fotos von Immanuel Giel, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/Category:Protestantische_Kirche_(Kindenheim)
+Ortsansichten von wegavision, Panoramax, 06.09.2025, CC BY-SA 4.0
+https://api.panoramax.xyz/#focus=pic&pic=41e81e6c-2703-4a7a-867d-ec3b7608925d
+https://api.panoramax.xyz/#focus=pic&pic=346d4da5-6db1-41f2-a67f-ba052d56305f
+https://api.panoramax.xyz/#focus=pic&pic=000fb893-5b0a-47b7-8de5-6d36a4d2e191
+
+Die Flächen, Nummern, Kulturen und Bodenarten beziehen sich auf Jonnys
+Spielkarte. Sie können von Bewirtschaftung und Flurstücken vor Ort abweichen.

@@ -960,6 +960,16 @@ body,
   border-radius: 12px;
 }
 
+@media (min-width: 901px) and (max-width: 1120px) and (min-height: 561px) {
+  :root:not(.touch-ui) .drive-controls-dock {
+    left: 198px;
+    right: 226px;
+    transform: none;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
 .drive-hint-chip {
   display: inline-flex;
   align-items: center;

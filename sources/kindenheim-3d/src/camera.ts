@@ -201,6 +201,7 @@ interface FlightState {
   endFov: number;
   elapsed: number;
   duration: number;
+  lift: number;
 }
 
 export class CameraRig {
@@ -406,7 +407,8 @@ export class CameraRig {
     pos: [number, number, number],
     target: [number, number, number],
     durationSec = 1.0,
-    fovDeg?: number
+    fovDeg?: number,
+    lift = 0
   ): void {
     if (this.mode !== 'drone') {
       this.mode = 'drone';
@@ -430,12 +432,13 @@ export class CameraRig {
     this.flight = {
       startPos: this.camera.position.clone(),
       endPos,
-      startTarget: this.controls.target.clone(),
+      startTarget: lift ? this.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(15).add(this.camera.position) : this.controls.target.clone(),
       endTarget,
       startFov: this.camera.fov,
       endFov,
       elapsed: 0,
       duration: durationSec,
+      lift: Math.min(lift, endPos.distanceTo(this.camera.position) * .32),
     };
   }
 
@@ -775,6 +778,7 @@ export class CameraRig {
       const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       this.camera.position.lerpVectors(this.flight.startPos, this.flight.endPos, ease);
       this.controls.target.lerpVectors(this.flight.startTarget, this.flight.endTarget, ease);
+      this.camera.position.y += this.flight.lift * 4 * ease * (1 - ease);
       this.camera.fov = THREE.MathUtils.lerp(this.flight.startFov, this.flight.endFov, ease);
       this.camera.updateProjectionMatrix();
       if (t >= 1) this.flight = null;
@@ -790,7 +794,7 @@ export class CameraRig {
       this.keys.has('ArrowUp') ||
       this.keys.has('ArrowDown') ||
       this.keys.has('ArrowLeft') ||
-      this.keys.has('ArrowRight');
+      this.keys.has('ArrowRight') || this.keys.has('KeyE') || this.keys.has('KeyQ');
 
     if (hasMoveKey) {
       const dist = this.camera.position.distanceTo(this.controls.target);
@@ -808,8 +812,12 @@ export class CameraRig {
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) this.tmpMove.add(this.tmpRight);
       if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) this.tmpMove.sub(this.tmpRight);
 
+      if (this.keys.has('KeyE')) this.tmpMove.y += .8;
+      if (this.keys.has('KeyQ')) this.tmpMove.y -= .8;
       if (this.tmpMove.lengthSq() > 0) {
         this.tmpMove.normalize().multiplyScalar(panSpeed * safeDt);
+        const floor=this.terrain.getTerrainHeight(this.camera.position.x,this.camera.position.z)+1.8;
+        this.tmpMove.y=THREE.MathUtils.clamp(this.tmpMove.y, Math.min(0,floor-this.camera.position.y), Math.max(0,1350-this.camera.position.y));
         this.camera.position.add(this.tmpMove);
         this.controls.target.add(this.tmpMove);
       }
